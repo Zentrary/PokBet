@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Box, Check, Percent, ShieldQuestion } from "lucide-react";
 import { CardImage } from "@/components/card-image";
 import { ResultBanner } from "@/components/result-banner";
+import { BalanceLine } from "@/components/arcade-ui";
 import { EMPTY_STAKE, StakeBuilder, ConfigWarning, type StakeValue } from "@/components/stake-builder";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -291,6 +292,8 @@ export function CaseBreakGame() {
         <Card className="p-3 lg:sticky lg:top-4 lg:self-start">
           {demo ? (
             <>
+              <BalanceLine balance={demoBalance} demo th={th} />
+              <div className="mt-2">
               <StakeAmountInput
                 label={th ? "มูลค่ากองเดโม่ (พอยต์จำลอง)" : "Demo case value (pretend points)"}
                 value={demoText}
@@ -301,6 +304,7 @@ export function CaseBreakGame() {
                 min={config.min_points}
                 max={demoBalance}
               />
+              </div>
               <div className="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[10px]">
                 <span className="flex items-center gap-1.5 text-white/55">
                   <Percent className="h-3 w-3" /> {th ? "คาดว่าจะได้" : "Expected"}

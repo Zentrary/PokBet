@@ -270,6 +270,7 @@ export default function AdminHome() {
         {[
           { href: "/admin/topups", th: "อนุมัติการเติมเงิน", en: "Approve top-ups" },
           { href: "/admin/withdrawals", th: "อนุมัติการถอนเงิน", en: "Approve withdrawals" },
+          { href: "/admin/lottery", th: "ตั้งค่าหวย", en: "Lottery settings" },
           { href: "/admin/games", th: "ตั้งค่าเกม", en: "Game settings" },
           { href: "/admin/sync", th: "ซิงก์ชุดการ์ดใหม่", en: "Sync new sets" },
         ].map((item) => (

@@ -5,10 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Clock,
   Coins,
-  History,
   Lock,
   PartyPopper,
   RefreshCw,
@@ -370,9 +370,29 @@ export function LotteryView() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
-      {/* ===== header ===== */}
-      <div className="relative overflow-hidden rounded-[22px] border border-gold/25 bg-gradient-to-br from-[#1d160e] via-[#2a1a12] to-[#120e09] p-5 shadow-[0_18px_60px_-30px_rgba(224,168,46,0.25)] sm:p-7">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+      {/* ===== 1. announcement banner (ประกาศหวย) — pinned at the very top ===== */}
+      <div className="sticky top-2 z-30">
+        <div className="flex items-center gap-2.5 rounded-[14px] border border-gold/40 bg-gradient-to-r from-[#2a1c0e] via-[#33230f] to-[#2a1c0e] px-3.5 py-2.5 shadow-[0_10px_30px_-14px_rgba(224,168,46,0.55)]">
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-70" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold" />
+          </span>
+          <p className="min-w-0 truncate text-[11px] font-semibold leading-5 text-gold/90">
+            <span className="font-black uppercase tracking-widest text-[#f4ecda]">{thText("ประกาศหวย", "Lottery notice")}</span>
+            <span className="mx-1.5 text-gold/40">·</span>
+            {t("lottery.banner_text")}
+          </p>
+          {current && currentState !== "drawn" && currentState !== "closed" && (
+            <span className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-lg border border-gold/30 bg-black/40 px-2.5 py-1 text-[10px] font-bold tabular-nums text-gold sm:inline-flex">
+              <Clock className="h-3 w-3" /> {formatCountdown(secLeft)}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* ===== 2. hero: title + status + big countdown ===== */}
+      <div className="relative mt-3 overflow-hidden rounded-[22px] border border-gold/25 bg-gradient-to-br from-[#1d160e] via-[#2a1a12] to-[#120e09] p-5 shadow-[0_18px_60px_-30px_rgba(224,168,46,0.25)] sm:p-7">
         <div aria-hidden className="dot-grid pointer-events-none absolute inset-0" />
         <div aria-hidden className="grain pointer-events-none absolute inset-0" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
@@ -385,22 +405,28 @@ export function LotteryView() {
             </h1>
             <p className="mt-1 max-w-md text-xs leading-relaxed text-white/55 sm:text-sm">{t("lottery.subtitle")}</p>
           </div>
-          <div className="flex flex-col items-end gap-2">
-            <StateBadge state={currentState} enabled={enabled} now={now} draw={current} t={t} th={th} />
-            {current && currentState !== "drawn" && currentState !== "closed" && (
-              <div className="flex items-center gap-2 rounded-[10px] border border-white/12 bg-black/40 px-3 py-2">
-                <Clock className="h-4 w-4 text-gold" />
-                <span className="text-[11px] uppercase tracking-widest text-white/45">{t("lottery.draw_in")}</span>
-                <span className="font-mono text-lg font-black tabular-nums text-gold">{formatCountdown(secLeft)}</span>
+          {/* BIG countdown — the heart of the page until the draw lands */}
+          {current && currentState !== "drawn" && currentState !== "closed" ? (
+            <div className="flex flex-col items-end gap-2">
+              <StateBadge state={currentState} enabled={enabled} now={now} draw={current} t={t} th={th} />
+              <div className="rounded-[14px] border border-gold/30 bg-black/45 px-4 py-3 text-right">
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold/70">{t("lottery.draw_in")}</div>
+                <div className="mt-1 font-mono text-3xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_12px_rgba(224,168,46,0.45)] sm:text-4xl">
+                  {formatCountdown(secLeft)}
+                </div>
               </div>
-            )}
-            {currentState === "drawn" && lastDrawn && (
-              <div className="flex items-center gap-2 rounded-[10px] border border-emerald-400/30 bg-emerald-500/15 px-3 py-2">
-                <Sparkles className="h-4 w-4 text-emerald-300" />
-                <span className="text-xs font-semibold text-emerald-200">{t("lottery.drawn")}</span>
-              </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-end gap-2">
+              <StateBadge state={currentState} enabled={enabled} now={now} draw={current} t={t} th={th} />
+              {(currentState === "drawn" || currentState === "closed") && lastDrawn && (
+                <div className="flex items-center gap-2 rounded-[10px] border border-emerald-400/30 bg-emerald-500/15 px-3 py-2">
+                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <span className="text-xs font-semibold text-emerald-200">{t("lottery.drawn")}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* status pill row */}
@@ -433,25 +459,108 @@ export function LotteryView() {
         </div>
       </div>
 
-      {/* ===== prize strip ===== */}
-      <div className="mt-4 overflow-x-auto pb-1">
-        <ul className="flex min-w-max gap-2">
-          {PRIZE_TIERS.map((dz) => (
-            <li
-              key={dz.tier}
-              className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-center"
-              title={lang === "th" ? dz.desc : dz.descEn}
-            >
-              <div className="text-[9.5px] uppercase tracking-wider text-white/40">{lang === "th" ? dz.label : dz.labelEn}</div>
-              <div className="mt-0.5 font-mono text-sm font-extrabold tabular-nums text-gold">{fmt(dz.prize)}</div>
-              <div className="text-[10px] text-white/40">{lang === "th" ? dz.desc : dz.descEn}</div>
-            </li>
-          ))}
-        </ul>
+      {/* ===== 3. big result display (รางวัลที่ 1/2 ซ้าย · 3 ขวา · 4-7 ถัดลงมาแบบกระจาย) ===== */}
+      <div className="mt-4">
+        {lastDrawn ? (
+          <div className="relative overflow-hidden rounded-[22px] border border-emerald-400/25 bg-gradient-to-b from-[#131a14] via-[#0f1410] to-[#0c120e] p-4 shadow-[0_24px_70px_-34px_rgba(16,185,129,0.4)] sm:p-6">
+            <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
+            <div className="relative">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300/90">
+                  <Trophy className="h-4 w-4" /> {t("lottery.latest_result_heading")}
+                </div>
+                <span className="text-[11px] tabular-nums text-white/45">
+                  {drawDateLabel(lastDrawn.key, lang === "th" ? "th" : "en")} · {slotText(lastDrawn.slot, lang === "th" ? "th" : "en")}
+                </span>
+              </div>
+
+              {/* big drawn digits */}
+              <div className="mt-4 flex justify-center gap-1.5 sm:gap-2.5">
+                {lastDrawn.numbers?.map((n, i) => (
+                  <div
+                    key={i}
+                    className="flex h-16 w-12 items-center justify-center rounded-2xl border border-emerald-400/30 bg-black/50 font-mono text-3xl font-black text-[#f4ecda] shadow-[0_10px_30px_-12px_rgba(16,185,129,0.5)] sm:h-20 sm:w-14 sm:text-4xl"
+                  >
+                    {n}
+                  </div>
+                ))}
+              </div>
+
+              {/* tiers: 1 & 2 on the left, 3 on the right */}
+              <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3">
+                  {[0, 1].map((i) => {
+                    const dz = PRIZE_TIERS[i];
+                    return (
+                      <div key={dz.tier} className="rounded-2xl border border-gold/35 bg-black/45 p-3 text-center shadow-[0_14px_40px_-18px_rgba(224,168,46,0.5)] sm:p-4">
+                        <div className="text-[9px] font-black uppercase tracking-[0.2em] text-gold/75">{lang === "th" ? dz.label : dz.labelEn}</div>
+                        <div className="mt-1.5 font-display text-2xl font-black tabular-nums leading-none text-gold sm:text-3xl">{fmt(dz.prize)}</div>
+                        <div className="mt-1.5 text-[9.5px] text-white/45">{lang === "th" ? dz.desc : dz.descEn}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {(() => {
+                  const dz = PRIZE_TIERS[2];
+                  return (
+                    <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/[0.08] p-3 text-center shadow-[0_14px_40px_-18px_rgba(16,185,129,0.5)] sm:p-4">
+                      <div className="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-200/80">{lang === "th" ? dz.label : dz.labelEn}</div>
+                      <div className="mt-1.5 font-display text-2xl font-black tabular-nums leading-none text-emerald-200 sm:text-3xl">{fmt(dz.prize)}</div>
+                      <div className="mt-1.5 text-[9.5px] text-white/45">{lang === "th" ? dz.desc : dz.descEn}</div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* tiers 4–7 staggered below */}
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {PRIZE_TIERS.slice(3).map((dz, i) => (
+                  <div
+                    key={dz.tier}
+                    className={`rounded-xl border border-white/10 bg-black/35 p-2.5 text-center sm:pt-3 ${i % 2 === 1 ? "sm:translate-y-2" : ""}`}
+                  >
+                    <div className="text-[8.5px] font-black uppercase tracking-[0.15em] text-white/45">{lang === "th" ? dz.label : dz.labelEn}</div>
+                    <div className="mt-1 font-display text-sm font-extrabold tabular-nums text-gold">{fmt(dz.prize)}</div>
+                    <div className="mt-0.5 text-[9px] text-white/40">{lang === "th" ? dz.desc : dz.descEn}</div>
+                  </div>
+                ))}
+              </div>
+
+              {myWinForDrawn(lastDrawn) && (
+                <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/12 px-3 py-2 text-center">
+                  <Trophy className="h-4 w-4 shrink-0 text-emerald-300" />
+                  <span className="text-xs font-semibold text-emerald-200">
+                    {t("lottery.you_won")} · {winLabel(myWinForDrawn(lastDrawn)?.wins?.tier)} — {fmt(myWinForDrawn(lastDrawn)?.payout_points ?? 0)} pts
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* no draw yet — show the waiting state right where the result will land */
+          <div className="relative overflow-hidden rounded-[22px] border border-dashed border-gold/30 bg-black/25 p-5 text-center sm:p-7">
+            <Timer className="mx-auto h-9 w-9 text-gold/70" />
+            <h2 className="mt-2 font-display text-lg font-extrabold text-[#f4ecda]">{t("lottery.no_result_yet")}</h2>
+            {current && currentState !== "drawn" && currentState !== "closed" && (
+              <p className="mt-1 text-[11px] tabular-nums text-gold/75">{t("lottery.draw_in")} {formatCountdown(secLeft)}</p>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* ===== buy + result ===== */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+      {/* ===== 4. scroll cue ===== */}
+      <button
+        type="button"
+        onClick={() => document.getElementById("buy")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        className="group mx-auto mt-4 flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.3em] text-gold/80 transition hover:text-gold"
+      >
+        {t("lottery.scroll_to_buy")}
+        <ChevronDown className="h-4 w-4 animate-bounce" />
+      </button>
+
+      {/* ===== 5. purchase section ===== */}
+      <div id="buy" className="mt-4 scroll-mt-16">
+        <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
         {/* buy column */}
         <Card className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -714,6 +823,7 @@ export function LotteryView() {
               {history.length === 0 && <li className="px-2 py-3 text-center text-xs text-white/35">{t("lottery.no_draws")}</li>}
             </ul>
           </Card>
+        </div>
         </div>
       </div>
 
