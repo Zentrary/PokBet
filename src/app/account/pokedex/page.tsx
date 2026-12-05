@@ -239,7 +239,7 @@ export default function CollectionBookPage() {
                 onClick={() => setCardSort(o.key)}
                 className={
                   cardSort === o.key
-                    ? "rounded-lg border border-violet-400/60 bg-violet-500/20 px-3 py-1.5 text-xs font-semibold text-white"
+                    ? "rounded-lg border border-gold/60 bg-gold/20 px-3 py-1.5 text-xs font-semibold text-white"
                     : "rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/55 transition hover:border-white/25 hover:text-white"
                 }
               >
@@ -285,7 +285,7 @@ export default function CollectionBookPage() {
                       onClick={() => setCardPage(n)}
                       className={
                         n === safeCardPage
-                          ? "h-9 min-w-9 rounded-lg border border-violet-400/60 bg-violet-500/20 px-2 text-sm font-semibold text-white"
+                          ? "h-9 min-w-9 rounded-lg border border-gold/60 bg-gold/20 px-2 text-sm font-semibold text-white"
                           : "h-9 min-w-9 rounded-lg border border-white/10 bg-white/5 px-2 text-sm font-semibold text-white/55 transition hover:border-white/25 hover:text-white"
                       }
                     >
@@ -351,7 +351,7 @@ export default function CollectionBookPage() {
                 onClick={() => setSetSort(o.key)}
                 className={
                   setSort === o.key
-                    ? "rounded-lg border border-violet-400/60 bg-violet-500/20 px-3 py-1.5 text-xs font-semibold text-white"
+                    ? "rounded-lg border border-gold/60 bg-gold/20 px-3 py-1.5 text-xs font-semibold text-white"
                     : "rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/55 transition hover:border-white/25 hover:text-white"
                 }
               >

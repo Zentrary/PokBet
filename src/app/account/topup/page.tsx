@@ -538,7 +538,7 @@ export default function TopupPage() {
               <div className="mt-4 rounded-xl border border-white/8 bg-black/25 p-3 text-left text-[11px] text-white/50">
                 <div className="flex items-center justify-between">
                   <span>{lang === "th" ? "พร้อมเพย์" : "PromptPay"}</span>
-                  <button onClick={() => void copy(String(active.ref_code))} className="flex items-center gap-1 text-violet-300">
+                  <button onClick={() => void copy(String(active.ref_code))} className="flex items-center gap-1 text-gold">
                     <Copy className="h-3 w-3" /> {active.ref_code}
                   </button>
                 </div>

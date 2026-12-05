@@ -39,7 +39,7 @@ export function FilterDrawer({
           <span className="font-display text-xs font-bold text-white/70">{title[0]}</span>
         </span>
         {activeCount > 0 && (
-          <span className="shrink-0 rounded-full bg-violet/25 px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-violet-100">
+          <span className="shrink-0 rounded-full bg-gold/20 px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-gold">
             {activeCount}
           </span>
         )}

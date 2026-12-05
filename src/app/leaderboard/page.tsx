@@ -81,7 +81,7 @@ function Avatar({ row, size = 36 }: { row: Row; size?: number }) {
     );
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full bg-[#d9b65b] font-display font-bold text-black"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#e0a82e] font-display font-bold text-[#1a1408]"
       style={{ height: size, width: size, fontSize: size * 0.42 }}
     >
       {initial}
@@ -209,7 +209,7 @@ export default function LeaderboardPage() {
             }}
             className={cn(
               "flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition",
-              tab === x.id ? "border-violet/50 bg-violet/15 text-white" : "border-white/10 bg-white/5 text-white/55 hover:text-white",
+              tab === x.id ? "border-gold/50 bg-gold/15 text-white" : "border-white/10 bg-white/5 text-white/55 hover:text-white",
             )}
           >
             <x.icon className="h-3.5 w-3.5" /> {th ? x.th : x.en}
@@ -301,7 +301,7 @@ export default function LeaderboardPage() {
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-white/40">
                         <span className="flex items-center gap-1"><Layers className="h-3 w-3" />{fmt(r.cards)}</span>
                         <span className="flex items-center gap-1"><Package className="h-3 w-3" />{fmt(r.opens)}</span>
-                        {r.secret_count > 0 && <span className="flex items-center gap-1 text-violet-300"><Gem className="h-3 w-3" />{fmt(r.secret_count)}</span>}
+                        {r.secret_count > 0 && <span className="flex items-center gap-1 text-gold"><Gem className="h-3 w-3" />{fmt(r.secret_count)}</span>}
                         {r.illustration_count > 0 && <span className="flex items-center gap-1 text-pink-300"><Sparkles className="h-3 w-3" />{fmt(r.illustration_count)}</span>}
                         {r.ultra_count > 0 && <span className="flex items-center gap-1 text-sky-300"><Award className="h-3 w-3" />{fmt(r.ultra_count)}</span>}
                         <span className="text-white/25">{fmt(r.sets_touched)} {th ? "ชุด" : "sets"}</span>

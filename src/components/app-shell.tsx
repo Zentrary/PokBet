@@ -194,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         }}
                       />
                     ) : (
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#d9b65b] text-sm font-bold text-black">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e0a82e] text-sm font-bold text-black">
                         {(profile.display_name || profile.username).charAt(0).toUpperCase()}
                       </span>
                     )}
@@ -292,7 +292,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={profile.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full border border-white/15 object-cover" />
                   ) : (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d9b65b] text-sm font-bold text-black">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e0a82e] text-sm font-bold text-black">
                       {(profile.display_name || profile.username).charAt(0).toUpperCase()}
                     </span>
                   )}

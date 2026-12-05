@@ -128,6 +128,16 @@ h1, h2, h3, h4, .font-display {
   will-change: transform;
 }
 
+/* Small mono/caps eyebrow label used above asymmetric sections (main palette). */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e0a82e;
+}
+
 .foil {
   background:
     linear-gradient(115deg, #171310 0%, #241d15 25%, #171310 45%, #2c2318 65%, #171310 85%),

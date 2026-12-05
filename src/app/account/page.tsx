@@ -171,7 +171,7 @@ export default function WalletPage() {
             {profile?.display_name || profile?.username} · @{profile?.username}
           </p>
         </div>
-        {notif > 0 && <Badge className="border-violet/30 bg-violet/15 text-violet-200">{notif} {th ? "แจ้งเตือนใหม่" : "new"}</Badge>}
+        {notif > 0 && <Badge className="border-gold/30 bg-gold/10 text-gold">{notif} {th ? "แจ้งเตือนใหม่" : "new"}</Badge>}
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-[1.3fr_1fr]">
@@ -281,10 +281,10 @@ export default function WalletPage() {
               )}
               {dash.withdrawals.pending > 0 && (
                 <Link href="/account/withdraw">
-                  <Card className="flex items-center gap-3 border-violet/30 bg-violet/[0.08] p-3.5">
-                    <Banknote className="h-5 w-5 shrink-0 text-violet-200" />
+                  <Card className="flex items-center gap-3 border-gold/25 bg-gold/[0.07] p-3.5">
+                    <Banknote className="h-5 w-5 shrink-0 text-gold" />
                     <div className="min-w-0 flex-1 text-xs">
-                      <div className="font-semibold text-violet-100">
+                      <div className="font-semibold text-gold">
                         {th
                           ? `คำขอถอน ฿${fmt(dash.withdrawals.pending_amount)} กำลังดำเนินการ`
                           : `Withdrawal of ฿${fmt(dash.withdrawals.pending_amount)} in progress`}

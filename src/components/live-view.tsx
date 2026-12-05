@@ -131,7 +131,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
         <Card className="mt-6 p-12 text-center text-sm text-white/40">
           {th ? "ยังไม่มีการเปิดซอง — มาเป็นคนแรก!" : "No pulls yet — be the first!"}
           <div className="mt-4">
-            <Link href="/packs" className="text-violet-300 underline">
+            <Link href="/packs" className="text-gold underline">
               {th ? "เลือกซอง" : "Browse packs"}
             </Link>
           </div>

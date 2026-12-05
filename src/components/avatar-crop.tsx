@@ -162,7 +162,7 @@ export function AvatarCropModal({
               setZoom(nz);
               setCenter((c) => clampCenter(c.x, c.y, nz));
             }}
-            className="w-full accent-violet"
+            className="w-full accent-gold"
             aria-label={th ? "ระดับซูม" : "Zoom level"}
           />
           <button

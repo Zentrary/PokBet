@@ -148,7 +148,7 @@ export function ImageUpload({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-violet to-[#9d7bff] px-3 text-xs font-semibold text-white shadow-[0_10px_26px_-14px_#7c5cffcc] disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#e0a82e] px-3 text-xs font-semibold text-[#1a1408] transition hover:bg-[#edbb4a] disabled:opacity-60"
           >
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
             {uploading
@@ -168,7 +168,7 @@ export function ImageUpload({
             onClick={() => setLinkMode((v) => !v)}
             className={cn(
               "inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium",
-              linkMode ? "border-violet/50 bg-violet/15 text-white" : "border-white/10 bg-white/5 text-white/70",
+              linkMode ? "border-gold/50 bg-gold/15 text-white" : "border-white/10 bg-white/5 text-white/70",
             )}
           >
             <Link2 className="h-3.5 w-3.5" />

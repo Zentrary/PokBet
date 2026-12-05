@@ -274,7 +274,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="border-violet/30 bg-violet/15 text-violet-200">{pack.series_name || "—"}</Badge>
+            <Badge className="border-gold/30 bg-gold/10 text-gold">{pack.series_name || "—"}</Badge>
             {pack.release_date && <Badge>{pack.release_date.slice(0, 4)}</Badge>}
             <Badge
               className={cn(
@@ -439,7 +439,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                   className={cn(
                     "rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition",
                     qty === q
-                      ? "border-violet-400/50 bg-violet-500/20 text-violet-200"
+                      ? "border-gold/50 bg-gold/20 text-gold"
                       : "border-white/10 bg-white/5 text-white/45 hover:text-white/80",
                   )}
                 >
@@ -457,7 +457,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
             <p className="mt-2 flex items-center gap-1.5 text-xs text-white/40">
               <Lock className="h-3.5 w-3.5" />
               {lang === "th" ? "เข้าสู่ระบบเพื่อเปิดซอง" : "Sign in to open packs"}{" "}
-              <Link href="/login" className="text-violet-300 underline">
+              <Link href="/login" className="text-gold underline">
                 {t("nav.login")}
               </Link>
             </p>
@@ -510,7 +510,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                     ? "เปอร์เซ็นต์คือโอกาสต่อ 1 ช่องการ์ด (แต่ละซองมี " + pack.cards_per_pack + " ช่อง) คำนวณบนเซิร์ฟเวอร์และบันทึก seed ทุกครั้งเพื่อตรวจสอบย้อนหลัง"
                     : `Percentages are per card slot (${pack.cards_per_pack} slots per pack), computed server-side with a stored seed for auditing.`)}
             </p>
-            <button onClick={loadPool} className="mt-3 text-xs text-violet-300 underline">
+            <button onClick={loadPool} className="mt-3 text-xs text-gold underline">
               {lang === "th" ? "ดูการ์ดทั้งหมดในพูล" : "View full card pool"}
             </button>
           </Card>
@@ -585,7 +585,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
           </div>
           {selectedCard && (
             <div className="flex flex-col items-center pt-2 text-center">
-              <button autoFocus type="button" onClick={closePool} className="mb-3 inline-flex min-h-10 items-center gap-1.5 self-start rounded-lg px-2 text-xs font-semibold text-violet-200 hover:bg-white/5">
+              <button autoFocus type="button" onClick={closePool} className="mb-3 inline-flex min-h-10 items-center gap-1.5 self-start rounded-lg px-2 text-xs font-semibold text-gold hover:bg-white/5">
                 <ArrowLeft className="h-4 w-4" /> {lang === "th" ? "กลับไปที่พูล" : "Back to pool"}
               </button>
               <div style={{ width: "min(78vw, 330px, 42.86dvh)" }}>

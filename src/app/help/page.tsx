@@ -57,21 +57,30 @@ export default function HelpPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <div className="text-center">
-        <HelpCircle className="mx-auto h-10 w-10 text-violet-300" />
-        <h1 className="mt-3 font-display text-3xl font-extrabold">{lang === "th" ? "ศูนย์ช่วยเหลือ" : "Help center"}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="eyebrow">HELP</div>
+          <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight">{lang === "th" ? "ศูนย์ช่วยเหลือ" : "Help center"}</h1>
+        </div>
+        <HelpCircle className="h-8 w-8 text-gold/70" aria-hidden />
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="mt-6 grid gap-3 sm:grid-cols-[1.5fr_1fr_1fr]">
         {[
           { icon: CreditCard, t: ["เติมเงิน", "Top-up"], d: ["PromptPay / TrueMoney", "PromptPay / TrueMoney"] },
           { icon: Package, t: ["เปิดซอง", "Open packs"], d: ["1 / 5 / 10 ซอง", "1 / 5 / 10 packs"] },
           { icon: ShieldCheck, t: ["ความปลอดภัย", "Fairness"], d: ["เซิร์ฟเวอร์เป็นผู้สุ่ม", "Server-authoritative"] },
         ].map((c, i) => (
-          <Card key={i} className="p-4 text-center">
-            <c.icon className="mx-auto h-5 w-5 text-gold" />
-            <div className="mt-2 text-sm font-semibold">{lang === "th" ? c.t[0] : c.t[1]}</div>
-            <div className="text-[11px] text-white/40">{lang === "th" ? c.d[0] : c.d[1]}</div>
+          <Card key={i} className="p-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-gold">
+                <c.icon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{lang === "th" ? c.t[0] : c.t[1]}</div>
+                <div className="mt-0.5 text-[11px] text-white/40">{lang === "th" ? c.d[0] : c.d[1]}</div>
+              </div>
+            </div>
           </Card>
         ))}
       </div>
