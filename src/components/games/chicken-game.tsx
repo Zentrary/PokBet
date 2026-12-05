@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bird, Flame, Footprints, HandCoins } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -311,7 +311,6 @@ export function ChickenGame() {
   };
 
   const settled = status === "busted" || status === "cashed";
-  const resultLane = status === "busted" ? progress?.hit_lane : status === "cashed" && step === STEPS ? chickenLane : undefined;
 
   return (
     <ArcadeLayout
@@ -319,10 +318,6 @@ export function ChickenGame() {
       sub={th ? "พาไก่น้อยข้ามถนน 20 ก้าว แต่ละก้าวมีเลนอันตรายซ่อนอยู่ หยุดเก็บเงินได้ตลอด" : "Walk the chick across 20 steps — one hidden danger lane each, collect anytime"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 20% 100%, #f5c24b0d, transparent 55%)" }}
-          />
           <ResultBanner className="landscape-phone-order-last" won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -426,14 +421,7 @@ export function ChickenGame() {
                 })}
               </div>
             </div>
-            {/* On a short landscape screen, align the outcome with the lane just tapped. */}
-            {banner && resultLane !== undefined && (
-              <div className="landscape-phone-result w-40 shrink-0" style={{ marginTop: `${38 + resultLane * 50}px` }}>
-                <ResultSummary result={banner} className="w-full" />
-              </div>
-            )}
           </div>
-          <ResultSummary result={banner} className="mt-3 lg:hidden landscape-phone-hidden" />
 
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[
@@ -458,7 +446,6 @@ export function ChickenGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <ResultSummary result={banner} className="lg:hidden" />
             {status === "alive" ? (
               <>
                 <div className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-sm text-white/60">

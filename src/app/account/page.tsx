@@ -176,7 +176,7 @@ export default function WalletPage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-[1.3fr_1fr]">
         <Card className="relative overflow-hidden p-6">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold/20 blur-3xl" />
+
           <div className="text-[11px] uppercase tracking-widest text-white/40">{t("wallet.balance")}</div>
           <div className="mt-2 flex items-center gap-2 font-display text-4xl font-extrabold">
             <Coins className="h-8 w-8 text-gold" />

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Bomb, Gem, Info, ShieldQuestion } from "lucide-react";
-import { ResultBanner, ResultSummary } from "@/components/arcade-ui";
+import { ResultBanner } from "@/components/arcade-ui";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -608,10 +608,6 @@ export function MinesGame() {
                         <span className="absolute inset-0 animate-pulse rounded-lg bg-white/10" aria-hidden />
                       )}
                     </button>
-                    {/* On short phones, show the loss beside the row that was tapped. */}
-                    {phase === "busted" && hitTile !== null && tile === Math.floor(hitTile / 5) * 5 + 4 && (
-                      <ResultSummary result={resultMessage} className="short-phone-result col-span-5" />
-                    )}
                   </Fragment>
                 );
               })}
@@ -754,8 +750,6 @@ export function MinesGame() {
                   : th ? `สูงสุด ${fmt(Math.min(maxStake, wallet ?? maxStake))}` : `Maximum ${fmt(Math.min(maxStake, wallet ?? maxStake))}`}
               </p>
             )}
-
-            <ResultSummary result={resultMessage} className="mt-2" />
             {phase === "playing" ? (
               <div className="mt-2 flex flex-col gap-1.5">
                 <Button className="w-full" variant="gold" size="lg" loading={busy} disabled={picks.length === 0} onClick={() => void cashOut()}>

@@ -372,7 +372,6 @@ export function SicBoGame() {
       sub={th ? "ลูกเต๋า 3 ลูก · วางได้หลายช่อง · ผลออกบนเซิร์ฟเวอร์" : "Three dice · multi-bet board · server-rolled result"}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
-          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 50% 28%, #f5c24b14, transparent 55%)" }} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="flex items-center gap-3 sm:gap-4">

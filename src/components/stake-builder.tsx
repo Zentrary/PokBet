@@ -484,8 +484,7 @@ export function StakeBuilder({
   return (
     <div className="flex min-h-0 flex-col gap-3">
       {/* ── summary ─────────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-gradient-to-br from-violet/[0.09] via-transparent to-cyan/[0.06] p-3">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-violet/20 blur-2xl" />
+      <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#191c21] p-3">
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/55">

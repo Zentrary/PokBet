@@ -304,7 +304,6 @@ export function UpDownGame() {
       sub={th ? "ลูกเต๋า 2 ลูก · ทายต่ำกว่า 7 เซเว่น หรือสูงกว่า 7" : "Two dice · call down, seven or up"}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
-          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 50% 28%, #38bdf814, transparent 55%)" }} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="flex items-center gap-4 sm:gap-6">

@@ -242,7 +242,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
       <div className="grid gap-6 lg:grid-cols-[300px_1fr] lg:gap-8">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className="relative mx-auto w-full max-w-[240px] sm:max-w-[280px] lg:max-w-[300px]">
-            <div className="absolute -inset-6 rounded-full bg-violet/15 blur-3xl" />
+
             <div className="relative" style={{ perspective: "1200px" }}>
               <div className="card-3d" style={{ transform: "rotateY(-10deg) rotateX(4deg)" }}>
                 <PackCover

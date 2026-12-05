@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Dices } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -156,10 +156,6 @@ export function DiceGame() {
       sub={th ? "เลื่อนเลือกโอกาสชนะ ทอยให้ต่ำกว่าเส้นถึงจะได้เงิน" : "Slide your win chance — roll under the line to win"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 50% 30%, #f5c24b12, transparent 55%)" }}
-          />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
             <Dices className="h-4 w-4 text-gold" />
@@ -216,7 +212,6 @@ export function DiceGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <ResultSummary result={banner} className="lg:hidden" />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">

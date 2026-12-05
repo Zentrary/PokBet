@@ -86,11 +86,11 @@ export function Button({
 }) {
   const variants = {
     primary:
-      "bg-gradient-to-r from-violet to-[#9d7bff] text-white shadow-[0_10px_30px_-12px_#7c5cffcc] hover:brightness-110",
-    gold: "bg-gradient-to-r from-[#f5c24b] to-[#ffdf8a] text-[#1a1405] hover:brightness-105",
+      "bg-[#16835d] text-white hover:bg-[#1a966b]",
+    gold: "bg-[#d9b65b] text-[#17150f] hover:bg-[#e5c674]",
     ghost: "bg-white/5 text-white hover:bg-white/10 border border-white/10",
     outline: "border border-white/20 text-white hover:bg-white/10",
-    danger: "bg-red-500/90 text-white hover:bg-red-500",
+    danger: "bg-[#a43f48] text-white hover:bg-[#b74b55]",
   };
   const sizes = { sm: "h-9 px-3 text-xs", md: "h-11 px-5 text-sm", lg: "h-13 px-7 text-base" };
   return (

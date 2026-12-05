@@ -81,7 +81,7 @@ function Avatar({ row, size = 36 }: { row: Row; size?: number }) {
     );
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet to-cyan font-display font-bold text-black"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#d9b65b] font-display font-bold text-black"
       style={{ height: size, width: size, fontSize: size * 0.42 }}
     >
       {initial}
@@ -139,7 +139,7 @@ export default function LeaderboardPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       {/* ── header ─────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(120%_120%_at_50%_0%,rgba(124,92,255,0.22),transparent_60%),linear-gradient(180deg,#12141d,#080a10)] px-5 py-7 text-center">
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#191c21] px-5 py-7 text-center">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
         <Trophy className="mx-auto h-10 w-10 text-gold drop-shadow-[0_6px_18px_rgba(245,194,75,0.45)]" />
         <h1 className="mt-2 font-display text-3xl font-black tracking-tight">{th ? "กระดานผู้นำ" : "Leaderboard"}</h1>

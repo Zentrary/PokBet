@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, HandCoins } from "lucide-react";
 import { RankCard, RANKS } from "@/components/hilo-card";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -325,10 +325,6 @@ export function HiloGame() {
       sub={th ? "ทายว่าไพ่ใบต่อไปจะสูงหรือต่ำกว่า — นับเฉพาะแต้ม ไม่สนดอก แต้มเท่ากันไม่แพ้ (ใบนั้นเป็นใบปัจจุบันแทน) ถูกต่อเนื่องตัวคูณพุ่ง ถอนได้ทุกเมื่อ" : "Call the next card higher or lower — rank only, suits never count; an equal rank pushes and becomes the current card. Chain multipliers, cash out anytime"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-8">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 50% 40%, #7c5cff14, transparent 58%)" }}
-          />
           <style>{`@keyframes hilo-deal { from { opacity: 0; transform: rotateY(70deg) translateY(10px); } to { opacity: 1; transform: none; } } @media (prefers-reduced-motion: reduce) { .hilo-card-deal { animation: none !important; } }`}</style>
 
           {progress ? (
@@ -413,7 +409,6 @@ export function HiloGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <ResultSummary result={banner} className="lg:hidden" />
             {status === "alive" ? (
               <>
                 <div className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-sm text-white/60">

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Eraser, Hash, Shuffle } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -195,10 +195,6 @@ export function KenoGame() {
       sub={th ? "เลือกเลข 1–10 ตัวจาก 40 สุ่มออก 10 ตัว ตรงเยอะจ่ายหนัก" : "Pick 1–10 of 40 — 10 are drawn, matches pay the table"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 50% 0%, #f5c24b10, transparent 55%)" }}
-          />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="flex items-center justify-between gap-2">
@@ -292,7 +288,6 @@ export function KenoGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <ResultSummary result={banner} className="lg:hidden" />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={playing} />
             {picks.length === 0 && (
               <p className="text-xs text-white/40">{th ? "เลือกเลขอย่างน้อย 1 ตัวก่อนสุ่ม" : "Pick at least one number to play"}</p>

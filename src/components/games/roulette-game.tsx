@@ -441,7 +441,6 @@ export function RouletteGame() {
       stickyStage
       stage={
         <div className="relative flex min-h-[30rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
-          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 50% 35%, #f5c24b14, transparent 58%)" }} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
           <RouletteWheel rotation={rotation} durationMs={spinning ? spinMs : 0} />
           <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-white/60">

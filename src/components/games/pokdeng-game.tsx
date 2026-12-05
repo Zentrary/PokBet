@@ -414,7 +414,6 @@ export function PokDengGame() {
       sub={th ? "ไพ่ 2 ใบ · จั่วเพิ่มได้ 1 ใบ · ป็อก 8/9 และไพ่พิเศษคูณกำไร" : "Two cards · optional third · Pok 8/9 and specials multiply winnings"}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-4 overflow-hidden px-4 py-8 sm:px-8">
-          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 50% 25%, #10b98114, transparent 55%)" }} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* Dealer */}

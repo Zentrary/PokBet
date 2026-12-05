@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleDot, Hand, Square, Zap } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -309,10 +309,6 @@ export function PlinkoGame() {
       sub={th ? "ปล่อยลูกบอลผ่านตะปู 8–16 แถว ช่องขอบจ่ายสูงสุด ×1,000" : "Drop through 8–16 peg rows — edge bins pay up to ×1,000"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center overflow-hidden px-3 py-5">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 50% 0%, #22d3ee10, transparent 55%)" }}
-          />
           {/* Reserve the result rail so landing balls never move the board. */}
           <div className="order-last mt-2 flex min-h-[5.5rem] w-full items-center justify-center lg:order-none lg:mt-0">
             {banner ? (
@@ -477,7 +473,6 @@ export function PlinkoGame() {
               <span>{th ? "ช่องกลาง" : "Middle"}</span>
               <span className="font-bold text-white">{fmtM(table[Math.floor(table.length / 2)])}</span>
             </div>
-            <ResultSummary result={banner} className="lg:hidden" />
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
                 {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}

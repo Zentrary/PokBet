@@ -278,7 +278,6 @@ export function VideoPokerGame() {
       sub={th ? "แจ็กพอตขึ้นไป · เลือกไพ่ที่ต้องการเก็บ แล้วจั่วใหม่ 1 ครั้ง" : "Jacks or Better · hold any cards, draw once"}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-6 overflow-hidden px-3 py-8 sm:px-8">
-          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 50% 20%, #a78bfa14, transparent 58%)" }} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">

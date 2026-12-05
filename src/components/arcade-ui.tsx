@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Coins, FlaskConical, History } from "lucide-react";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
-import { ResultSummary, type ResultMessage } from "@/components/result-banner";
+import { type ResultMessage } from "@/components/result-banner";
 import { useAuth } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
@@ -102,7 +102,6 @@ export function arcadeError(error: RpcError, th: boolean): string {
 /** Page frame: back link, title, the real/demo switch, stage + side panel. */
 export function ArcadeLayout({
   title,
-  sub,
   stage,
   panel,
   below,
@@ -187,7 +186,6 @@ export function MobilePlayBar({
   disabled = false,
   loading = false,
   secondary,
-  result,
 }: {
   label: string;
   value: string;
@@ -202,7 +200,6 @@ export function MobilePlayBar({
   return (
     <div className="mobile-play-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#090b12]/95 shadow-[0_-12px_35px_-18px_rgba(0,0,0,0.9)] backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2">
-        <ResultSummary result={result ?? null} className="mb-2" />
         <div className="flex flex-wrap items-center gap-2">
           <div className={cn(
             "min-w-0 flex-1",
