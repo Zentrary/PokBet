@@ -1,0 +1,70 @@
+# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 21–23)
+
+อ้างอิง: ฐานข้อมูล Supabase `tcg_cards` (project mzspbgebttteegyvztmf) · อัตราแลกเปลี่ยน ฿33.98 ต่อ USD · buyback: 80% Secret Rare (Secret/Rare Secret/Rare Rainbow) / 70% Illustration Rare / Special Illustration Rare / Hyper Rare / Ultra Rare / Mega Attack Rare / Shiny Rare / Full Art / Crown (SIR·HR·UR·MB·MHR·Shiny·Crown ฯลฯ = 70%) · Override ทุกแถวที่เขียนใหม่ = buyback_override = true
+
+## สรุปภาพรวม (ณ 5 ธ.ค. 2569)
+
+| ช่วงราคา (฿) | จำนวนการ์ด |
+|---|---|
+| ≥ ฿10,000 | 36 แถว (ทั้งหมดเป็นราคาตลาดจริง — แจ้งในหัวข้อ flag) |
+| ฿1,000 – ฿9,999 | ส่วนใหญ่ผ่าน override แล้ว |
+| < ฿1,000 | ส่วนใหญ่ยังไม่ override |
+| **รวมในฐานข้อมูล** | **23,912** |
+
+- แถวที่ override เรียบร้อย (buyback_override = true): **897 แถว**
+- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿1,664,289.71** · เฉลี่ย **฿1,855.40** ต่อแถว
+- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก): **626 แถว** (มูลค่า ~฿1,146,163 ในฐานข้อมูลแถวเหล่านั้น)
+
+## แถวที่บล็อก — ไม่ควรเขียน (ยังไม่มีราคาตลาดจริง หรือข้อมูลไม่เสถียร)
+
+**≥ ฿10,000 (flat/ไม่มีราคา — ไม่เขียน):**
+- A2-206 Palkia ex · A2-207 Dialga ex · B1-284 Mega Blaziken ex · A4a-105 Mantyke · A1-285 Pikachu ex · A3b-087 · A4-233 · A3-194 · A4a-088 · A4a-105 · A3a-088 Buzzwole ex · A3-195 Sophocles · B1a-098 Buzzwole ex · A1-281 Pikachu ex · A2-201 Weavile ex · B2-201 Mega Mawile ex · A2a-092 Glaceon ex · B2-181 Blacephalon ex · B1-322 Tapu Koko ex · A1-280 Charizard ex · me03-120 · swsh11tg-TG29/TG30 · swsh12tg-TG29/TG30 · 30th-c-027 (Arceus VSTAR) · g1-46 (Golem EX) · P-A-065 (Rayquaza ex)
+
+**A/B-prefix thin rows — ไม่เขียนทั้งหมด (A*, B*):** A1a-085 · B1-329 · B1-268 · A2-183 · A3a-101 · B1-261 · B2a-111 · B1-267 · B1-286 · B2a-107 · A1-261 · A3-188 · A4-189 · A2a-095 · A1a-081 · A2-184 · A1a-086 · A1a-280 · A2b-111 · A1-286 · A1a-280 · A2b-111
+
+**30th-* ที่ระบุสงสัย — ระวังพิจารณาราคาใหม่:**
+- 30th-040 / 30th-050 (otakura $0.37/$0.42) · 30th-140 Scraggy (pricecharting NM $1.38 vs pokellector $0.49) · 30th-029 (pullnomics $2.07) · 30th-027/045/025/031/155/152/c-027 (verify ก่อนถือว่า resolved) · sm6-140 ($27.36, คนบอก #127/#140 ไม่ชัด)
+- xy5-163 (mapping unverified)
+
+**แถวที่ข้ามจากรอบนี้ (ไม่เขียน):**
+- swsh12tg-TG29 (เกรดพิเศษสไตล์ TG — ไม่เขียน)
+- แถวที่ราคาในแถว = ฿2,500.00 ทุกจุด (ราคา placeholder/flat เทียบกับจริง—เช่น swsh11-130 Giratina V, swsh7-186 Medicham V, swsh10-094 Hisuian Sneasler V, sm7-163 Copycat, xy5-146 Camerupt EX, sv10-217/218/220, swsh9-096 Aggron V, swsh12-190 Furisode Girl, xy9-118 Darkrai EX, swsh9-159 Granbull V, sm11-218 Slowpoke & Psyduck GX, g1-11 Charizard EX, swsh10-176 Hisuian Samurott V, swsh1-195 Zacian V, swsh9-057 Granbull V, swsh6-80 Galarian Zapdos V, swsh7-92 Lycanroc VMAX, xy12-100 M Venusaur EX, swsh8-217 Greedent V, swsh11tg-TG25 Cook, swsh4.5sv-SV117 Grimmsnarl VMAX, sv10-031 Team Rocket's Moltres ex, swsh4.5sv-SV078 Galarian Zigzagoon, hgss3-88 Kyogre & Groudon LEGEND, swsh7-111 Rayquaza VMAX, sv08.5-006 Leafeon ex, xy12-100)
+
+## แถว ≥ ฿10,000 ที่เขียนแล้ว (ราคาตลาดจริง — ต้องเปิดเผย)
+
+32 แถวก่อน Batch 21–23:
+- xy7-98 M Rayquaza EX ฿38,984.23 / 31,187 · bw8-137 Blastoise ฿37,377.32 / 29,902 · base1-4 Charizard (Rare) ฿31,267.38 / 17,197 · sv04.5-232 Mew ex ฿29,350.22 / 23,480 · sm3-150 Charizard GX ฿28,568.68 / 22,855 · sm3.5-78 Mewtwo GX ฿26,915.00 / 21,532 · me02-125 Mega Charizard X ex ฿26,747.02 / 21,398 · bw8-136 Charizard ฿26,742.26 / 21,394 · swsh8-271 Gengar VMAX ฿25,485.00 / 20,388 · me02.5-276 Pikachu ex ฿24,620.21 / 19,696 · sv10.5b-171 Victini ฿21,187.21 / 16,950**FLAG** · xy4-122 Dialga EX ฿19,854.51 / 15,884 · sv10.5b-172 Zekrom ex ฿18,858.90 / 15,087**FLAG** · sm9-186 Gengar & Mimikyu GX ฿18,763.76 / 15,011 · me02.5-284 Mega Gengar ex ฿17,634.94 / 14,108 · xy4-121 M Gengar EX ฿17,111.65 / 13,689 · bw9-120 Garchomp ฿16,956.02 / 13,565 · sv10.5w-172 Victini ฿16,781.02 / 13,425 · bw9-117 Empoleon ฿14,890.72 / 11,913 · bw4-102 Zoroark ฿13,591.66 / 10,873 · me02.5-290 Mega Dragonite ex ฿13,488.36 / 10,791 · sm9-191 Eevee & Snorlax GX ฿13,278.02 / 10,622 · sm11-242 Mewtwo & Mew GX ฿13,168.95 / 10,535 · sv08.5-156 Sylveon ex ฿12,909.00 / 10,327 · swsh6-201 Blaziken VMAX ฿11,893.00 / 9,514 · xy7-97 Primal Groudon EX ฿11,035.68 / 8,829 · swsh8-270 Espeon VMAX ฿10,736.66 / 8,589 · sm8-226 Mimikyu GX ฿10,589.87 / 8,472 · sm11-226 Mega Sableye & Tyranitar GX ฿10,363.90 / 7,255 · xy2-107 M Charizard EX ฿10,362.54 / 8,290 · me02.5-277 Pikachu ex ฿10,245.31 / 8,196 · swsh7-205 Leafeon VMAX ฿10,160.02 / 8,128
+
+4 แถวใหม่ (Batch 21–23):
+- bw5-109 Gardevoir ฿32,156.29 / 25,725.03 (Secret Rare 80%) — ราคา market จริงจาก cardcodex / cardtrack 80%
+- bw6-128 Rayquaza ฿22,425.10 / 17,940.08 (Secret Rare 80%) — pricecharting / cardtrack ราคาจริง
+- bw9-122 Ultra Ball ฿19,793.35 / 15,834.68 (Secret Rare 80%) — pricecharting ungraded $582.50
+- sv10-231 Team Rocket's Mewtwo ex ฿13,271.91 / 9,290.34 (SIR 70%) — ราคา tcgplayer NM $390.58
+
+**รวม ≥฿10k ที่เขียนทั้งหมด: 36 แถว**
+
+## แถวที่เขียนในรอบล่าสุด (Batch 21–23 รวม — ทั้งหมด 100 แถว, 5 ธ.ค. 2569)
+
+ตัวอย่างสรุป (rates ตาม rarity):
+- swsh10-213 Path to the Peak ฿445.48 (Secret Rare 80%) · sm12-245 Mimikyu ฿1,887.93 (Secret Rare 80%) · bw9-121 Max Potion ฿1,325.90 (Secret Rare 80%) · sv06.5-092 Fezandipiti ex ฿939.21 (SIR 70%) · sv10.5b-133 Whirlipede ฿256.55 (IR 70%) · sm1-152 Espeon GX ฿1,871.96 (Secret Rare 80%) · sv04-245 Garchomp ex ฿1,192.70 (SIR 70%) · sv10.5b-136 Krokorok ฿248.73 (IR 70%) - me02-128 Mega Lopunny ex ฿392.81 (SIR 70%) · cel25cc-CC024 M Rayquaza EX ฿1,932.10 (Classic Collection 80%) · swsh4-186 Orbeetle VMAX ฿192.67 (Secret Rare 80%) · sv03.5-204 Giovanni's Charisma ฿486.59 (SIR 70%) · 30th-049 Pikachu ฿22.43 (Pikachu Rare 70%) · 30th-043 Pikachu ฿74.42 (Pikachu Rare 70%) · 30th-026 Pikachu ฿29.90 (Pikachu Rare 70%) · sm7.5-75 Dragon Talon ฿276.94 (Secret Rare 80%)
+- sv04-250 Sandy Shocks ex ฿271.84 (SIR 70%) · swsh7-221 Aroma Lady ฿218.83 (Secret Rare 80%) · swsh7-235 Lightning Energy ฿286.45 (Secret Rare 80%) · sv10-199 Team Rocket's Weezing ฿182.13 (IR 70%) · me04-119 Cinccino ex ฿1,170.95 (SIR 70%) · 30th-148 Greninja ex ฿723.43 (SIR 70%) · sm5-168 Missing Clover ฿259.95 (Secret Rare 80%) · cel25-25 Mew ฿1,561.72 (Secret Rare 80%)
+- sm10-227 Persian GX ฿706.10 (Secret Rare 80%) · sv10.5b-145 Axew ฿754.02 (IR 70%) · swsh7-225 Zinnia's Resolve ฿219.17 (Secret Rare 80%) · swsh6-216 Karen's Conviction ฿318.39 (Secret Rare 80%) · bw6-128 Rayquaza ฿22,425.10 (Secret Rare 80% ≥฿10k FLAG) · sv06-176 Cramorant ฿140.34 (IR 70%) · me02.5-248 Drakloak ฿135.58 (IR 70%) · sv07-167 Hydrapple ex ฿1,430.90 (SIR 70%)
+- sm1-153 Lunala GX ฿608.92 (Secret Rare 80%) · sv06-212 Hearthflame Mask Ogerpon ex ฿361.89 (SIR 70%) · sm11-239 Slowpoke & Psyduck GX ฿6,652.26 (Secret Rare 80%) · 30th-136 Drifloon ฿53.01 (IR 70%) · swsh7-223 Gordie ฿74.42 (Secret Rare 80%) · swsh3-199 Big Parasol ฿74.42 (Secret Rare 80%) · sv04-260 Garchomp ex ฿518.87 (Hyper Rare 70%) · swsh10-190 Hisuian Lilligant VSTAR ฿277.62 (Secret Rare 80%)
+- bw4-100 Emboar ฿5,818.74 (Secret Rare 80%) · sm12-239 Piplup ฿1,842.74 (Secret Rare 80%) · swsh2-193 Rillaboom VMAX ฿409.12 (Secret Rare 80%) · sv06-171 Poltchageist ฿169.22 (IR 70%) · me03-123 Rosa's Encouragement ฿1,108.77 (SIR 70%) · sv02-227 Flamigo ฿435.62 (IR 70%) · xy8-164 Mewtwo EX ฿7,204.44 (Secret Rare 80%) · swsh7-228 Cresselia ฿431.89 (Secret Rare 80%)
+- sv08.5-155 Espeon ex ฿7,294.49 (SIR 70%) · cel25cc-CC012 Rocket's Admin. ฿33.98 (Classic Collection 80%) · swsh12-198 Regieleki VMAX ฿256.21 (Secret Rare 80%) · bw5-109 Gardevoir ฿32,156.29 (Secret Rare 80% ≥฿10k FLAG) · sm11-249 Naganadel GX ฿410.14 (Secret Rare 80%) · swsh4-202 Memory Capsule ฿63.54 (Secret Rare 80%) · bw9-122 Ultra Ball ฿19,793.35 (Secret Rare 80% ≥฿10k FLAG) · xy6-109 Energy Switch ฿849.50 (Secret Rare 80%)
+- sv04.5-237 Iono ฿854.60 (SIR 70%) · sv06.5-096 Earthen Vessel ฿488.29 (Hyper Rare 70%) · sv04.5-235 Arven ฿288.49 (SIR 70%) · swsh5-179 Houndoom ฿927.31 (Secret Rare 80%) · sm10-222 Greninja & Zoroark GX ฿3,729.64 (Secret Rare 80%) · sv10.5w-167 Keldeo ex ฿2,024.87 (SIR 70%) · sm2-155 Tapu Lele GX ฿611.30 (Secret Rare 80%) · sv03-206 Varoom ฿77.13 (IR 70%)
+- sm3-158 Darkrai GX ฿1,890.99 (Secret Rare 80%) · swsh12-208 Wallace ฿151.55 (Secret Rare 80%) · sv10.5w-093 Shelmet ฿263.68 (IR 70%) · sv04-204 Garbodor ฿618.78 (IR 70%) · me01-178 Mega Gardevoir ex ฿4,677.35 (SIR 70%) · sv10.5w-090 Cottonee ฿350.67 (IR 70%) · me02.5-271 Mega Dragonite ex ฿694.55 (Mega Attack Rare 70%) · sv01-254 Koraidon ex ฿198.44 (Hyper Rare 70%)
+- swsh11-210 Thorton ฿109.42 (Secret Rare 80%) · me01-138 Vulpix ฿525.33 (IR 70%) · me05-116 Mega Darkrai ex ฿4,651.52 (SIR 70%) · me05-115 Mega Chandelure ex ฿890.96 (SIR 70%) · me02.5-291 Canari ฿484.89 (SIR 70%) · swsh7-224 Raihan ฿190.63 (Secret Rare 80%) · cel25cc-CC007 Rocket's Zapdos ฿115.87 (Classic Collection 80%) · swsh2-198 Malamar VMAX ฿286.45 (Secret Rare 80%)
+- sv10-231 Team Rocket's Mewtwo ex ฿13,271.91 (SIR 70% ≥฿10k FLAG) · sm10-233 Pokégear 3.0 ฿1,517.89 (Secret Rare 80%) · sv04-251 Roaring Moon ex ฿971.15 (SIR 70%) · sv06.5-094 Cassiopeia ฿1,400.66 (SIR 70%) · 30th-151 Mewtwo ex ฿1,277.65 (SIR 70%) · me05-087 Goldeen ฿118.93 (IR 70%) · sm2-164 Max Potion ฿230.72 (Secret Rare 80%) · sv08-251 Night Stretcher ฿308.88 (Hyper Rare 70%)
+- sm10-215 Pheromosa & Buzzwole GX ฿1,398.28 (Secret Rare 80%) · sm2-156 Lycanroc GX ฿725.81 (Secret Rare 80%)
+
+## ข้อควรทำต่อ (Remaining Backlog)
+
+1. ≥ ฿10k ที่บล็อก 18 แถว + A/B/thin rows ไม่เขียน — ไม่ทำในสถานะปัจจุบัน
+2. เหลือ ~626 แถว ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~16 batches ละ 40 แถว ตามลำดับราคา
+3. ตรวจสอบราคา 30th-040/050/029/140 ก่อนถือว่า resolved
+4. ยึด FX ฿33.98/USD และไม่ override flat ≥฿10k rows
+5. **แถวที่ราคาใน DB = ฿2,500.00 (placeholder) — ไม่เขียนในรอบนี้** (swap/ผิดเพี้ยน) — รอตรวจสอบราคากับแหล่งอื่น
+
+---
+*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21-23 (100 แถว) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
