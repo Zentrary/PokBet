@@ -312,6 +312,18 @@ const dict = {
   "nav.game-guide": ["คู่มือเกม", "Game guide"],
   "maintenance.default": ["ขณะนี้ร้านปิดปรับปรุงชั่วคราว กรุณากลับมาใหม่ภายหลัง", "We are temporarily under maintenance. Please check back soon."],
   "auth.welcome": ["ยินดีต้อนรับสู่ TCGBet", "Welcome to TCGBet"],
+  "lottery.zone_current": ["หวยรอบนี้", "This draw"],
+  "lottery.zone_next": ["หวยรอบถัดไป", "Upcoming draws"],
+  "lottery.zone_waiting": ["รอหวยออก", "Waiting for the draw"],
+  "lottery.zone_drawn": ["ออกแล้ว", "Drawn"],
+  "lottery.zone_prize_caption": ["รางวัล", "Prizes"],
+  "lottery.zone_prize_tier": ["รางวัล", "Prize"],
+  "lottery.zone_slip_caption": ["สลาก: 6 ตัวเลข", "Slip: 6 digits"],
+  "lottery.zone_closes": ["ปิดรับซื้อก่อนหวย", "Purchases close"],
+  "lottery.zone_mark_slip": ["6 ตัวเลข", "6 digits"],
+  "lottery.next_days_chip": ["รอบถัดไป", "Next up"],
+  "lottery.today_draw": ["หวยวันนี้", "Today's draw"],
+  "lottery.history_label": ["ประวัติหวย", "Draw history"],
 } as const;
 
 type Key = keyof typeof dict;

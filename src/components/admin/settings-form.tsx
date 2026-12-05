@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export type SettingField = {
   key: string;
   label: [string, string];
-  type: "text" | "number" | "image" | "toggle";
+  type: "text" | "number" | "image" | "toggle" | "time";
   folder?: string;
   min?: number;
   max?: number;
@@ -205,7 +205,7 @@ export function SettingsForm({
       {lang === "th" ? f.label[0] : f.label[1]}
       <Input
         className="mt-1"
-        type={f.type === "number" ? "number" : "text"}
+        type={f.type === "number" ? "number" : f.type === "time" ? "time" : "text"}
         min={f.min}
         max={f.max}
         step={f.step}
