@@ -159,20 +159,37 @@ export default function AdminCards() {
         <Badge>{th ? `${fmt(total)} การ์ด` : `${fmt(total)} cards`}</Badge>
       </div>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-[1fr_190px_190px_160px]">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
-          <Input
-            className="pl-9"
-            value={q}
+      <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-2 xl:grid-cols-[1fr_190px_190px_160px]">
+        <div className="col-span-3 flex items-center gap-2 sm:col-span-1 sm:block">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+            <Input
+              className="pl-9 text-[13px] sm:text-sm"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setPage(1);
+              }}
+              placeholder={th ? "ค้นหาชื่อการ์ด หรือรหัสในชุด…" : "Search card name or local id…"}
+            />
+          </div>
+          {/* compact sort picker on mobile — one line beside the search */}
+          <Select
+            value={sort}
             onChange={(e) => {
-              setQ(e.target.value);
+              setSort(e.target.value as typeof sort);
               setPage(1);
             }}
-            placeholder={th ? "ค้นหาชื่อการ์ด หรือรหัสในชุด (เช่น 151, base1-4)…" : "Search card name or local id…"}
-          />
+            className="h-10 w-32 shrink-0 text-[11px] sm:hidden"
+            aria-label={th ? "เรียงลำดับ" : "Sort"}
+          >
+            <option value="name">{th ? "เรียง: ชื่อ" : "Name"}</option>
+            <option value="price">{th ? "เรียง: ราคา" : "Price"}</option>
+            <option value="buyback">{th ? "เรียง: ขายคืน" : "Buyback"}</option>
+          </Select>
         </div>
         <Select
+          className="text-[11px] sm:text-sm"
           value={seriesId}
           onChange={(e) => {
             setSeriesId(e.target.value);
@@ -186,6 +203,7 @@ export default function AdminCards() {
           ))}
         </Select>
         <Select
+          className="text-[11px] sm:text-sm"
           value={setId}
           onChange={(e) => {
             setSetId(e.target.value);
@@ -198,6 +216,7 @@ export default function AdminCards() {
           ))}
         </Select>
         <Select
+          className="text-[11px] sm:text-sm"
           value={tier}
           onChange={(e) => {
             setTier(e.target.value);
@@ -211,19 +230,18 @@ export default function AdminCards() {
         </Select>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="no-scrollbar mt-2 flex items-center gap-2 overflow-x-auto [scrollbar-width:none]">
         {chip("all", th ? "ทั้งหมด" : "All")}
         {chip("chase", th ? "★ การ์ดเด่น (Chase)" : "★ Chase")}
         {chip("override", th ? "ตั้งราคาเอง (Override)" : "Price override")}
         {chip("noimage", th ? "พักไว้ · ไม่มีรูป" : "Parked · no image")}
-        <span className="ml-auto" />
         <Select
           value={sort}
           onChange={(e) => {
             setSort(e.target.value as typeof sort);
             setPage(1);
           }}
-          className="h-9 w-52 max-w-full text-xs"
+          className="hidden h-9 w-52 shrink-0 text-xs sm:block sm:ml-auto"
         >
           <option value="name">{th ? "เรียง: ชื่อ A→Z" : "Sort: name A→Z"}</option>
           <option value="price">{th ? "เรียง: ราคาตลาดสูง→ต่ำ" : "Sort: market price high→low"}</option>

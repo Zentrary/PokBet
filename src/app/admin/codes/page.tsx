@@ -233,21 +233,23 @@ export default function AdminCodesPage() {
         </Button>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+        <div className="relative min-w-0 w-full sm:w-auto sm:flex-1 sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={th ? "ค้นหาคูปอง…" : "Search coupons…"} className="pl-9" />
         </div>
-        <button
-          type="button"
-          onClick={() => setShowInactive((v) => !v)}
-          className={`whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-            showInactive ? "border-white/10 bg-white/5 text-white/55" : "border-violet-400/60 bg-violet-500/20 text-white"
-          }`}
-        >
-          {showInactive ? (th ? "แสดง: ทั้งหมด (รวมปิดใช้งาน)" : "Showing all (incl. off)") : th ? "แสดง: เฉพาะที่เปิดใช้งาน" : "Showing active only"}
-        </button>
-        <Badge>{filtered.length} {th ? "คูปอง" : "coupons"}</Badge>
+        <div className="flex items-center gap-3 sm:contents">
+          <button
+            type="button"
+            onClick={() => setShowInactive((v) => !v)}
+            className={`flex-1 whitespace-nowrap rounded-lg border px-3 py-2 text-center text-xs font-semibold transition sm:flex-none ${
+              showInactive ? "border-white/10 bg-white/5 text-white/55" : "border-violet-400/60 bg-violet-500/20 text-white"
+            }`}
+          >
+            {showInactive ? (th ? "แสดง: ทั้งหมด (รวมปิดใช้งาน)" : "Showing all (incl. off)") : th ? "แสดง: เฉพาะที่เปิดใช้งาน" : "Showing active only"}
+          </button>
+          <Badge className="shrink-0 self-center sm:self-auto">{filtered.length} {th ? "คูปอง" : "coupons"}</Badge>
+        </div>
       </div>
 
       <div className="mt-4 space-y-2">

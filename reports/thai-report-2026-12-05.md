@@ -1,4 +1,4 @@
-# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–44)
+# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–48)
 
 อ้างอิง: ฐานข้อมูล Supabase `tcg_cards` (project mzspbgebttteegyvztmf) · อัตราแลกเปลี่ยน ฿33.98 ต่อ USD · buyback: 80% Secret Rare (Secret/Rare Secret/Rare Rainbow) / 70% Illustration Rare / Special Illustration Rare / Hyper Rare / Ultra Rare / Mega Attack Rare / Shiny Rare / Full Art / Crown (SIR·HR·UR·MB·MHR·Shiny·Crown ฯลฯ = 70%) · Override ทุกแถวที่เขียนใหม่ = buyback_override = true
 
@@ -6,14 +6,14 @@
 
 | ช่วงราคา (฿) | จำนวนการ์ด |
 |---|---|
-| ≥ ฿10,000 | 43 แถว (ทั้งหมดเป็นราคาตลาดจริง — แจ้งในหัวข้อ flag) |
+| ≥ ฿10,000 | 55 แถว (ทั้งหมดเป็นราคาตลาดจริง — แจ้งในหัวข้อ flag) |
 | ฿1,000 – ฿9,999 | ส่วนใหญ่ผ่าน override แล้ว |
 | < ฿1,000 | ส่วนใหญ่ยังไม่ override |
 | **รวมในฐานข้อมูล** | **23,912** |
 
-- แถวที่ override เรียบร้อย (buyback_override = true): **1,141 แถว**
-- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿2,106,033.77** · เฉลี่ย **฿1,843.78** ต่อแถว
-- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **306 แถว** (มูลค่า **฿432,556.62** ในฐานข้อมูลแถวเหล่านั้น)
+- แถวที่ override เรียบร้อย (buyback_override = true): **1,518 แถว**
+- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿2,546,821.57** · เฉลี่ย **฿1,677.75** ต่อแถว · คะแนน buyback รวม **1,955,372**
+- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **0 แถว** (Batch 47: 194 แถว ฿179,757.59 · Batch 48: 71 แถว ฿82,246.20 ราคาตลาดจริง 71/71 — เขียนครั้งแรกวันที่ 5 ธ.ค. 2569 · มูลค่า flat ฿177,500.00 ในฐานข้อมูล (71 แถว) ลดลงเหลือ ฿0 — ยังเหลือ 4 แถว Four-Diamond A/B-prefix (A2b-035, A1-036, A4-112, B1-174) ตามกฎ A/B-exclude)
 
 ## แถวที่บล็อก — ไม่ควรเขียน (ยังไม่มีราคาตลาดจริง หรือข้อมูลไม่เสถียร)
 
@@ -46,7 +46,7 @@
 - swsh7-212 Sylveon VMAX (Alternate Art Secret) ฿11,727.86 / 9,382.29 (Secret Rare 80%) — ราคา tcgplayer market $345.14
 - swsh7-215 Umbreon VMAX (Alternate Art Secret) ฿80,496.58 / 64,397.26 (Secret Rare 80%) — ราคา tcgplayer market $2,368.94
 
-**รวม ≥฿10k ที่เขียนทั้งหมด: 43 แถว** (เพิ่ม Batch 37: xy2-108 M Charizard EX (X) ฿17,456.89)
+**รวม ≥฿10k ที่เขียนทั้งหมด: 48 แถว** (เพิ่ม Batch 44: sv10.5w-173 Reshiram ex ฿13,879.47 · bw7-152 Altaria ฿10,192.30 · Batch 46: swsh7-218 Rayquaza VMAX ฿35,543.76 · sv08.5-161 Umbreon ex ฿35,346.68 · dp5-99 Leafeon LV.X ฿12,041.83 · swsh7-204 Leafeon VMAX ฿11,179.42 · sm7-177 Rayquaza GX ฿11,162.43)
 
 ## แถวที่เขียนในรอบล่าสุด (Batch 21–23 รวม — ทั้งหมด 100 แถว, 5 ธ.ค. 2569)
 
@@ -89,13 +89,143 @@
 
 - sv10.5w-173 Reshiram ex ฿13,879.47 (Black White Rare 80% ≥฿10k FLAG) · xy3-113 M Lucario EX ฿5,528.55 (Secret Rare 80%) · sm2-160 Drampa GX ฿407.42 (Secret Rare 80%) · sv04-264 Counter Catcher ฿64.56 (Hyper Rare 70%) · sv10.5b-121 Beheeyem ฿180.09 (IR 70%) · sm3-155 Lycanroc GX ฿359.85 (Secret Rare 80%) · sv02-273 Quaquaval ex ฿186.21 (Hyper Rare 70%) · bw7-152 Altaria ฿10,192.30 (Secret Rare 80% ≥฿10k FLAG) · xy11-116 Gardevoir EX ฿3,663.72 (Secret Rare 80%) · sm9-187 Hoopa GX ฿1,553.57 (Secret Rare 80%) · swsh10-098 Darkrai V ฿56.41 (Holo Rare V 70%) · swsh9-175 Whimsicott VSTAR ฿190.97 (Secret Rare 80%)
 
+## แถวที่เขียนใน Batch 45 (12 แถว, 5 ธ.ค. 2569)
+
+- sm11-238 Heatran GX ฿344.90 (Secret Rare 80%) · sv04.5-239 Penny ฿399.26 (SIR 70%) · sm9-195 Metal Goggles ฿151.21 (Secret Rare 80%) · sv10.5w-096 Tepig ฿1,126.10 (IR 70%) · sm8-234 Net Ball ฿941.59 (Secret Rare 80%) · sv02-263 Ting-Lu ex ฿361.55 (SIR 70%) · sv04.5-240 Wo-Chien ex ฿233.10 (Hyper Rare 70%) · swsh6-220 Peony ฿134.90 (Secret Rare 80%) · sv10.5b-168 Excadrill ex ฿636.45 (SIR 70%) · sv06-224 Enhanced Hammer ฿222.91 (Hyper Rare 70%) · sv04.5-238 Nemona ฿182.81 (SIR 70%) · me06-139 Aarune ฿606.88 (SIR 70%)
+
+## แถวที่เขียนใน Batch 46 (100 แถว, 5 ธ.ค. 2569)
+
+- swsh4-191 Togekiss VMAX ฿457.37 (Secret Rare 80%) · xy9-123 Gyarados EX ฿7,251.67 (Secret Rare 80%) · sv10.5w-126 Frillish ฿441.74 (IR 70%) · me06-135 Mega Golisopod ex ฿830.81 (SIR 70%) · sv08-241 Archaludon ex ฿333.00 (SIR 70%) · me06-115 Azurill ฿231.40 (IR 70%) · swsh2-196 Toxtricity VMAX ฿843.72 (Secret Rare 80%) · swsh7-218 Rayquaza VMAX ฿35,543.76 (Secret Rare 80% ≥฿10k FLAG) · swsh7-204 Leafeon VMAX ฿11,179.42 (Secret Rare 80% ≥฿10k FLAG) · sv04-256 Professor Sada's Vitality ฿285.09 (SIR 70%)
+- me05-118 Gladion's Final Battle ฿519.55 (SIR 70%) · bw9-118 Sigilyph ฿2,888.30 (Secret Rare 80%) · sv04-249 Iron Valiant ex ฿659.21 (SIR 70%) · me02.5-089 Mega Gardevoir ex ฿23.45 (Double Rare 70%) · sv08.5-161 Umbreon ex ฿35,346.68 (SIR 70% ≥฿10k FLAG) · sm9-188 Incineroar GX ฿849.50 (Secret Rare 80%) · sv08.5-164 Gholdengo ex ฿1,432.26 (SIR 70%) · me02.5-293 Surfer ฿539.94 (SIR 70%) · swsh3.5-74 Charizard VMAX ฿6,344.07 (Secret Rare 80%) · sm4-124 Water Energy ฿606.88 (Secret Rare 80%)
+- sm12-95 Oricorio GX ฿33.64 (Ultra Rare 70%) · 30th-038 Pikachu ฿14.95 (Pikachu Rare 70%) · sv07-174 Area Zero Underdepths ฿278.98 (Hyper Rare 70%) · sv02-213 Gothorita ฿433.92 (IR 70%) · sm6-146 Unit Energy FightingDarknessFairy ฿743.14 (Secret Rare 80%) · swsh12.5-060 Mew V ฿222.23 (Holo Rare V 70%) · sv09-184 Lillie's Clefairy ex ฿2,559.71 (SIR 70%) · sv10-241 Cynthia's Garchomp ex ฿846.44 (Hyper Rare 70%) · swsh4.5sv-SV116 Grimmsnarl V ฿59.46 (Shiny Rare V 70%) · swsh10-193 Hisuian Typhlosion VSTAR ฿555.91 (Secret Rare 80%)
+- sma-SV89 Mt. Coronet ฿394.51 (Secret Rare 80%) · sv08.5-170 Amarys ฿365.28 (SIR 70%) · sm2-162 Enhanced Hammer ฿254.85 (Secret Rare 80%) · sv08.5-154 Iron Hands ex ฿1,101.97 (SIR 70%) · sv10.5w-168 Jellicent ex ฿688.09 (SIR 70%) · sv08-236 Durant ex ฿1,063.57 (SIR 70%) · me03-119 Mega Clefable ex ฿1,167.21 (SIR 70%) · sm8-230 Counter Gain ฿297.32 (Secret Rare 80%) · swsh3.5-76 Gardevoir VMAX ฿589.89 (Secret Rare 80%) · xy7-87 Ampharos EX ฿2,762.23 (Ultra Rare 70%)
+- me02.5-269 Mega Gengar ex ฿1,220.22 (Mega Attack Rare 70%) · sm11-240 Keldeo GX ฿785.96 (Secret Rare 80%) · me01-142 Inteleon ฿78.49 (IR 70%) · 30th-047 Pikachu ฿14.95 (Pikachu Rare 70%) · dp5-99 Leafeon ฿12,041.83 (Rare Holo LV.X 70% ≥฿10k FLAG) · sv02-260 Quaquaval ex ฿447.18 (SIR 70%) · swsh5-21 Victini V ฿35.68 (Holo Rare V 70%) · sm9-182 Celebi & Venusaur GX ฿5,265.54 (Secret Rare 80%) · sm7-177 Rayquaza GX ฿11,162.43 (Secret Rare 80% ≥฿10k FLAG) · sv04.5-226 Pawmi ฿85.97 (IR 70%)
+- sv06.5-069 Dusclops ฿983.72 (IR 70%) · sv04.5-218 Glimmora ex ฿36.36 (Shiny Ultra Rare 70%) · me03-097 Drapion ฿38.06 (IR 70%) · sv02-086 Slowking ex ฿41.80 (Double Rare 70%) · swsh4-184 Opal ฿50.97 (Ultra Rare 70%) · sv01-202 Scovillain ฿177.04 (IR 70%) · sv04-214 Porygon-Z ฿511.06 (IR 70%) · sv04.5-134 Electrode ฿134.90 (Shiny Rare 70%) · sv03-205 Scizor ฿328.93 (IR 70%) · 30th-145 Hisuian Zorua ฿76.12 (IR 70%)
+- sv02-245 Copperajah ex ฿48.25 (Ultra Rare 70%) · sv10.5b-118 Solosis ฿820.62 (IR 70%) · sv01-032 Arcanine ex ฿48.93 (Double Rare 70%) · me04-109 Jumbo Ice Cream ฿103.64 (Ultra Rare 70%) · sv05-167 Litten ฿1,291.58 (IR 70%) · me02.5-026 Ethan's Ho-Oh ex ฿36.70 (Double Rare 70%) · sv10.5w-143 Zoroark ฿2,378.26 (IR 70%) · xy12-65 M Pidgeot EX ฿132.18 (Ultra Rare 70%) · sv06.5-076 Cufant ฿514.46 (IR 70%) · me05-113 Tremendous Bomb ฿55.05 (Ultra Rare 70%)
+- sv03.5-003 Venusaur ex ฿37.38 (Double Rare 70%) · sv07-146 Turtonator ฿140.00 (IR 70%) · me02.5-234 Banette ฿367.32 (IR 70%) · sv09-164 Lillie's Ribombee ฿145.43 (IR 70%) · 30th-133 Zapdos ฿112.47 (IR 70%) · me02.5-223 Numel ฿196.06 (IR 70%) · sv04-227 Toxtricity ex ฿113.83 (Ultra Rare 70%) · sv04-195 Blitzle ฿355.09 (IR 70%) · sv10.5w-136 Purrloin ฿562.71 (IR 70%) · sv06-180 Enamorus ฿293.25 (IR 70%)
+- swsh6-46 Ice Rider Calyrex VMAX ฿46.55 (Holo Rare VMAX 70%) · 30th-134 Toxtricity ฿45.19 (IR 70%) · me01-150 Steelix ฿199.80 (IR 70%) · sv10-194 Misty's Lapras ฿727.17 (IR 70%) · xy2-13 M Charizard EX ฿2,253.55 (Ultra Rare 70%) · me03-092 Aurorus ฿67.96 (IR 70%) · sv08-203 Latios ฿851.20 (IR 70%) · sv07-143 Bulbasaur ฿3,285.19 (IR 70%) · sv02-208 Frigibax ฿710.52 (IR 70%) · me01-153 Gumshoos ฿90.05 (IR 70%)
+- me06-108 Electivire ฿111.45 (IR 70%) · sv01-222 Skwovet ฿277.62 (IR 70%) · swsh2-17 Rillaboom V ฿30.58 (Holo Rare V 70%) · swsh7-198 Duraludon V ฿586.49 (Ultra Rare 70%) · sv10.5b-130 Crustle ฿180.77 (IR 70%) · swsh12-194 Wallace ฿215.09 (Ultra Rare 70%) · swsh12.5-105 Radiant Eternatus ฿23.11 (Radiant Rare 70%) · swsh4-168 Talonflame V ฿120.29 (Ultra Rare 70%) · me02-084 Mega Lopunny ex ฿24.13 (Double Rare 70%) · sv10.5w-137 Liepard ฿1,284.10 (IR 70%)
+
+**รวม Batch 46: 100 แถว · ฿173,442.35 · buyback points 130,019** (เฉลี่ย ฿1,734.42 ต่อแถว)
+
+## แก้เฉพาะคะแนน buyback (points) ที่ผิดอัตรา SIR/HR — ไม่แก้ราคา market
+
+ตั้งแต่ Batch 39–43 มีแถว Special Illustration Rare ที่ถูกเขียน buyback 80% ซึ่งควรเป็น 70% — แก้เฉพาะ buyback_points (ราคาตลาดไม่เปลี่ยน): sv02-261 Chien-Pao ex ฿577 · me01-180 Mega Absol ex ฿1,043 · sv10.5b-164 Serperior ex ฿934 · sv06-211 Teal Mask Ogerpon ex ฿472 · sv08-240 Hydreigon ex ฿666 · sv10.5w-170 Bouffalant ex ฿388 · sv08.5-144 Leafeon ex ฿5,623 · sv06-220 Perrin ฿3,446 · sv02-265 Boss's Orders ฿392 · me02.5-275 Mega Froslass ex ฿940 · sv01-249 Arven ฿87 · sv04-254 Mela ฿204 (ทั้งหมดเป็น SIR — tier ใน DB เป็น secret แต่ rarity จริงคือ Special Illustration Rare = 70%)
+
+
+## Batch 47 (5 ธ.ค. 2569) — 194 แถว REAL-PRICED ≥ ฿1,000 (ทุกแถวเขียน buyback_override = true + ราคาตลาดจริงจาก web research)
+
+ผลลัพธ์: **194 แถว · มูลค่า ฿179,757.59 · buyback points 125,855** · เฉลี่ย ฿927.20 ต่อแถว · FX ฿33.98/USD
+
+⚑ = แถว ≥ ฿10,000 (ใหม่ใน Batch 47):
+- bw7-145 Black Kyurem-EX ฿30,614.62 / 21,430 pts (Ultra Rare 70%) — thepricedex/pokemoncard.io market $900.96 — **⚑ ≥฿10k**
+- swsh7-192 Dragonite V (Alternate Full Art #192) ฿15,937.64 / 11,156 pts (Ultra Rare 70%) — TCGplayer NM holofoil $469.03 — **⚑ ≥฿10k**
+- bw6-120 Mew-EX (Dragons Exalted #120 Full Art) ฿14,390.87 / 10,074 pts (Ultra Rare 70%) — TCGplayer NM holofoil $423.51 — **⚑ ≥฿10k**
+- sv02-203 Magikarp ฿12,626.29 / 8,838 pts (Illustration Rare 70%) — TCGplayer NM holofoil $371.58 — **⚑ ≥฿10k**
+
+รวม 4 แถว ≥ ฿10k ใหม่ใน Batch 47 (เพิ่มเป็น 52 แถว ≥฿10k override แล้ว)
+
+รายการทั้งหมด (เรียงตามราคา ฿ จากสูงสุด):
+
+bw7-145 ฿30,614.62 / 21,430 pts (UR 70%) ⚑ · swsh7-192 ฿15,937.64 / 11,156 pts (UR 70%) ⚑ · bw6-120 ฿14,390.87 / 10,074 pts (UR 70%) ⚑ · sv02-203 ฿12,626.29 / 8,838 pts (IR 70%) ⚑
+sm12-236 ฿7,694.09 / 5,386 pts (UR 70%) · hgss3-87 ฿7,099.44 / 4,970 pts (LEGEND 70%) · hgss1-112 ฿6,717.17 / 4,702 pts (LEGEND 70%) · sv10.5b-105 ฿6,669.25 / 4,668 pts (IR 70%)
+sv04-199 ฿4,046.34 / 2,832 pts (IR 70%) · bw9-110 ฿3,889.35 / 2,723 pts (UR 70%) · g1-RC21 ฿2,903.93 / 2,033 pts (UR 70%) · sv10.5w-105 ฿2,609.66 / 1,827 pts (IR 70%)
+sv05-177 ฿2,496.85 / 1,748 pts (IR 70%) · sv02-222 ฿2,103.70 / 1,473 pts (IR 70%) · swsh9-165 ฿2,020.11 / 1,414 pts (UR 70%) · dp7-98 ฿1,962.01 / 1,373 pts (HRLVX 70%)
+xy9-27 ฿1,775.45 / 1,243 pts (UR 70%) · sm7-165 ฿1,589.58 / 1,113 pts (UR 70%) · sm7.5-69 ฿1,560.70 / 1,092 pts (UR 70%) · sv10.5w-107 ฿1,558.66 / 1,091 pts (IR 70%)
+swsh12.5gg-GG46 ฿1,522.98 / 1,066 pts (UR 70%) · sv06-187 ฿1,443.81 / 1,011 pts (IR 70%) · pl1-125 ฿1,427.16 / 999 pts (HRLVX 70%) · swsh8-157 ฿1,350.70 / 945 pts (HRVMAX 70%)
+sv02-201 ฿1,324.88 / 927 pts (IR 70%) · xy12-103 ฿1,157.02 / 810 pts (UR 70%) · sv10.5w-113 ฿1,138.33 / 797 pts (IR 70%) · 30th-158 ฿1,058.48 / 741 pts (Fut 70%)
+sv05-183 ฿974.21 / 682 pts (IR 70%) · sv04-189 ฿934.45 / 654 pts (IR 70%) · sv04-211 ฿918.82 / 643 pts (IR 70%) · sv06-181 ฿900.47 / 630 pts (IR 70%)
+sv04-201 ฿862.75 / 604 pts (IR 70%) · sv10.5w-109 ฿836.59 / 586 pts (IR 70%) · g1-28 ฿780.86 / 547 pts (UR 70%) · me06-117 ฿752.32 / 527 pts (IR 70%)
+me06-114 ฿736.01 / 515 pts (IR 70%) · sv06.5-075 ฿714.60 / 500 pts (IR 70%) · sv10.5w-139 ฿670.43 / 469 pts (IR 70%) · sv10.5w-141 ฿619.12 / 433 pts (IR 70%)
+sv10.5b-113 ฿607.56 / 425 pts (IR 70%) · sv01-206 ฿598.39 / 419 pts (IR 70%) · sv02-221 ฿592.27 / 415 pts (IR 70%) · sv10-190 ฿573.58 / 402 pts (IR 70%)
+sv02-218 ฿569.84 / 399 pts (IR 70%) · swsh4.5sv-SV047 ฿562.71 / 394 pts (SHN 70%) · sv10.5b-097 ฿553.53 / 387 pts (IR 70%) · sv10.5w-149 ฿539.26 / 377 pts (IR 70%)
+swsh10.5-076 ฿513.78 / 360 pts (UR 70%) · sv10.5b-134 ฿509.70 / 357 pts (IR 70%) · sv06.5-073 ฿473.68 / 332 pts (IR 70%) · sv02-228 ฿462.13 / 323 pts (IR 70%)
+swsh8-114 ฿450.23 / 315 pts (HRVMAX 70%) · sv10.5w-138 ฿445.82 / 312 pts (IR 70%) · swsh9-069 ฿445.48 / 312 pts (HRVMAX 70%) · swsh1-190 ฿439.70 / 308 pts (UR 70%)
+sv03.5-179 ฿424.75 / 297 pts (IR 70%) · swsh6-169 ฿424.41 / 297 pts (UR 70%) · sv10.5w-115 ฿424.07 / 297 pts (IR 70%) · sv03-207 ฿410.82 / 288 pts (IR 70%)
+sv10.5w-110 ฿404.70 / 283 pts (IR 70%) · sv10.5b-099 ฿387.37 / 271 pts (IR 70%) · sv04-198 ฿375.14 / 263 pts (IR 70%) · sv10.5w-130 ฿373.44 / 261 pts (IR 70%)
+sv05-175 ฿373.10 / 261 pts (IR 70%) · sv10.5b-094 ฿369.70 / 259 pts (IR 70%) · sv06-173 ฿369.36 / 259 pts (IR 70%) · sv10-185 ฿364.61 / 255 pts (IR 70%)
+sv10.5b-120 ฿361.89 / 253 pts (IR 70%) · sv10.5b-112 ฿359.17 / 251 pts (IR 70%) · sv06-175 ฿352.03 / 246 pts (IR 70%) · sv10.5b-138 ฿335.72 / 235 pts (IR 70%)
+sv01-199 ฿322.81 / 226 pts (IR 70%) · sv10.5w-131 ฿314.99 / 220 pts (IR 70%) · sv10.5w-164 ฿311.26 / 218 pts (UR 70%) · sv02-207 ฿294.61 / 206 pts (IR 70%)
+sv04-197 ฿291.55 / 204 pts (IR 70%) · sv08-198 ฿290.53 / 203 pts (IR 70%) · sm8-86 ฿290.53 / 203 pts (UR 70%) · sv08-205 ฿274.22 / 192 pts (IR 70%)
+sv10.5w-134 ฿272.52 / 191 pts (IR 70%) · sv10.5w-122 ฿271.84 / 190 pts (IR 70%) · sv01-205 ฿270.14 / 189 pts (IR 70%) · sv10.5w-150 ฿268.10 / 188 pts (IR 70%)
+xy6-58 ฿262.33 / 184 pts (UR 70%) · 30th-c-022 ฿258.59 / 207 pts (CC 80%) · swsh7-94 ฿258.25 / 181 pts (HRV 70%) · sv04-219 ฿241.60 / 169 pts (UR 70%)
+sm6-95 ฿233.10 / 163 pts (UR 70%) · sv10-189 ฿232.76 / 163 pts (IR 70%) · sv01-200 ฿225.97 / 158 pts (IR 70%) · sv05-179 ฿225.29 / 158 pts (IR 70%)
+sv10.5b-154 ฿220.87 / 155 pts (IR 70%) · me02.5-244 ฿214.07 / 150 pts (IR 70%) · me02.5-022 ฿212.04 / 148 pts (DR 70%) · sv10.5w-104 ฿211.02 / 148 pts (IR 70%)
+me02.5-221 ฿204.56 / 143 pts (IR 70%) · me05-090 ฿202.18 / 142 pts (IR 70%) · g1-13 ฿200.48 / 140 pts (UR 70%) · swsh4.5sv-SV086 ฿199.12 / 139 pts (SHN 70%)
+sv10.5b-140 ฿191.65 / 134 pts (IR 70%) · sm5-13 ฿191.65 / 134 pts (UR 70%) · sv06-184 ฿191.31 / 134 pts (IR 70%) · sv10.5b-149 ฿183.15 / 128 pts (IR 70%)
+sv06-207 ฿181.79 / 127 pts (UR 70%) · sv01-201 ฿175.68 / 123 pts (IR 70%) · me01-139 ฿173.30 / 121 pts (IR 70%) · sv10-200 ฿172.28 / 121 pts (IR 70%)
+30th-131 ฿168.54 / 118 pts (IR 70%) · sm3-138 ฿152.57 / 107 pts (UR 70%) · sm4-108 ฿148.49 / 104 pts (UR 70%) · me02-097 ฿140.34 / 98 pts (IR 70%)
+sv08-211 ฿135.92 / 95 pts (IR 70%) · sv10-187 ฿134.22 / 94 pts (IR 70%) · me06-121 ฿133.88 / 94 pts (UR 70%) · sv04.5-128 ฿131.50 / 92 pts (SHN 70%)
+30th-144 ฿130.82 / 92 pts (IR 70%) · me02.5-239 ฿130.14 / 91 pts (IR 70%) · sv10-202 ฿130.14 / 91 pts (IR 70%) · me01-151 ฿129.46 / 91 pts (IR 70%)
+me02.5-233 ฿123.35 / 86 pts (IR 70%) · swsh4.5-21 ฿123.01 / 86 pts (Amaz 70%) · me01-137 ฿122.33 / 86 pts (IR 70%) · me04-089 ฿121.65 / 85 pts (IR 70%)
+swsh1-49 ฿119.95 / 84 pts (HRV 70%) · sm2-100 ฿118.59 / 83 pts (UR 70%) · me02-099 ฿118.25 / 83 pts (IR 70%) · sv09-163 ฿111.11 / 78 pts (IR 70%)
+me02.5-235 ฿111.11 / 78 pts (IR 70%) · me02-102 ฿110.77 / 78 pts (IR 70%) · xy5-19 ฿109.76 / 77 pts (UR 70%) · sv03-159 ฿107.38 / 75 pts (DR 70%)
+me05-102 ฿103.98 / 73 pts (UR 70%) · sv08-196 ฿101.60 / 71 pts (IR 70%) · sv06.5-082 ฿100.58 / 70 pts (UR 70%) · me06-110 ฿99.22 / 69 pts (IR 70%)
+sv10-196 ฿97.18 / 68 pts (IR 70%) · me01-145 ฿95.14 / 67 pts (IR 70%) · xy4-58 ฿92.43 / 65 pts (UR 70%) · sv03-015 ฿88.01 / 62 pts (DR 70%)
+swsh12.5-152 ฿88.01 / 62 pts (UR 70%) · sv09-166 ฿86.31 / 60 pts (IR 70%) · sv04.5-099 ฿86.31 / 60 pts (SHN 70%) · sv08-201 ฿85.29 / 60 pts (IR 70%)
+sv03-201 ฿84.61 / 59 pts (IR 70%) · me02.5-257 ฿81.89 / 57 pts (UR 70%) · sma-SV15 ฿80.19 / 56 pts (SHN 70%) · swsh4.5sv-SV098 ฿68.98 / 48 pts (SHN 70%)
+sv04-218 ฿68.30 / 48 pts (UR 70%) · sm115-14 ฿67.62 / 47 pts (UR 70%) · me02.5-250 ฿66.94 / 47 pts (IR 70%) · swsh3.5-16 ฿66.60 / 47 pts (HRV 70%)
+swsh4.5sv-SV007 ฿66.26 / 46 pts (SHN 70%) · me02.5-252 ฿65.24 / 46 pts (UR 70%) · me01-152 ฿65.24 / 46 pts (IR 70%) · sv09-160 ฿62.18 / 44 pts (IR 70%)
+me06-109 ฿61.84 / 43 pts (IR 70%) · swsh4.5sv-SV068 ฿60.48 / 42 pts (SHN 70%) · swsh6-90 ฿58.11 / 41 pts (HRVMAX 70%) · swsh6-188 ฿57.43 / 40 pts (UR 70%)
+me01-141 ฿56.75 / 40 pts (IR 70%) · me05-091 ฿53.69 / 38 pts (IR 70%) · sv09-179 ฿52.67 / 37 pts (UR 70%) · swsh8-258 ฿50.63 / 35 pts (UR 70%)
+xy12-64 ฿50.29 / 35 pts (UR 70%) · me05-094 ฿47.91 / 34 pts (IR 70%) · me05-095 ฿47.57 / 33 pts (IR 70%) · sv04.5-228 ฿41.80 / 29 pts (UR 70%)
+swsh9-114 ฿40.10 / 28 pts (HRV 70%) · sv03-220 ฿38.06 / 27 pts (UR 70%) · 30th-129 ฿37.72 / 26 pts (IR 70%) · sv01-223 ฿36.02 / 25 pts (UR 70%)
+swsh6-112 ฿35.00 / 24 pts (HRV 70%) · swsh10-049 ฿34.32 / 24 pts (HRV 70%) · me01-170 ฿33.98 / 24 pts (UR 70%) · swsh8-22 ฿31.60 / 22 pts (HRV 70%)
+sv07-165 ฿31.26 / 22 pts (UR 70%) · sv08-232 ฿29.90 / 21 pts (UR 70%) · swsh9-128 ฿28.88 / 20 pts (HRV 70%) · swsh2-153 ฿28.54 / 20 pts (HRV 70%)
+sv06.5-012 ฿27.86 / 20 pts (DR 70%) · me02.5-135 ฿26.16 / 18 pts (DR 70%) · swsh3.5-32 ฿25.82 / 18 pts (HRV 70%) · sv09-094 ฿25.15 / 18 pts (DR 70%)
+sv04.5-230 ฿23.79 / 17 pts (UR 70%) · swsh11-056 ฿23.45 / 16 pts (HRV 70%) · swsh4.5-53 ฿23.45 / 16 pts (HRV 70%) · me02-070 ฿22.77 / 16 pts (DR 70%)
+sv06.5-037 ฿21.41 / 15 pts (DR 70%) · me04-035 ฿20.39 / 14 pts (DR 70%) · me01-060 ฿19.71 / 14 pts (DR 70%) · sv08-160 ฿19.37 / 14 pts (DR 70%)
+sv10.5b-028 ฿18.69 / 13 pts (DR 70%) · swsh4-106 ฿9.85 / 7 pts (HRV 70%)
+
+---
+
+
+## Batch 48 (5 ธ.ค. 2569) — 71 แถว flat ฿2,500 placeholder เปลี่ยนเป็นราคาตลาดจริง (ALL 71 แถว = buyback_override = true)
+
+ผลลัพธ์: **71 แถว · มูลค่า ฿82,246.20 · buyback points 57,573** · เฉลี่ย ฿1,158.40 ต่อแถว · FX ฿33.98/USD · buyback 70% ทั้งหมด (Secret/BW-Rare = 0.8 ไม่มีใน batch)
+
+⚑ = แถว ≥ ฿10,000 (ใหม่ใน Batch 48):
+- dc1-6 Team Aqua's Kyogre EX ฿15,291.00 / 10,704 pts (Ultra Rare 70%) — Double Holo NM $450.00 — **⚑ ≥฿10k**
+- sm12-222 Reshiram & Zekrom GX (Full Art) ฿14,425.19 / 10,098 pts (Ultra Rare 70%) — TCGplayer Market $424.52 — **⚑ ≥฿10k**
+- hgss3-88 Kyogre & Groudon LEGEND ฿14,346.36 / 10,042 pts (LEGEND 70%) — TCGStacked market $422.20 — **⚑ ≥฿10k**
+
+รวม 3 แถว ≥ ฿10k ใหม่ใน Batch 48 (เพิ่มเป็น 55 แถว ≥฿10k override แล้ว)
+
+รวมมูลค่าของ 71 แถว: ฿82,246.20 (DB verified) · คะแนน buyback 57,573 pts · ราคาเฉลี่ยต่อแถว ฿1,158.40 · คะแนนเฉลี่ยต่อแถว 810 pts
+
+กลุ่มแถวราคาสูงสุด (≥ ฿1,000):
+- dc1-6 Team Aqua's Kyogre EX ฿15,291.00 · sm12-222 Reshiram & Zekrom GX (Full Art) ฿14,425.19 · hgss3-88 Kyogre & Groudon LEGEND ฿14,346.36 · sm11-218 Slowpoke & Psyduck GX ฿7,225.17 · bw9-114 Tornadus-EX ฿4,213.52 · sm11-71 Mewtwo & Mew GX ฿4,021.19 · sm10-204 Gardevoir & Sylveon GX ฿3,999.11 · bw1-113 Reshiram ฿3,344.99 · swsh12.5gg-GG35 Leafeon VSTAR ฿2,389.47 · xy9-118 Darkrai EX ฿1,704.10 · sm7-163 Copycat ฿1,328.96 · xy12-100 M Venusaur EX (Full Art) ฿1,154.64 · g1-11 Charizard EX ฿985.08 · xy6-35 M Gallade EX ฿544.36 · swsh7-111 Rayquaza VMAX ฿543.68 · swsh7-186 Medicham V (Full Art) ฿441.40
+
+รายการทั้งหมด (เรียงตามราคา ฿ จากสูงสุด):
+
+dc1-6 ฿15,291.00 / 10,704 pts ⚑ · sm12-222 ฿14,425.19 / 10,098 pts ⚑ · hgss3-88 ฿14,346.36 / 10,042 pts ⚑ · sm11-218 ฿7,225.17 / 5,058 pts
+bw9-114 ฿4,213.52 / 2,949 pts · sm11-71 ฿4,021.19 / 2,815 pts · sm10-204 ฿3,999.11 / 2,799 pts · bw1-113 ฿3,344.99 / 2,341 pts
+swsh12.5gg-GG35 ฿2,389.47 / 1,673 pts · xy9-118 ฿1,704.10 / 1,193 pts · sm7-163 ฿1,328.96 / 930 pts · xy12-100 ฿1,154.64 / 808 pts
+g1-11 ฿985.08 / 690 pts · xy6-35 ฿544.36 / 381 pts · swsh7-111 ฿543.68 / 381 pts · swsh7-186 ฿441.40 / 309 pts
+xy5-146 ฿412.52 / 289 pts · swsh8-257 ฿403.00 / 282 pts · xy4-62 ฿352.37 / 247 pts · sma-SV1 ฿339.80 / 238 pts
+xy1-46 ฿285.43 / 200 pts · sma-SV37 ฿259.61 / 182 pts · xy7-36 ฿258.93 / 181 pts · g1-37 ฿254.85 / 178 pts
+xy3-4 ฿226.31 / 158 pts · sv08.5-060 ฿219.17 / 153 pts · swsh1-195 ฿205.24 / 144 pts · sv04.5-143 ฿195.38 / 137 pts
+sm12-184 ฿169.90 / 119 pts · swsh12-190 ฿157.67 / 110 pts · sv08.5-006 ฿128.44 / 90 pts · swsh4.5sv-SV117 ฿125.39 / 88 pts
+sv07-157 ฿124.03 / 87 pts · sv09-175 ฿119.95 / 84 pts · sv04.5-093 ฿118.59 / 83 pts · xy11-67 ฿115.53 / 81 pts
+sv04.5-205 ฿111.11 / 78 pts · sm7-56 ฿94.80 / 66 pts · xy10-73 ฿93.11 / 65 pts · swsh10-176 ฿87.33 / 61 pts
+swsh7-92 ฿81.89 / 57 pts · sv02-236 ฿79.85 / 56 pts · sv10-217 ฿78.83 / 55 pts · swsh11-130 ฿77.13 / 54 pts
+swsh4.5sv-SV078 ฿77.13 / 54 pts · sv04.5-189 ฿75.44 / 53 pts · swsh3.5-22 ฿74.42 / 52 pts · sv10-220 ฿70.68 / 49 pts
+me04-111 ฿62.52 / 44 pts · sv10-218 ฿60.82 / 43 pts · sv03.5-065 ฿55.39 / 39 pts · sv07-032 ฿50.63 / 35 pts
+swsh5-163 ฿49.61 / 35 pts · me04-110 ฿47.57 / 33 pts · me02.5-253 ฿45.87 / 32 pts · swsh4.5sv-SV008 ฿44.17 / 31 pts
+swsh6-80 ฿38.40 / 27 pts · sv02-015 ฿34.32 / 24 pts · swsh9-159 ฿31.60 / 22 pts · swsh10-094 ฿30.58 / 21 pts
+swsh9-096 ฿29.56 / 21 pts · swsh9-057 ฿28.88 / 20 pts · swsh8-217 ฿27.18 / 19 pts · me04-073 ฿25.48 / 18 pts
+me02.5-058 ฿23.45 / 16 pts · sv01-131 ฿22.77 / 16 pts · sv10-031 ฿22.43 / 16 pts · sv04-068 ฿21.07 / 15 pts
+me03-055 ฿20.73 / 15 pts · sv08-159 ฿20.73 / 15 pts · sv10-023 ฿20.39 / 14 pts
+
+---
+
 ## ข้อควรทำต่อ (Remaining Backlog)
 
 1. ≥ ฿10k ที่บล็อก 18 แถว + A/B/thin rows ไม่เขียน — ไม่ทำในสถานะปัจจุบัน
-2. เหลือ **306 แถว** ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~9 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
+2. **0 แถว** ≥ ฿1,000 ที่ฝั่งไม่-A/B-blocked เหลือ — Batch 47 ปิดครบทุกแถวจริงราคา 194 แถว · Batch 48 ปิดครบทุกแถว flat ฿2,500 (71 แถว) — เหลือเฉพาะ 4 แถว Four-Diamond A/B-prefix (A2b-035, A1-036, A4-112, B1-174) ตามกฎ A/B-exclude
 3. ตรวจสอบราคา 30th-040/050/029/140 ก่อนถือว่า resolved
 4. ยึด FX ฿33.98/USD และไม่ override flat ≥฿10k rows
-5. **แถวที่ราคาใน DB = ฿2,500.00 (placeholder) — ไม่เขียนในรอบนี้** (swap/ผิดเพี้ยน) — รอตรวจสอบราคากับแหล่งอื่น
+5. **แถวที่ราคาใน DB = ฿2,500.00 (placeholder) — เขียนครั้งแรกใน Batch 48** (71 แถว = ราคาตลาดจริง) — ยังเหลือ 4 แถว Four-Diamond A/B-prefix (A2b-035, A1-036, A4-112, B1-174) ตามกฎ A/B-exclude — ตรวจราคาอีกครั้งก่อนเขียน
 
 ---
-*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–44 (224 แถว Batch 37–44 ใหม่ + 168 แถว Batch 21–36 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
+*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 29–48 (Batch 21–46 เดิม + 194 แถว Batch 47 + 71 แถว Batch 48) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*

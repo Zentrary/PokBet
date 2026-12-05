@@ -198,21 +198,21 @@ export default function AdminPacks() {
         <div>
           <h1 className="font-display text-2xl font-extrabold">{t("admin.packs")}</h1>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void bulk("active")}><Play className="h-3.5 w-3.5" /> {lang === "th" ? "เปิดทั้งหมด" : "Activate all"}</Button>
-          <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void bulk("paused")}><Pause className="h-3.5 w-3.5" /> {lang === "th" ? "หยุดทั้งหมด" : "Pause all"}</Button>
-          <Button size="sm" variant={store === "open" ? "danger" : "gold"} className="whitespace-nowrap" onClick={killSwitch}>
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <Button size="sm" variant="ghost" className="shrink-0 whitespace-nowrap" onClick={() => void bulk("active")}><Play className="h-3.5 w-3.5" /> {lang === "th" ? "เปิดทั้งหมด" : "Activate all"}</Button>
+          <Button size="sm" variant="ghost" className="shrink-0 whitespace-nowrap" onClick={() => void bulk("paused")}><Pause className="h-3.5 w-3.5" /> {lang === "th" ? "หยุดทั้งหมด" : "Pause all"}</Button>
+          <Button size="sm" variant={store === "open" ? "danger" : "gold"} className="shrink-0 whitespace-nowrap" onClick={killSwitch}>
             <Power className="h-3.5 w-3.5" /> {store === "open" ? t("admin.kill") : lang === "th" ? "เปิดร้าน" : "Open store"}
           </Button>
         </div>
       </div>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_170px]">
-        <div className="relative">
+      <div className="mt-4 flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
           <Input className="pl-9" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={lang === "th" ? "ค้นหาซอง / ชุด" : "Search pack or set"} />
         </div>
-        <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+        <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-32 shrink-0 sm:w-[170px]">
           <option value="all">{lang === "th" ? "ทุกสถานะ" : "All statuses"}</option>
           <option value="active">active</option>
           <option value="paused">paused</option>

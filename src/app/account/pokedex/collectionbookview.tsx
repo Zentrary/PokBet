@@ -231,17 +231,17 @@ export function CollectionBookView() {
               />
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="no-scrollbar mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto">
             {cardSortOptions.map((o) => (
               <button
                 key={o.key}
                 type="button"
                 onClick={() => setCardSort(o.key)}
-                className={
+                className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   cardSort === o.key
-                    ? "rounded-lg border border-gold/60 bg-gold/20 px-3 py-1.5 text-xs font-semibold text-white"
-                    : "rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/55 transition hover:border-white/25 hover:text-white"
-                }
+                    ? "border-gold/60 bg-gold/20 text-white"
+                    : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white"
+                }`}
               >
                 {o.label}
               </button>
@@ -342,18 +342,18 @@ export function CollectionBookView() {
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-white/35">{th ? "เรียงตาม:" : "Sort:"}</span>
+          <div className="no-scrollbar mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto">
+            <span className="shrink-0 text-xs text-white/35">{th ? "เรียงตาม:" : "Sort:"}</span>
             {setSortOptions.map((o) => (
               <button
                 key={o.key}
                 type="button"
                 onClick={() => setSetSort(o.key)}
-                className={
+                className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   setSort === o.key
-                    ? "rounded-lg border border-gold/60 bg-gold/20 px-3 py-1.5 text-xs font-semibold text-white"
-                    : "rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/55 transition hover:border-white/25 hover:text-white"
-                }
+                    ? "border-gold/60 bg-gold/20 text-white"
+                    : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white"
+                }`}
               >
                 {o.label}
               </button>

@@ -187,14 +187,14 @@ export default function AdminUsers() {
           <h1 className="font-display text-2xl font-extrabold">{t("admin.users")}</h1>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <Button className="h-9 shrink-0 whitespace-nowrap text-xs" onClick={() => setCreating(true)}>
+          <Button className="h-9 w-full shrink-0 whitespace-nowrap text-xs sm:w-auto" onClick={() => setCreating(true)}>
             <UserPlus className="h-4 w-4" /> {lang === "th" ? "สร้างสมาชิกใหม่" : "Create member"}
           </Button>
-          <div className="relative min-w-0 flex-1 basis-36 sm:flex-none sm:basis-auto">
+          <div className="relative min-w-0 flex-1 basis-32 sm:w-56 sm:flex-none sm:basis-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <Input className="h-9 w-full pl-9 text-xs sm:w-56" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "th" ? "ชื่อ / อีเมล" : "name / email"} />
           </div>
-          <Select className="h-9 w-32 shrink-0 text-xs" value={role} onChange={(e) => setRole(e.target.value)}>
+          <Select className="h-9 w-28 shrink-0 text-xs sm:w-32" value={role} onChange={(e) => setRole(e.target.value)}>
             <option value="all">{lang === "th" ? "ทุกบทบาท" : "All roles"}</option>
             <option value="customer">{lang === "th" ? "ลูกค้า" : "customer"}</option>
             <option value="admin">admin</option>
