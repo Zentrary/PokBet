@@ -167,7 +167,7 @@ export function DiceGame() {
           </div>
           <div
             className={cn(
-              "mt-2 font-display text-7xl font-black tabular-nums leading-none sm:text-8xl",
+              "point-game-value mt-2 font-display text-7xl font-black tabular-nums leading-none sm:text-8xl",
               outcome === null ? "text-white" : outcome ? "text-emerald-300" : "text-red-400",
             )}
           >

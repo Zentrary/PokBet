@@ -125,7 +125,7 @@ export function ArcadeLayout({
 }) {
   const { lang } = useI18n();
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="point-game-shell mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <Link
@@ -135,8 +135,10 @@ export function ArcadeLayout({
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <div className="min-w-0 flex items-center">
+          <div className="min-w-0">
+            <p className="point-game-eyebrow">{lang === "th" ? "เกมพอยต์" : "POINTS GAME"}</p>
             <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
+            <p className="mt-1 text-xs leading-relaxed text-white/65 sm:text-sm">{sub}</p>
           </div>
         </div>
         {/* Keep this width independent of a changing wallet so the stage doesn't jump after a result. */}
@@ -153,7 +155,7 @@ export function ArcadeLayout({
           shorter than its neighbour, and no dead band hanging under the stage. The history card
           keeps a fixed 13rem so piling up rounds can never stretch the row. */}
       <div className="mt-5 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Card className={cn("relative h-full p-0", stickyStage ? "overflow-clip" : "overflow-hidden")}>
+        <Card className={cn("point-game-stage relative h-full p-0", stickyStage ? "overflow-clip" : "overflow-hidden")}>
           <div className="flex h-full w-full flex-col">
             <div className={cn("w-full", fillStage ? "flex flex-1" : stickyStage ? "lg:sticky lg:top-20" : "m-auto")}>{stage}</div>
           </div>
@@ -161,7 +163,7 @@ export function ArcadeLayout({
         {/* CHANGED (Round 73): the bet column is sticky on desktop — with a tall stage (a 9-floor
             tower, five loot-box reels) it follows the player down instead of ending in a bare
             patch of background, and it keeps its own constant height so rounds never stretch it. */}
-        <div className="flex min-h-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start">{panel}</div>
+        <div className="point-game-panel flex min-h-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start">{panel}</div>
       </div>
       {below && <div className="mt-4">{below}</div>}
       {mobileBar}
