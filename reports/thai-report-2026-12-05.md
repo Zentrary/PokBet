@@ -1,4 +1,4 @@
-# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–42)
+# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–43)
 
 อ้างอิง: ฐานข้อมูล Supabase `tcg_cards` (project mzspbgebttteegyvztmf) · อัตราแลกเปลี่ยน ฿33.98 ต่อ USD · buyback: 80% Secret Rare (Secret/Rare Secret/Rare Rainbow) / 70% Illustration Rare / Special Illustration Rare / Hyper Rare / Ultra Rare / Mega Attack Rare / Shiny Rare / Full Art / Crown (SIR·HR·UR·MB·MHR·Shiny·Crown ฯลฯ = 70%) · Override ทุกแถวที่เขียนใหม่ = buyback_override = true
 
@@ -11,9 +11,9 @@
 | < ฿1,000 | ส่วนใหญ่ยังไม่ override |
 | **รวมในฐานข้อมูล** | **23,912** |
 
-- แถวที่ override เรียบร้อย (buyback_override = true): **1,117 แถว**
-- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿2,042,028.00** · เฉลี่ย **฿1,830.59** ต่อแถว
-- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **330 แถว** (มูลค่า **฿478,356.86** ในฐานข้อมูลแถวเหล่านั้น)
+- แถวที่ override เรียบร้อย (buyback_override = true): **1,129 แถว**
+- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿2,069,770.65** · เฉลี่ย **฿1,832.91** ต่อแถว
+- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **318 แถว** (มูลค่า **฿455,319.89** ในฐานข้อมูลแถวเหล่านั้น)
 
 ## แถวที่บล็อก — ไม่ควรเขียน (ยังไม่มีราคาตลาดจริง หรือข้อมูลไม่เสถียร)
 
@@ -81,13 +81,17 @@
 
 - 30th-157 Mewtwo ex ฿753.68 (Futuristic Rare 70%) · sm12-268 Martial Arts Dojo ฿419.65 (Secret Rare 80%) · sv08-240 Hydreigon ex ฿951.44 (SIR 80%) · sm7-178 Acro Bike ฿535.86 (Secret Rare 80%) · sv10.5w-170 Bouffalant ex ฿554.55 (SIR 80%) · sv04-200 Mienshao ฿326.21 (IR 70%) · sv08.5-144 Leafeon ex ฿8,033.55 (SIR 80%) · sm1-150 Lurantis GX ฿335.72 (Secret Rare 80%) · me06-106 Growlithe ฿487.61 (IR 70%) · sm1-154 Umbreon GX ฿4,398.03 (Secret Rare 80%) · me03-094 Clefairy ฿429.17 (IR 70%) · sm12-244 Gallade ฿404.70 (Secret Rare 80%)
 
+## แถวที่เขียนใน Batch 43 (12 แถว, 5 ธ.ค. 2569)
+
+- sm7.5-73 Salamence GX ฿1,553.23 (Secret Rare 80%) · swsh1-214 Metal Saucer ฿84.61 (Secret Rare 80%) · sv06.5-099 Basic Metal Energy ฿959.26 (Hyper Rare 70%) · swsh11-202 Hisuian Goodra VSTAR ฿364.61 (Secret Rare 80%) · swsh3.5-79 Charizard V ฿7,779.04 (Secret Rare 80%) · sm2-150 Alolan Ninetales GX ฿3,044.95 (Secret Rare 80%) · sv01-249 Arven ฿124.71 (SIR 80%) · sm12-259 Reshiram & Zekrom GX ฿8,751.21 (Secret Rare 80%) · sv08-226 Tatsugiri ex ฿64.90 (Ultra Rare 70%) · cel25cc-CC014 Gardevoir ex ฿305.14 (Classic Collection 80%) · bw8-131 Victini ex ฿4,672.25 (Ultra Rare 70%) · swsh12-008 Serperior VSTAR ฿38.74 (Holo Rare VSTAR 70%)
+
 ## ข้อควรทำต่อ (Remaining Backlog)
 
 1. ≥ ฿10k ที่บล็อก 18 แถว + A/B/thin rows ไม่เขียน — ไม่ทำในสถานะปัจจุบัน
-2. เหลือ **330 แถว** ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~9 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
+2. เหลือ **318 แถว** ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~9 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
 3. ตรวจสอบราคา 30th-040/050/029/140 ก่อนถือว่า resolved
 4. ยึด FX ฿33.98/USD และไม่ override flat ≥฿10k rows
 5. **แถวที่ราคาใน DB = ฿2,500.00 (placeholder) — ไม่เขียนในรอบนี้** (swap/ผิดเพี้ยน) — รอตรวจสอบราคากับแหล่งอื่น
 
 ---
-*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–42 (200 แถว Batch 37–42 ใหม่ + 168 แถว Batch 21–36 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
+*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–43 (212 แถว Batch 37–43 ใหม่ + 168 แถว Batch 21–36 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
