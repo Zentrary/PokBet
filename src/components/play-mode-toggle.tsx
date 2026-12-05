@@ -11,50 +11,60 @@ import { fmt } from "@/lib/utils";
  * `src/lib/demo.tsx`.
  */
 export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { th: boolean; hideBalance?: boolean; disabled?: boolean }) {
-  const { mode, setMode } = usePlayMode();
+  const { demo, guests, setMode } = usePlayMode();
   const { balance, refill } = useDemoWallet();
-  const demo = mode === "demo";
 
   return (
     <div className="relative mt-3 flex flex-wrap items-center gap-2 max-[560px]:w-full">
-      <div
-        className="grid w-60 max-w-full grid-cols-2 gap-1 rounded-xl border border-white/[0.08] bg-black/30 p-1"
-        role="tablist"
-        aria-label={th ? "ประเภทการเล่น" : "Play type"}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!demo}
-          disabled={disabled}
-          onClick={() => {
-            sfx.click();
-            setMode("real");
-          }}
-          className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
-            !demo ? "bg-white text-ink shadow" : "text-white/50 hover:text-white/80"
-          }`}
+      {/* CHANGED (Round 90): unauthenticated players are locked into demo mode — the
+          "Real play" tab would flip the stored preference but the game would stay in
+          demo anyway, so the guest toggle reads as one read-only demo pill instead. */}
+      {guests ? (
+        <div className="grid w-60 max-w-full grid-cols-1 gap-1 rounded-xl border border-amber-300/25 bg-amber-300/[0.07] p-1" role="tablist" aria-label={th ? "ประเภทการเล่น" : "Play type"}>
+          <div className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-gold text-[11px] font-bold text-[#1a1405] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]">
+            <FlaskConical className="h-3.5 w-3.5" /> {th ? "โหมดเดโม่ (เข้าสู่ระบบเพื่อเล่นจริง)" : "Demo mode (sign in to play real)"}
+          </div>
+        </div>
+      ) : (
+        <div
+          className="grid w-60 max-w-full grid-cols-2 gap-1 rounded-xl border border-white/[0.08] bg-black/30 p-1"
+          role="tablist"
+          aria-label={th ? "ประเภทการเล่น" : "Play type"}
         >
-          <Wallet className="h-3.5 w-3.5" /> {th ? "เล่นจริง" : "Real play"}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={demo}
-          disabled={disabled}
-          onClick={() => {
-            sfx.click();
-            setMode("demo");
-          }}
-          className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
-            demo
-              ? "bg-gradient-to-r from-amber-400 to-gold text-[#1a1405] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]"
-              : "text-white/50 hover:text-white/80"
-          }`}
-        >
-          <FlaskConical className="h-3.5 w-3.5" /> {th ? "เดโม่" : "Demo"}
-        </button>
-      </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!demo}
+            disabled={disabled}
+            onClick={() => {
+              sfx.click();
+              setMode("real");
+            }}
+            className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
+              !demo ? "bg-white text-ink shadow" : "text-white/50 hover:text-white/80"
+            }`}
+          >
+            <Wallet className="h-3.5 w-3.5" /> {th ? "เล่นจริง" : "Real play"}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={demo}
+            disabled={disabled}
+            onClick={() => {
+              sfx.click();
+              setMode("demo");
+            }}
+            className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
+              demo
+                ? "bg-gradient-to-r from-amber-400 to-gold text-[#1a1405] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]"
+                : "text-white/50 hover:text-white/80"
+            }`}
+          >
+            <FlaskConical className="h-3.5 w-3.5" /> {th ? "เดโม่" : "Demo"}
+          </button>
+        </div>
+      )}
 
       {/* CHANGED: card-only games can hide the unrelated demo points wallet. */}
       {demo && !hideBalance && (

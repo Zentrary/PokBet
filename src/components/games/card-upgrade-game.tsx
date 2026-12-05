@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { CardImage } from "@/components/card-image";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
+import { BalanceLine } from "@/components/arcade-ui";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { UpgradeDial, type DialOutcome } from "@/components/upgrade-dial";
@@ -933,6 +934,8 @@ export function CardUpgradeGame() {
               {th ? "เดิมพันเดโม่" : "Demo stake"}
             </div>
             <div className="mt-3">
+              <BalanceLine balance={demoBalance} demo th={th} />
+              <div className="mt-2">
               <StakeAmountInput
                 label={th ? "มูลค่าเดิมพัน (พอยต์จำลอง)" : "Stake value (pretend points)"}
                 value={demoStakeText}
@@ -943,6 +946,7 @@ export function CardUpgradeGame() {
                 min={1}
                 max={demoBalance}
               />
+              </div>
             </div>
             <div className="mt-3 rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2 text-[10px] leading-4 text-white/50">
               {th
@@ -1237,7 +1241,7 @@ export function CardUpgradeGame() {
               </div>
             )}
 
-            {!authLoading && !profile && (
+            {!authLoading && !profile && !demo && (
               <Link href="/login" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-violet to-[#9d7bff] text-sm font-semibold text-white transition hover:brightness-110">
                 <LockKeyhole className="h-4 w-4" /> {t("games.upgrade.signin")}
               </Link>

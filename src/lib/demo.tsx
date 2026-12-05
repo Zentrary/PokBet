@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/components/providers";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -49,6 +50,12 @@ function emit(event: string) {
 /** The shared real/demo switch. Persists across pages, so the choice follows the player. */
 export function usePlayMode() {
   const [mode, setModeState] = useState<PlayMode>("real");
+  // CHANGED (Round 90): guests are always in demo mode — opening any game without a
+  // signed-in account drops straight into the practice wallet instead of the
+  // "sign in to play" prompt. Signed-in players keep their persisted real/demo choice.
+  // The stored preference is never rewritten, so a real-play choice is restored on login.
+  const { profile, loading: authLoading } = useAuth();
+  const guests = !authLoading && !profile;
 
   useEffect(() => {
     void Promise.resolve().then(() => setModeState(readMode()));
@@ -71,7 +78,7 @@ export function usePlayMode() {
     setModeState(next);
   }, []);
 
-  return { mode, setMode, demo: mode === "demo" };
+  return { mode, setMode, demo: mode === "demo" || guests, guests };
 }
 
 /** The pretend balance. Every demo game reads and writes this one wallet. */

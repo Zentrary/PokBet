@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Bomb, Gem, Info, ShieldQuestion } from "lucide-react";
-import { ResultBanner } from "@/components/arcade-ui";
+import { ResultBanner, BalanceLine } from "@/components/arcade-ui";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -105,7 +105,7 @@ export function MinesGame() {
     { created_at: string; won: boolean; stake_value: number; payout_value: number; detail: { mines_count: number; picks_count: number } }[]
   >([]);
   const [wallet, setWallet] = useState<number | null>(null);
-  const [pointsText, setPointsText] = useState("");
+  const [pointsText, setPointsText] = useState("10");
   const [minesChoice, setMinesChoice] = useState(3);
   const [phase, setPhase] = useState<Phase>("idle");
   const [roundId, setRoundId] = useState<string | null>(null);
@@ -210,10 +210,10 @@ export function MinesGame() {
     operationKey.current = null;
   };
 
-  // win or lose, the board resets itself after ~3.5s (same rhythm as Trade-Up / Crash)
+  // win or lose, the board resets itself after ~1s (faster rhythm per owner request)
   useEffect(() => {
     if (phase !== "busted" && phase !== "cashed") return;
-    resetTimer.current = window.setTimeout(resetBoard, 3500);
+    resetTimer.current = window.setTimeout(resetBoard, 1000);
     return () => {
       if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
       resetTimer.current = null;
@@ -679,6 +679,8 @@ export function MinesGame() {
         {/* ── bet panel (left rail on desktop, below the stage on mobile) ── */}
         <div className="flex flex-col gap-3 lg:order-1">
           <Card className="p-3">
+            <BalanceLine balance={effectiveBalance} demo={demo} th={th} />
+            <div className="mt-2.5">
             {/* CHANGED (Round 49): BC-style amount control (field + ½/2× + presets)
                 replaces the old +100…/−100… chip rows; same pointsText state underneath */}
             <StakeAmountInput
@@ -691,6 +693,7 @@ export function MinesGame() {
               min={config.min_points}
               max={Math.min(maxStake, effectiveBalance ?? maxStake)}
             />
+            </div>
 
             <div className="mt-3">
               <div className="mb-1.5 flex items-center justify-between text-[10px]">

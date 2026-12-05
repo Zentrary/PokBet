@@ -17,6 +17,7 @@ const items = [
   { href: "/admin/shipping", icon: Truck, key: "admin.shipping" },
   { href: "/admin/users", icon: Users, key: "admin.users" },
   { href: "/admin/sync", icon: Database, key: "admin.sync" },
+  { href: "/admin/lottery", icon: Ticket, key: "admin.lottery" },
   { href: "/admin/games", icon: Gamepad2, key: "admin.games" },
 ] as const;
 

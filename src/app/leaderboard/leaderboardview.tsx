@@ -13,6 +13,8 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { useCallback } from "react";
+import { RefreshCw } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
@@ -98,13 +100,40 @@ export function LeaderboardView() {
   const [tab, setTab] = useState<TabId>("value");
   // Ranks 4–10 are always visible; the next ones are revealed on demand.
   const [showMore, setShowMore] = useState(false);
+  // CHANGED (Round 90): previously the board fetched only once on sign-in / mount, so it
+  // showed stale numbers after the user played or opened packs elsewhere. It now refetches
+  // on window focus, on tab visibility, on an interval, and via a manual refresh button.
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refreshBoard = useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([
+      supabase.rpc("tcg_leaderboard", { p_limit: 50 }).then(({ data }) => setRows((data as Row[]) ?? [])),
+      supabase.rpc("tcg_leaderboard_me").then(({ data }) => setMeta((data as Me) ?? null)),
+    ]);
+    setUpdatedAt(new Date());
+    setRefreshing(false);
+  }, []);
 
   useEffect(() => {
-    void supabase.rpc("tcg_leaderboard", { p_limit: 50 }).then(({ data }) => setRows((data as Row[]) ?? []));
-    // CHANGED (Round 47): the header totals are public data — fetch them for signed-out
-    // visitors too, so the board never shows placeholder dashes instead of real numbers.
-    void supabase.rpc("tcg_leaderboard_me").then(({ data }) => setMeta((data as Me) ?? null));
-  }, [profile]);
+    void Promise.resolve().then(refreshBoard);
+  }, [refreshBoard, profile]);
+
+  useEffect(() => {
+    const onFocus = () => void refreshBoard();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refreshBoard();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    const interval = window.setInterval(() => void refreshBoard(), 30_000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.clearInterval(interval);
+    };
+  }, [refreshBoard]);
 
   const valueOf = (r: Row) =>
     tab === "value" ? r.vault_value : tab === "cards" ? r.cards : tab === "secret" ? r.secret_count : tab === "opens" ? r.opens : r.gained_30d;
@@ -199,7 +228,8 @@ export function LeaderboardView() {
       )}
 
       {/* ── tabs ───────────────────────────────────────────────── */}
-      <div className="mt-5 flex flex-wrap justify-center gap-1.5">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-1.5">
         {TABS.map((x) => (
           <button
             key={x.id}
@@ -215,7 +245,17 @@ export function LeaderboardView() {
             <x.icon className="h-3.5 w-3.5" /> {th ? x.th : x.en}
           </button>
         ))}
+        </div>
+        <Button variant="ghost" size="sm" onClick={() => void refreshBoard()} loading={refreshing} className="gap-1.5">
+          <RefreshCw className="h-3.5 w-3.5" />
+          {th ? "รีเฟรช" : "Refresh"}
+        </Button>
       </div>
+      <p className="mt-2 text-center text-[10px] text-white/30">
+        {updatedAt
+          ? `${th ? "อัปเดตเมื่อ" : "Updated"} ${updatedAt.toLocaleTimeString(th ? "th-TH" : "en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+          : th ? "กำลังโหลดไทม์ไลน์ใหม่…" : "Loading…"}
+      </p>
 
       {rows === null ? (
         <div className="mt-5 space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>

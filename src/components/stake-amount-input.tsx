@@ -57,6 +57,10 @@ export function StakeAmountInput({
   // Keep presets param accepted for backwards compatibility with callers.
   void presets;
 
+  const nudge = (delta: number) => {
+    set(amount + delta);
+  };
+
   return (
     <div style={{ "--acc": accent } as CSSProperties}>
       {label && (
@@ -131,6 +135,32 @@ export function StakeAmountInput({
             MAX
           </button>
         )}
+      </div>
+
+      {/* Quick nudges: −10 / −5 / 0 / +5 / +10 — quick adjustments without typing. */}
+      <div className="mt-2 grid grid-cols-5 gap-1" role="group" aria-label={th ? "ปุ่มเพิ่มลดเดิมพัน" : "Stake quick adjustments"}>
+        {([-10, -5, 0, 5, 10] as const).map((n) => {
+          const isZero = n === 0;
+          const label = isZero ? "0" : n < 0 ? `−${Math.abs(n)}` : `+${n}`;
+          return (
+            <button
+              key={n}
+              type="button"
+              disabled={disabled}
+              onClick={() => (isZero ? onChange("") : nudge(n))}
+              aria-label={th ? `ปุ่ม ${label}` : `Button ${label}`}
+              className={`h-8 rounded-lg border text-[11px] font-bold tabular-nums transition disabled:opacity-40 ${
+                isZero
+                  ? "border-white/10 bg-white/[0.04] text-white/55 hover:bg-white/[0.09] hover:text-white"
+                  : n < 0
+                    ? "border-amber-300/25 bg-amber-400/[0.07] text-amber-200/85 hover:bg-amber-400/15 hover:text-amber-100"
+                    : "border-emerald-400/25 bg-emerald-500/[0.07] text-emerald-200/85 hover:bg-emerald-500/15 hover:text-emerald-100"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

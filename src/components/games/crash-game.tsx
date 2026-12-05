@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Hand, Info, ShieldQuestion, TrendingUp, Zap } from "lucide-react";
-import { ResultBanner } from "@/components/arcade-ui";
+import { ResultBanner, BalanceLine } from "@/components/arcade-ui";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -1132,6 +1132,8 @@ export function CrashGame() {
 
             {/* CHANGED (Round 49): BC-style amount control replaces the +/− chip rows */}
             <div className="mt-3">
+              <BalanceLine balance={effectiveBalance} demo={demo} th={th} />
+              <div className="mt-2">
               <StakeAmountInput
                 label={th ? "เดิมพัน (พอยต์)" : "Stake (points)"}
                 value={pointsText}
@@ -1145,6 +1147,7 @@ export function CrashGame() {
                 // has ½ / 2× / MAX but this one only had a field. Only this board passes it.
                 onClear={() => setPointsText("")}
               />
+              </div>
             </div>
 
             {panelTab === "auto" ? (
