@@ -1,4 +1,4 @@
-# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–40)
+# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–41)
 
 อ้างอิง: ฐานข้อมูล Supabase `tcg_cards` (project mzspbgebttteegyvztmf) · อัตราแลกเปลี่ยน ฿33.98 ต่อ USD · buyback: 80% Secret Rare (Secret/Rare Secret/Rare Rainbow) / 70% Illustration Rare / Special Illustration Rare / Hyper Rare / Ultra Rare / Mega Attack Rare / Shiny Rare / Full Art / Crown (SIR·HR·UR·MB·MHR·Shiny·Crown ฯลฯ = 70%) · Override ทุกแถวที่เขียนใหม่ = buyback_override = true
 
@@ -11,9 +11,9 @@
 | < ฿1,000 | ส่วนใหญ่ยังไม่ override |
 | **รวมในฐานข้อมูล** | **23,912** |
 
-- แถวที่ override เรียบร้อย (buyback_override = true): **1,093 แถว**
-- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿2,012,256.46** · เฉลี่ย **฿1,841.04** ต่อแถว
-- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **354 แถว** (มูลค่า **฿525,852.59** ในฐานข้อมูลแถวเหล่านั้น)
+- แถวที่ override เรียบร้อย (buyback_override = true): **1,105 แถว**
+- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿2,024,397.83** · เฉลี่ย **฿1,832.36** ต่อแถว
+- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **342 แถว** (มูลค่า **฿501,740.12** ในฐานข้อมูลแถวเหล่านั้น)
 
 ## แถวที่บล็อก — ไม่ควรเขียน (ยังไม่มีราคาตลาดจริง หรือข้อมูลไม่เสถียร)
 
@@ -73,13 +73,17 @@
 - sv03-208 Pidgeotto ฿365.28 (IR 70%) · me05-120 Mega Darkrai ex ฿3,983.14 (Mega Hyper Rare 70%) · cel25cc-CC018 Garchomp C LV.X ฿175.68 (Classic Collection 80%) · bw7-153 Rocky Helmet ฿987.12 (Secret Rare 80%) · sv05-153 Master Ball ฿53.35 (ACE SPEC Rare 70%) · sv06-220 Perrin ฿4,923.36 (Special Illustration Rare 80%) · sv02-265 Boss's Orders ฿559.31 (Special Illustration Rare 80%) · sm7-174 Banette GX ฿1,675.55 (Secret Rare 80%) · me02.5-275 Mega Froslass ex ฿1,343.23 (Special Illustration Rare 80%) · sm10-225 Gardevoir & Sylveon GX ฿6,293.44 (Secret Rare 80%) · sv09-188 Iono's Bellibolt ex ฿376.84 (Hyper Rare 70%) · sv04-108 Sandy Shocks ex ฿19.37 (Double Rare 70%)
 - sv01-045 Gyarados ex ฿68.30 (Double Rare 70%) · hgss4-102 Palkia & Dialga LEGEND ฿5,702.52 (LEGEND 70%) · swsh6-231 Water Energy ฿382.61 (Secret Rare 80%) · sm3-160 Noivern GX ฿992.90 (Secret Rare 80%) · sm1-146 Ilima ฿90.73 (Ultra Rare 70%) · sv05-176 Arbok ฿820.28 (IR 70%) · sm5-171 Unit Energy LPM ฿390.43 (Secret Rare 80%) · sv04-206 Morpeko ฿2,026.57 (IR 70%) · sv06.5-071 Cresselia ฿862.41 (IR 70%) · me01-187 Mega Gardevoir ex ฿5,153.41 (Mega Hyper Rare 70%) · 30th-028 Pikachu ฿18.35 (Pikachu Rare 70%) · me05-088 Primarina ฿65.58 (IR 70%)
 
+## แถวที่เขียนใน Batch 41 (12 แถว, 5 ธ.ค. 2569)
+
+- swsh3-200 Turbo Patch ฿84.61 (Secret Rare 80%) · sv10.5b-087 Snivy ฿640.86 (IR 70%) · me03-124 Mega Zygarde ex ฿3,238.97 (Mega Hyper Rare 70%) · sm5-167 Escape Board ฿245.34 (Secret Rare 80%) · sv02-261 Chien-Pao ex ฿824.35 (SIR 80%) · sv10.5b-095 Foongus ฿501.88 (IR 70%) · sm1-156 Tauros GX ฿705.42 (Secret Rare 80%) · sv08-247 Pikachu ex ฿2,368.07 (Hyper Rare 70%) · me01-180 Mega Absol ex ฿1,489.34 (SIR 80%) · 30th-143 Kommo-o ฿32.96 (IR 70%) · sv10.5b-164 Serperior ex ฿1,334.73 (SIR 80%) · sv06-211 Teal Mask Ogerpon ex ฿674.84 (SIR 80%)
+
 ## ข้อควรทำต่อ (Remaining Backlog)
 
 1. ≥ ฿10k ที่บล็อก 18 แถว + A/B/thin rows ไม่เขียน — ไม่ทำในสถานะปัจจุบัน
-2. เหลือ **354 แถว** ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~9 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
+2. เหลือ **342 แถว** ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~9 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
 3. ตรวจสอบราคา 30th-040/050/029/140 ก่อนถือว่า resolved
 4. ยึด FX ฿33.98/USD และไม่ override flat ≥฿10k rows
 5. **แถวที่ราคาใน DB = ฿2,500.00 (placeholder) — ไม่เขียนในรอบนี้** (swap/ผิดเพี้ยน) — รอตรวจสอบราคากับแหล่งอื่น
 
 ---
-*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–40 (176 แถว Batch 37–40 ใหม่ + 168 แถว Batch 21–36 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
+*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–41 (188 แถว Batch 37–41 ใหม่ + 168 แถว Batch 21–36 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
