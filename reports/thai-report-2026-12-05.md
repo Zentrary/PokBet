@@ -1,4 +1,4 @@
-# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–43)
+# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–44)
 
 อ้างอิง: ฐานข้อมูล Supabase `tcg_cards` (project mzspbgebttteegyvztmf) · อัตราแลกเปลี่ยน ฿33.98 ต่อ USD · buyback: 80% Secret Rare (Secret/Rare Secret/Rare Rainbow) / 70% Illustration Rare / Special Illustration Rare / Hyper Rare / Ultra Rare / Mega Attack Rare / Shiny Rare / Full Art / Crown (SIR·HR·UR·MB·MHR·Shiny·Crown ฯลฯ = 70%) · Override ทุกแถวที่เขียนใหม่ = buyback_override = true
 
@@ -6,14 +6,14 @@
 
 | ช่วงราคา (฿) | จำนวนการ์ด |
 |---|---|
-| ≥ ฿10,000 | 41 แถว (ทั้งหมดเป็นราคาตลาดจริง — แจ้งในหัวข้อ flag) |
+| ≥ ฿10,000 | 43 แถว (ทั้งหมดเป็นราคาตลาดจริง — แจ้งในหัวข้อ flag) |
 | ฿1,000 – ฿9,999 | ส่วนใหญ่ผ่าน override แล้ว |
 | < ฿1,000 | ส่วนใหญ่ยังไม่ override |
 | **รวมในฐานข้อมูล** | **23,912** |
 
-- แถวที่ override เรียบร้อย (buyback_override = true): **1,129 แถว**
-- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿2,069,770.65** · เฉลี่ย **฿1,832.91** ต่อแถว
-- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **318 แถว** (มูลค่า **฿455,319.89** ในฐานข้อมูลแถวเหล่านั้น)
+- แถวที่ override เรียบร้อย (buyback_override = true): **1,141 แถว**
+- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿2,106,033.77** · เฉลี่ย **฿1,843.78** ต่อแถว
+- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **306 แถว** (มูลค่า **฿432,556.62** ในฐานข้อมูลแถวเหล่านั้น)
 
 ## แถวที่บล็อก — ไม่ควรเขียน (ยังไม่มีราคาตลาดจริง หรือข้อมูลไม่เสถียร)
 
@@ -46,7 +46,7 @@
 - swsh7-212 Sylveon VMAX (Alternate Art Secret) ฿11,727.86 / 9,382.29 (Secret Rare 80%) — ราคา tcgplayer market $345.14
 - swsh7-215 Umbreon VMAX (Alternate Art Secret) ฿80,496.58 / 64,397.26 (Secret Rare 80%) — ราคา tcgplayer market $2,368.94
 
-**รวม ≥฿10k ที่เขียนทั้งหมด: 41 แถว** (เพิ่ม Batch 37: xy2-108 M Charizard EX (X) ฿17,456.89)
+**รวม ≥฿10k ที่เขียนทั้งหมด: 43 แถว** (เพิ่ม Batch 37: xy2-108 M Charizard EX (X) ฿17,456.89)
 
 ## แถวที่เขียนในรอบล่าสุด (Batch 21–23 รวม — ทั้งหมด 100 แถว, 5 ธ.ค. 2569)
 
@@ -85,13 +85,17 @@
 
 - sm7.5-73 Salamence GX ฿1,553.23 (Secret Rare 80%) · swsh1-214 Metal Saucer ฿84.61 (Secret Rare 80%) · sv06.5-099 Basic Metal Energy ฿959.26 (Hyper Rare 70%) · swsh11-202 Hisuian Goodra VSTAR ฿364.61 (Secret Rare 80%) · swsh3.5-79 Charizard V ฿7,779.04 (Secret Rare 80%) · sm2-150 Alolan Ninetales GX ฿3,044.95 (Secret Rare 80%) · sv01-249 Arven ฿124.71 (SIR 80%) · sm12-259 Reshiram & Zekrom GX ฿8,751.21 (Secret Rare 80%) · sv08-226 Tatsugiri ex ฿64.90 (Ultra Rare 70%) · cel25cc-CC014 Gardevoir ex ฿305.14 (Classic Collection 80%) · bw8-131 Victini ex ฿4,672.25 (Ultra Rare 70%) · swsh12-008 Serperior VSTAR ฿38.74 (Holo Rare VSTAR 70%)
 
+## แถวที่เขียนใน Batch 44 (12 แถว, 5 ธ.ค. 2569)
+
+- sv10.5w-173 Reshiram ex ฿13,879.47 (Black White Rare 80% ≥฿10k FLAG) · xy3-113 M Lucario EX ฿5,528.55 (Secret Rare 80%) · sm2-160 Drampa GX ฿407.42 (Secret Rare 80%) · sv04-264 Counter Catcher ฿64.56 (Hyper Rare 70%) · sv10.5b-121 Beheeyem ฿180.09 (IR 70%) · sm3-155 Lycanroc GX ฿359.85 (Secret Rare 80%) · sv02-273 Quaquaval ex ฿186.21 (Hyper Rare 70%) · bw7-152 Altaria ฿10,192.30 (Secret Rare 80% ≥฿10k FLAG) · xy11-116 Gardevoir EX ฿3,663.72 (Secret Rare 80%) · sm9-187 Hoopa GX ฿1,553.57 (Secret Rare 80%) · swsh10-098 Darkrai V ฿56.41 (Holo Rare V 70%) · swsh9-175 Whimsicott VSTAR ฿190.97 (Secret Rare 80%)
+
 ## ข้อควรทำต่อ (Remaining Backlog)
 
 1. ≥ ฿10k ที่บล็อก 18 แถว + A/B/thin rows ไม่เขียน — ไม่ทำในสถานะปัจจุบัน
-2. เหลือ **318 แถว** ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~9 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
+2. เหลือ **306 แถว** ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~9 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
 3. ตรวจสอบราคา 30th-040/050/029/140 ก่อนถือว่า resolved
 4. ยึด FX ฿33.98/USD และไม่ override flat ≥฿10k rows
 5. **แถวที่ราคาใน DB = ฿2,500.00 (placeholder) — ไม่เขียนในรอบนี้** (swap/ผิดเพี้ยน) — รอตรวจสอบราคากับแหล่งอื่น
 
 ---
-*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–43 (212 แถว Batch 37–43 ใหม่ + 168 แถว Batch 21–36 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
+*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–44 (224 แถว Batch 37–44 ใหม่ + 168 แถว Batch 21–36 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
