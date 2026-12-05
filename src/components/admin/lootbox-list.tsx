@@ -127,7 +127,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
                 className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0d13]/80 transition hover:border-violet/45 hover:bg-[#0d1018]"
               >
                 <Link href={`/admin/games/lootbox/${box.id}`} className="block">
-                <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-violet/25 via-[#12121c] to-cyan/10">
+                <div className="relative aspect-[16/9] overflow-hidden bg-[#191c21]">
                   {box.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={box.image_url} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />

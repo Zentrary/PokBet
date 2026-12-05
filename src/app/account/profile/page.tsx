@@ -154,7 +154,7 @@ export default function ProfilePage() {
       <div className="grid items-start gap-4 lg:grid-cols-[330px_1fr] lg:gap-5">
         {/* ── identity column ─────────────────────────────── */}
         <Card className="overflow-hidden p-0 lg:sticky lg:top-24">
-          <div className="relative bg-[radial-gradient(120%_100%_at_20%_0%,rgba(124,92,255,0.30),transparent_60%),radial-gradient(90%_80%_at_95%_10%,rgba(34,211,238,0.18),transparent_55%)] px-5 pb-5 pt-7 text-center">
+          <div className="relative bg-[#191c21] px-5 pb-5 pt-7 text-center">
             <div className="relative mx-auto h-28 w-28">
               <div className="h-28 w-28 overflow-hidden rounded-full border-2 border-white/15 bg-black/40 shadow-[0_18px_50px_-20px_rgba(124,92,255,0.8)]">
                 {avatar && !avatarBroken ? (
@@ -187,7 +187,7 @@ export default function ProfilePage() {
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-violet to-[#9d7bff] px-3 text-[11px] font-semibold text-white shadow-[0_10px_26px_-14px_#7c5cffcc] disabled:opacity-60"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-[#16835d] px-3 text-[11px] font-semibold text-white  disabled:opacity-60"
               >
                 <Upload className="h-3 w-3" /> {uploading ? label("กำลังอัปโหลด…", "Uploading…") : label("เปลี่ยนรูป", "Change photo")}
               </button>

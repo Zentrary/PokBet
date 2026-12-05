@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { CircleDollarSign, Star } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -150,12 +150,8 @@ export function CoinflipGame() {
       sub={th ? `เลือกด้านให้ถูก รับ ×${mult.toFixed(2)}` : `Call the side, win ×${mult.toFixed(2)}`}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 50% 42%, #f5c24b14, transparent 55%), radial-gradient(circle at 50% 120%, #7c5cff14, transparent 60%)" }}
-          />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="point-game-coin [perspective:1200px]">
+          <div className="[perspective:1200px]">
             <div
               className="relative h-44 w-44 sm:h-52 sm:w-52"
               style={{
@@ -199,7 +195,6 @@ export function CoinflipGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <ResultSummary result={banner} className="lg:hidden" />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={flipping} />
             <div>
               <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">

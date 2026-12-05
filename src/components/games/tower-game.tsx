@@ -2,7 +2,7 @@
 
 import { Fragment, useRef, useState } from "react";
 import { Bomb, Castle, Check, HandCoins, Lock } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -271,10 +271,6 @@ export function TowerGame() {
       sub={th ? "ปีน 9 ชั้น เลี่ยงระเบิดชั้นละลูก ยิ่งสูงยิ่งจ่ายหนัก ถอนได้ทุกชั้น" : "Climb 9 floors, dodge one mine per floor — cash out on any floor"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 50% 0%, #22d3ee10, transparent 55%)" }}
-          />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="mb-3 flex items-center justify-between">
@@ -295,10 +291,6 @@ export function TowerGame() {
               const settled = status === "busted" || status === "cashed";
               return (
                 <Fragment key={f}>
-                  {/* In landscape, the reverse-flow board puts this just below the selected floor. */}
-                  {status === "busted" && f === (progress?.hit_floor ?? progress?.floor) && (
-                    <ResultSummary result={banner} className="landscape-phone-result" />
-                  )}
                   <div
                     className={cn(
                       "flex items-center gap-2 rounded-xl border px-2 py-1.5 transition",
@@ -353,10 +345,6 @@ export function TowerGame() {
                       })}
                     </div>
                   </div>
-                  {/* Portrait layouts have more room above the selected floor. */}
-                  {status === "busted" && f === (progress?.hit_floor ?? progress?.floor) && (
-                    <ResultSummary result={banner} className="lg:hidden landscape-phone-hidden" />
-                  )}
                 </Fragment>
               );
             })}
@@ -380,7 +368,6 @@ export function TowerGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <ResultSummary result={banner} className="lg:hidden" />
             {status === "alive" ? (
               <>
                 <div className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-sm text-white/60">

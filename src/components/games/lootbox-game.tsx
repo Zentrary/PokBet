@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Coins, FlaskConical, Gift, PackageOpen, Sparkles } from "lucide-react";
-import { ArcadeHistory, ResultBanner, ResultSummary, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArrowLeft, Coins, FlaskConical, Gift, PackageOpen } from "lucide-react";
+import { ArcadeHistory, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
 import { useAuth, useToast } from "@/components/providers";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -117,7 +117,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
   const [offset, setOffset] = useState(0);
   const [landedIdx, setLandedIdx] = useState(-1);
   const [spinning, setSpinning] = useState(false);
-  const [result, setResult] = useState<LootItem | null>(null);
+
   // CHANGED (Round 70): a box can be opened several times in one go, so the board keeps the
   // whole batch and shows a summary plate for it.
   const [batch, setBatch] = useState<LootItem[]>([]);
@@ -188,7 +188,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
       setStrip(idle);
       setOffset(0);
       setLandedIdx(-1);
-      setResult(null);
+
     }
   }, []);
 
@@ -201,7 +201,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
     (won: LootItem, stakeValue: number, wonItems: LootItem[]) => {
       setSpinning(false);
       setLandedIdx(WIN_INDEX);
-      setResult(won);
+
       setBatch(wonItems);
       const payout = wonItems.reduce((sum, item) => sum + item.value_points, 0);
       const profit = payout - stakeValue;
@@ -268,7 +268,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
       setLaneLanded(false);
       setStrip(next);
       setLandedIdx(-1);
-      setResult(null);
+
       setOffset(0);
       setSpinning(true);
       sfx.open();
@@ -321,7 +321,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
       setLanes(strips);
       setLaneOffsets(strips.map(() => 0));
       setLaneLanded(false);
-      setResult(null);
+
       setBanner(null);
       setSpinning(true);
       sfx.open();
@@ -486,10 +486,6 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                 </p>
               </div>
             )}
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{ background: "radial-gradient(circle at 50% 0%, rgba(124,92,255,0.16), transparent 55%), radial-gradient(circle at 50% 120%, rgba(245,194,75,0.08), transparent 55%)" }}
-            />
             {/* For a batch, put the result beside its summary below the reels. */}
             <ResultBanner className="px-3 pt-3" won={lanes.length > 1 ? null : banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
@@ -557,34 +553,6 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
             </div>
             )}
 
-            {/* result plate — the batch summary below already carries the numbers */}
-            <div
-              className={cn(
-                "relative flex items-center justify-center px-4 pb-5",
-                lanes.length > 1 ? "pt-1" : "min-h-[4.5rem]",
-              )}
-            >
-              {lanes.length > 1 ? null : result ? (
-                <div className="flex items-center gap-3 rounded-2xl border border-white/[0.09] bg-black/30 px-4 py-2.5">
-                  <Sparkles className="h-4 w-4 shrink-0" style={{ color: rarityInfo(result.rarity).color }} />
-                  <div className="text-sm">
-                    <span className="font-bold text-white">{result.name}</span>{" "}
-                    <span style={{ color: rarityInfo(result.rarity).color }}>{rarityInfo(result.rarity).label[th ? 0 : 1]}</span>
-                    <span className="text-white/40"> · </span>
-                    <span className="font-mono font-bold tabular-nums text-gold">+{fmt(result.value_points)}</span>
-                    <span className={cn("ml-2 font-mono text-xs font-bold tabular-nums", result.value_points - price >= 0 ? "text-emerald-300" : "text-red-300/80")}>
-                      ({result.value_points - price >= 0 ? "+" : ""}
-                      {fmt(result.value_points - price)})
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-white/35">
-                  {spinning ? (th ? "กำลังหมุน…" : "Rolling…") : th ? "กดเปิดกล่อง แล้วลุ้นให้เข็มหยุดที่ไอเทมแรร์" : "Hit open and watch the needle hunt for a rare drop"}
-                </p>
-              )}
-            </div>
-
             {/* CHANGED (Round 70): every box in a multi-open gets its own row of the same size, so
                 opening 5 boxes at once shows all five drops instead of only the last spin. */}
             {batch.length > 1 && (
@@ -606,22 +574,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                     );
                   })}
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-white/45">
-                  <span>
-                    {batch.length} {th ? "กล่อง" : "boxes"} · {fmt(price * batch.length)} {th ? "พอยต์" : "pts"}
-                  </span>
-                  <span className="font-mono text-xs font-bold tabular-nums">
-                    {(() => {
-                      const net = batch.reduce((sum, item) => sum + item.value_points, 0) - price * batch.length;
-                      return (
-                        <span className={net >= 0 ? "text-emerald-300" : "text-red-300/85"}>
-                          {th ? "สุทธิ" : "Net"} {net >= 0 ? "+" : ""}
-                          {fmt(net)}
-                        </span>
-                      );
-                    })()}
-                  </span>
-                </div>
+
               </div>
             )}
           </Card>
@@ -636,7 +589,6 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                 </span>
                 <span className="font-mono text-sm font-bold tabular-nums text-white">{balance === null ? "…" : fmt(balance)}</span>
               </div>
-              <ResultSummary result={banner} className="lg:hidden" />
               {(demo || profile) && config.lootbox_enabled && !configLoading && (
                 <>
                   <div className="flex items-center justify-between gap-2">

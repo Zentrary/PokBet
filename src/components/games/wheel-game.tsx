@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Disc3 } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -193,10 +193,6 @@ export function WheelGame() {
       sub={th ? "วงล้อ 15 ช่อง — แดง/ดำ จ่าย ×2 ช่องเขียวช่องเดียวจ่าย ×14" : "15 segments — red/black pay ×2, the one green pays ×14"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 50% 46%, #ec489914, transparent 58%)" }}
-          />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="relative">
@@ -207,8 +203,8 @@ export function WheelGame() {
                 style={spinning ? { animation: "wheel-pin 0.28s ease-in-out infinite alternate" } : undefined}
               />
             </div>
-            <svg viewBox="0 0 320 320" className="point-game-object h-72 w-72 sm:h-80 sm:w-80" role="img" aria-label="Wheel">
-              <circle cx="160" cy="160" r="158" fill="#292837" stroke="#ab9767" strokeWidth="2" />
+            <svg viewBox="0 0 320 320" className="h-72 w-72 sm:h-80 sm:w-80" role="img" aria-label="Wheel">
+              <circle cx="160" cy="160" r="158" fill="#12141f" />
               <circle cx="160" cy="160" r="154" fill="none" stroke="#f5c24b33" strokeWidth="2" />
               <g
                 style={{
@@ -274,7 +270,6 @@ export function WheelGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <ResultSummary result={banner} className="lg:hidden" />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={spinning} />
             <div>
               <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">

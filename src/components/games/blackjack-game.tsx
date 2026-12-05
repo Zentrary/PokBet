@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HandCoins, Layers, Play, Plus, Spade } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -663,7 +663,6 @@ export function BlackjackGame() {
           )}
           {showFinal && hand?.result && (
             <div className="mt-auto pt-6">
-              <ResultSummary result={banner} className="short-phone-result mb-2" />
               <p className="text-center font-display text-lg font-extrabold text-white/85">
                 {resultText(hand.result)}
                 <span className="ml-2 font-mono text-sm font-bold text-white/45">
@@ -678,7 +677,6 @@ export function BlackjackGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <ResultSummary result={banner} className="lg:hidden" />
             {status === "alive" ? (
               <div className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-sm text-white/60">
                 {th ? "เดิมพันมือนี้" : "Hand stake"}: <span className="font-mono font-bold text-white">{fmt(stakeTotal)}</span>

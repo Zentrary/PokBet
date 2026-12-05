@@ -59,7 +59,6 @@ export default function HomeView({
     <div>
       
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(700px_400px_at_20%_0%,#7c5cff33,transparent_65%)]" />
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-14 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:pt-20">
           <div className="relative z-10">
             <div className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/70">
@@ -91,7 +90,6 @@ export default function HomeView({
           </div>
 
           <div className="relative z-10 mx-auto w-full max-w-[280px] sm:max-w-xs">
-            <div className="absolute -inset-8 rounded-full bg-violet/20 blur-3xl" />
             {/* official Mega Charizard X art peeking from behind the spotlight pack */}
             <img
               src="/hero-mega-charizard.png"
@@ -191,9 +189,9 @@ export default function HomeView({
 
       
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#171a26] via-[#0e1016] to-[#12141b] p-8 text-center sm:p-12">
-          <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-violet/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-cyan/15 blur-3xl" />
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#191c21] p-8 text-center sm:p-12">
+
+
           <h2 className="relative font-display text-2xl font-extrabold sm:text-3xl">
             {lang === "th" ? "พร้อมเปิดซองแรกหรือยัง?" : "Ready for your first rip?"}
           </h2>

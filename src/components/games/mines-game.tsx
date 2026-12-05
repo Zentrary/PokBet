@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Bomb, Gem, Info, ShieldQuestion } from "lucide-react";
-import { ResultBanner, ResultSummary } from "@/components/arcade-ui";
+import { ResultBanner } from "@/components/arcade-ui";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -447,7 +447,7 @@ export function MinesGame() {
   } : null;
 
   return (
-    <div className="point-game-shell relative mx-auto w-full max-w-6xl px-3 py-4 sm:px-4">
+    <div className="relative mx-auto w-full max-w-6xl px-3 py-4 sm:px-4">
       <ConfigWarning show={warnedDefaults} th={th} />
       <div className="pointer-events-none absolute inset-0 table-grid opacity-40" aria-hidden />
 
@@ -486,7 +486,7 @@ export function MinesGame() {
 
       <div className="relative mt-5 grid items-stretch gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* ── the stage (first on mobile, right-hand side on desktop) ──── */}
-        <Card className="point-game-stage relative overflow-hidden p-0 lg:order-2">
+        <Card className="relative overflow-hidden p-0 lg:order-2">
           {/* CHANGED (Round 48): the game's cover art as a faint stage backdrop, so the
               board sits in a scene instead of on a flat oversized frame */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -608,10 +608,6 @@ export function MinesGame() {
                         <span className="absolute inset-0 animate-pulse rounded-lg bg-white/10" aria-hidden />
                       )}
                     </button>
-                    {/* On short phones, show the loss beside the row that was tapped. */}
-                    {phase === "busted" && hitTile !== null && tile === Math.floor(hitTile / 5) * 5 + 4 && (
-                      <ResultSummary result={resultMessage} className="short-phone-result col-span-5" />
-                    )}
                   </Fragment>
                 );
               })}
@@ -754,8 +750,6 @@ export function MinesGame() {
                   : th ? `สูงสุด ${fmt(Math.min(maxStake, wallet ?? maxStake))}` : `Maximum ${fmt(Math.min(maxStake, wallet ?? maxStake))}`}
               </p>
             )}
-
-            <ResultSummary result={resultMessage} className="mt-2" />
             {phase === "playing" ? (
               <div className="mt-2 flex flex-col gap-1.5">
                 <Button className="w-full" variant="gold" size="lg" loading={busy} disabled={picks.length === 0} onClick={() => void cashOut()}>

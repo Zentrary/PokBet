@@ -45,7 +45,7 @@ function BoxTile({ box, th }: { box: HubBox; th: boolean }) {
           draggable={false}
         />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-violet/25 via-transparent to-gold/10" />
+        <div className="absolute inset-0 bg-[#191c21]" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/10" />
       <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/65 to-transparent sm:block" />
@@ -105,14 +105,13 @@ export function GamesHub() {
       .then(({ data }) => setHubBoxes((data as HubBox[] | null) ?? []));
   }, []);
 
-  const shelf = (title: string, sub: string, list: typeof rest, withHeading = true) =>
+  const shelf = (title: string, list: typeof rest, withHeading = true) =>
     list.length > 0 && (
       <>
         {withHeading && (
           <div className="mt-10 flex items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-lg font-extrabold leading-none">{title}</h2>
-              <p className="mt-1.5 text-xs text-white/35">{sub}</p>
             </div>
             <span className="text-[11px] font-medium text-white/25">{list.length}</span>
           </div>
@@ -145,9 +144,6 @@ export function GamesHub() {
       <div className="mt-8 flex items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-lg font-extrabold leading-none">{th ? "เกมการ์ด" : "Card games"}</h2>
-          <p className="mt-1.5 text-xs text-white/35">
-            {th ? "ใช้การ์ดในคลังของคุณเป็นเดิมพัน" : "Staked with cards from your vault"}
-          </p>
         </div>
         <span className="text-[11px] font-medium text-white/25">{cardShelf.length + 1}</span>
       </div>
@@ -165,7 +161,6 @@ export function GamesHub() {
       {/* ── points games ─────────────────────────────────────────────────── */}
       {shelf(
         th ? "เกมพอยต์" : "Points games",
-        th ? "เดิมพันด้วยพอยต์ล้วน ๆ ไม่ต้องใช้การ์ด" : "Staked in points only — no cards needed",
         pointShelf,
       )}
 
@@ -175,9 +170,6 @@ export function GamesHub() {
           <div className="mt-10 flex items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-lg font-extrabold leading-none">{th ? "กล่องสุ่ม" : "Loot boxes"}</h2>
-              <p className="mt-1.5 text-xs text-white/35">
-                {th ? "จ่ายพอยต์เปิดกล่อง ลุ้นไอเทมแลกพอยต์คืน — ยิ่งแรร์ยิ่งคุ้ม" : "Spend points to crack a case — rarer drops pay more back"}
-              </p>
             </div>
             <span className="text-[11px] font-medium text-white/25">{hubBoxes.length}</span>
           </div>

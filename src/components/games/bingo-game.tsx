@@ -278,7 +278,6 @@ export function BingoGame() {
         : `Buy 1–${maxCards} cards · ${ballLimit}-ball draw · faster lines pay more`}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-4 overflow-hidden px-3 py-8 sm:px-8">
-          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 50% 20%, #f59e0b14, transparent 58%)" }} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {phase !== "betting" && payload ? (

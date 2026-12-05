@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleDot, Hand, Square, Zap } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, ResultSummary, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -309,10 +309,6 @@ export function PlinkoGame() {
       sub={th ? "ปล่อยลูกบอลผ่านตะปู 8–16 แถว ช่องขอบจ่ายสูงสุด ×1,000" : "Drop through 8–16 peg rows — edge bins pay up to ×1,000"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center overflow-hidden px-3 py-5">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(circle at 50% 0%, #22d3ee10, transparent 55%)" }}
-          />
           {/* Reserve the result rail so landing balls never move the board. */}
           <div className="order-last mt-2 flex min-h-[5.5rem] w-full items-center justify-center lg:order-none lg:mt-0">
             {banner ? (
@@ -322,13 +318,8 @@ export function PlinkoGame() {
             )}
           </div>
 
-          <svg viewBox={`0 0 ${W} ${height}`} className="point-game-object w-full max-w-[620px]" role="img" aria-label="Plinko board">
+          <svg viewBox={`0 0 ${W} ${height}`} className="w-full max-w-[620px]" role="img" aria-label="Plinko board">
             <defs>
-              <radialGradient id="plinko-peg" cx="30%" cy="25%" r="75%">
-                <stop offset="0%" stopColor="#f5f8ff" />
-                <stop offset="45%" stopColor="#a9b9d0" />
-                <stop offset="100%" stopColor="#48576b" />
-              </radialGradient>
               <radialGradient id="plinko-ball" cx="35%" cy="30%" r="80%">
                 <stop offset="0%" stopColor="#ffe9a8" />
                 <stop offset="55%" stopColor="#f5c24b" />
@@ -347,8 +338,9 @@ export function PlinkoGame() {
                   key={`${d}-${k}`}
                   cx={W / 2 + (k - d / 2) * spacing}
                   cy={TOP + d * ROW_GAP}
-                  r="3.5"
-                  fill="url(#plinko-peg)"
+                  r="3"
+                  fill="#8b93a7"
+                  opacity="0.75"
                 />
               ));
             })}
@@ -367,8 +359,8 @@ export function PlinkoGame() {
                     height={BIN_H - 6}
                     rx="5"
                     fill={binColor(m)}
-                    stroke={isFlash ? "#ffffff" : "#ffffff44"}
-                    strokeWidth={isFlash ? 2 : 1}
+                    stroke={isFlash ? "#ffffff" : "transparent"}
+                    strokeWidth={isFlash ? 2 : 0}
                     style={isFlash ? { animation: "plinko-flash 0.5s ease-out" } : undefined}
                   />
                   <text
@@ -481,7 +473,6 @@ export function PlinkoGame() {
               <span>{th ? "ช่องกลาง" : "Middle"}</span>
               <span className="font-bold text-white">{fmtM(table[Math.floor(table.length / 2)])}</span>
             </div>
-            <ResultSummary result={banner} className="lg:hidden" />
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
                 {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}

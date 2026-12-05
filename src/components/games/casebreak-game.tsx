@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Box, Check, Percent, ShieldQuestion } from "lucide-react";
 import { CardImage } from "@/components/card-image";
-import { ResultBanner, ResultSummary } from "@/components/result-banner";
+import { ResultBanner } from "@/components/result-banner";
 import { EMPTY_STAKE, StakeBuilder, ConfigWarning, type StakeValue } from "@/components/stake-builder";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -309,7 +309,6 @@ export function CaseBreakGame() {
                   {fmt(Math.max(1, Math.floor((demoAmount * (100 - edge)) / 100)))}
                 </span>
               </div>
-              <ResultSummary result={resultMessage} className="mt-2 lg:hidden" />
               <Button className="mt-2 w-full" variant="gold" size="lg" loading={busy} disabled={!demoCanPlay} onClick={() => void demoPlay()}>
                 <Box className="h-4 w-4" /> {th ? "ทุบกอง (เดโม่)" : "Break the case (demo)"}
               </Button>
@@ -338,7 +337,6 @@ export function CaseBreakGame() {
             </span>
             <span className="font-mono text-xs font-bold tabular-nums text-cyan">{fmt(expected)}</span>
           </div>
-          <ResultSummary result={resultMessage} className="mt-2 lg:hidden" />
           <Button className="mt-2 w-full" variant="gold" size="lg" loading={busy} disabled={!canPlay} onClick={() => void play()}>
             <Box className="h-4 w-4" /> {th ? "ทุบกอง" : "Break the case"}
           </Button>
@@ -355,7 +353,6 @@ export function CaseBreakGame() {
         </Card>
 
         <Card className="relative min-h-[26rem] overflow-hidden p-0">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#22d3ee1f,transparent_65%)]" />
 
           {phase === "idle" && (
             <div className="relative flex h-full min-h-[26rem] flex-col items-center justify-center px-6 text-center">

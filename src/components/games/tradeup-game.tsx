@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ShieldQuestion, Sparkles, X, Zap } from "lucide-react";
 import { CardImage } from "@/components/card-image";
-import { ResultBanner, ResultSummary } from "@/components/result-banner";
+import { ResultBanner } from "@/components/result-banner";
 import { StakeBuilder, EMPTY_STAKE, ConfigWarning, type StakeValue } from "@/components/stake-builder";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
 import { randomDemoCard, usePlayMode } from "@/lib/demo";
@@ -412,7 +412,6 @@ export function TradeUpGame() {
                   {th ? `เดิมพันเกินเพดานระดับเป้าหมาย ${fmt(tierCap)}` : `Stake is over the target tier ceiling of ${fmt(tierCap)}`}
                 </p>
               )}
-              <ResultSummary result={resultMessage} className="mt-2 lg:hidden" />
               <Button
                 className="mt-2 w-full"
                 variant="gold"
@@ -484,7 +483,6 @@ export function TradeUpGame() {
                 : `Card value ${fmt(stake.stakeValue)} is over the ${fmt(tierCap)} ceiling — use fewer cards`}
             </p>
           )}
-          <ResultSummary result={resultMessage} className="mt-2 lg:hidden" />
           <Button
             className="mt-2 w-full"
             variant="gold"
@@ -567,7 +565,6 @@ export function TradeUpGame() {
 
           {/* the forge */}
           <Card className="relative min-h-[22rem] overflow-hidden p-0">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,#7c5cff26,transparent_65%)]" />
 
             {phase === "idle" && !result && (
               <div className="relative flex h-full min-h-[22rem] flex-col items-center justify-center px-6 text-center">
