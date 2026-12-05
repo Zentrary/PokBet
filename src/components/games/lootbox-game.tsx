@@ -443,7 +443,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            <h1 className="truncate font-display text-2xl font-extrabold leading-tight sm:text-3xl">
               {box ? boxName(box, th) : initialName ?? (th ? "กล่องสุ่ม" : "Loot box")}
             </h1>
             <p className="mt-0.5 text-sm text-white/40">
