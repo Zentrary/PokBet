@@ -47,7 +47,7 @@ export default function AdminGames() {
     const enabledKey = game.keys.find((k) => k.endsWith("_enabled"));
     const isOn = enabledKey ? enabled[enabledKey] : undefined;
     const cover = lobbyGames.find((g) => g.id === game.id);
-    const image = cover?.image ?? "/games/lootbox.jpg";
+    const image = cover?.image ?? game.image ?? "/games/lootbox.jpg";
     return (
       <Card key={game.id} className="group relative overflow-hidden p-0 transition hover:border-white/25">
         <div className="relative aspect-[16/9] overflow-hidden bg-[#191c21]">
@@ -56,7 +56,7 @@ export default function AdminGames() {
             src={image}
             alt=""
             className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-            style={{ objectPosition: cover?.focus ?? "center 50%" }}
+            style={{ objectPosition: cover?.focus ?? game.focus ?? "center 50%" }}
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
