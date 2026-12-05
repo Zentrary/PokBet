@@ -1,4 +1,4 @@
-# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–36)
+# รายงานราคาการ์ด PokBet (Thai Report) — อัปเดต 5 ธ.ค. 2569 (Batch 29–38)
 
 อ้างอิง: ฐานข้อมูล Supabase `tcg_cards` (project mzspbgebttteegyvztmf) · อัตราแลกเปลี่ยน ฿33.98 ต่อ USD · buyback: 80% Secret Rare (Secret/Rare Secret/Rare Rainbow) / 70% Illustration Rare / Special Illustration Rare / Hyper Rare / Ultra Rare / Mega Attack Rare / Shiny Rare / Full Art / Crown (SIR·HR·UR·MB·MHR·Shiny·Crown ฯลฯ = 70%) · Override ทุกแถวที่เขียนใหม่ = buyback_override = true
 
@@ -6,14 +6,14 @@
 
 | ช่วงราคา (฿) | จำนวนการ์ด |
 |---|---|
-| ≥ ฿10,000 | 39 แถว (ทั้งหมดเป็นราคาตลาดจริง — แจ้งในหัวข้อ flag) |
+| ≥ ฿10,000 | 41 แถว (ทั้งหมดเป็นราคาตลาดจริง — แจ้งในหัวข้อ flag) |
 | ฿1,000 – ฿9,999 | ส่วนใหญ่ผ่าน override แล้ว |
 | < ฿1,000 | ส่วนใหญ่ยังไม่ override |
 | **รวมในฐานข้อมูล** | **23,912** |
 
-- แถวที่ override เรียบร้อย (buyback_override = true): **1,033 แถว**
-- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿1,907,024.81** · เฉลี่ย **฿1,846.85** ต่อแถว
-- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **414 แถว** (มูลค่า ~฿650,259 ในฐานข้อมูลแถวเหล่านั้น)
+- แถวที่ override เรียบร้อย (buyback_override = true): **1,069 แถว**
+- มูลค่าฐานราคาตลาดจริงในแถว override: รวม **฿1,974,926.70** · เฉลี่ย **฿1,847.45** ต่อแถว
+- แถวที่เหลือ ≥ ฿1,000 ยังไม่ override (ไม่ใช่ A/B-prefix + ไม่ใช่บล็อก + ไม่ใช่แถวสงสัย 30th-*/P-A-065/me03-120/g1-46): **378 แถว** (มูลค่า **฿574,812.12** ในฐานข้อมูลแถวเหล่านั้น)
 
 ## แถวที่บล็อก — ไม่ควรเขียน (ยังไม่มีราคาตลาดจริง หรือข้อมูลไม่เสถียร)
 
@@ -46,7 +46,7 @@
 - swsh7-212 Sylveon VMAX (Alternate Art Secret) ฿11,727.86 / 9,382.29 (Secret Rare 80%) — ราคา tcgplayer market $345.14
 - swsh7-215 Umbreon VMAX (Alternate Art Secret) ฿80,496.58 / 64,397.26 (Secret Rare 80%) — ราคา tcgplayer market $2,368.94
 
-**รวม ≥฿10k ที่เขียนทั้งหมด: 39 แถว**
+**รวม ≥฿10k ที่เขียนทั้งหมด: 41 แถว** (เพิ่ม Batch 37: xy2-108 M Charizard EX (X) ฿17,456.89)
 
 ## แถวที่เขียนในรอบล่าสุด (Batch 21–23 รวม — ทั้งหมด 100 แถว, 5 ธ.ค. 2569)
 
@@ -63,13 +63,18 @@
 - sv10-231 Team Rocket's Mewtwo ex ฿13,271.91 (SIR 70% ≥฿10k FLAG) · sm10-233 Pokégear 3.0 ฿1,517.89 (Secret Rare 80%) · sv04-251 Roaring Moon ex ฿971.15 (SIR 70%) · sv06.5-094 Cassiopeia ฿1,400.66 (SIR 70%) · 30th-151 Mewtwo ex ฿1,277.65 (SIR 70%) · me05-087 Goldeen ฿118.93 (IR 70%) · sm2-164 Max Potion ฿230.72 (Secret Rare 80%) · sv08-251 Night Stretcher ฿308.88 (Hyper Rare 70%)
 - sm10-215 Pheromosa & Buzzwole GX ฿1,398.28 (Secret Rare 80%) · sm2-156 Lycanroc GX ฿725.81 (Secret Rare 80%)
 
+## แถวที่เขียนใน Batch 37–38 (24 แถว, 5 ธ.ค. 2569)
+
+- sv10.5w-095 Virizion IR ฿948.04 (SIR 70%) · sv02-275 Ting-Lu ex ฿132.18 (Hyper Rare 70%) · sv03-222 Eiscue ex SIR ฿187.23 (SIR 70%) · sm12-240 Wishiwashi Secret ฿611.98 (Secret Rare 80%) · sm10-234 Triple Acceleration Energy Secret ฿219.17 (Secret Rare 80%) · sv02-257 Wo-Chien ex SIR ฿506.30 (SIR 70%) · **xy2-108 M Charizard EX (X) Secret ฿17,456.89 (Secret Rare 80% ≥฿10k FLAG)** · sv01-248 Iron Treads ex SIR ฿154.27 (SIR 70%) · sm12-260 Naganadel & Guzzlord GX Secret ฿1,224.30 (Secret Rare 80%) · sv03.5-168 Charmander IR ฿2,559.71 (IR 70%) · sm5-162 Celesteela GX Secret ฿802.95 (Secret Rare 80%) · sv02-204 Marill IR ฿1,200.85 (IR 70%)
+- xy3-112 M Heracross EX ฿1,832.20 (Secret Rare 80%) · sm12-250 Vileplume GX ฿2,207.68 (Secret Rare 80%) · sv10-236 Ethan's Adventure ฿935.13 (SIR 70%) · sm12-241 Pikachu Secret ฿7,172.16 (Secret Rare 80%) · sv05-182 Minccino ฿606.20 (IR 70%) · sv04-241 Rika ฿69.66 (Ultra Rare 70%) · sm6-142 Eneporter ฿185.19 (Secret Rare 80%) · cel25cc-CC023 Xerneas EX ฿164.80 (Classic Collection 80%) · sm7.5-74 White Kyurem GX ฿1,752.35 (Secret Rare 80%) · swsh7-230 Crystal Cave ฿164.80 (Secret Rare 80%) · swsh11-197 Kyurem VMAX ฿297.66 (Secret Rare 80%) · sm7-176 Stakataka GX ฿838.29 (Secret Rare 80%) · xy9-26 Gyarados EX ฿3,058.20 (Ultra Rare 70%) · swsh6-204 Shadow Rider Calyrex VMAX ฿2,222.63 (Secret Rare 80%) · bw7-150 Golurk ฿6,973.38 (Secret Rare 80%) · swsh4-194 Beauty ฿173.98 (Secret Rare 80%) · swsh7-237 Metal Energy ฿393.83 (Secret Rare 80%) · sm10-230 Electromagnetic Radar ฿120.29 (Secret Rare 80%) · sm7-175 Scizor GX ฿3,279.07 (Secret Rare 80%) · sv04-254 Mela ฿291.21 (Special Illustration Rare 80%) · sm6-132 Palkia GX ฿1,416.63 (Secret Rare 80%) · dp6-143 Mesprit LV.X ฿2,508.06 (Rare Holo LV.X 70%) · sm2-169 Fighting Energy ฿870.57 (Secret Rare 80%) · cel25cc-CC002 Charizard ฿4,364.05 (Classic Collection 80%)
+
 ## ข้อควรทำต่อ (Remaining Backlog)
 
 1. ≥ ฿10k ที่บล็อก 18 แถว + A/B/thin rows ไม่เขียน — ไม่ทำในสถานะปัจจุบัน
-2. เหลือ ~414 แถว ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~13 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
+2. เหลือ **378 แถว** ≥ ฿1,000 ฝั่งไม่-A/B-blocked ต้อง pump — แบ่งเป็น ~9 batches ละ 40 แถว ตามลำดับราคา (ราคา + ฿2,500 flat placeholders อีก 69 แถวรอราคาจริง)
 3. ตรวจสอบราคา 30th-040/050/029/140 ก่อนถือว่า resolved
 4. ยึด FX ฿33.98/USD และไม่ override flat ≥฿10k rows
 5. **แถวที่ราคาใน DB = ฿2,500.00 (placeholder) — ไม่เขียนในรอบนี้** (swap/ผิดเพี้ยน) — รอตรวจสอบราคากับแหล่งอื่น
 
 ---
-*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–36 (92 แถว Batch 29–36 ใหม่ + 168 แถว Batch 21–28 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
+*Thai report อัปเดตจริง 5 ธ.ค. 2569 — Batch 21–38 (152 แถว Batch 37–38 ใหม่ + 168 แถว Batch 21–36 เดิม) — แถวที่ไม่มีราคาตลาดจริงไม่ควรถือว่าเป็นมูลค่าตลาดที่แน่นอน*
