@@ -89,6 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/", label: t("nav.home") },
     { href: "/packs", label: t("nav.packs") },
     { href: "/games", label: t("nav.games") },
+    { href: "/lottery", label: t("nav.lottery") },
     { href: "/live", label: t("nav.live") },
     { href: "/leaderboard", label: t("nav.leaderboard") },
   ];
@@ -446,6 +447,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ul className="space-y-1.5 text-white/65 md:text-white/45">
               <li><Link href="/packs" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("nav.packs")}</Link></li>
               <li><Link href="/games" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("nav.games")}</Link></li>
+              <li><Link href="/lottery" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("nav.lottery")}</Link></li>
               <li><Link href="/account/vault" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("nav.vault")}</Link></li>
               <li><Link href="/account/pokedex" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("pokedex.title")}</Link></li>
               <li><Link href="/leaderboard" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("nav.leaderboard")}</Link></li>

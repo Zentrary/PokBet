@@ -24,6 +24,9 @@ export type GameEntry = {
   label: [string, string];
   route: string;
   icon: typeof Gamepad2;
+  /** Optional per-game cover image + position shown on the index card (games not in the lobby catalogue). */
+  image?: string;
+  focus?: string;
   /** Optional atomic save, used when a game's keys must be committed together server-side. */
   groupSave?: (changed: SettingField[], values: Record<string, string>) => Promise<{ error: { message: string } | null } | null>;
   /** Optional per-game validation run before saving. */
@@ -1203,6 +1206,47 @@ export const GAMES: GameEntry[] = [
       const stake = Number(values.baccarat_max_stake);
       if (!Number.isInteger(stake) || stake < 1 || stake > 100000) {
         return { ok: false, message: ["เดิมพันสูงสุดต้องอยู่ระหว่าง 1–100,000", "Max stake must be between 1 and 100,000."] };
+      }
+      return { ok: true };
+    },
+  },
+  {
+    id: "lottery",
+    category: "points",
+    keys: ["lottery_enabled", "lottery_price"],
+    label: ["หวย", "Lottery"],
+    route: "/lottery",
+    icon: Ticket,
+    image: "/games/lottery.jpg",
+    focus: "center 45%",
+    fields: [
+      {
+        key: "lottery_enabled",
+        label: ["ระบบหวย", "Lottery system"],
+        type: "toggle",
+        options: [
+          { value: "1", label: ["เปิดระบบ", "Enabled"] },
+          { value: "0", label: ["ปิดระบบ", "Disabled"] },
+        ],
+      },
+      {
+        key: "lottery_price",
+        label: ["ราคาต่อใบ (พอยต์)", "Price per slip (points)"],
+        type: "number",
+        min: 10,
+        max: 100000,
+        step: 10,
+        hint: ["10–100,000 พอยต์", "10–100,000 points"],
+      },
+    ],
+    defaults: { lottery_enabled: "1", lottery_price: "100" },
+    validate: (values) => {
+      const price = Number(values.lottery_price);
+      if (!Number.isInteger(price) || price < 10 || price > 100000) {
+        return {
+          ok: false,
+          message: ["ราคาต่อใบต้องเป็นจำนวนเต็ม 10–100,000", "Price per slip must be a whole number from 10 to 100,000."],
+        };
       }
       return { ok: true };
     },
