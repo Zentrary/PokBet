@@ -80,9 +80,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // CHANGED: the dragon-slot kiosk shell was removed with the slot cabinets.
   return (
     <div className="flex min-h-dvh flex-col">
+      {/* Skip link: first stop in tab order, visible only when focused. */}
+      <a
+        href="#main-content"
+        className="sr-only z-[200] rounded-lg bg-[#e0a82e] px-4 py-2 text-sm font-bold text-[#1a1408] focus:not-sr-only focus:absolute focus:left-3 focus:top-3"
+      >
+        {t("skip.main")}
+      </a>
       {maintenance.active && (
         <div className="bg-amber-500 px-4 py-2 text-center text-xs font-semibold text-black">
-          {maintenance.message || (lang === "th" ? "ขณะนี้ร้านปิดปรับปรุงชั่วคราว กรุณากลับมาใหม่ภายหลัง" : "We are temporarily under maintenance. Please check back soon.")}
+          {maintenance.message || t("maintenance.default")}
         </div>
       )}
       <header className="sticky top-0 z-50 border-b border-[rgba(234,217,176,0.12)] bg-[#14110d]/90 backdrop-blur-xl">
@@ -206,8 +213,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <div className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-xl border border-[rgba(234,217,176,0.14)] bg-[#1e1a16] py-1.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)]">
                         <div className="px-3.5 pb-1.5 pt-1 text-[11px] text-white/35">@{profile.username}</div>
                         {[
-                          { href: "/account/profile", label: lang === "th" ? "โปรไฟล์ของฉัน" : "My profile", icon: UserRound },
-                          { href: "/account/game-guide", label: lang === "th" ? "คู่มือเกม" : "Game guide", icon: BookOpen },
+                          { href: "/account/profile", label: t("nav.myprofile"), icon: UserRound },
+                          { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
                           { href: "/account/topup", label: t("wallet.topup"), icon: Wallet },
                           { href: "/account/withdraw", label: t("wallet.withdraw"), icon: Banknote },
                           { href: "/account/vault", label: t("nav.vault"), icon: Layers },
@@ -226,7 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           onClick={() => void signOut()}
                           className="flex w-full items-center gap-2.5 border-t border-white/8 px-3.5 py-2 text-sm text-red-300/80 transition hover:bg-white/6 hover:text-red-300"
                         >
-                          <LogOut className="h-4 w-4" /> {lang === "th" ? "ออกจากระบบ" : "Sign out"}
+                          <LogOut className="h-4 w-4" /> {t("nav.logout")}
                         </button>
                       </div>
                     </>
@@ -312,8 +319,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
-                    { href: "/account/profile", label: lang === "th" ? "โปรไฟล์ของฉัน" : "My profile", icon: UserRound },
-                    { href: "/account/game-guide", label: lang === "th" ? "คู่มือเกม" : "Game guide", icon: BookOpen },
+                    { href: "/account/profile", label: t("nav.myprofile"), icon: UserRound },
+                    { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
                     { href: "/account", label: t("nav.wallet"), icon: Coins },
                     { href: "/account/topup", label: t("wallet.topup"), icon: Wallet },
                     { href: "/account/withdraw", label: t("wallet.withdraw"), icon: Banknote },
@@ -366,7 +373,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main id="main-content" className="flex-1">{children}</main>
 
       <footer className="mt-16 border-t border-[rgba(234,217,176,0.1)] bg-[#100e0b]">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-7 px-4 py-8 sm:px-6 md:grid-cols-4 md:gap-8 md:py-10">
@@ -375,11 +382,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               TCG<span className="gold-text">Bet</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-white/55 md:hidden">
-              {lang === "th" ? "พื้นที่สำหรับคนรักการ์ดและการสะสม" : "A place for card lovers and collectors."}
+              {t("footer.tagline")}
             </p>
           </div>
           <div className="min-w-0 text-sm">
-            <div className="mb-2 font-semibold text-white/90 md:text-white/80">{lang === "th" ? "แพลตฟอร์ม" : "Platform"}</div>
+            <div className="mb-2 font-semibold text-white/90 md:text-white/80">{t("footer.platform")}</div>
             <ul className="space-y-1.5 text-white/65 md:text-white/45">
               <li><Link href="/packs" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("nav.packs")}</Link></li>
               <li><Link href="/games" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("nav.games")}</Link></li>
@@ -389,11 +396,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </ul>
           </div>
           <div className="min-w-0 text-sm">
-            <div className="mb-2 font-semibold text-white/90 md:text-white/80">{lang === "th" ? "ช่วยเหลือ" : "Support"}</div>
+            <div className="mb-2 font-semibold text-white/90 md:text-white/80">{t("footer.support")}</div>
             <ul className="space-y-1.5 text-white/65 md:text-white/45">
               <li><Link href="/help" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">FAQ</Link></li>
-              <li><Link href="/legal" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{lang === "th" ? "กติกา & เงื่อนไข" : "Terms & odds"}</Link></li>
-              <li><Link href="/status" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{lang === "th" ? "สถานะระบบ" : "System status"}</Link></li>
+              <li><Link href="/legal" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("footer.terms")}</Link></li>
+              <li><Link href="/status" className="inline-flex min-h-9 items-center leading-snug hover:text-white md:inline md:min-h-0 md:leading-5">{t("footer.status")}</Link></li>
               {contacts.length > 0 && (
                 <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1.5">
                   {contacts.map((c) => {
@@ -411,7 +418,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <div className="border-t border-white/6 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 text-center text-xs leading-relaxed text-white/45 md:text-white/30 md:px-0 md:py-4 md:leading-4">
-          © 2026 TCGBet · {lang === "th" ? "สงวนลิขสิทธิ์ · เล่นอย่างมีสติ · 18+" : "All rights reserved · Play responsibly · 18+"}
+          © 2026 TCGBet · {t("footer.copy")}
         </div>
       </footer>
     </div>

@@ -228,6 +228,16 @@ const dict = {
   "auth.register": ["สมัครสมาชิก", "Create account"],
   "auth.have": ["มีบัญชีแล้ว?", "Already have an account?"],
   "auth.none": ["ยังไม่มีบัญชี?", "No account yet?"],
+  "footer.tagline": ["พื้นที่สำหรับคนรักการ์ดและการสะสม", "A place for card lovers and collectors."],
+  "footer.platform": ["แพลตฟอร์ม", "Platform"],
+  "footer.support": ["ช่วยเหลือ", "Support"],
+  "footer.terms": ["กติกา & เงื่อนไข", "Terms & odds"],
+  "footer.status": ["สถานะระบบ", "System status"],
+  "footer.copy": ["สงวนลิขสิทธิ์ · เล่นอย่างมีสติ · 18+", "All rights reserved · Play responsibly · 18+"],
+  "skip.main": ["ข้ามไปยังเนื้อหาหลัก", "Skip to main content"],
+  "nav.myprofile": ["โปรไฟล์ของฉัน", "My profile"],
+  "nav.game-guide": ["คู่มือเกม", "Game guide"],
+  "maintenance.default": ["ขณะนี้ร้านปิดปรับปรุงชั่วคราว กรุณากลับมาใหม่ภายหลัง", "We are temporarily under maintenance. Please check back soon."],
   "auth.welcome": ["ยินดีต้อนรับสู่ TCGBet", "Welcome to TCGBet"],
 } as const;
 

@@ -3,6 +3,14 @@ import type { NextConfig } from "next";
 // The sandbox preview is embedded in the editor; keep production's anti-framing policy intact.
 const sandboxPreview = process.env.NODE_ENV === "development" && Boolean(process.env.E2B_SANDBOX_ID);
 
+// Next.js only evaluates scripts during development; in production the CSP does not need
+// 'unsafe-eval'. Keeping the directive in prod would let any injected script run anywhere,
+// so the two modes get materially different script-src policies.
+const scriptSrc =
+  process.env.NODE_ENV !== "production"
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.supabase.co"
+    : "script-src 'self' 'unsafe-inline' https://*.supabase.co";
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -16,7 +24,7 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.supabase.co",
+      scriptSrc,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       // Allow the inline silent WAV used to unlock the media channel on mobile.
