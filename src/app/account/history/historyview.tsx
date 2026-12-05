@@ -164,8 +164,8 @@ export function HistoryView() {
 
       {/* filters */}
       <Card className="mt-4 p-3.5">
-        <div className="grid gap-2 sm:grid-cols-[1fr_150px_120px]">
-          <div className="relative">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_150px_120px]">
+          <div className="relative col-span-2 sm:col-span-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
             <Input className="pl-9" value={q} onChange={(e) => setQF(e.target.value)} placeholder={th ? "ค้นหาจากรายละเอียดรายการ" : "Search note"} />
           </div>

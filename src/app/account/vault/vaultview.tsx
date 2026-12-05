@@ -302,8 +302,8 @@ export function VaultView() {
         </div>
       </div>
 
-      <div className="mt-5 grid gap-2 sm:grid-cols-[1fr_160px_160px_auto]">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "th" ? "ค้นหาชื่อการ์ด / ชุด" : "Search card or set"} />
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_160px_160px_auto]">
+        <Input className="col-span-2 sm:col-span-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "th" ? "ค้นหาชื่อการ์ด / ชุด" : "Search card or set"} />
         <Select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="in_vault">{t("vault.invault")}</option>
           <option value="buyback_sold">{t("vault.sold")}</option>
@@ -321,11 +321,11 @@ export function VaultView() {
           <option value="illustration">Illustration</option>
           <option value="secret">Secret</option>
         </Select>
-        <div className="flex gap-2">
-          <Button variant="ghost" onClick={selectAllVisible} className="whitespace-nowrap">
+        <div className="col-span-2 flex gap-2 sm:col-span-1">
+          <Button variant="ghost" onClick={selectAllVisible} className="flex-1 whitespace-nowrap text-xs sm:flex-none">
             <CheckSquare className="h-4 w-4" /> {lang === "th" ? "เลือกทั้งหมด" : "Select all"}
           </Button>
-          <Button variant="ghost" onClick={() => void sellEverything()} disabled={busy} className="whitespace-nowrap">
+          <Button variant="ghost" onClick={() => void sellEverything()} disabled={busy} className="flex-1 whitespace-nowrap text-xs sm:flex-none">
             <Layers className="h-4 w-4" /> {lang === "th" ? "ขายทั้งคลัง" : "Sell all"}
           </Button>
         </div>

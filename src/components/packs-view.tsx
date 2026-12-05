@@ -144,7 +144,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
         ))}
       </div>
 
-      <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div className="mt-5 flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
           <Input
@@ -157,8 +157,22 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
             className="pl-9"
           />
         </div>
+        {/* compact sort picker on mobile — one line, no full-width segmented strip */}
+        <select
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value as SortKey);
+            setPage(1);
+          }}
+          aria-label={lang === "th" ? "เรียงลำดับ" : "Sort"}
+          className="h-10 w-[7.5rem] shrink-0 appearance-none rounded-[10px] border border-white/10 bg-black/40 px-2.5 text-[11px] font-semibold text-[#f4ecda] outline-none transition focus:border-gold/70 sm:hidden"
+        >
+          {sortOptions.map((o) => (
+            <option key={o.key} value={o.key}>{lang === "th" ? o.th : o.en}</option>
+          ))}
+        </select>
         <div
-          className="flex shrink-0 items-center gap-0.5 self-start rounded-xl border border-white/10 bg-black/30 p-1 sm:self-auto"
+          className="hidden shrink-0 items-center gap-0.5 self-start rounded-xl border border-white/10 bg-black/30 p-1 sm:flex sm:self-auto"
           role="group"
           aria-label={lang === "th" ? "เรียงลำดับ" : "Sort"}
         >
