@@ -54,7 +54,7 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
 
   if (!hits.length) {
     return (
-      <div className="rounded-2xl border border-white/8 bg-white/[0.02] px-4 py-6 text-center text-sm text-white/40">
+      <div className="rounded-[20px] border border-dashed border-[rgba(234,217,176,0.2)] bg-[#1e1a16]/60 px-4 py-6 text-center text-sm text-[#a79b84]">
         {lang === "th" ? "ยังไม่มีการเปิดซองใหญ่ ๆ — มาเป็นคนแรกกันเลย" : "No big hits yet — be the first."}
       </div>
     );
@@ -65,10 +65,10 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
       {hits.map((h) => (
         <div
           key={h.id}
-          className="group relative w-[132px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0d0f15] p-1.5 transition hover:border-white/25"
+          className="group relative w-[132px] shrink-0 overflow-hidden rounded-xl border border-[rgba(234,217,176,0.12)] bg-[#171310] p-1.5 transition hover:border-gold/45"
           style={{ boxShadow: `0 12px 34px -22px ${h.tier_color}` }}
         >
-          <div className="relative aspect-[5/7] w-full overflow-hidden rounded-md bg-[#0a0b10]">
+          <div className="relative aspect-[5/7] w-full overflow-hidden rounded-md bg-[#100e0b]">
             <CardImage
               src={h.image_small || h.image_large}
               fallbackSrc={h.image_large}
@@ -84,10 +84,10 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
             </div>
           </div>
           <div className="px-0.5 pt-1.5">
-            <div className="truncate text-[11px] font-semibold text-white/85">{h.card_name}</div>
-            <div className="mt-0.5 flex items-center justify-between text-[9px] text-white/40">
+            <div className="truncate text-[11px] font-semibold text-[#f4ecda]/90">{h.card_name}</div>
+            <div className="mt-0.5 flex items-center justify-between text-[9px] text-[#a79b84]">
               <span className="truncate">{h.player_name || "Collector"}</span>
-              <span className="flex items-center gap-0.5 text-gold/70">
+              <span className="flex items-center gap-0.5 font-mono tabular-nums text-gold/80">
                 <Flame className="h-2.5 w-2.5" /> {fmt(h.buyback_points ?? 0)}
               </span>
             </div>
