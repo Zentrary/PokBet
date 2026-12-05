@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="font-display text-[80px] font-extrabold leading-none text-white/10">404</div>
       <h1 className="mt-2 font-display text-xl font-bold text-white/80">ไม่พบหน้าที่ต้องการ</h1>
       <p className="mt-1 text-sm text-white/40">This page could not be found.</p>
-      <Link href="/" className="mt-6 rounded-xl bg-gradient-to-r from-violet to-[#9d7bff] px-5 py-2.5 text-sm font-semibold text-white">
+      <Link href="/" className="mt-6 rounded-xl bg-[#e0a82e] px-5 py-2.5 text-sm font-semibold text-[#1a1408] shadow-[3px_3px_0_rgba(0,0,0,0.45)] hover:bg-[#edbb4a]">
         กลับหน้าแรก / Home
       </Link>
     </div>

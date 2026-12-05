@@ -58,21 +58,21 @@ export function PackCard({ pack }: { pack: PackRow }) {
 
   return (
     <Link href={`/packs/${pack.slug}`} className="group block">
-      <div className="relative overflow-hidden rounded-2xl border border-white/8 bg-[#0c0e13]/80 p-2.5 transition duration-300 group-hover:-translate-y-1 group-hover:border-white/20 group-hover:shadow-[0_24px_60px_-30px_#7c5cffaa]">
+      <div className="relative overflow-hidden rounded-[18px] border border-[rgba(234,217,176,0.1)] bg-[#171310] p-2.5 transition duration-300 group-hover:-translate-y-1 group-hover:border-gold/45 group-hover:shadow-[6px_6px_0_rgba(224,168,46,0.32)]">
         <PackCover pack={toCover(pack)} />
         <div className="px-1 pt-2.5 pb-1">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="truncate font-display text-sm font-semibold text-white/90">
+              <div className="truncate font-display text-sm font-semibold text-[#f4ecda]/90">
                 {lang === "th" ? pack.name : pack.name_en || pack.name}
               </div>
-              <div className="mt-0.5 truncate text-[11px] text-white/40">
+              <div className="mt-0.5 truncate text-[11px] text-[#a79b84]">
                 {pack.series_name || "—"} {pack.release_date ? `· ${pack.release_date.slice(0, 4)}` : ""}
               </div>
             </div>
             <div className="shrink-0 text-right">
-              <div className="font-display text-sm font-bold text-gold">{fmt(pack.price_points)}</div>
-              <div className="text-[10px] text-white/35">{t("common.points")}</div>
+              <div className="font-mono text-sm font-bold tabular-nums text-gold">{fmt(pack.price_points)}</div>
+              <div className="text-[10px] text-[#a79b84]/80">{t("common.points")}</div>
             </div>
           </div>
           <div className="mt-2 flex items-center gap-1.5">
