@@ -655,3 +655,144 @@ h1, h2, h3, h4, .font-display {
     display: block;
   }
 }
+
+/* ========================================================================== */
+/* Fortune shelf — shared 3D stage chrome (Round 80)                          */
+/*                                                                           */
+/* The thirteen extra games were flat divs on a black card. These primitives   */
+/* give every cabinet a lit stage, a reflective floor and moving marquee       */
+/* lights without pulling in a 3D engine, and every one of them stops for      */
+/* prefers-reduced-motion.                                                     */
+/* ========================================================================== */
+
+.arcade-stage {
+  isolation: isolate;
+}
+
+.arcade-stage-inner {
+  will-change: transform;
+}
+
+.arcade-stage-glow {
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 0%, color-mix(in srgb, var(--fx-glow, #7c5cff) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 55% at 50% 100%, color-mix(in srgb, var(--fx-glow, #7c5cff) 12%, transparent), transparent 75%);
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+
+.arcade-stage-floor {
+  height: 22%;
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--fx-glow, #7c5cff) 16%, transparent), transparent 85%),
+    repeating-linear-gradient(90deg, #ffffff10 0 1px, transparent 1px 34px);
+  mask-image: linear-gradient(to top, #000 10%, transparent 100%);
+  opacity: 0.5;
+  border-radius: 0 0 1rem 1rem;
+}
+
+@keyframes arcade-bulb-pulse {
+  0%, 100% { opacity: 0.25; }
+  45% { opacity: 1; }
+}
+
+.arcade-bulb {
+  animation: arcade-bulb-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes arcade-marquee-run {
+  to { background-position: 220% 0; }
+}
+
+.arcade-marquee {
+  background: linear-gradient(100deg, transparent 20%, #ffffff40 45%, transparent 70%);
+  background-size: 220% 100%;
+  animation: arcade-marquee-run 3.2s linear infinite;
+}
+
+@keyframes arcade-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.arcade-float { animation: arcade-float 3.4s ease-in-out infinite; }
+
+@keyframes arcade-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+.arcade-sway { animation: arcade-sway 4s ease-in-out infinite; transform-origin: 50% 0%; }
+
+@keyframes arcade-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  55% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.arcade-pop { animation: arcade-pop 340ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+
+@keyframes arcade-glint {
+  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  35% { opacity: 0.85; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+.arcade-glint { animation: arcade-glint 2.6s ease-in-out infinite; }
+
+@keyframes arcade-hue {
+  to { filter: hue-rotate(360deg); }
+}
+.arcade-hue { animation: arcade-hue 12s linear infinite; }
+
+@keyframes arcade-ring {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.arcade-ring { animation: arcade-ring 900ms ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-bulb,
+  .arcade-marquee,
+  .arcade-float,
+  .arcade-sway,
+  .arcade-pop,
+  .arcade-glint,
+  .arcade-hue,
+  .arcade-ring,
+  .arcade-gallop {
+    animation: none !important;
+  }
+}
+
+/* Screen shake for the fortune shelf (two names so a repeat restarts). */
+@keyframes arcade-shake-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(calc(var(--shake-p, 1) * -4px), calc(var(--shake-p, 1) * 3px), 0) rotate(-0.35deg); }
+  45% { transform: translate3d(calc(var(--shake-p, 1) * 4px), calc(var(--shake-p, 1) * -2px), 0) rotate(0.3deg); }
+  70% { transform: translate3d(calc(var(--shake-p, 1) * -2px), calc(var(--shake-p, 1) * 1px), 0); }
+}
+@keyframes arcade-shake-b {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(calc(var(--shake-p, 1) * -4px), calc(var(--shake-p, 1) * 3px), 0) rotate(-0.35deg); }
+  45% { transform: translate3d(calc(var(--shake-p, 1) * 4px), calc(var(--shake-p, 1) * -2px), 0) rotate(0.3deg); }
+  70% { transform: translate3d(calc(var(--shake-p, 1) * -2px), calc(var(--shake-p, 1) * 1px), 0); }
+}
+.arcade-shake-a { animation: arcade-shake-a 340ms ease-out; }
+.arcade-shake-b { animation: arcade-shake-b 340ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .arcade-shake-a, .arcade-shake-b { animation: none !important; }
+}
+
+/* Horse Racing gallop bob */
+@keyframes arcade-gallop {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-3px) rotate(1.6deg); }
+}
+.arcade-gallop { animation: arcade-gallop 190ms ease-in-out infinite; }
+
+/* Coin Pusher drop chute */
+@keyframes coin-drop {
+  0% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  70% { transform: translate(-50%, 120px) scale(0.95); opacity: 1; }
+  100% { transform: translate(-50%, 150px) scale(0.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="coin-drop"] { animation: none !important; }
+}
