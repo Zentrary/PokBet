@@ -345,7 +345,7 @@ export function TradeUpGame() {
           </div>
         </div>
         <Badge className={config.tradeup_enabled ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300" : "text-white/50"}>
-          <span className={`h-1.5 w-1.5 rounded-full ${config.tradeup_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
+          <span className={`h-1.5 w-1.5 rounded-[3px] ${config.tradeup_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
           {config.tradeup_enabled ? (th ? "เปิดเล่น" : "LIVE") : th ? "ปิดชั่วคราว" : "PAUSED"}
         </Badge>
       </div>
@@ -535,7 +535,7 @@ export function TradeUpGame() {
                       style={isFrom || isTo ? { borderColor: `${tierColor(step.code)}99` } : undefined}
                     >
                       <span
-                        className={`mb-1 h-1.5 w-1.5 rounded-full ${isTo ? "tier-glow" : ""}`}
+                        className={`mb-1 h-1.5 w-1.5 rounded-[3px] ${isTo ? "tier-glow" : ""}`}
                         style={{ background: tierColor(step.code) }}
                       />
                       <span
@@ -743,7 +743,7 @@ export function TradeUpGame() {
                     className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px]"
                   >
                     <span className="flex min-w-0 items-center gap-1.5">
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
+                      <span className={`h-1.5 w-1.5 shrink-0 rounded-[3px] ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
                       <span className="truncate text-white/50">
                         {tierName((row.detail?.tier_from as string) ?? null, th)} →{" "}
                         {tierName((row.detail?.tier_to as string) ?? null, th)}

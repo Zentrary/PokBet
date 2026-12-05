@@ -657,7 +657,7 @@ export function StakeBuilder({
                     }`}
                   >
                     {on && (
-                      <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-violet text-white">
+                      <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-violet text-white">
                         <Check className="h-2.5 w-2.5" />
                       </span>
                     )}
@@ -755,7 +755,7 @@ export function ConfigWarning({ show, th }: { show: boolean; th: boolean }) {
       role="status"
       className="mt-4 flex items-start gap-2 rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-3 py-2 text-[11px] leading-relaxed text-amber-200/85"
     >
-      <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" aria-hidden />
+      <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-[3px] bg-amber-300" aria-hidden />
       {th
         ? "อ่านค่าตั้งต้นจากเซิร์ฟเวอร์ไม่ได้ กำลังใช้ค่ามาตรฐานชั่วคราว — ตัวเลขจริงจะยืนยันตอนเริ่มรอบ"
         : "Could not read the live settings; using defaults for now. Real numbers are confirmed when the round starts."}

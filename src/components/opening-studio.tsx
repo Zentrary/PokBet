@@ -414,7 +414,7 @@ export function OpeningStudio({
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-2 text-xs text-white/50">
           {demo ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2 py-1 font-bold text-gold">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-gold/30 bg-gold/10 px-2 py-1 font-bold text-gold">
               <FlaskConical className="h-3 w-3" /> {lang === "th" ? "ทดลอง" : "DEMO"}
             </span>
           ) : <Layers className="h-3.5 w-3.5 shrink-0 text-gold" />}
@@ -487,8 +487,7 @@ export function OpeningStudio({
                     : undefined,
               }}
             >
-              <div className="relative w-full overflow-hidden rounded-xl">
-                <PackCover
+              <PackCover
                   pack={{
                     slug: pack.slug || pack.id,
                     name: pack.name,
@@ -526,8 +525,6 @@ export function OpeningStudio({
                     }}
                   />
                 </div>
-
-              </div>
             </div>
           </div>
 
@@ -631,7 +628,7 @@ export function OpeningStudio({
                 {lang === "th" ? zoom.tier_name_th : zoom.tier_name_en}
                 {zoom.mode === "real" && <> · {fmt(zoom.buyback_points)} {t("common.points")}</>}
               </div>
-              <div className="mt-3 inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[10px] text-white/60">
+              <div className="mt-3 inline-flex items-center rounded-[10px] bg-white/10 px-3 py-1 text-[10px] text-white/60">
                 {lang === "th" ? "แตะพื้นที่ว่างเพื่อปิด" : "Tap anywhere to close"}
               </div>
             </div>
@@ -642,7 +639,7 @@ export function OpeningStudio({
       {soldOut && (
         <div className="pointer-events-none fixed inset-0 z-[96] flex items-center justify-center bg-[#04050a]/70 backdrop-blur-sm">
           <div className="animate-up flex flex-col items-center gap-2 rounded-3xl border border-gold/40 bg-black/70 px-9 py-7 text-center shadow-[0_30px_80px_-30px_#f5c24b66]">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gold/15 ring-1 ring-gold/50">
+            <div className="flex h-16 w-16 items-center justify-center rounded-[16px] bg-gold/15 ring-1 ring-gold/50">
               <Coins className="h-8 w-8 text-gold" />
             </div>
             <div className="font-display text-xl font-extrabold text-gold">
@@ -832,7 +829,7 @@ export function OpeningStudio({
                 >
                   <CardImage src={c.image_small || c.image_large} alt={c.name} loading={i < 12 ? "eager" : "lazy"} className="rounded-lg" />
                   {(c.tier === "secret" || c.tier === "illustration") && (
-                    <span className="pointer-events-none absolute right-1 top-1 rounded-full bg-black/70 px-1.5 py-[1px] text-[9px] font-black text-gold">
+                    <span className="pointer-events-none absolute right-1 top-1 rounded-[6px] bg-black/70 px-1.5 py-[1px] text-[9px] font-black text-gold">
                       {c.tier === "secret" ? "SECRET" : "ILLUS"}
                     </span>
                   )}

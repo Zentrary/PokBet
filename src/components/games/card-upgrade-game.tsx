@@ -911,7 +911,7 @@ export function CardUpgradeGame() {
           </div>
         </div>
         <Badge className={config.enabled ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300" : "text-white/50"}>
-          <span className={`h-1.5 w-1.5 rounded-full ${config.enabled ? "bg-emerald-400" : "bg-white/35"}`} />
+          <span className={`h-1.5 w-1.5 rounded-[3px] ${config.enabled ? "bg-emerald-400" : "bg-white/35"}`} />
           {config.enabled ? t("games.upgrade.active") : t("games.upgrade.notActive")}
         </Badge>
       </div>
@@ -1026,7 +1026,7 @@ export function CardUpgradeGame() {
                       }`}
                     >
                       {active && (
-                        <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-violet text-white">
+                        <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-violet text-white">
                           <Check className="h-2.5 w-2.5" />
                         </span>
                       )}
@@ -1349,7 +1349,7 @@ export function CardUpgradeGame() {
                       } ${notHigher ? "cursor-not-allowed opacity-40" : ""}`}
                     >
                       {active && (
-                        <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-cyan text-black">
+                        <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-cyan text-black">
                           <Check className="h-2.5 w-2.5" />
                         </span>
                       )}

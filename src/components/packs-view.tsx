@@ -95,7 +95,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
 
   const chip = (active: boolean) =>
     cn(
-      "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition whitespace-nowrap",
+      "shrink-0 rounded-[10px] border px-3.5 py-1.5 text-xs font-semibold transition whitespace-nowrap",
       active
         ? "border-transparent bg-[#2a231b] text-[#f4ecda] ring-1 ring-gold/40"
         : "border-white/10 bg-white/[0.04] text-white/50 hover:border-white/25 hover:text-white",
@@ -224,7 +224,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
           {seriesList.map(([s, n]) => (
             <button key={s} type="button" onClick={() => { setSeries(s); setPage(1); }} className={chip(series === s)}>
               {s}
-              <span className={cn("ml-1.5 rounded-full px-1.5 py-[1px] text-[9px] font-bold tabular-nums", series === s ? "bg-black/30 text-white/80" : "bg-white/10 text-white/40")}>
+              <span className={cn("ml-1.5 rounded-[6px] px-1.5 py-[1px] text-[9px] font-bold tabular-nums", series === s ? "bg-black/30 text-white/80" : "bg-white/10 text-white/40")}>
                 {n}
               </span>
             </button>

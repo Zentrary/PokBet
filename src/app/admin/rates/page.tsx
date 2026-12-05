@@ -270,7 +270,7 @@ function RatesInner() {
                 <div key={tr.code}>
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="flex items-center gap-1.5 text-white/70">
-                      <span className="h-2 w-2 rounded-full" style={{ background: tr.color }} />
+                      <span className="h-2 w-2 rounded-[3px]" style={{ background: tr.color }} />
                       {lang === "th" ? tr.name_th : tr.name_en}
                     </span>
                     <div className="flex items-center gap-2">

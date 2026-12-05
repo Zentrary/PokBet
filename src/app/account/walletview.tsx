@@ -396,7 +396,7 @@ export function WalletView() {
                 const positive = r.delta_points > 0;
                 return (
                   <Card key={r.id} className="flex items-center gap-3 p-3">
-                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${positive ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/10 text-red-400"}`}>
+                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${positive ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/10 text-red-400"}`}>
                       {positive ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
                     </div>
                     <div className="min-w-0 flex-1">

@@ -122,7 +122,7 @@ export function RevealDeck({
                 <CardBack glow={open ? undefined : aura} />
                 {!open && (
                   <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/75 backdrop-blur">
+                    <span className="inline-flex items-center gap-1.5 rounded-[10px] bg-black/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/75 backdrop-blur">
                       <Hand className="h-3 w-3" />
                       {lang === "th" ? "แตะเพื่อเปิด" : "Tap to open"}
                     </span>
@@ -169,7 +169,7 @@ export function RevealDeck({
                     </span>
                   </span>
                   {card.mode === "real" && (
-                    <span className="shrink-0 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-gold">
+                    <span className="shrink-0 rounded-[10px] bg-black/60 px-2 py-0.5 text-[10px] font-bold text-gold">
                       {fmt(card.buyback_points)}
                     </span>
                   )}
@@ -178,7 +178,7 @@ export function RevealDeck({
             </div>
 
             {open && (
-              <span className="pointer-events-none absolute -bottom-11 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white/80 backdrop-blur">
+              <span className="pointer-events-none absolute -bottom-11 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-[10px] bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white/80 backdrop-blur">
                 {lang === "th" ? "แตะอีกครั้ง = ใบถัดไป" : "Tap again for the next card"}
                 <ChevronRight className="h-3.5 w-3.5" />
               </span>

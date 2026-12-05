@@ -664,7 +664,7 @@ export function CrashGame() {
             </span>
           )}
           <Badge className={config.crash_enabled ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300" : "text-white/50"}>
-            <span className={`h-1.5 w-1.5 rounded-full ${config.crash_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
+            <span className={`h-1.5 w-1.5 rounded-[3px] ${config.crash_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
             {config.crash_enabled ? (th ? "เปิดเล่น" : "LIVE") : th ? "ปิดชั่วคราว" : "PAUSED"}
           </Badge>
         </div>
@@ -762,7 +762,7 @@ export function CrashGame() {
                     style={{ left: `${ladderPct(m)}%` }}
                   >
                     <span
-                      className={`h-[11px] w-[11px] rounded-full border-2 transition-all duration-300 ${
+                      className={`h-[11px] w-[11px] rounded-[3px] border-2 transition-all duration-300 ${
                         reached
                           ? phase === "busted"
                             ? "border-red-300 bg-red-400 shadow-[0_0_10px_#ef4444]"
@@ -1070,7 +1070,7 @@ export function CrashGame() {
           {(demo ? demoRounds : history).length > 0 && (
             <div className="relative flex items-center gap-2 border-t border-white/[0.07] bg-black/35 px-4 py-2">
               <span className="flex shrink-0 items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/40">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan/70" />
+                <span className="h-1.5 w-1.5 rounded-[3px] bg-cyan/70" />
                 {th ? "รอบก่อนหน้า" : "Previous"}
               </span>
               <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto">
@@ -1278,7 +1278,7 @@ export function CrashGame() {
                     className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px] tabular-nums"
                   >
                     <span className="flex items-center gap-1.5">
-                      <span className={`h-1.5 w-1.5 rounded-full ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
+                      <span className={`h-1.5 w-1.5 rounded-[3px] ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
                       <span className="text-white/55">{fmt(row.stake_value)}</span>
                     </span>
                     <span className={row.won ? "font-bold text-emerald-300" : "text-red-300/70"}>

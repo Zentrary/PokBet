@@ -320,7 +320,7 @@ export function VideoPokerGame() {
                       </button>
                       <span
                         className={cn(
-                          "flex h-6 min-w-[3rem] items-center justify-center rounded-full border px-2 text-[9px] font-black uppercase tracking-wider transition",
+                          "flex h-6 min-w-[3rem] items-center justify-center rounded-[10px] border px-2 text-[9px] font-black uppercase tracking-wider transition",
                           held
                             ? "border-gold bg-gold/20 text-gold"
                             : "border-white/10 bg-black/30 text-white/35",

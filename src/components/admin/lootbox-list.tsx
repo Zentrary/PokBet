@@ -138,14 +138,14 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
                   )}
                   <span
                     className={cn(
-                      "absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold backdrop-blur",
+                      "absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-[10px] font-bold backdrop-blur",
                       box.is_active ? "bg-emerald-500/20 text-emerald-200" : "bg-black/55 text-white/60",
                     )}
                   >
-                    <span className={cn("h-1.5 w-1.5 rounded-full", box.is_active ? "bg-emerald-400" : "bg-white/40")} />
+                    <span className={cn("h-1.5 w-1.5 rounded-[3px]", box.is_active ? "bg-emerald-400" : "bg-white/40")} />
                     {box.is_active ? (th ? "เปิดขาย" : "ON SALE") : th ? "ปิดขาย" : "OFF SALE"}
                   </span>
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums text-gold backdrop-blur">
+                  <span className="absolute right-2.5 top-2.5 rounded-[10px] bg-black/55 px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums text-gold backdrop-blur">
                     {fmt(Number(box.price_points))} pts
                   </span>
                 </div>

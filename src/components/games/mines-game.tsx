@@ -476,7 +476,7 @@ export function MinesGame() {
             </span>
           )}
           <Badge className={config.mines_enabled ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300" : "text-white/50"}>
-            <span className={`h-1.5 w-1.5 rounded-full ${config.mines_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
+            <span className={`h-1.5 w-1.5 rounded-[3px] ${config.mines_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
             {config.mines_enabled ? (th ? "เปิดเล่น" : "LIVE") : th ? "ปิดชั่วคราว" : "PAUSED"}
           </Badge>
         </div>
@@ -803,7 +803,7 @@ export function MinesGame() {
                       className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px] tabular-nums"
                     >
                       <span className="flex items-center gap-1.5">
-                        <span className={`h-1.5 w-1.5 rounded-full ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
+                        <span className={`h-1.5 w-1.5 rounded-[3px] ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
                         <span className="text-white/55">
                           {mines} {th ? "ระเบิด" : "mines"} · {picked} {th ? "ช่อง" : "tiles"}
                         </span>

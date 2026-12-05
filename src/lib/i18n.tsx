@@ -41,7 +41,7 @@ const dict = {
   "home.featured": ["ซองแนะนำ", "Featured packs"],
   "home.allpacks": ["ดูซองทั้งหมด", "All packs"],
   "home.stats.packs": ["ซองในระบบ", "Packs"],
-  "home.stats.cards": ["การ์ดในแค็ตตาล็อก", "Cards"],
+  "home.stats.cards": ["การ์ดทั้งหมด", "All cards"],
   "home.stats.sets": ["ชุดการ์ด", "Sets"],
   "home.how": ["เปิดซองยังไง", "How it works"],
   "home.how1": ["เลือกซอง", "Pick a pack"],

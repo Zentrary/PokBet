@@ -203,7 +203,7 @@ export function DiscordWebhooks() {
                         className={`flex items-center justify-between rounded-[10px] border px-3 py-2 text-left text-xs transition ${on ? "border-violet-400/50 bg-violet-500/15 text-white" : "border-white/10 bg-black/25 text-white/50 hover:border-white/25"}`}
                       >
                         {ev.label[th ? 0 : 1]}
-                        <span className={`h-2 w-2 rounded-full ${on ? "bg-emerald-400" : "bg-white/20"}`} />
+                        <span className={`h-2 w-2 rounded-[3px] ${on ? "bg-emerald-400" : "bg-white/20"}`} />
                       </button>
                     );
                   })}

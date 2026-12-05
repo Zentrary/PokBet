@@ -103,7 +103,7 @@ export default function AdminSync() {
             {steps.map((s, idx) => (
               <div key={s.key} className="flex items-center justify-between gap-2 rounded-xl border border-white/8 bg-black/20 px-3 py-2.5">
                 <div className="flex min-w-0 items-center gap-2 text-xs">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/50">{idx + 1}</span>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] bg-white/10 text-[10px] text-white/50">{idx + 1}</span>
                   <s.icon className="h-3.5 w-3.5 shrink-0 text-white/40" />
                   <span className="truncate">{s.label}</span>
                 </div>

@@ -335,7 +335,7 @@ export function HiloGame() {
                 {status === "busted" && <span className="text-red-300"> · {th ? "ใบที่ทำแตก" : "the bust card"}</span>}
               </div>
               {notice && status === "alive" && (
-                <div className="mt-3 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1.5 text-center text-xs font-semibold text-amber-200">
+                <div className="mt-3 rounded-[10px] border border-amber-300/30 bg-amber-400/10 px-3.5 py-1.5 text-center text-xs font-semibold text-amber-200">
                   {notice}
                 </div>
               )}

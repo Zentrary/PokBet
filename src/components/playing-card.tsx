@@ -107,12 +107,12 @@ export function HandBadge({
       >
         {label}
       </span>
-      <span className="flex h-8 min-w-8 items-center justify-center rounded-full border border-white/15 bg-black/40 px-2 font-display text-base font-black tabular-nums text-white">
+      <span className="flex h-8 min-w-8 items-center justify-center rounded-[10px] border border-white/15 bg-black/40 px-2 font-display text-base font-black tabular-nums text-white">
         {value === null ? "–" : value}
       </span>
       <span className="text-[10px] text-white/35">{th ? "แต้ม" : "pts"}</span>
       {multiplier && multiplier > 1 ? (
-        <span className="rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 font-mono text-[10px] font-black text-gold">
+        <span className="rounded-[10px] border border-gold/40 bg-gold/10 px-2 py-0.5 font-mono text-[10px] font-black text-gold">
           ×{multiplier}
         </span>
       ) : null}

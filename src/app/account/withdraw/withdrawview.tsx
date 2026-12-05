@@ -497,7 +497,7 @@ export function WithdrawView() {
               {(rows ?? []).map((r) => (
                 <Card key={r.id} className="p-4">
                   <div className="flex flex-wrap items-start gap-3">
-                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${
                       r.status === "paid" ? "bg-emerald-500/15 text-emerald-400"
                         : r.status === "pending" ? "bg-amber-500/15 text-amber-300"
                         : r.status === "rejected" ? "bg-red-500/10 text-red-400"

@@ -226,7 +226,7 @@ export function SettingsForm({
       >
         <Button onClick={save} loading={busy} disabled={!changed.length}>
           <Save className="h-4 w-4" /> {t("common.save")}
-          {changed.length > 0 && <span className="ml-1 rounded-full bg-black/20 px-1.5 text-[10px] font-bold">{changed.length}</span>}
+          {changed.length > 0 && <span className="ml-1 rounded-[8px] bg-black/20 px-1.5 text-[10px] font-bold">{changed.length}</span>}
         </Button>
       </div>
 
