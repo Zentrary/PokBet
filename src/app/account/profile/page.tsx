@@ -68,7 +68,7 @@ export default function ProfilePage() {
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center text-sm text-white/50">
         {th ? "กรุณาเข้าสู่ระบบก่อนใช้งาน" : "Please sign in first."}{" "}
-        <Link href="/login" className="text-violet-300 underline underline-offset-2">
+        <Link href="/login" className="text-gold underline underline-offset-2">
           {th ? "เข้าสู่ระบบ" : "Sign in"}
         </Link>
       </div>
@@ -166,7 +166,7 @@ export default function ProfilePage() {
                   </div>
                 )}
               </div>
-              <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#14161d] text-violet-300 shadow-lg">
+              <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#14161d] text-gold shadow-lg">
                 <ImagePlus className="h-4 w-4" />
               </span>
             </div>
@@ -195,7 +195,7 @@ export default function ProfilePage() {
                 type="button"
                 onClick={() => setLinkMode((v) => !v)}
                 className={`inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-3 text-[11px] font-medium ${
-                  linkMode ? "border-violet/50 bg-violet/15 text-white" : "border-white/10 bg-white/5 text-white/70"
+                  linkMode ? "border-gold/50 bg-gold/15 text-white" : "border-white/10 bg-white/5 text-white/70"
                 }`}
               >
                 <Link2 className="h-3 w-3" /> {label("วางลิงก์", "Paste link")}
@@ -241,7 +241,7 @@ export default function ProfilePage() {
         <div className="grid gap-4 xl:grid-cols-2">
           <Card className="p-5 sm:p-6">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet/15 text-violet-300">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold/15 text-gold">
                 <UserRound className="h-4 w-4" />
               </div>
               <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white/85">

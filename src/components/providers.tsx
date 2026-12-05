@@ -148,7 +148,7 @@ function SessionGuard({ uid }: { uid: string | null }) {
           }
         : {
             icon: LogOut,
-            tone: "border-violet/40 bg-violet/15 text-violet-200",
+            tone: "border-amber-400/40 bg-amber-500/15 text-amber-200",
             title: th ? "บัญชีนี้เข้าสู่ระบบจากอุปกรณ์อื่น" : "Signed in on another device",
             body: th
               ? "เซสชันนี้ถูกสิ้นสุดลงเนื่องจากบัญชีของคุณมีการเข้าสู่ระบบจากอุปกรณ์อื่น หากคุณไม่ได้เป็นคนทำ กรุณาเปลี่ยนรหัสผ่านและติดต่อแอดมิน"

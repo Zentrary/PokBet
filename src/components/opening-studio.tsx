@@ -701,7 +701,7 @@ export function OpeningStudio({
             ))}
           </div>
           <div className="mt-6 flex items-center gap-2 text-sm text-white/70">
-            <Loader2 className="h-4 w-4 animate-spin text-violet-300" />
+            <Loader2 className="h-4 w-4 animate-spin text-gold" />
             {lang === "th" ? "กำลังทำการโหลดภาพการ์ด" : "Loading card images"}
           </div>
           {art.total > 0 && (

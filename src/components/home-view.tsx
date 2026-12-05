@@ -9,7 +9,7 @@ import { PackCard, type PackRow } from "@/components/pack-card";
 import { PackCover } from "@/components/pack-cover";
 import { toCover } from "@/components/pack-card";
 import { LiveTicker, type Hit as LiveHit } from "@/components/ticker";
-import { fmt } from "@/lib/utils";
+import { cn, fmt } from "@/lib/utils";
 
 export default function HomeView({
   initialPacks = null,
@@ -58,9 +58,13 @@ export default function HomeView({
   return (
     <div>
       
-      <section className="relative overflow-hidden">
+      <section className="hero-glow relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-14 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:pt-20">
           <div className="relative z-10">
+            <div className="eyebrow mb-4 flex items-center gap-2">
+              <span className="h-px w-8 bg-gold/50" aria-hidden />
+              TCG<span className="text-gold">BET</span> · {lang === "th" ? "เปิดซองการ์ด" : "PACK VAULT"}
+            </div>
             <div className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/70">
               <Zap className="h-3.5 w-3.5 text-gold" /> {t("home.badge")}
             </div>
@@ -118,14 +122,14 @@ export default function HomeView({
 
       
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1.35fr_1fr_1fr]">
           {[
-            { icon: Package, label: t("home.stats.packs"), value: fmt(stats.packs) },
-            { icon: Layers, label: t("home.stats.sets"), value: fmt(stats.sets) },
-            { icon: Images, label: t("home.stats.cards"), value: fmt(stats.cards) },
+            { icon: Package, label: t("home.stats.packs"), value: fmt(stats.packs), wide: true },
+            { icon: Layers, label: t("home.stats.sets"), value: fmt(stats.sets), wide: false },
+            { icon: Images, label: t("home.stats.cards"), value: fmt(stats.cards), wide: false },
           ].map((s) => (
-            <Card key={s.label} className="flex items-center gap-3 p-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-violet">
+            <Card key={s.label} className={cn("flex items-center gap-3 p-4", s.wide && "col-span-2 sm:col-span-1")}>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-gold">
                 <s.icon className="h-5 w-5" />
               </div>
               <div>
@@ -171,46 +175,72 @@ export default function HomeView({
 
       
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
-        <h2 className="text-center font-display text-xl font-bold sm:text-2xl">{t("home.how")}</h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[
-            { n: "01", title: t("home.how1"), desc: t("home.how1d") },
-            { n: "02", title: t("home.how2"), desc: t("home.how2d") },
-            { n: "03", title: t("home.how3"), desc: t("home.how3d") },
-          ].map((s) => (
-            <Card key={s.n} className="relative overflow-hidden p-6">
-              <div className="font-display text-4xl font-extrabold text-white/8">{s.n}</div>
-              <div className="mt-2 font-display text-base font-semibold">{s.title}</div>
-              <p className="mt-1.5 text-sm leading-relaxed text-white/45">{s.desc}</p>
-            </Card>
-          ))}
+        <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
+          <div>
+            <div className="eyebrow">{lang === "th" ? "วิธีการ" : "HOW IT WORKS"}</div>
+            <h2 className="mt-3 max-w-sm font-display text-2xl font-extrabold leading-[1.1] sm:text-3xl">
+              {t("home.how")}
+            </h2>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/45">
+              {lang === "th"
+                ? "ไม่มีรอ ไม่มีความลับ — สวยงาม ตรวจสอบได้ และเป็นกลางอย่างเปิดเผย"
+                : "No waiting rooms, no fine print — clean, auditable, and plainly fair."}
+            </p>
+          </div>
+          <ol className="relative flex flex-col">
+            {[
+              { n: "01", title: t("home.how1"), desc: t("home.how1d") },
+              { n: "02", title: t("home.how2"), desc: t("home.how2d") },
+              { n: "03", title: t("home.how3"), desc: t("home.how3d") },
+            ].map((step, i) => (
+              <li
+                key={step.n}
+                className={cn(
+                  "row-divider flex items-baseline gap-5 py-5 first:border-t-0",
+                  i < 2 && "mb-1",
+                )}
+              >
+                <span className="num-outline select-none text-[3.2rem] sm:text-[3.8rem]" aria-hidden>
+                  {step.n}
+                </span>
+                <div className="min-w-0 pt-1.5">
+                  <div className="font-display text-base font-bold sm:text-lg">{step.title}</div>
+                  <p className="mt-1 text-sm leading-relaxed text-white/45">{step.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#191c21] p-8 text-center sm:p-12">
-
-
-          <h2 className="relative font-display text-2xl font-extrabold sm:text-3xl">
-            {lang === "th" ? "พร้อมเปิดซองแรกหรือยัง?" : "Ready for your first rip?"}
-          </h2>
-          <p className="relative mx-auto mt-2 max-w-lg text-sm text-white/50">
-            {lang === "th"
-              ? `สมัครฟรี เติมพอยต์ผ่าน PromptPay แล้วเลือกซองจาก ${fmt(stats.packs)} ซองที่เปิดขายอยู่ตอนนี้`
-              : `Sign up free, top up with PromptPay, and pick from ${fmt(stats.packs)} live packs.`}
-          </p>
-          <div className="relative mt-6 flex justify-center gap-3">
-            <Link href="/register">
-              <Button size="lg" variant="gold">
-                {t("nav.register")}
-              </Button>
-            </Link>
-            <Link href="/packs">
-              <Button size="lg" variant="outline">
-                {t("home.cta")}
-              </Button>
-            </Link>
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#171a20]">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold/10 blur-3xl" aria-hidden />
+          <div className="relative grid gap-6 p-7 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+            <div>
+              <div className="eyebrow">{lang === "th" ? "เริ่มต้น" : "GET STARTED"}</div>
+              <h2 className="mt-3 font-display text-2xl font-extrabold leading-[1.08] sm:text-[2rem]">
+                {lang === "th" ? "พร้อมเปิดซองแรกหรือยัง?" : "Ready for your first rip?"}
+              </h2>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-white/50">
+                {lang === "th"
+                  ? `สมัครฟรี เติมพอยต์ผ่าน PromptPay แล้วเลือกซองจาก ${fmt(stats.packs)} ซองที่เปิดขายอยู่ตอนนี้`
+                  : `Sign up free, top up with PromptPay, and pick from ${fmt(stats.packs)} live packs.`}
+              </p>
+            </div>
+            <div className="flex flex-col gap-2.5 lg:items-end">
+              <Link href="/register" className="w-full lg:w-auto">
+                <Button size="lg" variant="gold" className="w-full lg:w-auto">
+                  {t("nav.register")}
+                </Button>
+              </Link>
+              <Link href="/packs" className="w-full lg:w-auto">
+                <Button size="lg" variant="outline" className="w-full lg:w-auto">
+                  {t("home.cta")} <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>

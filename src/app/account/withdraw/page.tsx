@@ -465,7 +465,7 @@ export default function WithdrawPage() {
                       ? `พอยต์ในกระเป๋ายังไม่ถึงขั้นต่ำ (฿${fmt(min)} = ${fmt(min)} พอยต์) · ตอนนี้มี ${fmt(balance)} พอยต์`
                       : `Your balance is below the ฿${fmt(min)} minimum — you have ${fmt(balance)} points.`}
                   </span>
-                  <Link href="/account/topup" className="font-semibold text-violet-300 hover:underline">
+                  <Link href="/account/topup" className="font-semibold text-gold hover:underline">
                     {th ? "เติมพอยต์" : "Top up"}
                   </Link>
                 </div>

@@ -433,7 +433,7 @@ export default function VaultPage() {
           {addresses.length > 0 && (
             <div className="mt-4 space-y-2">
               {addresses.map((a) => (
-                <label key={a.id} className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-xs ${addressId === a.id ? "border-violet/60 bg-violet/10" : "border-white/10"}`}>
+                <label key={a.id} className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-xs ${addressId === a.id ? "border-gold/60 bg-gold/10" : "border-white/10"}`}>
                   <input type="radio" checked={addressId === a.id} onChange={() => setAddressId(a.id)} className="mt-0.5" />
                   <span>
                     <span className="font-semibold text-white/80">{a.recipient}</span> · {a.phone}
@@ -442,7 +442,7 @@ export default function VaultPage() {
                   </span>
                 </label>
               ))}
-              <button onClick={() => setAddressId("")} className="text-[11px] text-violet-300 underline">
+              <button onClick={() => setAddressId("")} className="text-[11px] text-gold underline">
                 {lang === "th" ? "ใช้ที่อยู่ใหม่" : "Use a new address"}
               </button>
             </div>

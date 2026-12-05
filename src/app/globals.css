@@ -91,6 +91,38 @@ h1, h2, h3, h4, .font-display {
 
 .prism-text { color: #d9b65b; }
 
+/* --- editorial / brand helpers (Round: public + account design pass) --- */
+/* Small mono/caps eyebrow label used above asymmetric sections. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d9b65b;
+}
+
+/* Cool tinted glow behind the hero figure — one atmospheric layer, no stacked FX. */
+.hero-glow {
+  background:
+    radial-gradient(62% 56% at 66% 26%, rgba(217, 182, 91, 0.12), transparent 68%),
+    radial-gradient(46% 40% at 26% 74%, rgba(124, 92, 255, 0.07), transparent 70%);
+}
+
+/* Outlined display number for editorial step rows. */
+.num-outline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.92;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.14);
+}
+
+/* Hairline row dividers for stacked editorial rows. */
+.row-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .foil {
   background:
     linear-gradient(115deg, #12141b 0%, #1c2030 25%, #12141b 45%, #232a3d 65%, #12141b 85%),

@@ -58,7 +58,7 @@ export function PackCard({ pack }: { pack: PackRow }) {
 
   return (
     <Link href={`/packs/${pack.slug}`} className="group block">
-      <div className="relative overflow-hidden rounded-2xl border border-white/8 bg-[#0c0e13]/80 p-2.5 transition duration-300 group-hover:-translate-y-1 group-hover:border-white/20 group-hover:shadow-[0_24px_60px_-30px_#7c5cffaa]">
+      <div className="relative overflow-hidden rounded-2xl border border-white/8 bg-[#0c0e13]/80 p-2.5 transition duration-300 group-hover:-translate-y-1 group-hover:border-white/20 group-hover:shadow-[0_24px_60px_-30px_#d9b65baa]">
         <PackCover pack={toCover(pack)} />
         <div className="px-1 pt-2.5 pb-1">
           <div className="flex items-center justify-between gap-2">

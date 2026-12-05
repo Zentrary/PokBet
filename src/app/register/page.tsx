@@ -156,7 +156,7 @@ export default function RegisterPage() {
         </form>
         <div className="mt-4 text-center text-xs text-white/40">
           {t("auth.have")}{" "}
-          <Link href="/login" className="text-violet-300 underline">
+          <Link href="/login" className="text-gold hover:text-[#e5c674] underline">
             {t("nav.login")}
           </Link>
         </div>

@@ -133,7 +133,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
           { icon: Images, label: lang === "th" ? "การ์ดทั้งหมด" : "All cards", value: stats ? fmt(stats.cards) : "—" },
         ].map((s) => (
           <Card key={s.label} className="flex items-center gap-2.5 p-3 sm:gap-3 sm:p-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-violet">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-gold">
               <s.icon className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -259,7 +259,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
               className={cn(
                 "h-9 min-w-9 rounded-lg border px-2 text-sm font-semibold transition",
                 n === safePage
-                  ? "border-violet-400/60 bg-violet-500/20 text-white"
+                  ? "border-gold/60 bg-gold/20 text-white"
                   : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white",
               )}
             >

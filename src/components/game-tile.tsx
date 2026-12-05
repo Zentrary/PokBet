@@ -203,7 +203,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
             {label.title}
           </h3>
           <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-white/45 sm:text-sm">{label.blurb}</p>
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-violet group-hover:text-white">
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-gold group-hover:text-[#17150f]">
             {t("games.hub.play")}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </span>
