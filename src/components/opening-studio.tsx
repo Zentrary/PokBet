@@ -548,7 +548,7 @@ export function OpeningStudio({
               onPointerCancel={sliderUp}
               className={cn(
                 "relative flex h-14 w-full touch-none items-center overflow-hidden rounded-full border border-white/12 bg-black/40 outline-none transition-shadow",
-                sliderActive ? "cursor-grabbing ring-2 ring-violet-400/50" : "cursor-grab focus-visible:ring-2 focus-visible:ring-violet-400/40",
+                sliderActive ? "cursor-grabbing ring-2 ring-gold/50" : "cursor-grab focus-visible:ring-2 focus-visible:ring-gold/40",
               )}
             >
               <div

@@ -81,7 +81,7 @@ function Avatar({ row, size = 36 }: { row: Row; size?: number }) {
     );
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full bg-[#d9b65b] font-display font-bold text-black"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#e0a82e] font-display font-bold text-[#1a1408]"
       style={{ height: size, width: size, fontSize: size * 0.42 }}
     >
       {initial}

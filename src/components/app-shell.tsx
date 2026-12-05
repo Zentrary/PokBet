@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {maintenance.message || (lang === "th" ? "ขณะนี้ร้านปิดปรับปรุงชั่วคราว กรุณากลับมาใหม่ภายหลัง" : "We are temporarily under maintenance. Please check back soon.")}
         </div>
       )}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#07080b]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-[rgba(234,217,176,0.12)] bg-[#14110d]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-2">
             {logoUrl && !logoBroken && (
@@ -194,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         }}
                       />
                     ) : (
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#d9b65b] text-sm font-bold text-black">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e0a82e] text-sm font-bold text-black">
                         {(profile.display_name || profile.username).charAt(0).toUpperCase()}
                       </span>
                     )}
@@ -203,7 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {menuOpen && (
                     <>
                       <button className="fixed inset-0 z-40 cursor-default" onClick={() => setMenuOpen(false)} aria-hidden />
-                      <div className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-xl border border-white/12 bg-[#141720] py-1.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)]">
+                      <div className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-xl border border-[rgba(234,217,176,0.14)] bg-[#1e1a16] py-1.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)]">
                         <div className="px-3.5 pb-1.5 pt-1 text-[11px] text-white/35">@{profile.username}</div>
                         {[
                           { href: "/account/profile", label: lang === "th" ? "โปรไฟล์ของฉัน" : "My profile", icon: UserRound },
@@ -262,7 +262,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {open && (
           <div
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain touch-pan-y border-t border-white/8 bg-[#07080b] px-4 pb-4 lg:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain touch-pan-y border-t border-[rgba(234,217,176,0.1)] bg-[#14110d] px-4 pb-4 lg:hidden"
             onClickCapture={(event) => {
               // CHANGED: unlock before a drawer link navigates so the new page can scroll normally.
               if (event.target instanceof Element && event.target.closest("a[href]")) setOpen(false);
@@ -292,7 +292,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={profile.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full border border-white/15 object-cover" />
                   ) : (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d9b65b] text-sm font-bold text-black">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e0a82e] text-sm font-bold text-black">
                       {(profile.display_name || profile.username).charAt(0).toUpperCase()}
                     </span>
                   )}
@@ -368,7 +368,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="mt-16 border-t border-white/8 bg-black/40">
+      <footer className="mt-16 border-t border-[rgba(234,217,176,0.1)] bg-[#100e0b]">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-7 px-4 py-8 sm:px-6 md:grid-cols-4 md:gap-8 md:py-10">
           <div className="col-span-2 min-w-0 md:col-span-1">
             <div className="font-display text-lg font-extrabold">

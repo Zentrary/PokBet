@@ -97,7 +97,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
     cn(
       "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition whitespace-nowrap",
       active
-        ? "border-transparent bg-[#514a37] text-white  ring-1 ring-[#d9b65b]/40"
+        ? "border-transparent bg-[#2a231b] text-[#f4ecda] ring-1 ring-gold/40"
         : "border-white/10 bg-white/[0.04] text-white/50 hover:border-white/25 hover:text-white",
     );
 
@@ -174,7 +174,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
               className={cn(
                 "rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition whitespace-nowrap",
                 sort === o.key
-                  ? "bg-[#514a37] text-white "
+                  ? "bg-[#2a231b] text-[#f4ecda] "
                   : "text-white/45 hover:text-white",
               )}
             >

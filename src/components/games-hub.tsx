@@ -65,7 +65,7 @@ function BoxTile({ box, th }: { box: HubBox; th: boolean }) {
             <span className="font-mono font-bold tabular-nums text-gold">{fmt(Number(box.price_points))}</span>{" "}
             {th ? "พอยต์" : "points"}
           </p>
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-gold group-hover:text-[#17150f]">
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-gold group-hover:text-[#1a1408]">
             {th ? "เล่นเลย" : "Play now"}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </span>

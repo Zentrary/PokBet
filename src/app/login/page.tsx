@@ -72,7 +72,7 @@ export default function LoginPage() {
         </form>
         <div className="mt-4 text-center text-xs text-white/40">
           {t("auth.none")}{" "}
-          <Link href="/register" className="text-gold hover:text-[#e5c674] underline">
+          <Link href="/register" className="text-gold hover:text-[#edbb4a] underline">
             {t("nav.register")}
           </Link>
         </div>

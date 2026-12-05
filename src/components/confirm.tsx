@@ -63,7 +63,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       ? "border-red-400/40 bg-red-500/15 text-red-200"
       : tone === "gold"
         ? "border-gold/40 bg-gold/15 text-gold"
-        : "border-[#16835d]/50 bg-[#16835d]/15 text-[#5fd6a4]";
+        : "border-[rgba(234,217,176,0.35)] bg-[rgba(234,217,176,0.12)] text-[#f4ecda]";
 
   return (
     <ConfirmContext.Provider value={confirm}>
