@@ -447,7 +447,7 @@ export function MinesGame() {
   } : null;
 
   return (
-    <div className="point-game-shell relative mx-auto w-full max-w-6xl px-3 py-4 sm:px-4">
+    <div className="relative mx-auto w-full max-w-6xl px-3 py-4 sm:px-4">
       <ConfigWarning show={warnedDefaults} th={th} />
       <div className="pointer-events-none absolute inset-0 table-grid opacity-40" aria-hidden />
 
@@ -486,7 +486,7 @@ export function MinesGame() {
 
       <div className="relative mt-5 grid items-stretch gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* ── the stage (first on mobile, right-hand side on desktop) ──── */}
-        <Card className="point-game-stage relative overflow-hidden p-0 lg:order-2">
+        <Card className="relative overflow-hidden p-0 lg:order-2">
           {/* CHANGED (Round 48): the game's cover art as a faint stage backdrop, so the
               board sits in a scene instead of on a flat oversized frame */}
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -155,7 +155,7 @@ export function CoinflipGame() {
             style={{ background: "radial-gradient(circle at 50% 42%, #f5c24b14, transparent 55%), radial-gradient(circle at 50% 120%, #7c5cff14, transparent 60%)" }}
           />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="point-game-coin [perspective:1200px]">
+          <div className="[perspective:1200px]">
             <div
               className="relative h-44 w-44 sm:h-52 sm:w-52"
               style={{

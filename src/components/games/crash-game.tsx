@@ -637,7 +637,7 @@ export function CrashGame() {
   const nextMilestone = MILESTONES.find((m) => m > shown);
 
   return (
-    <div className="point-game-shell relative mx-auto w-full px-3 py-4 sm:px-4">
+    <div className="relative mx-auto w-full px-3 py-4 sm:px-4">
       <ConfigWarning show={warnedDefaults} th={th} />
       <div className="pointer-events-none absolute inset-0 table-grid opacity-40" aria-hidden />
 
@@ -716,7 +716,7 @@ export function CrashGame() {
             </div>
           </div>
         )}
-        <Card className="point-game-stage relative order-1 min-h-[24rem] flex-1 overflow-hidden p-0 lg:order-2">
+        <Card className="relative order-1 min-h-[24rem] flex-1 overflow-hidden p-0 lg:order-2">
           <div
             className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
               phase === "running" ? "opacity-100" : "opacity-40"

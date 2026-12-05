@@ -322,13 +322,8 @@ export function PlinkoGame() {
             )}
           </div>
 
-          <svg viewBox={`0 0 ${W} ${height}`} className="point-game-object w-full max-w-[620px]" role="img" aria-label="Plinko board">
+          <svg viewBox={`0 0 ${W} ${height}`} className="w-full max-w-[620px]" role="img" aria-label="Plinko board">
             <defs>
-              <radialGradient id="plinko-peg" cx="30%" cy="25%" r="75%">
-                <stop offset="0%" stopColor="#f5f8ff" />
-                <stop offset="45%" stopColor="#a9b9d0" />
-                <stop offset="100%" stopColor="#48576b" />
-              </radialGradient>
               <radialGradient id="plinko-ball" cx="35%" cy="30%" r="80%">
                 <stop offset="0%" stopColor="#ffe9a8" />
                 <stop offset="55%" stopColor="#f5c24b" />
@@ -347,8 +342,9 @@ export function PlinkoGame() {
                   key={`${d}-${k}`}
                   cx={W / 2 + (k - d / 2) * spacing}
                   cy={TOP + d * ROW_GAP}
-                  r="3.5"
-                  fill="url(#plinko-peg)"
+                  r="3"
+                  fill="#8b93a7"
+                  opacity="0.75"
                 />
               ));
             })}
@@ -367,8 +363,8 @@ export function PlinkoGame() {
                     height={BIN_H - 6}
                     rx="5"
                     fill={binColor(m)}
-                    stroke={isFlash ? "#ffffff" : "#ffffff44"}
-                    strokeWidth={isFlash ? 2 : 1}
+                    stroke={isFlash ? "#ffffff" : "transparent"}
+                    strokeWidth={isFlash ? 2 : 0}
                     style={isFlash ? { animation: "plinko-flash 0.5s ease-out" } : undefined}
                   />
                   <text

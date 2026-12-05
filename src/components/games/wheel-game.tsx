@@ -207,8 +207,8 @@ export function WheelGame() {
                 style={spinning ? { animation: "wheel-pin 0.28s ease-in-out infinite alternate" } : undefined}
               />
             </div>
-            <svg viewBox="0 0 320 320" className="point-game-object h-72 w-72 sm:h-80 sm:w-80" role="img" aria-label="Wheel">
-              <circle cx="160" cy="160" r="158" fill="#292837" stroke="#ab9767" strokeWidth="2" />
+            <svg viewBox="0 0 320 320" className="h-72 w-72 sm:h-80 sm:w-80" role="img" aria-label="Wheel">
+              <circle cx="160" cy="160" r="158" fill="#12141f" />
               <circle cx="160" cy="160" r="154" fill="none" stroke="#f5c24b33" strokeWidth="2" />
               <g
                 style={{
