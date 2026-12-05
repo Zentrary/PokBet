@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -28,14 +29,21 @@ import { sfx } from "@/lib/sound";
 import { fmt } from "@/lib/utils";
 import {
   DIGITS,
-  PRIZE_TIERS,
+  DEFAULT_CONFIG,
+  configFromSettings,
   drawDateLabel,
+  drawTimeLabel,
+  drawTimeFor,
   formatCountdown,
+  prizeTiers,
   slotText,
+  upcomingDrawKeys,
   validDigits,
   windowState,
+  type LotteryConfig,
   type LotteryDraw,
   type LotteryTicket,
+  type PrizeTier,
   type WindowState,
 } from "@/lib/lottery";
 import { cn } from "@/lib/utils";
@@ -43,14 +51,17 @@ import { cn } from "@/lib/utils";
 /**
  * หวย — the app's Thai lottery.
  *
- * Self-drawn slips at noon and midnight (Bangkok). This page owns: the draw state
- * + countdown, the purchase form (system pick or six digits of the player's own),
- * the drawn-result slip with the honour-system "stake back" claim, the player's
- * own slips, and the draw history. Draws themselves are produced lazily here
- * (and by the lottery-draw edge function) when the due time passes.
+ * Self-drawn slips at Bangkok noon and midnight (configurable by admin). This page owns:
+ * the draw-zone hero (the next draw's slip silhouette — six "?" cells — flips to the real
+ * result the moment the draw fires), the upcoming-draw zones (dates 2–5), the purchase
+ * form, the drawn-result panel with the "stake back" claim, the player's own slips and
+ * the draw history. Draws themselves are produced lazily here (and by the lottery-draw
+ * edge function) when the due time passes.
  */
 
-type Config = { enabled: boolean; price: number };
+function newIdem(): string {
+  return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 function countdownOf(drawRow: LotteryDraw, now: Date) {
   const t = new Date(drawRow.draws_at).getTime();
@@ -68,7 +79,7 @@ export function LotteryView() {
   const [current, setCurrent] = useState<LotteryDraw | null>(null);
   const [history, setHistory] = useState<LotteryDraw[]>([]);
   const [tickets, setTickets] = useState<LotteryTicket[]>([]);
-  const [config, setConfig] = useState<Config | null>(null);
+  const [config, setConfig] = useState<LotteryConfig>(DEFAULT_CONFIG);
   const [now, setNow] = useState<Date>(() => new Date());
   const [loading, setLoading] = useState(true);
   const [reloading, setReloading] = useState(false);
@@ -77,8 +88,7 @@ export function LotteryView() {
   const [tplDigits, setTplDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [pickSystem, setPickSystem] = useState(true);
   const [lastBuy, setLastBuy] = useState<{ ticket: LotteryTicket; wasReplayed: boolean } | null>(null);
-  const idemRef = useRef<string>(typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
-  const todayKeyRef = useRef<string>("");
+  const idemRef = useRef<string>(newIdem());
   const cellRefs = useRef<(HTMLInputElement | null)[]>([]);
   const drawnRef = useRef(false);
 
@@ -98,12 +108,11 @@ export function LotteryView() {
       .order("created_at", { ascending: false })
       .limit(40);
     setTickets((data as LotteryTicket[] | null) ?? []);
-  }, [profile?.id]);
+  }, [profile]);
 
   const loadDraws = useCallback(async () => {
     const { data: nextKey } = await supabase.rpc("tcg_lottery_next_key");
     const k = String(nextKey ?? "");
-    todayKeyRef.current = k;
     setKey(k);
 
     const [ensureRes, historyRes] = await Promise.all([
@@ -115,17 +124,14 @@ export function LotteryView() {
         .limit(6),
     ]);
 
-    if (ensureRes.data && (ensureRes.data as LotteryDraw).key) setCurrent(ensureRes.data as LotteryDraw);
+    if ((ensureRes.data as LotteryDraw | null)?.key) setCurrent(ensureRes.data as LotteryDraw);
 
     const hist = (historyRes.data as LotteryDraw[] | null) ?? [];
     setHistory(hist);
 
     const cfg = await supabase.rpc("tcg_lottery_public_config");
     if (cfg.data) {
-      const c = cfg.data as { enabled?: boolean; price?: number };
-      setConfig({ enabled: c.enabled !== false, price: Number(c.price ?? 100) });
-    } else {
-      setConfig({ enabled: true, price: 100 });
+      setConfig(configFromSettings(cfg.data as Record<string, unknown>));
     }
     setReloading(false);
   }, []);
@@ -142,13 +148,12 @@ export function LotteryView() {
     }
   }, [loadDraws, loadTickets]);
 
-  useEffect(() => {
+  useDeferredEffect(() => {
     void load();
   }, [load]);
 
-  /* countdown + re-render every second; trigger any overdue draw lazily. This is
-     how the game actually draws when the edge function isn't scheduled — trigger_draw
-     is idempotent and refuses to draw before due, so hammering is safe. */
+  /* countdown 1s tick; trigger any overdue draw lazily. Triggering is idempotent
+     and refuses to draw before due, so hammering is safe. */
   useEffect(() => {
     const id = setInterval(() => {
       const n = new Date();
@@ -156,15 +161,11 @@ export function LotteryView() {
       if (drawnRef.current) return;
       const due = [history, current ? [current] : []]
         .flat()
-        .filter(
-          (d) => d && d.status !== "drawn" && new Date(d.draws_at).getTime() <= n.getTime(),
-        )
+        .filter((d) => d && d.status !== "drawn" && new Date(d.draws_at).getTime() <= n.getTime())
         .map((d) => d.key);
       if (!due.length) return;
       drawnRef.current = true;
-      void Promise.all(
-        due.map((k) => supabase.rpc("tcg_lottery_trigger_draw", { p_key: k })),
-      ).then((results) => {
+      void Promise.all(due.map((k) => supabase.rpc("tcg_lottery_trigger_draw", { p_key: k }))).then((results) => {
         const anyDrawn = results.some((r) => (r.data as LotteryDraw | null)?.status === "drawn");
         if (anyDrawn) void loadDraws();
         drawnRef.current = false;
@@ -181,42 +182,93 @@ export function LotteryView() {
     return () => clearInterval(id);
   }, [loadDraws]);
 
-  const winLabel = useCallback(
-    (tier: string | number | null | undefined): string => {
-      if (!tier) return thText("ไม่ได้รางวัล", "No prize");
-      const idx = Number(tier) - 1;
-      if (idx >= 0 && idx < PRIZE_TIERS.length) {
-        return lang === "th" ? PRIZE_TIERS[idx].label : PRIZE_TIERS[idx].labelEn;
-      }
-      return thText("รางวัล", "Prize");
-    },
-    [lang, thText],
+  /* ---------- derived content ---------- */
+
+  const currentKey = current?.key ?? key;
+  const currentState: WindowState | null = current ? windowState(current, now, config) : null;
+  const secLeft = current ? countdownOf(current, now) : 0;
+
+  const lastDrawn = useMemo(() => {
+    const drawn = history.filter((d) => d.status === "drawn" && d.numbers);
+    return (drawn[0] ?? null) as LotteryDraw | null;
+  }, [history]);
+
+  const todaysTickets = useMemo(
+    () => (currentKey ? tickets.filter((tk) => tk.draw_key === currentKey && tk.status === "active") : []),
+    [tickets, currentKey],
   );
+
+  const myWinForDrawn = useCallback(
+    (draw: LotteryDraw) => tickets.find((tk) => tk.draw_key === draw.key && tk.status === "settled" && (tk.payout_points ?? 0) > 0) ?? null,
+    [tickets],
+  );
+
+  const tiers: PrizeTier[] = useMemo(() => prizeTiers(config), [config]);
+
+  const winLabel = (tier: string | number | null | undefined): string => {
+    if (!tier) return thText("ไม่ได้รางวัล", "No prize");
+    const idx = Number(tier) - 1;
+    if (idx >= 0 && idx < tiers.length) {
+      const dz = tiers[idx];
+      return lang === "th" ? dz.label : dz.labelEn;
+    }
+    return thText("รางวัล", "Prize");
+  };
+
+  const primaryDraw = lastDrawn ?? current;
+  const primaryDrawn = Boolean(primaryDraw?.status === "drawn" && primaryDraw?.numbers);
+  const primaryState = primaryDraw ? windowState(primaryDraw, now, config) : null;
+  const primarySecLeft = primaryDraw ? countdownOf(primaryDraw, now) : 0;
 
   const digits = tplDigits;
   const ownPickReady = !pickSystem && validDigits(digits);
-  const systemOk = pickSystem;
-  const enabled = config?.enabled ?? true;
-  const price = config?.price ?? 100;
-  const currentDrawTime = current ? new Date(current.draws_at) : null;
-  const windowNow: WindowState | null = current ? windowState(current, now) : null;
+  const enabled = config.enabled;
+  const price = config.price;
+  const slipPreviewDigits = pickSystem ? ["?", "?", "?", "?", "?", "?"] : digits.map((d) => d || "?");
+  const currentDrawn = current?.status === "drawn" && Boolean(current?.numbers);
+
+  const windowNow = currentState;
   const canBuy =
     Boolean(profile) &&
     enabled &&
     current &&
+    !currentDrawn &&
+    windowNow !== null &&
     windowNow !== "closed" &&
     windowNow !== "drawn" &&
     windowNow !== "closing" &&
-    (pickSystem ? systemOk : ownPickReady) &&
+    (pickSystem || ownPickReady) &&
     (wallet === null || (wallet ?? 0) >= price) &&
     !buyPending &&
     !loading;
+
+  /* upcoming draws (the "second / third / fourth / fifth" zones) */
+  const upcomingKeys = useMemo(() => {
+    const fromKey = primaryDraw?.key ?? currentKey;
+    if (!fromKey) return [] as string[];
+    return upcomingDrawKeys(fromKey, 4);
+  }, [primaryDraw?.key, currentKey]);
+
+  const upcoming = useMemo(
+    () =>
+      upcomingKeys.map((k) => {
+        const drawnRow = history.find((d) => d.key === k && d.status === "drawn" && d.numbers) ?? null;
+        const drawsAt = drawTimeFor(k, config);
+        return { key: k, drawn: drawnRow, drawsAt };
+      }),
+    [upcomingKeys, history, config],
+  );
+
+  const nextUpcomingDrawTime = upcoming.find((u) => !u.drawn)?.drawsAt ?? null;
+  const upcomingCountdown = nextUpcomingDrawTime ? Math.max(0, Math.floor((nextUpcomingDrawTime.getTime() - now.getTime()) / 1000)) : 0;
+
+  /* ---------- actions ---------- */
 
   const buyError = (error: { message?: string } | null, th: boolean) => {
     if (!error) return th ? "เกิดข้อผิดพลาด ลองอีกครั้ง" : "Something went wrong — try again";
     const m = error.message || "";
     if (m.includes("LOTTERY_DISABLED")) return thText("ระบบหวยปิดชั่วคราว", "Lottery is paused");
-    if (m.includes("LOTTERY_WINDOW_CLOSED")) return thText("ปิดรับซื้อแล้ว (เปิดรับซื้อก่อนหวย 30 นาที)", "Purchases closed");
+    if (m.includes("LOTTERY_WINDOW_CLOSED")) return thText(`ปิดรับซื้อแล้ว (ปิดรับซื้อก่อนหวย ${config.closeMinutes} นาที)`, `Purchases closed (${config.closeMinutes} minutes before the draw)`);
     if (m.includes("LOTTERY_CLOSED")) return thText("หวยรอบนี้ถูกออกแล้ว", "Draw already happened");
     if (m.includes("INSUFFICIENT_POINTS")) return thText("พอยต์ไม่พอ", "Not enough points");
     if (m.includes("INVALID_DIGITS")) return thText("เลขไม่ถูกต้อง", "Invalid digits");
@@ -225,8 +277,6 @@ export function LotteryView() {
     if (m.includes("DRAW_NOT_FOUND")) return thText("ไม่พบรอบหวย", "Draw not found");
     return arcadeError(error, th);
   };
-
-  /* ---------- actions ---------- */
 
   const doBuy = async () => {
     if (!canBuy || !current) return;
@@ -244,7 +294,7 @@ export function LotteryView() {
       sfx.error();
       return;
     }
-    idemRef.current = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    idemRef.current = newIdem();
     const payload = data as { ok?: boolean; replayed?: boolean; ticket?: LotteryTicket };
     if (payload?.ok && payload.ticket) {
       sfx.coin();
@@ -302,9 +352,7 @@ export function LotteryView() {
     const next = [...tplDigits];
     next[i] = v;
     setTplDigits(next);
-    if (v && i < DIGITS - 1) {
-      cellRefs.current[i + 1]?.focus();
-    }
+    if (v && i < DIGITS - 1) cellRefs.current[i + 1]?.focus();
   };
 
   const onCellKeyDown = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -334,31 +382,12 @@ export function LotteryView() {
 
   const resetForm = () => {
     setTplDigits(["", "", "", "", "", ""]);
-    idemRef.current = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    idemRef.current = newIdem();
     setLastBuy(null);
     setTimeout(() => cellRefs.current[0]?.focus(), 50);
   };
 
-  /* ---------- derived content ---------- */
-
-  const currentKey = current?.key ?? key;
-  const currentState = current ? windowState(current, now) : null;
-  const secLeft = current ? countdownOf(current, now) : 0;
-  const lastDrawn = useMemo(() => {
-    const drawn = history.filter((d) => d.status === "drawn" && d.numbers);
-    return drawn[0] ?? null;
-  }, [history]);
-  const todaysTickets = useMemo(
-    () => (currentKey ? tickets.filter((t) => t.draw_key === currentKey && t.status === "active") : []),
-    [tickets, currentKey],
-  );
-  const myWinForDrawn = useCallback(
-    (draw: LotteryDraw) => tickets.find((t) => t.draw_key === draw.key && t.status === "settled" && (t.payout_points ?? 0) > 0) ?? null,
-    [tickets],
-  );
-  const slipPreviewDigits = pickSystem
-    ? ["?", "?", "?", "?", "?", "?"]
-    : digits.map((d) => d || "?");
+  /* ---------- loading ---------- */
 
   if (authLoading) {
     return (
@@ -369,21 +398,63 @@ export function LotteryView() {
     );
   }
 
+  const prizeStripRow = (dz: PrizeTier, size: "big" | "md" | "sm") => {
+    const sizes = {
+      big: { wrap: "col-span-2 row-span-1", prize: "text-2xl sm:text-4xl", label: "text-[10px]" },
+      md: { wrap: "", prize: "text-lg sm:text-xl", label: "text-[9px]" },
+      sm: { wrap: "", prize: "text-sm sm:text-base", label: "text-[8.5px]" },
+    }[size];
+    return (
+      <div
+        key={dz.tier}
+        className={cn(
+          "rounded-2xl border p-3 text-center sm:p-4",
+          dz.tier === "1"
+            ? "border-gold/60 bg-gradient-to-b from-gold/25 via-gold/10 to-black/40 shadow-[0_12px_36px_-16px_rgba(224,168,46,0.6)]"
+            : dz.tier === "2" || dz.tier === "3"
+              ? "border-emerald-400/35 bg-emerald-500/[0.09]"
+              : "border-white/10 bg-black/35",
+          sizes.wrap,
+        )}
+      >
+        <div className={cn("font-black uppercase tracking-[0.18em] text-gold/80", sizes.label)}>
+          {th ? dz.label : dz.labelEn}
+        </div>
+        <div className={cn("mt-1.5 font-display font-black tabular-nums leading-none", sizes.prize, dz.tier === "1" ? "text-gold" : dz.tier === "2" || dz.tier === "3" ? "text-emerald-200" : "text-gold/90")}>
+          {fmt(dz.prize)}
+        </div>
+        <div className="mt-1.5 text-[9px] text-white/40">{th ? dz.desc : dz.descEn}</div>
+      </div>
+    );
+  };
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-      {/* ===== 1. announcement banner (ประกาศหวย) — pinned at the very top ===== */}
+      {/* ===== 1. notice bar ===== */}
       <div className="sticky top-2 z-30">
         <div className="flex items-center gap-2.5 rounded-[14px] border border-gold/40 bg-gradient-to-r from-[#2a1c0e] via-[#33230f] to-[#2a1c0e] px-3.5 py-2.5 shadow-[0_10px_30px_-14px_rgba(224,168,46,0.55)]">
           <span className="relative flex h-2.5 w-2.5 shrink-0">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-70" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold" />
+            {enabled ? (
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-70" />
+            ) : (
+              <span className="absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-60" aria-hidden />
+            )}
+            <span
+              className={cn(
+                "relative inline-flex h-2.5 w-2.5 rounded-full",
+                enabled ? "bg-gold" : "bg-rose-400",
+              )}
+            />
           </span>
           <p className="min-w-0 truncate text-[11px] font-semibold leading-5 text-gold/90">
             <span className="font-black uppercase tracking-widest text-[#f4ecda]">{thText("ประกาศหวย", "Lottery notice")}</span>
             <span className="mx-1.5 text-gold/40">·</span>
-            {t("lottery.banner_text")}
+            {thText(
+              `หวยออกทุก ${config.noonTime} และ ${config.midnightTime} เวลาไทย · ปิดรับซื้อก่อนหวย ${config.closeMinutes} นาที · รับรางวัลหลังหวยออก`,
+              `Draws run every ${config.noonTime} and ${config.midnightTime}, Bangkok time · close ${config.closeMinutes} minutes before · prizes claim after the draw`,
+            )}
           </p>
-          {current && currentState !== "drawn" && currentState !== "closed" && (
+          {enabled && current && !currentDrawn && currentState !== "closed" && (
             <span className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-lg border border-gold/30 bg-black/40 px-2.5 py-1 text-[10px] font-bold tabular-nums text-gold sm:inline-flex">
               <Clock className="h-3 w-3" /> {formatCountdown(secLeft)}
             </span>
@@ -391,439 +462,425 @@ export function LotteryView() {
         </div>
       </div>
 
-      {/* ===== 2. hero: title + status + big countdown ===== */}
-      <div className="relative mt-3 overflow-hidden rounded-[22px] border border-gold/25 bg-gradient-to-br from-[#1d160e] via-[#2a1a12] to-[#120e09] p-5 shadow-[0_18px_60px_-30px_rgba(224,168,46,0.25)] sm:p-7">
+      {/* ===== 2. hero — the prize zone + the slip silhouette ===== */}
+      <div className="relative mt-3 overflow-hidden rounded-[22px] border border-gold/30 bg-gradient-to-b from-[#211a10] via-[#241b0e] to-[#151009] p-5 shadow-[0_24px_70px_-32px_rgba(224,168,46,0.45)] sm:p-7">
         <div aria-hidden className="dot-grid pointer-events-none absolute inset-0" />
         <div aria-hidden className="grain pointer-events-none absolute inset-0" />
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold/80">
-              <Ticket className="h-3.5 w-3.5" /> {t("nav.lottery")}
-            </div>
-            <h1 className="mt-1.5 font-display text-2xl font-extrabold leading-tight text-[#f4ecda] sm:text-4xl">
-              {t("lottery.title")}
-            </h1>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-white/55 sm:text-sm">{t("lottery.subtitle")}</p>
-          </div>
-          {/* BIG countdown — the heart of the page until the draw lands */}
-          {current && currentState !== "drawn" && currentState !== "closed" ? (
-            <div className="flex flex-col items-end gap-2">
-              <StateBadge state={currentState} enabled={enabled} now={now} draw={current} t={t} th={th} />
-              <div className="rounded-[14px] border border-gold/30 bg-black/45 px-4 py-3 text-right">
-                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold/70">{t("lottery.draw_in")}</div>
-                <div className="mt-1 font-mono text-3xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_12px_rgba(224,168,46,0.45)] sm:text-4xl">
-                  {formatCountdown(secLeft)}
-                </div>
+
+        <div className="relative">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-gold/85">
+                <Ticket className="h-3.5 w-3.5" /> {t("lottery.zone_current")}
+                <span className="rounded-full border border-gold/30 bg-black/40 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-gold/80">
+                  {primaryDraw ? slotText(primaryDraw.slot, th ? "th" : "en") : ""}
+                </span>
               </div>
+              <h1 className="mt-1.5 font-display text-2xl font-extrabold leading-tight text-[#f4ecda] sm:text-4xl">
+                {primaryDrawn
+                  ? thText("หวยออกแล้ว", "Draw complete")
+                  : thText("รอหวยออก", "Waiting for the draw")}
+              </h1>
+              <p className="mt-1 max-w-md text-xs leading-relaxed text-white/55 sm:text-sm">
+                {primaryDraw
+                  ? thText(
+                      `ออกเวลา ${drawTimeLabel(primaryDraw.key, th ? "th" : "en")} เวลาไทย · ${drawDateLabel(primaryDraw.key, th ? "th" : "en")}`,
+                      `Draws at ${drawTimeLabel(primaryDraw.key, "en")} Bangkok · ${drawDateLabel(primaryDraw.key, "en")}`,
+                    )
+                  : thText("สลากจะถูกหวยออกโดยอัตโนมัติ", "Slips are drawn automatically")}
+              </p>
             </div>
-          ) : (
             <div className="flex flex-col items-end gap-2">
-              <StateBadge state={currentState} enabled={enabled} now={now} draw={current} t={t} th={th} />
-              {(currentState === "drawn" || currentState === "closed") && lastDrawn && (
-                <div className="flex items-center gap-2 rounded-[10px] border border-emerald-400/30 bg-emerald-500/15 px-3 py-2">
-                  <Sparkles className="h-4 w-4 text-emerald-300" />
-                  <span className="text-xs font-semibold text-emerald-200">{t("lottery.drawn")}</span>
+              <StateBadge state={primaryState} enabled={enabled} now={now} draw={primaryDraw} th={th} />
+              {!primaryDrawn && primaryDraw && (
+                <div className="rounded-[14px] border border-gold/30 bg-black/45 px-4 py-3 text-right">
+                  <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-gold/70">{thText("หวยออกใน", "Draw in")}</div>
+                  <div className="mt-1 font-mono text-3xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_12px_rgba(224,168,46,0.45)] sm:text-4xl">
+                    {formatCountdown(primarySecLeft)}
+                  </div>
+                </div>
+              )}
+              {primaryDrawn && (
+                <div className="flex items-center gap-2 rounded-[10px] border border-emerald-400/30 bg-emerald-500/15 px-3 py-2 text-emerald-200">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span className="text-xs font-semibold">{thText("ออกแล้ว — รับรางวัลได้", "Drawn — claim prizes")}</span>
                 </div>
               )}
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* status pill row */}
-        <div className="relative mt-4 flex flex-wrap items-center gap-2 text-[11px] text-white/50">
-          {profile ? (
-            <Badge className="text-white/70">
-              <Coins className="h-3.5 w-3.5 text-gold" />
-              <span className="font-mono tabular-nums">{fmt(wallet)}</span>
-              <span className="text-white/45">{t("common.points")}</span>
-            </Badge>
-          ) : (
-            <Link href="/login" className="inline-flex items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 px-3 py-1.5 text-gold transition hover:bg-gold/20">
-              <Ticket className="h-3.5 w-3.5" /> {t("lottery.not_signed_in")}
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          )}
-          {enabled ? (
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> {t("lottery.live")}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-red-300">
-              <AlertTriangle className="h-3.5 w-3.5" /> {t("lottery.disabled")}
-            </span>
-          )}
-          <span className="hidden sm:inline">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-gold/70" /> {t("lottery.rule4")}
-          </span>
+          {/* the six cells: waiting silhouette → actual result */}
+          <div className="mt-5">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-gold/60">
+              {primaryDrawn ? thText("ผลการหวย", "Draw result") : thText("สลาก — 6 ตัวเลข", "Slip — 6 digits")}
+            </div>
+            <div className="mt-2 flex justify-center gap-1.5 sm:gap-2.5">
+              {(primaryDrawn && primaryDraw?.numbers ? primaryDraw.numbers : ["?", "?", "?", "?", "?", "?"]).map((n, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    "flex h-16 w-12 items-center justify-center sm:h-24 sm:w-16",
+                    primaryDrawn
+                      ? "rounded-xl border-2 border-[#8e1e18] bg-[#faf1dc] text-3xl font-black text-[#2a1210] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.65)] sm:text-5xl"
+                      : "rounded-xl border-2 border-dashed border-gold/45 bg-[#3a3f46]/80 font-mono text-3xl font-black text-gold sm:text-4xl",
+                  )}
+                  style={primaryDrawn ? { fontFamily: "var(--font-mono)" } : undefined}
+                >
+                  {n}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* prizes — the small tier strip */}
+          <div className="mt-5">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-gold/60">{t("lottery.zone_prize_caption")}</div>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
+              {prizeStripRow(tiers[0], "big")}
+              {prizeStripRow(tiers[1], "md")}
+              {prizeStripRow(tiers[2], "md")}
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
+              {tiers.slice(3, 7).map((dz, i) => (
+                <div key={dz.tier} className={cn("sm:col-span-1", i === 1 || i === 3 ? "sm:translate-y-2" : "")}>
+                  {prizeStripRowInner(dz, th)}
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-center text-[10px] text-white/35">
+              {thText(
+                `รับรางวัลเมื่อหวยออก — ค่าปิดรับซื้อก่อนหวย ${config.closeMinutes} นาที`,
+                `Prizes paid when the draw completes — purchases close ${config.closeMinutes} minutes before`,
+              )}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* ===== 3. big result display (รางวัลที่ 1/2 ซ้าย · 3 ขวา · 4-7 ถัดลงมาแบบกระจาย) ===== */}
-      <div className="mt-4">
-        {lastDrawn ? (
-          <div className="relative overflow-hidden rounded-[22px] border border-emerald-400/25 bg-gradient-to-b from-[#131a14] via-[#0f1410] to-[#0c120e] p-4 shadow-[0_24px_70px_-34px_rgba(16,185,129,0.4)] sm:p-6">
-            <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
-            <div className="relative">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300/90">
-                  <Trophy className="h-4 w-4" /> {t("lottery.latest_result_heading")}
-                </div>
-                <span className="text-[11px] tabular-nums text-white/45">
-                  {drawDateLabel(lastDrawn.key, lang === "th" ? "th" : "en")} · {slotText(lastDrawn.slot, lang === "th" ? "th" : "en")}
-                </span>
-              </div>
-
-              {/* big drawn digits */}
-              <div className="mt-4 flex justify-center gap-1.5 sm:gap-2.5">
-                {lastDrawn.numbers?.map((n, i) => (
-                  <div
-                    key={i}
-                    className="flex h-16 w-12 items-center justify-center rounded-2xl border border-emerald-400/30 bg-black/50 font-mono text-3xl font-black text-[#f4ecda] shadow-[0_10px_30px_-12px_rgba(16,185,129,0.5)] sm:h-20 sm:w-14 sm:text-4xl"
-                  >
-                    {n}
-                  </div>
-                ))}
-              </div>
-
-              {/* tiers: 1 & 2 on the left, 3 on the right */}
-              <div className="mt-4 grid gap-3 lg:grid-cols-2">
-                <div className="grid grid-cols-2 gap-3">
-                  {[0, 1].map((i) => {
-                    const dz = PRIZE_TIERS[i];
-                    return (
-                      <div key={dz.tier} className="rounded-2xl border border-gold/35 bg-black/45 p-3 text-center shadow-[0_14px_40px_-18px_rgba(224,168,46,0.5)] sm:p-4">
-                        <div className="text-[9px] font-black uppercase tracking-[0.2em] text-gold/75">{lang === "th" ? dz.label : dz.labelEn}</div>
-                        <div className="mt-1.5 font-display text-2xl font-black tabular-nums leading-none text-gold sm:text-3xl">{fmt(dz.prize)}</div>
-                        <div className="mt-1.5 text-[9.5px] text-white/45">{lang === "th" ? dz.desc : dz.descEn}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-                {(() => {
-                  const dz = PRIZE_TIERS[2];
-                  return (
-                    <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/[0.08] p-3 text-center shadow-[0_14px_40px_-18px_rgba(16,185,129,0.5)] sm:p-4">
-                      <div className="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-200/80">{lang === "th" ? dz.label : dz.labelEn}</div>
-                      <div className="mt-1.5 font-display text-2xl font-black tabular-nums leading-none text-emerald-200 sm:text-3xl">{fmt(dz.prize)}</div>
-                      <div className="mt-1.5 text-[9.5px] text-white/45">{lang === "th" ? dz.desc : dz.descEn}</div>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* tiers 4–7 staggered below */}
-              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {PRIZE_TIERS.slice(3).map((dz, i) => (
-                  <div
-                    key={dz.tier}
-                    className={`rounded-xl border border-white/10 bg-black/35 p-2.5 text-center sm:pt-3 ${i % 2 === 1 ? "sm:translate-y-2" : ""}`}
-                  >
-                    <div className="text-[8.5px] font-black uppercase tracking-[0.15em] text-white/45">{lang === "th" ? dz.label : dz.labelEn}</div>
-                    <div className="mt-1 font-display text-sm font-extrabold tabular-nums text-gold">{fmt(dz.prize)}</div>
-                    <div className="mt-0.5 text-[9px] text-white/40">{lang === "th" ? dz.desc : dz.descEn}</div>
-                  </div>
-                ))}
-              </div>
-
-              {myWinForDrawn(lastDrawn) && (
-                <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/12 px-3 py-2 text-center">
-                  <Trophy className="h-4 w-4 shrink-0 text-emerald-300" />
-                  <span className="text-xs font-semibold text-emerald-200">
-                    {t("lottery.you_won")} · {winLabel(myWinForDrawn(lastDrawn)?.wins?.tier)} — {fmt(myWinForDrawn(lastDrawn)?.payout_points ?? 0)} pts
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+      {/* ===== status pill row ===== */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-white/50">
+        {profile ? (
+          <Badge className="text-white/70">
+            <Coins className="h-3.5 w-3.5 text-gold" />
+            <span className="font-mono tabular-nums">{fmt(wallet)}</span>
+            <span className="text-white/45">{t("common.points")}</span>
+          </Badge>
         ) : (
-          /* no draw yet — show the waiting state right where the result will land */
-          <div className="relative overflow-hidden rounded-[22px] border border-dashed border-gold/30 bg-black/25 p-5 text-center sm:p-7">
-            <Timer className="mx-auto h-9 w-9 text-gold/70" />
-            <h2 className="mt-2 font-display text-lg font-extrabold text-[#f4ecda]">{t("lottery.no_result_yet")}</h2>
-            {current && currentState !== "drawn" && currentState !== "closed" && (
-              <p className="mt-1 text-[11px] tabular-nums text-gold/75">{t("lottery.draw_in")} {formatCountdown(secLeft)}</p>
-            )}
-          </div>
+          <Link href="/login" className="inline-flex items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 px-3 py-1.5 text-gold transition hover:bg-gold/20">
+            <Ticket className="h-3.5 w-3.5" /> {t("lottery.not_signed_in")}
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
         )}
+        {enabled ? (
+          <span className="inline-flex items-center gap-1.5">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> {t("lottery.live")}
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 text-red-300">
+            <AlertTriangle className="h-3.5 w-3.5" /> {t("lottery.disabled")}
+          </span>
+        )}
+        <span className="hidden sm:inline">·</span>
+        <span className="inline-flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-gold/70" /> {t("lottery.rule4")}
+        </span>
+      </div>
+
+      {/* ===== 3. upcoming draws — dates 2/3/4/5 ===== */}
+      <div className="mt-3">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h2 className="text-[11px] font-black uppercase tracking-[0.22em] text-gold/70">{t("lottery.zone_next")}</h2>
+          <span className="text-[10px] tabular-nums text-white/40">
+            {upcoming.length > 0 && nextUpcomingDrawTime ? formatCountdown(upcomingCountdown) : ""}
+          </span>
+        </div>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {upcoming.map((u, i) => (
+            <NextDrawZone
+              key={u.key}
+              index={i}
+              keyName={u.key}
+              drawsAt={u.drawsAt}
+              drawn={u.drawn}
+              now={now}
+              th={th}
+            />
+          ))}
+          {upcoming.length === 0 && (
+            <div className="rounded-xl border border-dashed border-white/10 bg-black/20 px-4 py-6 text-center text-[11px] text-white/35">
+              {thText("กำลังโหลดรอบถัดไป", "Loading upcoming draws")}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* ===== 4. scroll cue ===== */}
       <button
         type="button"
         onClick={() => document.getElementById("buy")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-        className="group mx-auto mt-4 flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.3em] text-gold/80 transition hover:text-gold"
+        className="group mx-auto mt-5 flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.3em] text-gold/80 transition hover:text-gold"
       >
         {t("lottery.scroll_to_buy")}
         <ChevronDown className="h-4 w-4 animate-bounce" />
       </button>
 
       {/* ===== 5. purchase section ===== */}
-      <div id="buy" className="mt-4 scroll-mt-16">
+      <div id="buy" className="mt-3 scroll-mt-16">
         <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        {/* buy column */}
-        <Card className="p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-extrabold text-[#f4ecda]">{t("lottery.buy_slip")}</h2>
-            <Badge>
-              {lang === "th" ? "ใบละ" : "per slip"} {fmt(price)} <span className="text-white/40">pts</span>
-            </Badge>
-          </div>
-
-          {/* pick mode toggle */}
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setPickSystem(true);
-                sfx.select();
-              }}
-              className={cn(
-                "rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition",
-                pickSystem
-                  ? "border-gold/70 bg-gold/15 text-gold"
-                  : "border-white/10 bg-black/30 text-white/55 hover:bg-white/[0.06]",
-              )}
-            >
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5" />
-                {t("lottery.pick_system")}
-              </div>
-              <div className="mt-0.5 text-[10px] font-normal text-white/45">{t("lottery.system_note")}</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPickSystem(false);
-                sfx.select();
-              }}
-              className={cn(
-                "rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition",
-                !pickSystem
-                  ? "border-gold/70 bg-gold/15 text-gold"
-                  : "border-white/10 bg-black/30 text-white/55 hover:bg-white/[0.06]",
-              )}
-            >
-              <div className="flex items-center gap-1.5">
-                <Ticket className="h-3.5 w-3.5" />
-                {t("lottery.pick_own")}
-              </div>
-              <div className="mt-0.5 text-[10px] font-normal text-white/45">{t("lottery.own_note")}</div>
-            </button>
-          </div>
-
-          {/* digits */}
-          {!pickSystem ? (
-            <div className="mt-4">
-              <div className="text-[11px] uppercase tracking-widest text-white/45">{t("lottery.enter_digits")}</div>
-              <div className="mt-2 flex gap-1.5 sm:gap-2">
-                {tplDigits.map((d, i) => (
-                  <input
-                    key={i}
-                    ref={(el) => {
-                      cellRefs.current[i] = el;
-                    }}
-                    value={d}
-                    onChange={(e) => setDigit(i, e.target.value)}
-                    onKeyDown={(e) => onCellKeyDown(i, e)}
-                    onPaste={onPaste}
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={1}
-                    aria-label={`${t("lottery.enter_digits")} ${i + 1}`}
-                    placeholder="·"
-                    className={cn(
-                      "h-14 w-full rounded-[10px] border-2 bg-black/40 text-center font-mono text-2xl font-black text-[#f4ecda] outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25 sm:h-16 sm:text-3xl",
-                      d ? "border-gold/60" : "border-white/15",
-                    )}
-                  />
-                ))}
-              </div>
-              {!ownPickReady && (
-                <p className="mt-2 text-[11px] text-white/40">{t("lottery.empty_digits")}</p>
-              )}
+          {/* buy column */}
+          <Card className="p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-extrabold text-[#f4ecda]">{t("lottery.buy_slip")}</h2>
+              <Badge>
+                {lang === "th" ? "ใบละ" : "per slip"} {fmt(price)} <span className="text-white/40">pts</span>
+              </Badge>
             </div>
-          ) : (
-            <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-black/30 px-4 py-3 text-center text-xs text-white/50">
-              {t("lottery.system_note")}
-            </div>
-          )}
 
-          {/* slip preview */}
-          <div className="mt-4 flex items-center justify-center">
-            <div className="w-full max-w-[240px]">
-              <LotterySlip
-                digits={slipPreviewDigits}
-                key={current?.key ?? "preview"}
-                slot={current?.slot ?? "noon"}
-                status={current?.status === "drawn" ? "drawn" : "active"}
-                price={price}
-                small
-              />
-            </div>
-          </div>
-
-          {/* price + rules */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/45">
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="h-3 w-3" /> {t("lottery.window_closes")}
-            </span>
-            <span>{t("lottery.one_slip")}</span>
-          </div>
-
-          {/* buy button */}
-          {profile ? (
-            <>
-              <Button
-                variant="gold"
-                size="lg"
-                loading={buyPending}
-                disabled={!canBuy}
-                onClick={() => void doBuy()}
-                className="mt-4 w-full"
-              >
-                {t("lottery.buy_slip")} · {fmt(price)} {t("common.points")}
-              </Button>
-              {lastBuy && (
-                <p className="mt-2 text-center text-xs text-emerald-300/90">
-                  {lastBuy.wasReplayed
-                    ? t("lottery.already_bought")
-                    : thText("ซื้อสำเร็จ — สลากของคุณพร้อมรอหวยออก", "Bought — your slip is in the draw")}
-                </p>
-              )}
-              {!pickSystem && tplDigits.every((d) => d) && (
-                <button type="button" onClick={resetForm} className="mt-2 w-full text-center text-[11px] text-white/40 underline-offset-2 hover:text-white/70 hover:underline">
-                  {thText("เริ่มใหม่ — ล้างเลข", "Start over — clear digits")}
-                </button>
-              )}
-            </>
-          ) : (
-            <Link
-              href="/login"
-              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#e0a82e] text-sm font-semibold text-[#1a1408] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#edbb4a]"
-            >
-              {t("lottery.not_signed_in")}
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-          )}
-
-          {/* disabled reason line */}
-          {profile && !enabled ? null : profile && current && currentState === "closing" ? (
-            <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-amber-300">
-              <AlertTriangle className="h-3.5 w-3.5" /> {t("lottery.window_closed_err")}
-            </p>
-          ) : profile && current && (currentState === "closed" || currentState === "drawn") ? (
-            <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-red-300">
-              <AlertTriangle className="h-3.5 w-3.5" /> {t("lottery.draw_closed_err")}
-            </p>
-          ) : null}
-        </Card>
-
-        {/* right column: results */}
-        <div className="flex flex-col gap-4">
-          {lastDrawn ? (
-            <Card className="p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.results")}</h2>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                  <Sparkles className="h-3 w-3" /> {t("lottery.drawn")}
-                </span>
-              </div>
-              <div className="mt-3 text-center text-[11px] uppercase tracking-widest text-white/45">
-                {drawDateLabel(lastDrawn.key, lang === "th" ? "th" : "en")} · {slotText(lastDrawn.slot, lang === "th" ? "th" : "en")}
-              </div>
-              {/* result slip */}
-              <div className="mt-3 flex justify-center">
-                <div className="w-full max-w-[230px]">
-                  <LotterySlip
-                    digits={lastDrawn.numbers ?? ["0", "0", "0", "0", "0", "0"]}
-                    key={lastDrawn.key}
-                    slot={lastDrawn.slot}
-                    status="drawn"
-                    dateLabel={drawDateLabel(lastDrawn.key, lang === "th" ? "th" : "en")}
-                    small
-                    th={th}
-                  />
-                </div>
-              </div>
-              {/* my winning slips */}
-              <div className="mt-4">
-                {myWinForDrawn(lastDrawn) ? (
-                  <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-3 text-center">
-                    <Trophy className="mx-auto h-5 w-5 text-emerald-300" />
-                    <div className="mt-1 text-xs font-semibold text-emerald-200">
-                      {t("lottery.you_won")} · {(myWinForDrawn(lastDrawn)?.wins?.tier ? winLabel(myWinForDrawn(lastDrawn)?.wins?.tier) : "")} — {fmt(myWinForDrawn(lastDrawn)?.payout_points ?? 0)} pts
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-center text-xs text-white/40">{t("lottery.no_wins")}</p>
+            {/* pick mode toggle */}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPickSystem(true);
+                  sfx.select();
+                }}
+                className={cn(
+                  "rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition",
+                  pickSystem
+                    ? "border-gold/70 bg-gold/15 text-gold"
+                    : "border-white/10 bg-black/30 text-white/55 hover:bg-white/[0.06]",
                 )}
-              </div>
-              {/* claim button */}
-              <Button
-                variant="primary"
-                loading={claimPending}
-                onClick={() => void doClaim(lastDrawn.key)}
-                disabled={claimPending || !profile}
-                className="mt-3 w-full"
               >
-                {t("lottery.claim")}
-              </Button>
-            </Card>
-          ) : (
-            <Card className="p-6">
-              <div className="flex flex-col items-center gap-3 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gold/30 bg-gold/10">
-                  <Timer className="h-7 w-7 text-gold" />
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {t("lottery.pick_system")}
                 </div>
-                <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.no_draws")}</h2>
-                <p className="max-w-xs text-xs leading-relaxed text-white/45">
-                  {thText("สลากของคุณจะถูกหวยออก", "Slips get drawn automatically")}
-                </p>
-              </div>
-            </Card>
-          )}
-
-          {/* draw history */}
-          <Card className="p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-sm font-extrabold text-[#f4ecda]">{t("lottery.draws")}</h2>
-              <Button variant="ghost" size="sm" onClick={() => void load()} loading={reloading}>
-                <RefreshCw className="h-3.5 w-3.5" />
-                {t("lottery.refresh")}
-              </Button>
+                <div className="mt-0.5 text-[10px] font-normal text-white/45">{t("lottery.system_note")}</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPickSystem(false);
+                  sfx.select();
+                }}
+                className={cn(
+                  "rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition",
+                  !pickSystem
+                    ? "border-gold/70 bg-gold/15 text-gold"
+                    : "border-white/10 bg-black/30 text-white/55 hover:bg-white/[0.06]",
+                )}
+              >
+                <div className="flex items-center gap-1.5">
+                  <Ticket className="h-3.5 w-3.5" />
+                  {t("lottery.pick_own")}
+                </div>
+                <div className="mt-0.5 text-[10px] font-normal text-white/45">{t("lottery.own_note")}</div>
+              </button>
             </div>
-            <ul className="mt-3 space-y-2">
-              {history.map((d) => (
-                <li
-                  key={d.key}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-black/30 px-3 py-2"
+
+            {/* digits */}
+            {!pickSystem ? (
+              <div className="mt-4">
+                <div className="text-[11px] uppercase tracking-widest text-white/45">{t("lottery.enter_digits")}</div>
+                <div className="mt-2 flex gap-1.5 sm:gap-2">
+                  {tplDigits.map((d, i) => (
+                    <input
+                      key={i}
+                      ref={(el) => {
+                        cellRefs.current[i] = el;
+                      }}
+                      value={d}
+                      onChange={(e) => setDigit(i, e.target.value)}
+                      onKeyDown={(e) => onCellKeyDown(i, e)}
+                      onPaste={onPaste}
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={1}
+                      aria-label={`${t("lottery.enter_digits")} ${i + 1}`}
+                      placeholder="·"
+                      className={cn(
+                        "h-14 w-full rounded-[10px] border-2 bg-black/40 text-center font-mono text-2xl font-black text-[#f4ecda] outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25 sm:h-16 sm:text-3xl",
+                        d ? "border-gold/60" : "border-white/15",
+                      )}
+                    />
+                  ))}
+                </div>
+                {!ownPickReady && <p className="mt-2 text-[11px] text-white/40">{t("lottery.empty_digits")}</p>}
+              </div>
+            ) : (
+              <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-black/30 px-4 py-3 text-center text-xs text-white/50">
+                {t("lottery.system_note")}
+              </div>
+            )}
+
+            {/* slip preview */}
+            <div className="mt-4 flex items-center justify-center">
+              <div className="w-full max-w-[240px]">
+                <LotterySlip
+                  digits={slipPreviewDigits}
+                  key={current?.key ?? "preview"}
+                  slot={current?.slot ?? "noon"}
+                  status={current?.status === "drawn" ? "drawn" : "active"}
+                  price={price}
+                  small
+                />
+              </div>
+            </div>
+
+            {/* price + rules */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/45">
+              <span className="inline-flex items-center gap-1.5">
+                <Lock className="h-3 w-3" /> {thText(`ปิดรับซื้อก่อนหวย ${config.closeMinutes} นาที`, `Purchases close ${config.closeMinutes} minutes before`)}
+              </span>
+              <span>{t("lottery.one_slip")}</span>
+            </div>
+
+            {/* buy button */}
+            {profile ? (
+              <>
+                <Button
+                  variant="gold"
+                  size="lg"
+                  loading={buyPending}
+                  disabled={!canBuy}
+                  onClick={() => void doBuy()}
+                  className="mt-4 w-full"
                 >
-                  <div className="min-w-0">
-                    <div className="truncate text-[11px] text-white/65">
-                      {drawDateLabel(d.key, lang === "th" ? "th" : "en")} · {slotText(d.slot, lang === "th" ? "th" : "en")}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[10px] text-white/35">{d.key}</div>
+                  {t("lottery.buy_slip")} · {fmt(price)} {t("common.points")}
+                </Button>
+                {lastBuy && (
+                  <p className="mt-2 text-center text-xs text-emerald-300/90">
+                    {lastBuy.wasReplayed ? t("lottery.already_bought") : thText("ซื้อสำเร็จ — สลากของคุณพร้อมรอหวยออก", "Bought — your slip is in the draw")}
+                  </p>
+                )}
+                {!pickSystem && tplDigits.every((d) => d) && (
+                  <button type="button" onClick={resetForm} className="mt-2 w-full text-center text-[11px] text-white/40 underline-offset-2 hover:text-white/70 hover:underline">
+                    {thText("เริ่มใหม่ — ล้างเลข", "Start over — clear digits")}
+                  </button>
+                )}
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#e0a82e] text-sm font-semibold text-[#1a1408] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#edbb4a]"
+              >
+                {t("lottery.not_signed_in")}
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            )}
+
+            {/* disabled reason line */}
+            {profile && !enabled ? null : profile && current && currentState === "closing" ? (
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-amber-300">
+                <AlertTriangle className="h-3.5 w-3.5" /> {t("lottery.window_closed_err")}
+              </p>
+            ) : profile && current && (currentState === "closed" || currentState === "drawn") ? (
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-red-300">
+                <AlertTriangle className="h-3.5 w-3.5" /> {t("lottery.draw_closed_err")}
+              </p>
+            ) : null}
+          </Card>
+
+          {/* right column: latest result & claim */}
+          <div className="flex flex-col gap-4">
+            {lastDrawn ? (
+              <Card className="p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.results")}</h2>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    <Sparkles className="h-3 w-3" /> {t("lottery.drawn")}
+                  </span>
+                </div>
+                <div className="mt-3 text-center text-[11px] uppercase tracking-widest text-white/45">
+                  {drawDateLabel(lastDrawn.key, th ? "th" : "en")} · {slotText(lastDrawn.slot, th ? "th" : "en")}
+                </div>
+                {/* result slip */}
+                <div className="mt-3 flex justify-center">
+                  <div className="w-full max-w-[230px]">
+                    <LotterySlip
+                      digits={lastDrawn.numbers ?? ["0", "0", "0", "0", "0", "0"]}
+                      key={lastDrawn.key}
+                      slot={lastDrawn.slot}
+                      status="drawn"
+                      dateLabel={drawDateLabel(lastDrawn.key, th ? "th" : "en")}
+                      small
+                      th={th}
+                    />
                   </div>
-                  {d.status === "drawn" && d.numbers ? (
-                    <div className="flex shrink-0 items-center gap-1 font-mono text-sm font-bold tracking-widest text-gold">
-                      {d.numbers.map((n, i) => (
-                        <span key={i} className="flex h-6 w-5 items-center justify-center rounded bg-gold/10 text-[13px]">
-                          {n}
-                        </span>
-                      ))}
+                </div>
+                {/* my winning slips */}
+                <div className="mt-4">
+                  {myWinForDrawn(lastDrawn) ? (
+                    <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-3 text-center">
+                      <Trophy className="mx-auto h-5 w-5 text-emerald-300" />
+                      <div className="mt-1 text-xs font-semibold text-emerald-200">
+                        {t("lottery.you_won")} · {winLabel(myWinForDrawn(lastDrawn)?.wins?.tier)} — {fmt(myWinForDrawn(lastDrawn)?.payout_points ?? 0)} pts
+                      </div>
                     </div>
                   ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/8 px-2 py-1 text-[10px] font-semibold text-white/50">
-                      <Clock className="h-3 w-3" /> {t("lottery.hold")}
-                    </span>
+                    <p className="text-center text-xs text-white/40">{t("lottery.no_wins")}</p>
                   )}
-                </li>
-              ))}
-              {history.length === 0 && <li className="px-2 py-3 text-center text-xs text-white/35">{t("lottery.no_draws")}</li>}
-            </ul>
-          </Card>
-        </div>
+                </div>
+                {/* claim button */}
+                <Button
+                  variant="primary"
+                  loading={claimPending}
+                  onClick={() => void doClaim(lastDrawn.key)}
+                  disabled={claimPending || !profile}
+                  className="mt-3 w-full"
+                >
+                  {t("lottery.claim")}
+                </Button>
+              </Card>
+            ) : (
+              <Card className="p-6">
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gold/30 bg-gold/10">
+                    <Timer className="h-7 w-7 text-gold" />
+                  </div>
+                  <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.no_draws")}</h2>
+                  <p className="max-w-xs text-xs leading-relaxed text-white/45">{thText("สลากของคุณจะถูกหวยออก", "Slips get drawn automatically")}</p>
+                </div>
+              </Card>
+            )}
+
+            {/* history */}
+            <Card className="p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-sm font-extrabold text-[#f4ecda]">{t("lottery.draws")}</h2>
+                <Button variant="ghost" size="sm" onClick={() => void load()} loading={reloading}>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  {t("lottery.refresh")}
+                </Button>
+              </div>
+              <ul className="mt-3 space-y-2">
+                {history.map((d) => (
+                  <li key={d.key} className="flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-black/30 px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-[11px] text-white/65">
+                        {drawDateLabel(d.key, th ? "th" : "en")} · {slotText(d.slot, th ? "th" : "en")}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] text-white/35">{d.key}</div>
+                    </div>
+                    {d.status === "drawn" && d.numbers ? (
+                      <div className="flex shrink-0 items-center gap-1 font-mono text-sm font-bold tracking-widest text-gold">
+                        {d.numbers.map((n, i) => (
+                          <span key={i} className="flex h-6 w-5 items-center justify-center rounded bg-gold/10 text-[13px]">
+                            {n}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/8 px-2 py-1 text-[10px] font-semibold text-white/50">
+                        <Clock className="h-3 w-3" /> {t("lottery.hold")}
+                      </span>
+                    )}
+                  </li>
+                ))}
+                {history.length === 0 && <li className="px-2 py-3 text-center text-xs text-white/35">{t("lottery.no_draws")}</li>}
+              </ul>
+            </Card>
+          </div>
         </div>
       </div>
 
@@ -857,7 +914,7 @@ export function LotteryView() {
                       status={tk.status === "settled" ? "settled" : "active"}
                       small
                       th={th}
-                      dateLabel={drawDateLabel(tk.draw_key, lang === "th" ? "th" : "en")}
+                      dateLabel={drawDateLabel(tk.draw_key, th ? "th" : "en")}
                       prizeLabel={tk.wins?.tier ? winLabel(tk.wins.tier) : null}
                     />
                     <div className="mt-1.5 flex items-center justify-between px-1">
@@ -880,7 +937,12 @@ export function LotteryView() {
           <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.rules_title")}</h2>
         </div>
         <ol className="mt-3 grid gap-2 text-xs leading-relaxed text-white/65 sm:grid-cols-2">
-          {[t("lottery.rule1"), t("lottery.rule2"), t("lottery.rule3"), t("lottery.rule4")].map((line, i) => (
+          {[
+            thText(`หวยออกทุก ${config.noonTime} และ ${config.midnightTime} เวลาไทย`, `Draws run every ${config.noonTime} and ${config.midnightTime}, Bangkok time`),
+            thText(`ปิดรับซื้อก่อนหวย ${config.closeMinutes} นาที`, `Purchases close ${config.closeMinutes} minutes before the draw`),
+            t("lottery.rule3"),
+            t("lottery.rule4"),
+          ].map((line, i) => (
             <li key={i} className="flex gap-2 rounded-lg border border-white/8 bg-black/25 p-2.5">
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold/15 font-mono text-[10px] font-bold text-gold">{i + 1}</span>
               {line}
@@ -895,22 +957,104 @@ export function LotteryView() {
   );
 }
 
-/* ---------- subcomponents ---------- */
+/* ---------- small subcomponents ---------- */
 
-function StateBadge({ state, enabled, now, draw, t, th }: { state: WindowState | null; enabled: boolean; now: Date; draw: LotteryDraw | null; t: (k: any) => string; th: boolean }) {
+function StateBadge({ state, enabled, now, draw, th }: { state: WindowState | null; enabled: boolean; now: Date; draw: LotteryDraw | null; th: boolean }) {
+  void now;
   const base = "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-widest";
   if (!enabled) {
-    return <span className={cn(base, "bg-red-500/15 text-red-300")}>{t("lottery.disabled")}</span>;
+    return <span className={cn(base, "bg-red-500/15 text-red-300")}>{th ? "ปิดระบบ" : "Disabled"}</span>;
   }
-  if (!draw) return <span className={cn(base, "bg-white/8 text-white/50")}>{t("lottery.hold")}</span>;
-  const map = {
-    open: ["bg-emerald-500/15 text-emerald-300 border border-emerald-400/30", `${t("lottery.live")} · ${drawDateLabel(draw.key, "th")}`],
-    closing: ["bg-amber-500/15 text-amber-300 border border-amber-400/30", `${t("lottery.closing")} · ${formatCountdown(Math.max(0, Math.floor((new Date(draw.draws_at).getTime() - now.getTime()) / 1000)))}`],
-    closed: ["bg-red-500/15 text-red-300 border border-red-400/30", t("lottery.closed")],
-    drawn: ["bg-emerald-500/15 text-emerald-300 border border-emerald-400/30", `${t("lottery.drawn")} · ${drawDateLabel(draw.key, "th")}`],
-  } as Record<WindowState, [string, string]>;
+  if (!draw) return <span className={cn(base, "bg-white/8 text-white/50")}>{th ? "รอ" : "Pending"}</span>;
+  const map: Record<WindowState, [string, string]> = {
+    open: ["bg-emerald-500/15 text-emerald-300 border border-emerald-400/30", th ? `เปิดรับซื้อ · ${drawDateLabel(draw.key, "th")}` : `OPEN · ${drawDateLabel(draw.key, "en")}`],
+    closing: ["bg-amber-500/15 text-amber-300 border border-amber-400/30", th ? "ใกล้ปิด" : "CLOSING"],
+    closed: ["bg-red-500/15 text-red-300 border border-red-400/30", th ? "ปิดรับซื้อ" : "CLOSED"],
+    drawn: ["bg-emerald-500/15 text-emerald-300 border border-emerald-400/30", th ? `ออกแล้ว · ${drawDateLabel(draw.key, "th")}` : `DRAWN · ${drawDateLabel(draw.key, "en")}`],
+  };
   const [cls, text] = map[state ?? "closed"];
-  void th;
   return <span className={cn(base, cls)}>{text}</span>;
 }
 
+function NextDrawZone({
+  index,
+  keyName,
+  drawsAt,
+  drawn,
+  now,
+  th,
+}: {
+  index: number;
+  keyName: string;
+  drawsAt: Date | null;
+  drawn: LotteryDraw | null;
+  now: Date;
+  th: boolean;
+}) {
+  const label = drawDateLabel(keyName, th ? "th" : "en");
+  const slot = keyName.endsWith("-noon") ? "noon" : "midnight";
+  const secLeft = drawsAt ? Math.max(0, Math.floor((drawsAt.getTime() - now.getTime()) / 1000)) : 0;
+  const isDrawn = drawn && drawn.status === "drawn" && drawn.numbers;
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-[16px] border p-3 transition",
+        isDrawn
+          ? "border-emerald-400/25 bg-emerald-500/[0.07]"
+          : "border-white/10 bg-black/25",
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-gold/80">
+              {th ? `รอบที่ ${index + 2}` : `Draw ${index + 2}`}
+            </span>
+            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white/55">
+              {slotText(slot, th ? "th" : "en")}
+            </span>
+          </div>
+          <div className="mt-1 truncate text-[11px] text-white/65">{label}</div>
+        </div>
+        <div className="text-right font-mono text-[13px] font-black tabular-nums">
+          {isDrawn ? (
+            <span className="inline-flex items-center gap-1 text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" /> {th ? "ออกแล้ว" : "Drawn"}
+            </span>
+          ) : (
+            <span className="text-gold/90">{formatCountdown(secLeft)}</span>
+          )}
+        </div>
+      </div>
+      <div className="mt-2 flex justify-center gap-1">
+        {(isDrawn && drawn?.numbers ? drawn.numbers : ["?", "?", "?", "?", "?", "?"]).map((n, i) => (
+          <span
+            key={i}
+            className={cn(
+              "flex h-8 w-6 items-center justify-center rounded-md font-mono text-sm font-bold",
+              isDrawn ? "bg-emerald-300/15 text-emerald-200" : "bg-white/[0.05] text-white/40",
+            )}
+          >
+            {n}
+          </span>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <span className="text-[9px] text-white/35">
+          {th ? "เวลารอ" : "Due at"} {drawTimeLabel(keyName, th ? "th" : "en")}
+        </span>
+        {isDrawn && <span className="text-[9px] font-bold uppercase tracking-widest text-emerald-300/80">{th ? "ครบแล้ว" : "Complete"}</span>}
+      </div>
+    </div>
+  );
+}
+
+function prizeStripRowInner(dz: PrizeTier, th: boolean) {
+  return (
+    <div className="rounded-xl border border-white/10 bg-black/35 p-2.5 text-center sm:p-3">
+      <div className="text-[8.5px] font-black uppercase tracking-[0.15em] text-white/45">{th ? dz.label : dz.labelEn}</div>
+      <div className="mt-1 font-display text-sm font-extrabold tabular-nums text-gold sm:text-base">{dz.prize.toLocaleString("th-TH")}</div>
+      <div className="mt-0.5 text-[9px] text-white/40">{th ? dz.desc : dz.descEn}</div>
+    </div>
+  );
+}
