@@ -10,7 +10,7 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { setSoundEnabled, sfx, unlockAudio } from "@/lib/sound";
 import { useSoundEnabled } from "@/lib/use-sound-enabled";
 import { fmt } from "@/lib/utils";
-import { Button, useBodyScrollLock } from "@/components/ui";
+import { Button, setBodyScrollRestoreY, useBodyScrollLock } from "@/components/ui";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
@@ -29,12 +29,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // The drawer is keyed by route. Closing it when the route changes is derived state, so it is
   // applied once per navigation through a guard ref inside the effect (no render-time write).
   const prevPath = useRef(pathname);
+  // Keep a live ref of the open flag so the route-change effect can tell whether the drawer
+  // was open at navigation time (without adding `open` to the pathname effect's deps).
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
   useEffect(() => {
     if (prevPath.current === pathname) return;
     prevPath.current = pathname;
+    if (openRef.current) setBodyScrollRestoreY(0);
     setOpen(false);
     setMenuOpen(false);
   }, [pathname]);
+
+  // Escape anywhere in the drawer closes it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   // CHANGED: a hidden mobile drawer must not leave the desktop page locked.
   useEffect(() => {
     const closeOnDesktop = () => {
@@ -79,7 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // CHANGED: the dragon-slot kiosk shell was removed with the slot cabinets.
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-[100vh] min-h-[100dvh] flex-col">
       {/* Skip link: first stop in tab order, visible only when focused. */}
       <a
         href="#main-content"
@@ -230,7 +247,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           </Link>
                         ))}
                         <button
-                          onClick={() => void signOut()}
+                          onClick={() => {
+                            setMenuOpen(false);
+                            void signOut();
+                          }}
                           className="flex w-full items-center gap-2.5 border-t border-white/8 px-3.5 py-2 text-sm text-red-300/80 transition hover:bg-white/6 hover:text-red-300"
                         >
                           <LogOut className="h-4 w-4" /> {t("nav.logout")}
@@ -255,123 +275,159 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <button
               onClick={() => {
-                // CHANGED: capture before expanding the header changes scroll anchoring.
+                // Capture the pre-open scroll position before the drawer opens; the menu is only
+                // shown as an overlay now, so opening is an idempotent action.
                 if (!open) setDrawerScrollY(window.scrollY);
-                setOpen((o) => !o);
+                setOpen(true);
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-white/70 hover:bg-white/5 lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-white/70 hover:bg-white/5 lg:hidden"
               aria-label="menu"
+              aria-expanded={open}
+              aria-controls="mobile-drawer"
             >
-              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <Menu className="h-5 w-5" />
             </button>
           </div>
         </div>
 
-        {open && (
-          <div
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain touch-pan-y border-t border-[rgba(234,217,176,0.1)] bg-[#14110d] px-4 pb-4 lg:hidden"
-            onClickCapture={(event) => {
-              // CHANGED: unlock before a drawer link navigates so the new page can scroll normally.
-              if (event.target instanceof Element && event.target.closest("a[href]")) setOpen(false);
-            }}
-          >
-            <nav className="grid gap-1 py-2">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`flex items-center justify-between rounded-md px-3 py-2.5 text-sm transition ${
-                    isLinkActive(l.href) ? "bg-white/10 text-white" : "text-white/75 hover:bg-white/5"
-                  }`}
-                >
-                  {l.label}
-                  <ChevronRight className="h-4 w-4 text-white/25" />
-                </Link>
-              ))}
-              {/* CHANGED: Moved "หลังบ้าน" (/admin) from top nav into the profile grid below. */}
-            </nav>
+      </header>
 
-            {/* account section — same destinations as the desktop dropdown, sized for thumbs */}
-            {profile && (
-              <div className="mt-1 rounded-xl border border-white/8 bg-white/[0.03] p-2">
-                <div className="flex items-center gap-2.5 px-2 pb-2 pt-1">
-                  {profile.avatar_url ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={profile.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full border border-white/15 object-cover" />
-                  ) : (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e0a82e] text-sm font-bold text-black">
-                      {(profile.display_name || profile.username).charAt(0).toUpperCase()}
-                    </span>
+          {/* The drawer is rendered as a full-screen overlay AFTER the header — it must not be a
+              child of the sticky header. On phones the sticky header + in-flow drawer + body scroll
+              lock was the freeze/dead-end reported on mobile (nothing pressable); an overlay + an
+              independent close button + Escape reliable here. */}
+          {open && (
+            <div
+              id="mobile-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="menu"
+              className="fixed inset-0 z-[95] flex flex-col bg-[#14110d] lg:hidden"
+              onClickCapture={(event) => {
+                // CHANGED: reset the scroll restore to the top of the new page when a drawer link
+                // navigates — restoring the pre-open position would land the user mid-page.
+                if (event.target instanceof Element && event.target.closest("a[href]")) {
+                  setBodyScrollRestoreY(0);
+                  setOpen(false);
+                }
+              }}
+            >
+              <div className="mx-auto flex h-16 w-full max-w-7xl shrink-0 items-center gap-3 border-b border-[rgba(234,217,176,0.1)] px-4 sm:px-6">
+                <Link href="/" className="flex shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
+                  {logoUrl && !logoBroken && (
+                    <img src={logoUrl} alt="" aria-hidden onError={() => setLogoBroken(true)} className="h-9 w-9 shrink-0 rounded-[10px] object-contain" />
                   )}
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-semibold">{profile.display_name || profile.username}</div>
-                    {/* CHANGED: "1,680 pts" in grey read like part of the handle — the balance now
-                        sits on its own gold pill with the word "points" spelled out. */}
-                    <div className="mt-1 flex items-center gap-1.5">
-                      <span className="flex items-center gap-1.5 rounded-lg border border-gold/30 bg-gold/10 px-2 py-1 text-xs font-bold text-gold">
-                        <Coins className="h-3.5 w-3.5" />
-                        <span className="font-mono tabular-nums">{fmt(balance)}</span>
-                        <span className="font-sans text-[11px] font-semibold text-gold/80">{t("common.points")}</span>
-                      </span>
-                      <span className="truncate text-[11px] text-white/30">@{profile.username}</span>
+                  <span className="font-display text-lg font-extrabold tracking-tight">
+                    TCG<span className="gold-text">Bet</span>
+                  </span>
+                </Link>
+                <button
+                  onClick={() => setOpen(false)}
+                  className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-white/70 hover:bg-white/5"
+                  aria-label="close menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 pb-8">
+                <nav className="grid gap-1 py-2">
+                  {links.map((l) => (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      className={`flex items-center justify-between rounded-md px-3 py-2.5 text-sm transition ${
+                        isLinkActive(l.href) ? "bg-white/10 text-white" : "text-white/75 hover:bg-white/5"
+                      }`}
+                    >
+                      {l.label}
+                      <ChevronRight className="h-4 w-4 text-white/25" />
+                    </Link>
+                  ))}
+                </nav>
+
+                {/* account section — same destinations as the desktop dropdown, sized for thumbs */}
+                {profile && (
+                  <div className="mt-1 rounded-xl border border-white/8 bg-white/[0.03] p-2">
+                    <div className="flex items-center gap-2.5 px-2 pb-2 pt-1">
+                      {profile.avatar_url ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img src={profile.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full border border-white/15 object-cover" />
+                      ) : (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e0a82e] text-sm font-bold text-black">
+                          {(profile.display_name || profile.username).charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold">{profile.display_name || profile.username}</div>
+                        <div className="mt-1 flex items-center gap-1.5">
+                          <span className="flex items-center gap-1.5 rounded-lg border border-gold/30 bg-gold/10 px-2 py-1 text-xs font-bold text-gold">
+                            <Coins className="h-3.5 w-3.5" />
+                            <span className="font-mono tabular-nums">{fmt(balance)}</span>
+                            <span className="font-sans text-[11px] font-semibold text-gold/80">{t("common.points")}</span>
+                          </span>
+                          <span className="truncate text-[11px] text-white/30">@{profile.username}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[
+                        { href: "/account/profile", label: t("nav.myprofile"), icon: UserRound },
+                        { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
+                        { href: "/account", label: t("nav.wallet"), icon: Coins },
+                        { href: "/account/topup", label: t("wallet.topup"), icon: Wallet },
+                        { href: "/account/withdraw", label: t("wallet.withdraw"), icon: Banknote },
+                        { href: "/account/vault", label: t("nav.vault"), icon: Layers },
+                        { href: "/account/history", label: t("wallet.historyAll"), icon: History },
+                        ...(isStaff ? [{ href: "/admin", label: t("nav.admin"), icon: LayoutDashboard }] : []),
+                      ].map((m) => {
+                        const active = m.href === "/account" ? pathname === m.href : pathname.startsWith(m.href);
+                        return (
+                          <Link
+                            key={m.href}
+                            href={m.href}
+                            className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2.5 text-[13px] font-medium transition ${
+                              active ? "border-gold/40 bg-gold/10 text-gold" : "border-white/8 bg-white/[0.04] text-white/70 hover:bg-white/8 hover:text-white"
+                            }`}
+                          >
+                            <m.icon className="h-4 w-4 shrink-0" />
+                            <span className="truncate">{m.label}</span>
+                          </Link>
+                        );
+                      })}
                     </div>
                   </div>
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {[
-                    { href: "/account/profile", label: t("nav.myprofile"), icon: UserRound },
-                    { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
-                    { href: "/account", label: t("nav.wallet"), icon: Coins },
-                    { href: "/account/topup", label: t("wallet.topup"), icon: Wallet },
-                    { href: "/account/withdraw", label: t("wallet.withdraw"), icon: Banknote },
-                    { href: "/account/vault", label: t("nav.vault"), icon: Layers },
-                    { href: "/account/history", label: t("wallet.historyAll"), icon: History },
-                    ...(isStaff ? [{ href: "/admin", label: t("nav.admin"), icon: LayoutDashboard }] : []),
-                  ].map((m) => {
-                    const active = m.href === "/account" ? pathname === m.href : pathname.startsWith(m.href);
-                    return (
-                      <Link
-                        key={m.href}
-                        href={m.href}
-                        className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2.5 text-[13px] font-medium transition ${
-                          active ? "border-gold/40 bg-gold/10 text-gold" : "border-white/8 bg-white/[0.04] text-white/70 hover:bg-white/8 hover:text-white"
-                        }`}
-                      >
-                        <m.icon className="h-4 w-4 shrink-0" />
-                        <span className="truncate">{m.label}</span>
+                )}
+
+                <div className="mt-2 flex items-center gap-2">
+                  {profile ? (
+                    // CHANGED: red like the desktop exit row, so it never reads as just another tab.
+                    <Button
+                      variant="outline"
+                      className="w-full border-red-400/30 text-red-300 hover:border-red-400/50 hover:bg-red-500/10 hover:text-red-200"
+                      onClick={() => {
+                        setOpen(false);
+                        void signOut();
+                      }}
+                    >
+                      <LogOut className="h-4 w-4" /> {t("nav.logout")}
+                    </Button>
+                  ) : (
+                    <>
+                      <Link href="/login" className="flex-1">
+                        <Button variant="ghost" className="w-full">
+                          {t("nav.login")}
+                        </Button>
                       </Link>
-                    );
-                  })}
+                      <Link href="/register" className="flex-1">
+                        <Button className="w-full">{t("nav.register")}</Button>
+                      </Link>
+                    </>
+                  )}
                 </div>
               </div>
-            )}
-
-            <div className="mt-2 flex items-center gap-2">
-              {profile ? (
-                // CHANGED: red like the desktop exit row, so it never reads as just another tab.
-                <Button
-                  variant="outline"
-                  className="w-full border-red-400/30 text-red-300 hover:border-red-400/50 hover:bg-red-500/10 hover:text-red-200"
-                  onClick={() => void signOut()}
-                >
-                  <LogOut className="h-4 w-4" /> {t("nav.logout")}
-                </Button>
-              ) : (
-                <>
-                  <Link href="/login" className="flex-1">
-                    <Button variant="ghost" className="w-full">
-                      {t("nav.login")}
-                    </Button>
-                  </Link>
-                  <Link href="/register" className="flex-1">
-                    <Button className="w-full">{t("nav.register")}</Button>
-                  </Link>
-                </>
-              )}
             </div>
-          </div>
-        )}
-      </header>
+          )}
+
 
       <main id="main-content" className="flex-1">{children}</main>
 

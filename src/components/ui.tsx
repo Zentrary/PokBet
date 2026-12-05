@@ -33,6 +33,11 @@ function restoreScrollStyles(element: HTMLElement, saved: SavedScrollStyles) {
   }
 }
 
+/** Let a caller (e.g. the mobile drawer on navigation) retarget the scroll-restore position. */
+export function setBodyScrollRestoreY(y: number) {
+  bodyScrollRestoreY = Math.max(0, y);
+}
+
 function acquireBodyScrollLock(restoreY?: number) {
   if (bodyScrollLockCount === 0) {
     const body = document.body;
