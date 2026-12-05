@@ -280,7 +280,7 @@ export function CaseBreakGame() {
           </div>
         </div>
         <Badge className={config.casebreak_enabled ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300" : "text-white/50"}>
-          <span className={`h-1.5 w-1.5 rounded-full ${config.casebreak_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
+          <span className={`h-1.5 w-1.5 rounded-[3px] ${config.casebreak_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
           {config.casebreak_enabled ? (th ? "เปิดเล่น" : "LIVE") : th ? "ปิดชั่วคราว" : "PAUSED"}
         </Badge>
       </div>
@@ -523,7 +523,7 @@ export function CaseBreakGame() {
                   className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px]"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan/70" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-[3px] bg-cyan/70" />
                     <span className="truncate text-white/55">
                       {fmt(Number(row.stake_value))} → {fmt(Number(row.payout_value))}
                     </span>

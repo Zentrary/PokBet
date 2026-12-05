@@ -38,10 +38,10 @@ function TierChip({ hit, th }: { hit: Hit; th: boolean }) {
   const color = hit.tier_color ?? "#8B93A7";
   return (
     <span
-      className="inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2 py-[2px] text-[9px] font-black uppercase tracking-wider backdrop-blur"
+      className="inline-flex max-w-full items-center gap-1 truncate rounded-[10px] border px-2 py-[2px] text-[9px] font-black uppercase tracking-wider backdrop-blur"
       style={{ borderColor: `${color}66`, background: `${color}22`, color }}
     >
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />
+      <span className="h-1.5 w-1.5 shrink-0 rounded-[3px]" style={{ background: color }} />
       <span className="truncate">{(th ? hit.tier_name_th : hit.tier_name_en) ?? "—"}</span>
     </span>
   );
@@ -155,7 +155,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">
+                  <span className="rounded-[10px] bg-emerald-400/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">
                     {th ? "ล่าสุด" : "Latest"}
                   </span>
                   <TierChip hit={latest} th={th} />
@@ -183,7 +183,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
                 <CardImage src={h.image_small} alt={h.card_name} className="rounded-none" />
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-1 p-1.5">
                   <TierChip hit={h} th={th} />
-                  <span className="shrink-0 rounded-full bg-black/65 px-1.5 py-[2px] text-[9px] font-semibold tabular-nums text-white/60 backdrop-blur">
+                  <span className="shrink-0 rounded-[10px] bg-black/65 px-1.5 py-[2px] text-[9px] font-semibold tabular-nums text-white/60 backdrop-blur">
                     {timeAgo(h.created_at, th)}
                   </span>
                 </div>

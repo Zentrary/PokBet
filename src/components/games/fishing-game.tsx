@@ -175,10 +175,10 @@ function AquariumFishButton({
         />
       </span>
       <span
-        className="pointer-events-none absolute left-1/2 top-[-0.8rem] -translate-x-1/2 whitespace-nowrap rounded-full border bg-[#061c26] px-2 py-1 font-mono text-[9px] font-bold leading-none text-white shadow-md sm:text-[10px]"
+        className="pointer-events-none absolute left-1/2 top-[-0.8rem] -translate-x-1/2 whitespace-nowrap rounded-[10px] border bg-[#061c26] px-2 py-1 font-mono text-[9px] font-bold leading-none text-white shadow-md sm:text-[10px]"
         style={{ borderColor: `${RARITY_COLOR[species.rarity]}99` }}
       >
-        <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ backgroundColor: RARITY_COLOR[species.rarity] }} />
+        <span className="mr-1 inline-block h-1.5 w-1.5 rounded-[3px] align-middle" style={{ backgroundColor: RARITY_COLOR[species.rarity] }} />
         {species.multiplier}× · {catchPct}%
       </span>
     </button>
@@ -626,7 +626,7 @@ export function FishingGame() {
               <div className="space-y-0.5">
                 {[...effectiveSpecies].sort((a, b) => b.multiplier - a.multiplier).map((fish) => (
                   <div key={fish.id} className="flex items-center gap-2 rounded-md px-1.5 py-1 text-[10px]">
-                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: RARITY_COLOR[fish.rarity], boxShadow: `0 0 8px ${RARITY_COLOR[fish.rarity]}88` }} />
+                    <span className="h-2 w-2 shrink-0 rounded-[3px]" style={{ background: RARITY_COLOR[fish.rarity], boxShadow: `0 0 8px ${RARITY_COLOR[fish.rarity]}88` }} />
                     <span className="min-w-0 flex-1 truncate text-white/70">{fishName(fish, th)}</span>
                     <span className="hidden text-[9px] text-white/30 sm:inline">{fishRarityLabel(fish.rarity, th)}</span>
                     <span className="w-10 text-right font-mono text-white/45">{fish.chanceBp / 100}%</span>

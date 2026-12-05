@@ -133,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={l.href}
                 className={`relative rounded-md pl-5 pr-3 py-2 text-[13px] font-medium tracking-tight transition ${
                   isLinkActive(l.href)
-                    ? "text-white before:absolute before:left-1 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-gold"
+                    ? "text-white before:absolute before:left-1 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-[2px] before:bg-gold"
                     : "text-white/55 hover:text-white"
                 }`}
               >

@@ -289,7 +289,7 @@ export function WheelGame() {
                     )}
                   >
                     <span
-                      className="mx-auto block h-3.5 w-3.5 rounded-full border border-white/25"
+                      className="mx-auto block h-3.5 w-3.5 rounded-[4px] border border-white/25"
                       style={{ background: FILL[o.value] }}
                     />
                     <span className="mt-1 block text-xs font-bold text-white">{o.label}</span>

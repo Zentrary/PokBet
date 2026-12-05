@@ -81,7 +81,7 @@ function Avatar({ row, size = 36 }: { row: Row; size?: number }) {
     );
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full bg-[#e0a82e] font-display font-bold text-[#1a1408]"
+      className="flex shrink-0 items-center justify-center rounded-[10px] bg-[#e0a82e] font-display font-bold text-[#1a1408]"
       style={{ height: size, width: size, fontSize: size * 0.42 }}
     >
       {initial}
@@ -169,7 +169,7 @@ export function LeaderboardView() {
       {/* ── my rank (display only — no pack-opening CTA) ───────── */}
       {profile && (
         <Card className="mt-4 flex flex-wrap items-center gap-3 border-gold/25 bg-gold/[0.05] p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 font-display text-base font-black text-gold">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-gold/15 font-display text-base font-black text-gold">
             {me ? `#${fmt(me.rank)}` : "—"}
           </div>
           <div className="min-w-0 flex-1">

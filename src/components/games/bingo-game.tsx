@@ -292,7 +292,7 @@ export function BingoGame() {
                   </div>
                   <div className="mt-1 flex max-w-[14rem] flex-wrap gap-1">
                     {shownDraws.slice(-12).map((ball, index) => (
-                      <span key={`${ball}-${index}`} className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/10 px-1 font-mono text-[9px] font-bold text-white/70">
+                      <span key={`${ball}-${index}`} className="flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-white/10 px-1 font-mono text-[9px] font-bold text-white/70">
                         {ball}
                       </span>
                     ))}

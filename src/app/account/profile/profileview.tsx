@@ -166,7 +166,7 @@ export function ProfileView() {
                   </div>
                 )}
               </div>
-              <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#14161d] text-gold shadow-lg">
+              <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-[10px] border border-white/15 bg-[#14161d] text-gold shadow-lg">
                 <ImagePlus className="h-4 w-4" />
               </span>
             </div>

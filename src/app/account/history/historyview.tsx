@@ -181,20 +181,20 @@ export function HistoryView() {
             <option value="out">{th ? "ใช้อย่างเดียว" : "Money out"}</option>
           </Select>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <label className="flex flex-col gap-1 text-[11px] text-white/45 sm:flex-row sm:items-center sm:gap-1.5">
-            {th ? "จากวันที่" : "From"}
-            <Input type="date" className="h-9 w-full text-xs sm:w-40" value={from} onChange={(e) => setFromF(e.target.value)} />
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <label className="flex min-w-0 flex-col gap-1 text-[11px] text-white/45 sm:min-w-0 sm:flex-row sm:items-center sm:gap-1.5">
+            <span className="shrink-0">{th ? "จากวันที่" : "From"}</span>
+            <Input type="date" className="h-9 w-full min-w-0 text-xs sm:w-40" value={from} onChange={(e) => setFromF(e.target.value)} />
           </label>
-          <label className="flex flex-col gap-1 text-[11px] text-white/45 sm:flex-row sm:items-center sm:gap-1.5">
-            {th ? "ถึงวันที่" : "To"}
-            <Input type="date" className="h-9 w-full text-xs sm:w-40" value={to} onChange={(e) => setToF(e.target.value)} />
+          <label className="flex min-w-0 flex-col gap-1 text-[11px] text-white/45 sm:min-w-0 sm:flex-row sm:items-center sm:gap-1.5">
+            <span className="shrink-0">{th ? "ถึงวันที่" : "To"}</span>
+            <Input type="date" className="h-9 w-full min-w-0 text-xs sm:w-40" value={to} onChange={(e) => setToF(e.target.value)} />
           </label>
-          <Button variant="ghost" size="sm" className="col-span-2 min-h-10 sm:col-span-1" onClick={() => setAsc((v) => !v)}>
+          <Button variant="ghost" size="sm" className="min-h-10 w-full sm:w-auto" onClick={() => setAsc((v) => !v)}>
             <ArrowUpDown className="h-3.5 w-3.5" /> {asc ? (th ? "เก่าสุดก่อน" : "Oldest first") : (th ? "ล่าสุดก่อน" : "Newest first")}
           </Button>
           {filtered && (
-            <Button variant="ghost" size="sm" className="col-span-2 min-h-10 sm:col-span-1" onClick={clearAll}>
+            <Button variant="ghost" size="sm" className="min-h-10 w-full sm:w-auto" onClick={clearAll}>
               {th ? "ล้างตัวกรอง" : "Clear filters"}
             </Button>
           )}
@@ -221,7 +221,7 @@ export function HistoryView() {
             const positive = r.delta_points > 0;
             return (
               <Card key={r.id} className="flex items-center gap-3 p-3.5">
-                <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", positive ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/10 text-red-400")}>
+                <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]", positive ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/10 text-red-400")}>
                   {positive ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
                 </div>
                 <div className="min-w-0 flex-1">

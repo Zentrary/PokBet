@@ -567,7 +567,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                         className="inline-flex h-7 max-w-[12rem] items-center gap-1.5 rounded-lg border px-2 text-[11px]"
                         style={{ borderColor: `${info.color}44`, background: `${info.color}0f` }}
                       >
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: info.color }} />
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-[3px]" style={{ background: info.color }} />
                         <span className="truncate text-white/80">{item.name}</span>
                         <span className="shrink-0 font-mono font-bold tabular-nums text-gold">{fmt(item.value_points)}</span>
                       </span>

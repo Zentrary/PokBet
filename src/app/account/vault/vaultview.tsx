@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckSquare, Coins, Filter, Layers, PackageCheck, Square, Truck } from "lucide-react";
+import { CheckSquare, ChevronLeft, ChevronRight, Coins, Filter, Layers, PackageCheck, Square, Truck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth, useToast } from "@/components/providers";
 import { useConfirm } from "@/components/confirm";
@@ -28,6 +28,8 @@ type VaultItem = {
 
 /** cards per request; PostgREST caps a single select at 1000 rows */
 const PAGE = 240;
+/** cards per book page — paginated, one page at a time, never one long scroll */
+const PAGE_SIZE = 28;
 /** tcg_buyback_cards accepts far more, but small batches keep each request fast and retryable */
 const CHUNK = 300;
 
@@ -46,6 +48,8 @@ export function VaultView() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [pages, setPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [shipOpen, setShipOpen] = useState(false);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [addressId, setAddressId] = useState<string>("");
@@ -91,6 +95,24 @@ export function VaultView() {
     if (q) rows = rows.filter((i) => i.card_name.toLowerCase().includes(q.toLowerCase()) || i.set_id.includes(q.toLowerCase()));
     return rows;
   }, [items, status, tier, q]);
+
+  /* book-page pagination: one page of cards at a time */
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(Math.max(1, page), pageCount);
+  const visibleItems = useMemo(
+    () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filtered, safePage],
+  );
+
+  // every filter/search change restarts from the first page (no stale page)
+  useEffect(() => {
+    setPage(1);
+  }, [status, tier, q]);
+
+  const goToPage = (p: number) => {
+    setPage(Math.min(Math.max(1, p), pageCount));
+    requestAnimationFrame(() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   const selectedItems = useMemo(() => (items ?? []).filter((i) => selected.has(i.id)), [items, selected]);
   const selectedValue = selectedItems.reduce((s, i) => s + i.buyback_points_snapshot, 0);
@@ -342,8 +364,8 @@ export function VaultView() {
           <Link href="/packs" className="mt-4 inline-block"><Button variant="gold">{t("home.cta")}</Button></Link>
         </Card>
       ) : (
-        <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
-          {filtered.map((it) => {
+        <div ref={gridRef} className="mt-5 grid scroll-mt-24 grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
+          {visibleItems.map((it) => {
             const isSel = selected.has(it.id);
             const selectable = it.status === "in_vault";
             return (
@@ -378,6 +400,43 @@ export function VaultView() {
               </button>
             );
           })}
+        </div>
+      )}
+
+      {/* book-page navigation — one page of cards at a time */}
+      {items !== null && pageCount > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <Button variant="ghost" size="sm" disabled={safePage === 1} onClick={() => goToPage(safePage - 1)} aria-label={lang === "th" ? "หน้าก่อน" : "Previous page"}>
+            <ChevronLeft className="h-4 w-4" /> {lang === "th" ? "ก่อนหน้า" : "Prev"}
+          </Button>
+          <div className="flex items-center gap-1">
+            {Array.from({ length: pageCount }, (_, i) => i + 1)
+              .filter((n) => n === 1 || n === pageCount || Math.abs(n - safePage) <= 1)
+              .map((n, i, arr) => (
+                <span key={n} className="flex items-center gap-1">
+                  {i > 0 && arr[i - 1] !== n - 1 && <span className="px-0.5 text-sm text-white/35">…</span>}
+                  <button
+                    type="button"
+                    onClick={() => goToPage(n)}
+                    aria-label={lang === "th" ? `หน้า ${n}` : `Page ${n}`}
+                    aria-current={n === safePage ? "page" : undefined}
+                    className={`h-9 min-w-9 rounded-lg border px-2 text-sm font-semibold transition ${
+                      n === safePage
+                        ? "border-gold/60 bg-gold/20 text-white"
+                        : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white"
+                    }`}
+                  >
+                    {n}
+                  </button>
+                </span>
+              ))}
+          </div>
+          <Button variant="ghost" size="sm" disabled={safePage === pageCount} onClick={() => goToPage(safePage + 1)} aria-label={lang === "th" ? "หน้าถัดไป" : "Next page"}>
+            {lang === "th" ? "ถัดไป" : "Next"} <ChevronRight className="h-4 w-4" />
+          </Button>
+          <span className="ml-2 hidden text-xs text-white/40 sm:inline">
+            {lang === "th" ? `หน้า ${safePage} / ${pageCount}` : `Page ${safePage} / ${pageCount}`}
+          </span>
         </div>
       )}
 

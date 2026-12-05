@@ -128,7 +128,7 @@ function BetSpot({
     >
       <span className={labelClassName}>{label}</span>
       {amount > 0 && (
-        <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-full border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1 py-0.5 text-center font-mono text-[9px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
+        <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1 py-0.5 text-center font-mono text-[9px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
           {fmt(amount)}
         </span>
       )}
@@ -451,7 +451,7 @@ export function RouletteGame() {
               <span className="flex items-center gap-2">
                 <span
                   className={cn(
-                    "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 font-mono text-sm font-black text-white",
+                    "inline-flex h-7 min-w-7 items-center justify-center rounded-[10px] px-1.5 font-mono text-sm font-black text-white",
                     numberColor(result) === "red" && "bg-[#b82f3c]",
                     numberColor(result) === "black" && "bg-[#1b2130] ring-1 ring-white/20",
                     numberColor(result) === "green" && "bg-[#15935c]",
@@ -485,7 +485,7 @@ export function RouletteGame() {
                       setChip(value);
                     }}
                     className={cn(
-                      "rounded-full border px-2 py-2 font-mono text-xs font-black transition",
+                      "rounded-[10px] border px-2 py-2 font-mono text-xs font-black transition",
                       activeChip === value
                         ? "border-gold bg-gold/15 text-gold shadow-[0_0_18px_-6px_#f5c24b]"
                         : "border-white/12 bg-black/25 text-white/65 hover:border-white/30 hover:text-white",

@@ -71,7 +71,7 @@ export default function AdminHome() {
       value: `฿${fmt(d.revenue_today)}`,
       sub: `7 ${th ? "วัน" : "d"} ฿${fmt(d.revenue_7d)} · 30 ${th ? "วัน" : "d"} ฿${fmt(d.revenue_30d)}`,
       accent: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-      glow: "bg-emerald-400/15",
+      glow: "rgba(52, 211, 153, 0.16)",
     },
     {
       icon: PackageOpen,
@@ -79,7 +79,7 @@ export default function AdminHome() {
       value: fmt(d.opens_today),
       sub: `${fmt(d.opens_total)} ${th ? "ซองทั้งหมด" : "all-time"}`,
       accent: "border-violet/30 bg-violet/15 text-violet-200",
-      glow: "bg-violet/20",
+      glow: "rgba(167, 139, 250, 0.22)",
     },
     {
       icon: Coins,
@@ -87,7 +87,7 @@ export default function AdminHome() {
       value: fmt(d.points_float),
       sub: th ? "พอยต์ที่ลูกค้าถืออยู่" : "customer balances",
       accent: "border-gold/30 bg-gold/10 text-gold",
-      glow: "bg-gold/15",
+      glow: "rgba(224, 168, 46, 0.18)",
     },
     {
       icon: Users,
@@ -95,7 +95,7 @@ export default function AdminHome() {
       value: fmt(d.members),
       sub: `${fmt(d.cards_in_vault)} ${th ? "การ์ดในคลัง" : "cards vaulted"}`,
       accent: "border-cyan/25 bg-cyan/10 text-cyan",
-      glow: "bg-cyan/15",
+      glow: "rgba(34, 211, 238, 0.16)",
     },
   ];
 
@@ -145,7 +145,11 @@ export default function AdminHome() {
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {hero.map((kpi) => (
           <Card key={kpi.label} className="relative overflow-hidden p-4">
-            <div className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl ${kpi.glow}`} aria-hidden />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-[20px]"
+              style={{ background: `radial-gradient(120% 85% at 100% 0%, ${kpi.glow}, transparent 62%)` }}
+            />
             <div className="relative flex items-center justify-between">
               <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">{kpi.label}</span>
               <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${kpi.accent}`}>
@@ -272,7 +276,7 @@ export default function AdminHome() {
           <Link
             key={item.href}
             href={item.href}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-white/65 transition hover:border-white/25 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-white/65 transition hover:border-white/25 hover:text-white"
           >
             {th ? item.th : item.en}
             <ArrowRight className="h-3 w-3 text-white/30" />

@@ -60,17 +60,17 @@ export default function AdminGames() {
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
-          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white/75 backdrop-blur">
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white/75 backdrop-blur">
             <Icon className="h-3 w-3" />
             {th ? game.label[0] : game.label[1]}
           </span>
           {isOn !== undefined && (
             <span
-              className={`absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold backdrop-blur ${
+              className={`absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-[10px] font-bold backdrop-blur ${
                 isOn ? "bg-emerald-500/20 text-emerald-200" : "bg-black/55 text-white/60"
               }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${isOn ? "bg-emerald-400" : "bg-white/40"}`} />
+              <span className={`h-1.5 w-1.5 rounded-[3px] ${isOn ? "bg-emerald-400" : "bg-white/40"}`} />
               {isOn ? (th ? "เปิด" : "ON") : th ? "ปิด" : "OFF"}
             </span>
           )}

@@ -83,7 +83,7 @@ export default function HomeView({
         <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-12 lg:gap-6 lg:pb-20 lg:pt-16">
           <div className="relative z-10 lg:col-span-7">
             <div
-              className="animate-up inline-flex items-center gap-2.5 rounded-full border border-[rgba(234,217,176,0.18)] bg-black/30 py-1.5 pl-3 pr-3.5"
+              className="animate-up inline-flex items-center gap-2.5 rounded-[10px] border border-[rgba(234,217,176,0.18)] bg-black/30 py-1.5 pl-3 pr-3.5"
             >
               <span className="relative flex h-2 w-2" aria-hidden>
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flame opacity-70" />
@@ -206,7 +206,7 @@ export default function HomeView({
             { label: t("home.stats.cards"), value: fmt(stats.cards) },
           ].map((s, i) => (
             <div key={s.label} className={i === 0 ? "pr-4 sm:pr-6" : "px-4 sm:px-6"}>
-              <div className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#a79b84]">{s.label}</div>
+              <div className="whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#a79b84]">{s.label}</div>
               <div className="mt-1.5 font-display text-[1.65rem] font-extrabold tabular-nums leading-none text-[#f4ecda] sm:text-4xl">
                 {s.value}
               </div>

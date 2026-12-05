@@ -61,7 +61,7 @@ export default async function StatusPage() {
   const rows: [string, string][] = stats
     ? [
         ["ซองที่เปิดขาย", String(stats.packs)],
-        ["การ์ดในแค็ตตาล็อก", stats.cards.toLocaleString("en-US")],
+        ["การ์ดทั้งหมด", stats.cards.toLocaleString("en-US")],
         ["ชุดการ์ด", String(stats.sets)],
         ["ซีรีส์", String(stats.series)],
         ["สมาชิก", String(stats.members)],
@@ -78,7 +78,7 @@ export default async function StatusPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
       <div className="flex items-center gap-3">
-        <span className={`flex h-3 w-3 rounded-full ${dbOk && css.ok ? "bg-emerald-400" : "bg-red-500"}`} />
+        <span className={`flex h-3 w-3 rounded-[4px] ${dbOk && css.ok ? "bg-emerald-400" : "bg-red-500"}`} />
         <h1 className="font-display text-2xl font-extrabold">สถานะระบบ / System status</h1>
       </div>
 

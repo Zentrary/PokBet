@@ -360,7 +360,7 @@ export function ArcadeHistory({
           const rowKey = local ? row.id : row.created_at;
           return (
             <div key={`${rowKey}-${i}`} className="flex items-center gap-3 py-2 text-sm">
-              <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", won ? "bg-emerald-400" : "bg-red-400/70")} />
+              <span className={cn("h-1.5 w-1.5 shrink-0 rounded-[3px]", won ? "bg-emerald-400" : "bg-red-400/70")} />
               <span className="min-w-0 flex-1 truncate text-white/55">{label}</span>
               <span
                 className={cn(

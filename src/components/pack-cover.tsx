@@ -35,21 +35,10 @@ function cleanTitle(raw: string) {
     .trim() || raw;
 }
 
-const crimpStyle: React.CSSProperties = {
-  height: "max(7px, 4.5cqw)",
-  flexShrink: 0,
-  background:
-    "repeating-linear-gradient(90deg, rgba(255,255,255,0.34) 0 max(3px,1cqw), rgba(0,0,0,0.35) max(3px,1cqw) max(6px,2cqw))",
-  boxShadow:
-    "inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.35)",
-};
-
 /**
- * Sealed booster-pack cover — one consistent foil design for every pack.
- * Round 17: the photo/generated switch was removed, so this is always the art.
- * Foil wrapper recoloured per set; identity is the set logo (or the set name in
- * large metallic type) — no pasted card art, no product photos.
- * Type scales with the real cover width via container-query units.
+ * Sealed booster-pack cover — a single foil sleeve, nothing drawn around it.
+ * The image IS the pack: serrated seals and crimped edges are baked in.
+ * Identity is the set logo (or the title in metallic type) plus a small meta strip.
  */
 export function PackCover({ pack, className }: { pack: CoverPack; className?: string }) {
   const h = hue(pack.slug);
@@ -59,22 +48,18 @@ export function PackCover({ pack, className }: { pack: CoverPack; className?: st
   const title = cleanTitle(pack.name_en || pack.name);
   const [logoOk, setLogoOk] = useState(Boolean(logo));
   const [foilOk, setFoilOk] = useState(true);
-  const accent = `hsl(${h} 85% 62%)`;
   const accent2 = `hsl(${(h + 50) % 360} 90% 66%)`;
 
   return (
     <div
-      className={cn(
-        "relative aspect-[3/4.2] w-full overflow-hidden rounded-[10px] border border-white/15",
-        "shadow-[0_26px_60px_-28px_rgba(0,0,0,0.95)]",
-        className,
-      )}
+      className={cn("relative aspect-[3/4.2] w-full overflow-hidden rounded-[10px]", className)}
       style={{
         containerType: "inline-size",
-        background: `radial-gradient(120% 80% at 50% 12%, ${accent}40, transparent 60%), linear-gradient(165deg, #171b26 0%, #0a0d14 55%, #10141d 100%)`,
+        /* only the sleeve is drawn — a bare dark fallback if the foil fails to load */
+        background: "#11141d",
       }}
     >
-      {/* recoloured foil wrapper — the one and only cover design */}
+      {/* the sleeve — one layer, the whole pack */}
       {foilOk && (
         <img
           src="/foil-pack.jpg"
@@ -86,26 +71,11 @@ export function PackCover({ pack, className }: { pack: CoverPack; className?: st
           style={{ filter: `hue-rotate(${h}deg) saturate(1.1) contrast(1.06)` }}
         />
       )}
-      {/* tint + diagonal sheen + legibility gradient */}
-      <div
-        className="pointer-events-none absolute inset-0 mix-blend-soft-light"
-        style={{ background: `radial-gradient(120% 70% at 50% 22%, ${accent}55, transparent 62%)` }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-60 mix-blend-screen"
-        style={{
-          background:
-            "linear-gradient(112deg, transparent 26%, rgba(255,255,255,0.09) 42%, rgba(255,255,255,0.02) 55%, transparent 72%)",
-        }}
-      />
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(3,5,10,0.55)_0%,rgba(3,5,10,0.08)_30%,rgba(3,5,10,0.12)_58%,rgba(3,5,10,0.82)_100%)]" />
+      {/* soft legibility gradient — only just enough to keep the text readable */}
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(3,5,10,0.38)_0%,rgba(3,5,10,0.06)_30%,rgba(3,5,10,0.10)_58%,rgba(3,5,10,0.78)_100%)]" />
 
       <div className="relative flex h-full flex-col">
-        {/* crimped top seal */}
-        <div style={crimpStyle} aria-hidden />
-        <div className="h-px w-full shrink-0 bg-white/15" aria-hidden />
-
-        {/* identity: set logo or set name — exactly one */}
+        {/* identity: set logo or title — exactly one */}
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-[7cqw] text-center">
           {logo && logoOk ? (
             <img
@@ -132,7 +102,7 @@ export function PackCover({ pack, className }: { pack: CoverPack; className?: st
               </span>
               <span
                 aria-hidden
-                className="h-[3px] w-[46%] rounded-full"
+                className="h-[3px] w-[46%] rounded-[2px]"
                 style={{ background: `linear-gradient(90deg, transparent, ${accent2}, transparent)` }}
               />
             </div>

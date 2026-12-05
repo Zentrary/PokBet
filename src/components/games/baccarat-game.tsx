@@ -149,7 +149,7 @@ function HandZone({
         >
           {label}
         </span>
-        <span className="flex h-7 min-w-7 items-center justify-center rounded-full border border-white/15 bg-black/40 px-1.5 font-display text-sm font-black tabular-nums text-white">
+        <span className="flex h-7 min-w-7 items-center justify-center rounded-[10px] border border-white/15 bg-black/40 px-1.5 font-display text-sm font-black tabular-nums text-white">
           {total === null ? "–" : total}
         </span>
         <span className="text-[10px] text-white/35">{th ? "แต้ม" : "pts"}</span>

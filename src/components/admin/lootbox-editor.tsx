@@ -561,8 +561,8 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
           <div className="min-w-0">
             <h1 className="truncate font-display text-xl font-extrabold">{(th ? draft.name_th : draft.name) || draft.name || draft.name_th || (th ? "กล่องไม่มีชื่อ" : "Untitled box")}</h1>
             <div className="mt-1 flex items-center gap-2 text-[11px] text-white/40">
-              <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-bold", draft.is_active ? "bg-emerald-500/15 text-emerald-300" : "bg-white/[0.06] text-white/55")}>
-                <span className={cn("h-1.5 w-1.5 rounded-full", draft.is_active ? "bg-emerald-400" : "bg-white/40")} />
+              <span className={cn("inline-flex items-center gap-1.5 rounded-[10px] px-2 py-0.5 font-bold", draft.is_active ? "bg-emerald-500/15 text-emerald-300" : "bg-white/[0.06] text-white/55")}>
+                <span className={cn("h-1.5 w-1.5 rounded-[3px]", draft.is_active ? "bg-emerald-400" : "bg-white/40")} />
                 {draft.is_active ? (th ? "เปิดขาย" : "On sale") : th ? "ปิดขาย" : "Off sale"}
               </span>
               <span className="truncate font-mono">/games/lootbox/{draft.slug || "…"}</span>
@@ -717,10 +717,10 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                             aria-label={th ? "ชื่อไอเทม" : "Item name"}
                           />
                           <span
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-bold"
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border px-2 py-1 text-[10px] font-bold"
                             style={{ color: rarity.color, borderColor: `${rarity.color}55`, background: `${rarity.color}14` }}
                           >
-                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: rarity.color }} />
+                            <span className="h-1.5 w-1.5 rounded-[3px]" style={{ background: rarity.color }} />
                             {rarity.label[th ? 0 : 1]}
                           </span>
                         </div>

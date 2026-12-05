@@ -265,7 +265,7 @@ export function KenoGame() {
               <span
                 key={n}
                 className={cn(
-                  "inline-flex h-8 w-8 items-center justify-center rounded-full border font-mono text-xs font-bold",
+                  "inline-flex h-8 w-8 items-center justify-center rounded-[10px] border font-mono text-xs font-bold",
                   picks.includes(n)
                     ? "border-gold bg-gold text-[#231a04]"
                     : "border-white/20 bg-white/[0.07] text-white/75",
