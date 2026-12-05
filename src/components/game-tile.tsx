@@ -199,7 +199,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
 
       <div className="relative flex h-full flex-col justify-end p-5 sm:p-7">
         <div className="max-w-[19rem] sm:max-w-sm">
-          <h3 className="font-display text-xl font-extrabold leading-tight text-white sm:text-2xl lg:text-3xl">
+          <h3 className="truncate font-display text-xl font-extrabold leading-tight text-white sm:text-2xl lg:text-3xl">
             {label.title}
           </h3>
           <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-white/45 sm:text-sm">{label.blurb}</p>

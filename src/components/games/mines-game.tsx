@@ -487,16 +487,15 @@ export function MinesGame() {
       <div className="relative mt-5 grid items-stretch gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* ── the stage (first on mobile, right-hand side on desktop) ──── */}
         <Card className="relative overflow-hidden p-0 lg:order-2">
-          {/* CHANGED (Round 48): the game's cover art as a faint stage backdrop, so the
-              board sits in a scene instead of on a flat oversized frame */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/games/mines.png"
-            alt=""
-            aria-hidden
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.13]"
+          {/* CHANGED (2026-12-05): the cover art was reused as a faint stage backdrop — that
+              is the cover image on the games page, not a second scene. The stage now sits on a
+              flat warm-plum backdrop and the glow stays the only light source. */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: "linear-gradient(to bottom, #20141d 0%, #171119 45%, #14110d 100%)",
+            }}
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0a0c13]/70 via-[#0a0c13]/20 to-[#0a0c13]/85" />
           <div
             className="pointer-events-none absolute inset-0 opacity-60"
             style={{

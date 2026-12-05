@@ -135,7 +135,9 @@ export function ArcadeLayout({
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0 flex items-center">
-            <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
+            {/* CHANGED (2026-12-05): long Thai titles (e.g. "เซเว่น อัป–ดาวน์") wrapped to two
+                lines in the header while their English name fits one — truncate to one line. */}
+            <h1 className="truncate font-display text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
           </div>
         </div>
         {/* Keep this width independent of a changing wallet so the stage doesn't jump after a result. */}
