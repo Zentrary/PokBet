@@ -36,6 +36,7 @@ import {
   drawTimeFor,
   formatCountdown,
   prizeTiers,
+  relativeDayLabel,
   slotText,
   upcomingDrawKeys,
   validDigits,
@@ -534,7 +535,14 @@ export function LotteryView() {
 
           {/* prizes — the small tier strip */}
           <div className="mt-5">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-gold/60">{t("lottery.zone_prize_caption")}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-gold/60">
+              {primaryDraw
+                ? thText(
+                    `รางวัล${relativeDayLabel(primaryDraw.key, "th", now)}`,
+                    `Prizes · ${relativeDayLabel(primaryDraw.key, "en", now)}`,
+                  )
+                : t("lottery.zone_prize_caption")}
+            </div>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
               {prizeStripRow(tiers[0], "big")}
               {prizeStripRow(tiers[1], "md")}
@@ -595,15 +603,15 @@ export function LotteryView() {
           </span>
         </div>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {upcoming.map((u, i) => (
+          {upcoming.map((u) => (
             <NextDrawZone
               key={u.key}
-              index={i}
               keyName={u.key}
               drawsAt={u.drawsAt}
               drawn={u.drawn}
               now={now}
               th={th}
+              tiers={tiers}
             />
           ))}
           {upcoming.length === 0 && (
@@ -977,20 +985,21 @@ function StateBadge({ state, enabled, now, draw, th }: { state: WindowState | nu
 }
 
 function NextDrawZone({
-  index,
   keyName,
   drawsAt,
   drawn,
   now,
   th,
+  tiers,
 }: {
-  index: number;
   keyName: string;
   drawsAt: Date | null;
   drawn: LotteryDraw | null;
   now: Date;
   th: boolean;
+  tiers: PrizeTier[];
 }) {
+  const rel = relativeDayLabel(keyName, th ? "th" : "en", now);
   const label = drawDateLabel(keyName, th ? "th" : "en");
   const slot = keyName.endsWith("-noon") ? "noon" : "midnight";
   const secLeft = drawsAt ? Math.max(0, Math.floor((drawsAt.getTime() - now.getTime()) / 1000)) : 0;
@@ -1007,8 +1016,8 @@ function NextDrawZone({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-gold/80">
-              {th ? `รอบที่ ${index + 2}` : `Draw ${index + 2}`}
+            <span className="rounded-full border border-gold/35 bg-gold/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-gold/95">
+              {rel}
             </span>
             <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white/55">
               {slotText(slot, th ? "th" : "en")}
@@ -1039,9 +1048,30 @@ function NextDrawZone({
           </span>
         ))}
       </div>
-      <div className="mt-2 flex items-center justify-between gap-2">
+      {/* this draw's prize strip — วันพรุ่งนี้/วันมะรืน/... */}
+      <div className="mt-2 grid grid-cols-3 gap-1.5">
+        {tiers.slice(0, 3).map((dz) => (
+          <div
+            key={dz.tier}
+            className={cn(
+              "rounded-[10px] border px-1.5 py-1 text-center",
+              dz.tier === "1"
+                ? "border-gold/40 bg-gold/10"
+                : "border-white/10 bg-black/35",
+            )}
+          >
+            <div className="truncate text-[8px] font-black uppercase tracking-[0.12em] text-gold/70">
+              {th ? dz.label : dz.labelEn}
+            </div>
+            <div className={cn("font-display text-[11px] font-extrabold tabular-nums sm:text-xs", dz.tier === "1" ? "text-gold" : "text-white/75")}>
+              {fmt(dz.prize)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-1.5 flex items-center justify-between gap-2">
         <span className="text-[9px] text-white/35">
-          {th ? "เวลารอ" : "Due at"} {drawTimeLabel(keyName, th ? "th" : "en")}
+          {th ? "เวลาออก" : "Due at"} {drawTimeLabel(keyName, th ? "th" : "en")}
         </span>
         {isDrawn && <span className="text-[9px] font-bold uppercase tracking-widest text-emerald-300/80">{th ? "ครบแล้ว" : "Complete"}</span>}
       </div>
