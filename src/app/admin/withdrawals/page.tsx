@@ -19,6 +19,7 @@ import { useToast } from "@/components/providers";
 import { useConfirm } from "@/components/confirm";
 import { useI18n } from "@/lib/i18n";
 import { Button, Card, Input, Modal, Select, Skeleton, Badge } from "@/components/ui";
+import { Avatar } from "@/components/avatar";
 import { fmt, fmtDateTime } from "@/lib/utils";
 
 type Row = {
@@ -306,8 +307,9 @@ export default function AdminWithdrawals() {
                     <span className="font-mono text-[10px] text-white/30">{row.ref_code}</span>
                     {Number(row.fee_thb) > 0 && <Badge className="border-white/10 text-[9px]">{th ? "ค่าธรรมเนียม" : "fee"} ฿{fmt(row.fee_thb)}</Badge>}
                   </div>
-                  <div className="mt-1 text-xs text-white/50">
-                    @{row.username} · {row.bank_name} · <span className="font-mono">{row.account_no}</span> · {row.account_name}
+                  <div className="mt-1 flex items-center gap-1.5 text-xs text-white/50">
+                    <Avatar src={row.avatar_url} name={row.username} size={20} />
+                    <span className="min-w-0 truncate">@{row.username} · {row.bank_name} · <span className="font-mono">{row.account_no}</span> · {row.account_name}</span>
                   </div>
                   <div className="mt-0.5 text-[10px] text-white/30">
                     {fmt(row.points_spent)} {th ? "พอยต์ถูกพัก" : "pts held"} · {fmtDateTime(row.created_at, th ? "th-TH" : "en-GB")}

@@ -135,9 +135,17 @@ export function LotteryView() {
 
     const row = (ensureRes.data as LotteryDraw | null) ?? null;
     if (row?.key) setCurrent(row);
-    const failed = Boolean(ensureRes.error) || Boolean(historyRes.error) || Boolean(nextKeyErr);
+    // Only a failure that leaves us with *no* draw row is worth blocking the page
+    // with a banner: the buy button can still work off the locally-derived key.
+    // History/ensure errors where the draw itself is fine now degrade quietly.
+    const failed = Boolean(nextKeyErr) || (Boolean(ensureRes.error) && !row?.key);
     if (failed) {
-      setLoadError(th ? "โหลดรอบหวยไม่สำเร็จ" : "Could not load the draw");
+      const detail = (ensureRes.error ?? nextKeyErr)?.message ?? "";
+      setLoadError(
+        th
+          ? `โหลดรอบหวยไม่สำเร็จ — กดลองใหม่ได้เลย${detail ? ` (${detail})` : ""}`
+          : `Could not load the draw — retry below${detail ? ` (${detail})` : ""}`,
+      );
     } else {
       setLoadError(null);
     }
@@ -301,7 +309,7 @@ export function LotteryView() {
     windowNow !== null &&
     windowNow !== "closed" &&
     windowNow !== "drawn" &&
-    windowNow !== "closing" &&
+    windowNow === "open" &&
     (pickSystem || ownPickReady) &&
     (wallet === null || (wallet ?? 0) >= price) &&
     !buyPending &&
@@ -964,7 +972,14 @@ export function LotteryView() {
                     <Timer className="h-7 w-7 text-gold" />
                   </div>
                   <h3 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.no_draws")}</h3>
-                  <p className="max-w-xs text-xs leading-relaxed text-white/45">{thText("สลากของคุณจะถูกหวยออกโดยอัตโนมัติ", "Slips get drawn automatically")}</p>
+                  <p className="max-w-xs text-xs leading-relaxed text-white/45">
+                    {currentEffective && config.drawsPerDay > 0
+                      ? thText(
+                          `รอบถัดไปออก ${drawDateLabel(currentEffective.key, "th")} · ${drawTimeLabel(currentEffective.key, "th")} น. — ผลจะขึ้นที่นี่ทันทีที่ออก`,
+                          `Next draw ${drawDateLabel(currentEffective.key, "en")} · ${drawTimeLabel(currentEffective.key, "en")} — results appear here the moment it runs`,
+                        )
+                      : thText("สลากของคุณจะถูกหวยออกโดยอัตโนมัติ", "Slips get drawn automatically")}
+                  </p>
                 </div>
               )}
             </Card>

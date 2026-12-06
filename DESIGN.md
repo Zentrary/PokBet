@@ -37,6 +37,7 @@ flow หลักเพียงหนึ่งเดียว: **เลือ�
 | `--color-surface` | `#1E1A16` | การ์ด/แผงหลัก |
 | `--color-surface2` | `#2A231B` | แผงเน้น, CTA band |
 | `--color-line` | `#3A3226` | เส้นคั่น ledger |
+| `--color-hairline` | `rgba(234,217,176,.14)` | ขอบบางอุ่นสำหรับ avatar และรางปุ่มลอย (`border-hairline`) |
 | `--color-gold` | `#E0A82E` | สีหลัก — ราคา, ปุ่มหลัก, focus, กรอบแรร์ |
 | `--color-flame` | `#FF4A2D` | สีเน้น — LIVE, CTA สำคัญที่สุดเท่านั้น (ใช้เปลืองไม่ได้) |
 | `--color-paper` | `#F4ECDA` | ตัวอักษรหลัก — ขาวอุ่นแบบกระดาษอัลบั้ม |

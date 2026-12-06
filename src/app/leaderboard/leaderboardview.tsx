@@ -18,6 +18,7 @@ import { RefreshCw } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
+import { Avatar } from "@/components/avatar";
 import { Card, Skeleton, Badge, Button } from "@/components/ui";
 import { CardImage } from "@/components/card-image";
 import { fmt, cn } from "@/lib/utils";
@@ -67,28 +68,8 @@ const TABS: { id: TabId; th: string; en: string; icon: typeof Trophy }[] = [
   { id: "hot", th: "มาแรง 30 วัน", en: "Hot · 30 days", icon: Flame },
 ];
 
-function Avatar({ row, size = 36 }: { row: Row; size?: number }) {
-  const [ok, setOk] = useState(true);
-  const initial = (row.display_name || row.username).charAt(0).toUpperCase();
-  if (row.avatar_url && ok)
-    return (
-      /* eslint-disable-next-line @next/next/no-img-element */
-      <img
-        src={row.avatar_url}
-        alt=""
-        onError={() => setOk(false)}
-        className="shrink-0 rounded-full border border-white/15 object-cover"
-        style={{ height: size, width: size }}
-      />
-    );
-  return (
-    <span
-      className="flex shrink-0 items-center justify-center rounded-[10px] bg-[#e0a82e] font-display font-bold text-[#1a1408]"
-      style={{ height: size, width: size, fontSize: size * 0.42 }}
-    >
-      {initial}
-    </span>
-  );
+function RankAvatar({ row, size = 36 }: { row: Row; size?: number }) {
+  return <Avatar src={row.avatar_url} name={row.display_name || row.username} size={size} />;
 }
 
 export function LeaderboardView() {
@@ -292,7 +273,7 @@ export function LeaderboardView() {
                   </div>
                   <div className="mt-2.5 flex justify-center">
                     <div className={cn("relative", first && "scale-110")}>
-                      <Avatar row={r} size={first ? 64 : 52} />
+                      <RankAvatar row={r} size={first ? 64 : 52} />
                       {first && <Sparkles className="absolute -right-1 -top-1 h-4 w-4 text-gold" />}
                     </div>
                   </div>
@@ -331,7 +312,7 @@ export function LeaderboardView() {
                     <div className="flex w-9 shrink-0 flex-col items-center">
                       <span className="font-display text-sm font-black text-white/55">{r.rank ?? i + 4}</span>
                     </div>
-                    <Avatar row={r} size={38} />
+                    <RankAvatar row={r} size={38} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 truncate text-sm font-semibold">
                         {r.display_name || r.username}

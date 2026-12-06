@@ -777,9 +777,12 @@ export function OpeningStudio({
       {phase === "summary" && result && (
         <div className="relative z-10 flex w-full max-w-3xl justify-center px-4 py-[max(1rem,env(safe-area-inset-top))]">
           {/* The scroll container clips to its own rounded frame so the scrollbar
-              can never paint outside the card (it used to float over the backdrop). */}
-          <div className="glass max-h-[min(calc(100dvh-9rem),40rem)] w-full overflow-hidden rounded-3xl">
-            <div className="no-scrollbar max-h-[min(calc(100dvh-9rem),40rem)] overflow-y-auto overscroll-contain touch-pan-y touch-pinch-zoom rounded-3xl p-5 sm:p-7">
+              can never paint outside the card (it used to float over the backdrop).
+              The frame is a flex column with the action rail pinned as its last row:
+              on a 500-card open the summary is a wall of art, so keep / sell / open
+              again must never be a scroll away. */}
+          <div className="glass flex max-h-[min(calc(100dvh-5.5rem),44rem)] w-full flex-col overflow-hidden rounded-3xl">
+            <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y touch-pinch-zoom rounded-t-3xl p-5 pb-3 sm:p-7 sm:pb-3">
             <div className="text-center">
               <div className="text-[11px] uppercase tracking-[0.2em] text-white/40">{result.mode === "demo" ? (lang === "th" ? "สรุปการทดลองเปิดซอง" : "Demo opening summary") : t("open.summary")}</div>
               <div className="mt-1 font-display text-2xl font-extrabold">
@@ -839,44 +842,59 @@ export function OpeningStudio({
                 </button>
               ))}
             </div>
+            </div>
 
-            {result.mode === "demo" ? (
-              <div className="mt-5 grid gap-2 sm:grid-cols-2" data-summary-actions>
-                <Button variant="ghost" onClick={onClose}>{lang === "th" ? "ออก" : "Exit"}</Button>
-                <Button onClick={resetOpening}>{lang === "th" ? "เปิดอีกครั้ง" : "Open again"}</Button>
-              </div>
-            ) : (
-              <div className="mt-5 grid gap-2 sm:grid-cols-3" data-summary-actions>
-                <Button variant="ghost" onClick={keep} disabled={busy}>
-                  {t("open.keep")}
-                </Button>
-                <Button variant="gold" onClick={sellAll} loading={busy} disabled={busy || sold}>
-                  <Coins className="h-4 w-4" />
-                  {sold ? t("open.sold") : `${t("open.sell")} (+${fmt(netValue)})`}
-                </Button>
-                <Button
-                  onClick={async () => {
-                    // Every real open is a purchase — re-confirm before spending again.
-                    const ok = await confirm({
-                      title: lang === "th" ? "เปิดอีกครั้ง?" : "Open again?",
-                      body: lang === "th"
-                        ? `การเปิดครั้งใหม่จะหัก ${fmt(pack.price_points * qtyClamped)} พอยต์ทันที`
-                        : `A new open spends ${fmt(pack.price_points * qtyClamped)} points immediately.`,
-                      confirmText: lang === "th" ? "ยืนยันการซื้อ" : "Confirm purchase",
-                      cancelText: lang === "th" ? "ยกเลิก" : "Cancel",
-                      tone: "gold",
-                    });
-                    if (ok) resetOpening();
-                  }}
-                  disabled={busy}
-                >
-                  {t("open.again")}
-                </Button>
-              </div>
-            )}
+            {/* ── pinned action rail ─────────────────────────────────────────
+                Always the last row of the frame, outside the scroll area. The
+                summary can be 500 cards tall; these three decisions cannot. */}
+            <div
+              className="shrink-0 border-t border-hairline bg-surface/92 px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:px-6"
+              data-summary-actions
+            >
+              {result.mode === "demo" ? (
+                <div className="mx-auto grid w-full max-w-md gap-2 sm:grid-cols-2">
+                  <Button variant="ghost" onClick={onClose}>{lang === "th" ? "ออก" : "Exit"}</Button>
+                  <Button onClick={resetOpening}>{lang === "th" ? "เปิดอีกครั้ง" : "Open again"}</Button>
+                </div>
+              ) : (
+                <>
+                  <div className="mx-auto grid w-full max-w-xl gap-2 sm:grid-cols-3">
+                    <Button variant="ghost" onClick={keep} disabled={busy}>
+                      {t("open.keep")}
+                    </Button>
+                    <Button variant="gold" onClick={sellAll} loading={busy} disabled={busy || sold}>
+                      <Coins className="h-4 w-4" />
+                      {sold ? t("open.sold") : `${t("open.sell")} (+${fmt(netValue)})`}
+                    </Button>
+                    <Button
+                      onClick={async () => {
+                        // Every real open is a purchase — re-confirm before spending again.
+                        const ok = await confirm({
+                          title: lang === "th" ? "เปิดอีกครั้ง?" : "Open again?",
+                          body: lang === "th"
+                            ? `การเปิดครั้งใหม่จะหัก ${fmt(pack.price_points * qtyClamped)} พอยต์ทันที`
+                            : `A new open spends ${fmt(pack.price_points * qtyClamped)} points immediately.`,
+                          confirmText: lang === "th" ? "ยืนยันการซื้อ" : "Confirm purchase",
+                          cancelText: lang === "th" ? "ยกเลิก" : "Cancel",
+                          tone: "gold",
+                        });
+                        if (ok) resetOpening();
+                      }}
+                      disabled={busy}
+                    >
+                      {t("open.again")}
+                    </Button>
+                  </div>
+                  {/* the one number that decides the next tap, kept in the rail */}
+                  <p className="mt-1.5 text-center text-[10px] tabular-nums text-white/35">
+                    {lang === "th" ? "ขายคืนได้" : "Buyback"}: <span className="font-semibold text-gold">{fmt(netValue)}</span> {t("common.points")}
+                    {feePercent > 0 && <> · {lang === "th" ? "หลังหัก" : "after"} {feePercent}%</>}
+                  </p>
+                </>
+              )}
+            </div>
             </div>
           </div>
-        </div>
       )}
     </div>
     </ViewportPortal>
