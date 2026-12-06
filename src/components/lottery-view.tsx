@@ -7,8 +7,9 @@ import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronLeft,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Clock,
   Dices,
   RefreshCw,
@@ -35,7 +36,6 @@ import {
   configFromSettings,
   drawDateLabel,
   drawTimeLabel,
-  relativeDayLabel,
   formatCountdown,
   prizeTiers,
   slotText,
@@ -56,11 +56,14 @@ import { cn } from "@/lib/utils";
  * หวย — the app's Thai lottery.
  *
  * Self-drawn slips, N draws per day (configurable by admin), evenly spaced within each
- * Bangkok day. The page is split into two tabs: "หวย" (buy / watch the next draw — hero,
- * prize ledger, purchase console, draw history), "หวยของฉัน" (my latest result + claim
- * and my slips, nine per page) and "ผู้ชนะ" (the latest public winners feed, served by
- * the tcg_lottery_recent_winners RPC). Draws are produced lazily here (via ensure + trigger)
- * when the due time passes.
+ * Bangkok day. Draws and settlement run automatically via pg_cron (tcg_lottery_run_due);
+ * the browser only nudges overdue draws as a fallback.
+ *
+ * Tabs: "หวย" (always focused on the CURRENT round — countdown hero, buy console, prize
+ * ledger, draw history, plus a compact personal banner for the latest result), "หวยของฉัน"
+ * (pending slips grouped by round, the latest result with per-slip outcomes, and collapsed
+ * history for slips that expired with their round — expired slips never sit in the waiting
+ * list, but rows are kept for audit) and "ผู้ชนะ" (public winners feed).
  */
 
 function newIdem(): string {
@@ -112,7 +115,7 @@ export function LotteryView() {
   const attemptedRef = useRef(new Set<string>());
 
   const [tab, setTab] = useState<"draw" | "mine" | "winners">("draw");
-  const [slipPage, setSlipPage] = useState(0);
+  const [showExpired, setShowExpired] = useState(false);
   const [winners, setWinners] = useState<WinnerRow[]>([]);
 
   const thText = (thText: string, enText: string) => (th ? thText : enText);
@@ -248,10 +251,41 @@ export function LotteryView() {
   }, [loadDraws, loadWinners, loadTickets]);
 
   /* ---------- my slips pagination ---------- */
-  const SLIPS_PER_PAGE = 9;
-  const totalSlipPages = Math.max(1, Math.ceil(tickets.length / SLIPS_PER_PAGE));
-  const safeSlipPage = Math.min(slipPage, totalSlipPages - 1);
-  const pageSlips = tickets.slice(safeSlipPage * SLIPS_PER_PAGE, (safeSlipPage + 1) * SLIPS_PER_PAGE);
+  /* Only slips whose round has not been drawn yet belong in the waiting list.
+     Settled slips expired with their round — they live in the collapsed history, never deleted. */
+  const pendingTickets = tickets.filter((tk) => tk.status === "active");
+  const pendingCount = pendingTickets.length;
+  const pendingGroups = (() => {
+    const byKey = new Map<string, LotteryTicket[]>();
+    for (const tk of pendingTickets) {
+      const arr = byKey.get(tk.draw_key) ?? [];
+      arr.push(tk);
+      byKey.set(tk.draw_key, arr);
+    }
+    return [...byKey.entries()]
+      .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+      .map(([drawKey, list]) => {
+        const tDraw = drawTimeFor(drawKey, config);
+        const secLeft = tDraw ? Math.max(0, Math.floor((tDraw.getTime() - now.getTime()) / 1000)) : null;
+        return { key: drawKey, list, secLeft };
+      });
+  })();
+  const expiredTickets = tickets.filter((tk) => tk.status === "settled");
+  const expiredGroups = (() => {
+    const byKey = new Map<string, LotteryTicket[]>();
+    for (const tk of expiredTickets) {
+      const arr = byKey.get(tk.draw_key) ?? [];
+      arr.push(tk);
+      byKey.set(tk.draw_key, arr);
+    }
+    return [...byKey.entries()]
+      .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+      .map(([drawKey, list]) => ({
+        key: drawKey,
+        list,
+        payout: list.reduce((sum, tk) => sum + (tk.payout_points ?? 0), 0),
+      }));
+  })();
 
 
   /* ---------- derived content ---------- */
@@ -284,23 +318,12 @@ export function LotteryView() {
 
   const currentEffective = current ?? fallbackDraw;
 
-  const currentKey = currentEffective?.key ?? effectiveKey;
   const currentState: WindowState | null = currentEffective ? windowState(currentEffective, now, config) : null;
 
   const lastDrawn = useMemo(() => {
     const drawn = history.filter((d) => d.status === "drawn" && d.numbers);
     return (drawn[0] ?? null) as LotteryDraw | null;
   }, [history]);
-
-  const todaysTickets = useMemo(
-    () => (currentKey ? tickets.filter((tk) => tk.draw_key === currentKey && tk.status === "active") : []),
-    [tickets, currentKey],
-  );
-
-  const myWinForDrawn = useCallback(
-    (draw: LotteryDraw) => tickets.find((tk) => tk.draw_key === draw.key && tk.status === "settled" && (tk.payout_points ?? 0) > 0) ?? null,
-    [tickets],
-  );
 
   /* tickets still claimable for the latest drawn round — normally zero, because the
      database now settles tickets automatically the moment a draw runs */
@@ -311,6 +334,22 @@ export function LotteryView() {
         : 0,
     [lastDrawn, tickets],
   );
+
+  const lastDrawnTickets = lastDrawn ? tickets.filter((tk) => tk.draw_key === lastDrawn.key) : [];
+  const lastDrawnPayout = lastDrawnTickets.reduce((sum, tk) => sum + (tk.payout_points ?? 0), 0);
+  const lastResultSummary = (() => {
+    if (!lastDrawn) return "";
+    if (lastDrawnTickets.length === 0) return thText("คุณไม่ได้ซื้อในงวดนี้", "You didn't play this round");
+    if (lastDrawnPayout > 0)
+      return thText(
+        `ถูกรางวัล — จ่ายเข้ากระเป๋าแล้ว +${fmt(lastDrawnPayout)} พอยต์`,
+        `You won — +${fmt(lastDrawnPayout)} points paid to your wallet`,
+      );
+    return thText(
+      `ไม่ถูกรางวัล — สลาก ${lastDrawnTickets.length} ใบหมดอายุตามรอบแล้ว`,
+      `Not this round — ${lastDrawnTickets.length} slip(s) expired with the round`,
+    );
+  })();
 
   const tiers: PrizeTier[] = useMemo(() => prizeTiers(config), [config]);
 
@@ -324,10 +363,8 @@ export function LotteryView() {
     return thText("รางวัล", "Prize");
   };
 
-  const primaryDraw = lastDrawn ?? currentEffective;
-  const primaryDrawn = Boolean(primaryDraw?.status === "drawn" && primaryDraw?.numbers);
-  const primaryState = primaryDraw ? windowState(primaryDraw, now, config) : null;
-  const primarySecLeft = primaryDraw ? countdownOf(primaryDraw, now) : 0;
+  const currentSecLeft = currentEffective ? countdownOf(currentEffective, now) : 0;
+  const currentDrawnNow = Boolean(current && current.status === "drawn" && current.numbers);
 
   const digits = tplDigits;
   const ownPickReady = !pickSystem && validDigits(digits);
@@ -512,7 +549,6 @@ export function LotteryView() {
     );
   }
 
-  const drawnNumberCells = primaryDrawn && primaryDraw?.numbers ? primaryDraw.numbers : ["?", "?", "?", "?", "?", "?"];
   const tierCards = tiers.slice(0, 7);
 
   return (
@@ -610,6 +646,8 @@ export function LotteryView() {
 
       {tab === "draw" && (
         <div className="mt-4 flex flex-col gap-4">
+          {/* hero — always the CURRENT round. The last result lives in the banner below,
+              never on the hero, so the page never sits on a stale "result" screen. */}
           <section className="relative overflow-hidden rounded-[26px] border border-gold/25 bg-[#1b140c]">
             <Image
               src="/games/lottery-ticket.jpg"
@@ -625,39 +663,39 @@ export function LotteryView() {
             <div aria-hidden className="grain pointer-events-none absolute inset-0" />
 
             <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.08fr_1fr] lg:gap-9">
-              {/* left: status + headline + countdown */}
+              {/* left: the next round — always */}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full border border-gold/30 bg-black/40 px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-gold">
-                    {primaryDraw ? slotText(primaryDraw.slot, th ? "th" : "en") : ""}
+                    {currentEffective ? slotText(currentEffective.slot, th ? "th" : "en") : thText("งวดถัดไป", "Next round")}
                   </span>
-                  <StateBadge state={primaryState} enabled={enabled} th={th} />
+                  <StateBadge state={currentState} enabled={enabled} th={th} />
                 </div>
                 <h1 className="text-fluid-display mt-4 font-display font-black text-[#f4ecda]">
-                  {primaryDrawn ? thText("หวยออกแล้ว", "Draw complete") : thText("รอหวยออก", "Waiting for the draw")}
+                  {currentDrawnNow ? thText("กำลังออกหวย…", "Drawing…") : thText("หวยงวดถัดไป — ซื้อได้เลย", "Next draw — buy now")}
                 </h1>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-white/60">
-                  {primaryDraw
+                  {currentEffective
                     ? thText(
-                        `${drawDateLabel(primaryDraw.key, "th")} · ${drawTimeLabel(primaryDraw.key, "th")} น. — รับรางวัลได้ทันทีที่หวยออก`,
-                        `Draws on ${drawDateLabel(primaryDraw.key, "en")} at ${drawTimeLabel(primaryDraw.key, "en")} Bangkok — prizes claim after the draw`,
+                        `ออกวันที่ ${drawDateLabel(currentEffective.key, "th")} · ${drawTimeLabel(currentEffective.key, "th")} น. — พอยต์เข้ากระเป๋าทันทีที่หวยออก`,
+                        `Draws on ${drawDateLabel(currentEffective.key, "en")} at ${drawTimeLabel(currentEffective.key, "en")} Bangkok — winnings pay instantly`,
                       )
                     : thText("สลากจะถูกหวยออกโดยอัตโนมัติ", "Slips are drawn automatically")}
                 </p>
 
-                {!primaryDrawn && primaryDraw ? (
+                {currentEffective && currentState !== "drawn" ? (
                   <div className="mt-5 inline-flex flex-col rounded-2xl border border-gold/30 bg-black/45 px-5 py-3.5 backdrop-blur-sm">
                     <span className="text-[10px] font-black uppercase tracking-[0.32em] text-gold/70">{thText("หวยออกใน", "Draw in")}</span>
                     <span className="mt-1 font-mono text-4xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_14px_rgba(224,168,46,0.4)] sm:text-5xl">
-                      {formatCountdown(primarySecLeft)}
+                      {formatCountdown(currentSecLeft)}
                     </span>
                   </div>
-                ) : primaryDrawn ? (
-                  <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-emerald-200">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span className="text-xs font-semibold">{thText("ออกแล้ว — จ่ายรางวัลอัตโนมัติ", "Drawn — prizes pay automatically")}</span>
+                ) : (
+                  <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-gold/25 bg-gold/10 px-4 py-2.5 text-gold">
+                    <Timer className="h-4 w-4 shrink-0" />
+                    <span className="text-xs font-semibold">{thText("กำลังดึงผลหวยจากเซิร์ฟเวอร์…", "Fetching the result…")}</span>
                   </div>
-                ) : null}
+                )}
 
                 <dl className="mt-6 grid grid-cols-3 gap-2 text-left">
                   <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
@@ -675,47 +713,70 @@ export function LotteryView() {
                 </dl>
               </div>
 
-              {/* right: the six-digit stage */}
+              {/* right: the six-digit stage — dashed, waiting */}
               <div className="min-w-0 lg:pt-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gold/70">
-                    {primaryDrawn ? thText("ผลการหวย", "Draw result") : thText("สลาก — 6 ตัวเลข", "Slip — 6 digits")}
+                    {thText("สลากของคุณ — 6 ตัวเลข", "Your slip — 6 digits")}
                   </span>
-                  {primaryDrawn ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                      <CheckCircle2 className="h-3 w-3" /> {t("lottery.drawn")}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">
-                      <Timer className="h-3 w-3" /> {thText("รอผล", "Pending")}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">
+                    <Timer className="h-3 w-3" /> {thText("รอผล", "Pending")}
+                  </span>
                 </div>
                 <div className="mt-2.5 grid grid-cols-6 gap-1.5 sm:gap-2">
-                  {drawnNumberCells.map((n, i) => (
+                  {["?", "?", "?", "?", "?", "?"].map((n, i) => (
                     <div
                       key={i}
-                      className={cn(
-                        "flex h-16 items-center justify-center font-mono font-black sm:h-[5.2rem]",
-                        primaryDrawn
-                          ? "rounded-xl border-2 border-[#8e1e18] bg-[#faf1dc] text-2xl text-[#2a1210] shadow-[0_14px_30px_-14px_rgba(0,0,0,0.8)] sm:text-4xl"
-                          : "rounded-xl border-2 border-dashed border-gold/40 bg-gradient-to-b from-[#2a241c] to-[#171310] text-2xl text-gold shadow-[0_14px_30px_-18px_rgba(0,0,0,0.85)] sm:text-3xl",
-                      )}
+                      className="flex h-16 items-center justify-center rounded-xl border-2 border-dashed border-gold/40 bg-gradient-to-b from-[#2a241c] to-[#171310] font-mono text-2xl font-black text-gold shadow-[0_14px_30px_-18px_rgba(0,0,0,0.85)] sm:h-[5.2rem] sm:text-3xl"
                     >
                       {n}
                     </div>
                   ))}
                 </div>
                 <p className="mt-3 text-[12px] leading-relaxed text-white/45">
-                  {primaryDrawn
-                    ? thText(`หวยออกแล้ว — ใบของคุณจะถูกจ่ายรางวัลอัตโนมัติ`, `Drawn — winnings pay automatically after the draw`)
-                    : thText(`สลากของคุณจะถูกจ่ายเมื่อหวยออก (วันเดียวกับการซื้อ)`, `Prizes pay once the draw completes`)}
+                  {thText(
+                    "หวยออกอัตโนมัติตอนครบเวลา — ใบที่ถูกรางวัลได้พอยต์เข้ากระเป๋าทันที ใบที่ไม่ถูกรางวัลหมดอายุตามรอบ",
+                    "The draw runs automatically — winning slips pay instantly; losing slips expire with their round",
+                  )}
                 </p>
               </div>
             </div>
           </section>
 
-      <section aria-label={thText("รางวัล", "Prizes")} className="rounded-[24px] border border-gold/20 bg-[#1a1512] p-4 sm:p-5">
+          {/* last result — compact, personal, never stale */}
+          {lastDrawn && (
+            <section aria-label={thText("ผลล่าสุด", "Latest result")} className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#1a1512] px-4 py-3 sm:px-5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-500/10">
+                <CheckCircle2 className="h-5 w-5 text-emerald-300" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[10px] font-black uppercase tracking-[0.22em] text-white/40">
+                  {thText("ผลล่าสุด", "Latest result")} · {drawDateLabel(lastDrawn.key, th ? "th" : "en")} {drawTimeLabel(lastDrawn.key, th ? "th" : "en")} น.
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono">
+                  {(lastDrawn.numbers ?? []).map((n, i) => (
+                    <span key={i} className="flex h-6 w-5 items-center justify-center rounded bg-gold/10 text-[13px] font-bold text-gold">
+                      {n}
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-1 text-[11px] leading-snug text-white/50">{lastResultSummary}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("mine");
+                  sfx.select();
+                }}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-[12px] font-bold text-gold transition hover:bg-gold/20"
+              >
+                {thText("ดูสลากของฉัน", "View my slips")} <ChevronRight className="h-4 w-4" />
+              </button>
+            </section>
+          )}
+
+          {/* prizes — 7 tiers */}
+          <section aria-label={thText("รางวัล", "Prizes")} className="rounded-[24px] border border-gold/20 bg-[#1a1512] p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-[#f4ecda]">{t("lottery.prizes")}</h2>
           <span className="text-[11px] font-semibold text-white/40">
@@ -757,7 +818,7 @@ export function LotteryView() {
             ))}
           </div>
         </div>
-      </section>
+          </section>
           <section id="buy" className="scroll-mt-16">
             <div className="overflow-hidden rounded-[26px] border border-gold/25 bg-[#1b1510]">
               <div className="grid lg:grid-cols-[1.3fr_1fr]">
@@ -868,18 +929,18 @@ export function LotteryView() {
                         {fmt(price)} <span className="text-sm font-semibold text-white/40">{t("common.points")}</span>
                       </div>
                     </div>
-                    <Badge>{todaysTickets.length} {thText("ใบรอบนี้", "this draw")}</Badge>
+                    <Badge>{pendingCount} {thText("ใบรอผล", "pending")}</Badge>
                   </div>
 
                   <p className="mt-2 text-[12px] leading-relaxed text-white/45">
                     {t("lottery.one_slip")} — {thText(`ปิดรับซื้อ ${config.closeMinutes} นาทีก่อนหวยออก`, `Purchases close ${config.closeMinutes} minutes before`)}
                   </p>
-                  {lastDrawn && currentEffective && lastDrawn.key !== currentEffective.key && (
-                    <p className="mt-1 text-[11px] leading-snug text-white/35">
-                      {thText(
-                        `ผลรอบ ${drawTimeLabel(lastDrawn.key, "th")} น. ออกแล้ว — ปุ่มซื้อนี้คือรอบ ${drawDateLabel(currentEffective.key, "th")} ${drawTimeLabel(currentEffective.key, "th")} น.`,
-                        `Results for ${drawTimeLabel(lastDrawn.key, "en")} are out — this buys the ${drawDateLabel(currentEffective.key, "en")} ${drawTimeLabel(currentEffective.key, "en")} draw`,
-                      )}
+                  {currentEffective && (
+                    <p className="mt-1 text-[11px] leading-snug text-white/40">
+                      {thText("สำหรับงวด", "For draw")}{" "}
+                      <span className="font-semibold text-gold/80">
+                        {drawDateLabel(currentEffective.key, th ? "th" : "en")} · {drawTimeLabel(currentEffective.key, th ? "th" : "en")} {thText("น.", "")}
+                      </span>
                     </p>
                   )}
 
@@ -963,6 +1024,10 @@ export function LotteryView() {
                           </span>
                         ))}
                       </div>
+                    ) : current?.key === d.key ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2 py-1 text-[11px] font-bold text-gold">
+                        <ShoppingBag className="h-3 w-3" /> {thText("กำลังเปิดขาย", "On sale")}
+                      </span>
                     ) : (
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/8 px-2 py-1 text-[11px] font-semibold text-white/50">
                         <Clock className="h-3 w-3" /> {t("lottery.hold")}
@@ -978,173 +1043,212 @@ export function LotteryView() {
 
       {tab === "mine" && (
         <div className="mt-4 flex flex-col gap-4">
-            {/* latest drawn */}
-            <Card className="p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.results")}</h2>
-                {lastDrawn ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                    <CheckCircle2 className="h-3 w-3" /> {t("lottery.drawn")}
-                  </span>
-                ) : null}
+          {/* ===== สลากที่รอผล — เฉพาะงวดที่ยังไม่ออก แยกตามรอบ ===== */}
+          <Card className="p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{thText("สลากที่รอผล", "Pending slips")}</h2>
+              <Badge>{pendingCount} {thText("ใบรอผล", "pending")}</Badge>
+            </div>
+            {pendingGroups.length === 0 ? (
+              <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-white/12 px-4 py-10 text-center">
+                <Ticket className="h-6 w-6 text-white/25" />
+                <p className="text-xs leading-relaxed text-white/45">
+                  {thText("ไม่มีสลากรอผล — งวดที่แล้วจบไปแล้ว ไปซื้องวดถัดไปกันเลย", "Nothing pending — grab the next round")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("draw");
+                    sfx.select();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-4 py-2 text-[12px] font-bold text-[#1a1408] transition hover:bg-[#edbb4a]"
+                >
+                  <Ticket className="h-4 w-4" /> {thText("ไปซื้อสลาก", "Buy a slip")}
+                </button>
               </div>
-              {lastDrawn ? (
-                <>
-                  <div className="mt-3 text-center text-[12px] uppercase tracking-widest text-white/45">
-                    {drawDateLabel(lastDrawn.key, th ? "th" : "en")}, {drawTimeLabel(lastDrawn.key, th ? "th" : "en")}
-                  </div>
-                  <div className="mt-3 flex justify-center">
-                    <div className="w-full max-w-[230px]">
-                      <LotterySlip
-                        digits={lastDrawn.numbers ?? ["0", "0", "0", "0", "0", "0"]}
-                        key={lastDrawn.key}
-                        timeLabel={drawTimeLabel(lastDrawn.key, th ? "th" : "en")}
-                        status="drawn"
-                        dateLabel={drawDateLabel(lastDrawn.key, th ? "th" : "en")}
-                        small
-                        th={th}
-                      />
-                    </div>
-                  </div>
-                  <div className="mt-4">
-                    {myWinForDrawn(lastDrawn) ? (
-                      <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-3 text-center">
-                        <Trophy className="mx-auto h-5 w-5 text-emerald-300" />
-                        <div className="mt-1 text-xs font-semibold text-emerald-200">
-                          {t("lottery.you_won")}: {winLabel(myWinForDrawn(lastDrawn)?.wins?.tier)} — {fmt(myWinForDrawn(lastDrawn)?.payout_points ?? 0)} pts
-                        </div>
-                      </div>
+            ) : (
+              pendingGroups.map((group) => (
+                <div key={group.key} className="mt-4 border-t border-white/5 pt-4 first:mt-4 first:border-0 first:pt-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/20 bg-gold/[0.06] px-3 py-2">
+                    <span className="text-[12px] font-bold text-gold/90">
+                      {thText("งวด", "Draw")} {drawDateLabel(group.key, th ? "th" : "en")} · {drawTimeLabel(group.key, th ? "th" : "en")} {thText("น.", "")}
+                    </span>
+                    {group.secLeft !== null && group.secLeft > 0 ? (
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-gold/80">
+                        <Timer className="h-3 w-3" /> {thText("อีก", "in")} {formatCountdown(group.secLeft)}
+                      </span>
                     ) : (
-                      <p className="text-center text-xs text-white/40">{t("lottery.no_wins")}</p>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gold/80">
+                        <Timer className="h-3 w-3" /> {thText("กำลังออก…", "Drawing…")}
+                      </span>
                     )}
                   </div>
-                  <Button
-                    variant="primary"
-                    loading={claimPending}
-                    onClick={() => void doClaim(lastDrawn.key)}
-                    disabled={claimPending || !profile || claimableForDrawn === 0}
-                    className="mt-3 w-full"
-                  >
-                    {claimableForDrawn === 0
-                      ? thText("รับรางวัลแล้ว", "Claimed")
-                      : t("lottery.claim")}
-                  </Button>
-                </>
-              ) : (
-                <div className="mt-2 flex flex-col items-center gap-4 py-5 text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-gold/30 bg-gradient-to-b from-gold/25 to-gold/5 shadow-[0_12px_30px_-12px_rgba(224,168,46,0.45)]">
-                    <Timer className="h-8 w-8 text-gold" />
-                  </div>
-                  <h3 className="font-display text-lg font-extrabold text-[#f4ecda]">{t("lottery.no_draws")}</h3>
-                  {currentEffective && config.drawsPerDay > 0 ? (
-                    <div className="w-full max-w-xs overflow-hidden rounded-2xl border border-gold/25 bg-black/40">
-                      <div className="border-b border-gold/15 bg-gold/[0.07] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.32em] text-gold/80">
-                        {thText("รอบถัดไป", "Next draw")}
-                      </div>
-                      <div className="px-4 py-3">
-                        <div className="font-display text-xl font-black leading-tight text-[#f4ecda]">
-                          {relativeDayLabel(currentEffective.key, th ? "th" : "en", now)}
-                          <span className="mx-1.5 text-white/30">·</span>
-                          <span className="tabular-nums text-gold">{drawTimeLabel(currentEffective.key, th ? "th" : "en")}</span>
-                          {th && <span className="ml-1 text-sm font-bold text-white/50">น.</span>}
+                  <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.list.map((tk) => (
+                      <li key={tk.id} className="rounded-xl border border-gold/15 bg-black/25 p-2.5">
+                        <LotterySlip
+                          digits={tk.numbers}
+                          key={tk.id}
+                          timeLabel={drawTimeLabel(tk.draw_key, th ? "th" : "en")}
+                          price={tk.price_points}
+                          status="active"
+                          small
+                          th={th}
+                          dateLabel={drawDateLabel(tk.draw_key, th ? "th" : "en")}
+                        />
+                        <div className="mt-1.5 flex items-center justify-between px-1">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-gold/80">{t("lottery.hold")}</span>
+                          <span className="text-[11px] tabular-nums text-white/35">{fmt(tk.price_points)} pts</span>
                         </div>
-                        <div className="mt-2.5 flex items-center justify-center gap-1.5 border-t border-white/8 pt-2.5 text-[12px] text-white/50">
-                          <Clock className="h-3.5 w-3.5 text-gold/60" />
-                          {thText("ผลจะขึ้นที่นี่ทันทีที่หวยออก", "Results appear here the moment the draw runs")}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="max-w-xs text-xs leading-relaxed text-white/45">
-                      {thText("สลากของคุณจะถูกหวยออกโดยอัตโนมัติ", "Slips get drawn automatically")}
-                    </p>
-                  )}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              )}
-            </Card>
+              ))
+            )}
+          </Card>
 
-      {profile && (
-        <section>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.my_slips")}</h2>
-            <div className="flex items-center gap-2">
-              <Badge>{todaysTickets.length} {thText("ใบรอบนี้", "this draw")}</Badge>
-              {tickets.length > SLIPS_PER_PAGE && (
+          {/* ===== ผลล่าสุด — งวดที่เพิ่งออก พร้อมผลของฉันรายใบ ===== */}
+          {lastDrawn && (
+            <Card className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{thText("ผลล่าสุด", "Latest result")}</h2>
                 <span className="text-[11px] font-semibold text-white/40">
-                  {thText(`ทั้งหมด ${tickets.length} ใบ`, `${tickets.length} slips`)}
+                  {drawDateLabel(lastDrawn.key, th ? "th" : "en")} · {drawTimeLabel(lastDrawn.key, th ? "th" : "en")} {thText("น.", "")}
                 </span>
-              )}
-            </div>
-          </div>
-          {tickets.length === 0 ? (
-            <div className="mt-3 rounded-2xl border border-dashed border-white/12 px-4 py-10 text-center">
-              <Ticket className="mx-auto h-6 w-6 text-white/25" />
-              <p className="mt-2 text-xs text-white/45">{t("lottery.no_slips")}</p>
-              <p className="mt-0.5 text-[12px] text-white/30">{t("lottery.no_slips_sub")}</p>
-            </div>
-          ) : (
-            <>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {pageSlips.map((tk) => {
-                  const drawn = history.find((d) => d.key === tk.draw_key && d.status === "drawn");
-                  const won = tk.payout_points > 0;
-                  const isPending = tk.status === "active" && !drawn;
-                  return (
-                    <li
-                      key={tk.id}
-                      className={cn(
-                        "rounded-xl border p-2.5",
-                        won ? "border-emerald-400/30 bg-emerald-500/10" : "border-white/10 bg-black/25",
-                      )}
+              </div>
+              <div className="mt-3 flex justify-center">
+                <div className="flex flex-wrap items-center justify-center gap-2 font-mono">
+                  {(lastDrawn.numbers ?? []).map((n, i) => (
+                    <span
+                      key={i}
+                      className="flex h-12 w-9 items-center justify-center rounded-lg border-2 border-[#8e1e18] bg-[#faf1dc] text-xl font-black text-[#2a1210] shadow-[0_10px_24px_-14px_rgba(0,0,0,0.8)] sm:h-14 sm:w-10 sm:text-2xl"
                     >
-                      <LotterySlip
-                        digits={tk.numbers}
-                        key={tk.id}
-                        timeLabel={drawTimeLabel(tk.draw_key, th ? "th" : "en")}
-                        price={tk.price_points}
-                        payout={tk.payout_points}
-                        status={tk.status === "settled" ? "settled" : "active"}
-                        small
-                        th={th}
-                        dateLabel={drawDateLabel(tk.draw_key, th ? "th" : "en")}
-                        prizeLabel={tk.wins?.tier ? winLabel(tk.wins.tier) : null}
-                      />
-                      <div className="mt-1.5 flex items-center justify-between px-1">
+                      {n}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className={cn("mt-4 rounded-xl border p-3 text-center", lastDrawnPayout > 0 ? "border-emerald-400/25 bg-emerald-500/10" : "border-white/10 bg-black/25")}>
+                {lastDrawnTickets.length === 0 ? (
+                  <p className="text-xs text-white/45">{thText("คุณไม่ได้ซื้อในงวดนี้", "You didn't buy in this round")}</p>
+                ) : lastDrawnPayout > 0 ? (
+                  <>
+                    <Trophy className="mx-auto h-5 w-5 text-emerald-300" />
+                    <p className="mt-1 text-xs font-semibold text-emerald-200">
+                      {thText("ถูกรางวัล! จ่ายเข้ากระเป๋าแล้ว", "You won! Paid to your wallet")} +{fmt(lastDrawnPayout)} พอยต์
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-xs text-white/45">
+                    {thText(
+                      `ไม่ถูกรางวัล — สลาก ${lastDrawnTickets.length} ใบหมดอายุตามรอบแล้ว`,
+                      `No prize — ${lastDrawnTickets.length} slip(s) expired with the round`,
+                    )}
+                  </p>
+                )}
+              </div>
+              {lastDrawnTickets.length > 0 && (
+                <ul className="mt-3 divide-y divide-white/5 overflow-hidden rounded-xl border border-white/8 bg-black/20">
+                  {lastDrawnTickets.map((tk) => {
+                    const payout = tk.payout_points ?? 0;
+                    const won = payout > 0;
+                    return (
+                      <li key={tk.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                        <span className="font-mono text-[13px] tracking-[0.2em] text-white/75">{tk.numbers.join(" ")}</span>
                         <span
                           className={cn(
-                            "text-[11px] font-semibold uppercase tracking-wider",
-                            won ? "text-emerald-300" : isPending ? "text-gold/80" : "text-white/40",
+                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                            won ? "bg-emerald-500/15 text-emerald-300" : "bg-white/5 text-white/40",
                           )}
                         >
-                          {tk.status === "settled" ? (won ? `+${fmt(tk.payout_points)} pts` : t("lottery.settled")) : t("lottery.hold")}
+                          {won ? `+${fmt(payout)} พอยต์ · ${winLabel(tk.wins?.tier)}` : t("lottery.settled")}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {/* legacy manual claim — in practice never shown; settlement runs automatically at draw time */}
+              {claimableForDrawn > 0 && (
+                <Button
+                  variant="primary"
+                  loading={claimPending}
+                  onClick={() => void doClaim(lastDrawn.key)}
+                  disabled={claimPending || !profile}
+                  className="mt-3 w-full"
+                >
+                  {t("lottery.claim")}
+                </Button>
+              )}
+            </Card>
+          )}
+
+          {/* ===== ประวัติสลากที่หมดอายุ — พับเก็บไว้ ไม่รบกวนสายตา แต่ไม่ลบข้อมูล ===== */}
+          <div className="overflow-hidden rounded-[24px] border border-white/10 bg-[#1a1512]">
+            <button
+              type="button"
+              onClick={() => {
+                setShowExpired((v) => !v);
+                sfx.select();
+              }}
+              aria-expanded={showExpired}
+              className="flex w-full items-center justify-between gap-2 px-5 py-4 text-left transition hover:bg-white/[0.03]"
+            >
+              <span className="font-display text-sm font-extrabold text-[#d8cfbc]">
+                {thText(`ประวัติสลากที่หมดอายุ (${expiredTickets.length} ใบ)`, `Expired slips (${expiredTickets.length})`)}
+              </span>
+              {showExpired ? <ChevronUp className="h-4 w-4 shrink-0 text-white/45" /> : <ChevronDown className="h-4 w-4 shrink-0 text-white/45" />}
+            </button>
+            {showExpired && (
+              <div className="border-t border-white/8 px-4 pb-4 pt-3 sm:px-5">
+                <p className="text-[10px] leading-snug text-white/35">
+                  {thText(
+                    "สลากที่หมดรอบแล้ว มูลค่า 0 — เก็บไว้เป็นประวัติเท่านั้น รางวัลถูกจ่ายอัตโนมัติในวันออกหวยแล้ว",
+                    "These slips expired with their round — kept for history only; winnings were paid automatically at draw time",
+                  )}
+                </p>
+                {expiredGroups.length === 0 ? (
+                  <p className="mt-3 text-center text-[12px] text-white/35">{thText("ยังไม่มีประวัติ", "No history yet")}</p>
+                ) : (
+                  expiredGroups.map((group) => (
+                    <div key={group.key} className="mt-3 border-t border-white/5 pt-3 first:mt-2 first:border-0 first:pt-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-white/55">
+                          {drawDateLabel(group.key, th ? "th" : "en")} · {drawTimeLabel(group.key, th ? "th" : "en")} {thText("น.", "")}
+                        </span>
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-[10px] font-bold",
+                            group.payout > 0 ? "bg-emerald-500/15 text-emerald-300" : "bg-white/5 text-white/35",
+                          )}
+                        >
+                          {group.payout > 0
+                            ? thText(`ถูกรางวัล +${fmt(group.payout)} พอยต์`, `Won +${fmt(group.payout)} pts`)
+                            : thText("ไม่ถูกรางวัล", "No prize")}
                         </span>
                       </div>
-                    </li>
-                  );
-                })}
-              </ul>
-              {totalSlipPages > 1 && (
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                  <Button variant="ghost" size="sm" onClick={() => setSlipPage((p) => Math.max(0, p - 1))} disabled={safeSlipPage <= 0}>
-                    <ChevronLeft className="h-3.5 w-3.5" /> {thText("ก่อนหน้า", "Previous")}
-                  </Button>
-                  <span className="min-w-[8rem] text-center text-xs font-semibold tabular-nums text-white/55">
-                    {thText(`หน้า ${safeSlipPage + 1} จาก ${totalSlipPages}`, `Page ${safeSlipPage + 1} of ${totalSlipPages}`)}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setSlipPage((p) => Math.min(totalSlipPages - 1, p + 1))}
-                    disabled={safeSlipPage >= totalSlipPages - 1}
-                  >
-                    {thText("ถัดไป", "Next")} <ChevronRight className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      )}
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {group.list.map((tk) => (
+                          <span
+                            key={tk.id}
+                            className={cn(
+                              "rounded-md border px-2 py-1 font-mono text-[11px] tracking-[0.18em]",
+                              (tk.payout_points ?? 0) > 0
+                                ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-200"
+                                : "border-white/8 bg-white/[0.03] text-white/40",
+                            )}
+                          >
+                            {tk.numbers.join(" ")}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -1312,10 +1416,10 @@ export function LotteryView() {
       {tab === "draw" && profile && (
         <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden" style={{ paddingBottom: "max(0px, env(safe-area-inset-bottom))" }}>
           <div className="m-3 flex items-center gap-3 rounded-2xl border border-gold/30 bg-[#16120c]/95 px-3 py-2.5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.85)] backdrop-blur">
-            {!primaryDrawn && primaryDraw ? (
+            {(currentState === "open" || currentState === "closing") && currentEffective ? (
               <div className="shrink-0 leading-tight">
                 <div className="text-[10px] font-black uppercase tracking-[0.2em] text-white/45">{thText("ออกใน", "Draw in")}</div>
-                <div className="font-mono text-sm font-bold tabular-nums text-gold">{formatCountdown(primarySecLeft)}</div>
+                <div className="font-mono text-sm font-bold tabular-nums text-gold">{formatCountdown(currentSecLeft)}</div>
               </div>
             ) : null}
             <Button
