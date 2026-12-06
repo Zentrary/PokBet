@@ -137,10 +137,10 @@ const dict = {
   "games.upgrade.fastConfirm": ["เล่นเร็ว · ไม่ต้องยืนยันซ้ำ", "Fast play · skip the confirm"],
   "games.upgrade.active": ["เปิดเล่น", "LIVE"],
   "games.upgrade.notActive": ["ปิดชั่วคราว", "PAUSED"],
-  // --- หวย (lottery) — Thai self-drawn slips, noon & midnight draws ---
+  // --- หวย (lottery) — Thai self-drawn slips, N draws per day ---
   "nav.lottery": ["หวย", "Lottery"],
   "lottery.title": ["หวย TCGBet", "TCGBet Lottery"],
-  "lottery.subtitle": ["สลากเลข 12:00 และ 00:00 ทุกวัน · เวลาไทย", "Slips drawn at 12:00 and 00:00 daily · Bangkok time"],
+  "lottery.subtitle": ["ออกหวยหลายรอบต่อวัน เวลาไทย", "Draws several times a day · Bangkok time"],
   "lottery.live": ["เปิดรับซื้อ", "OPEN"],
   "lottery.closing": ["ใกล้ปิด", "CLOSING"],
   "lottery.closed": ["ปิดรับซื้อ", "CLOSED"],
@@ -187,8 +187,8 @@ const dict = {
   "lottery.today_draws": ["หวยรอบวันนี้", "Today's draws"],
   "lottery.last_draw": ["หวยล่าสุด", "Last draw"],
   "lottery.banner_text": [
-    "หวยออกทุกเที่ยง (12:00) และเที่ยงคืน (00:00) เวลาไทย · ซื้อสลากได้ก่อนหวย 30 นาที · รับรางวัลจากใบของคุณหลังหวยออก",
-    "drawn every noon (12:00) and midnight (00:00), Bangkok time · slips open 30 minutes before the draw · prizes claimed from your slips after the draw",
+    "หวยออกหลายรอบต่อวันตามรอบที่ตั้งค่าไว้ เวลาไทย · ซื้อสลากได้ก่อนหวย 30 นาที · รับรางวัลจากใบของคุณหลังหวยออก",
+    "draws several times a day per the configured schedule in Bangkok · slips open 30 minutes before the draw · prizes claimed from your slips after the draw",
   ],
   "lottery.scroll_to_buy": ["เลื่อนลงมาเพื่อซื้อหวย", "Scroll down to buy a slip"],
   "lottery.latest_result_heading": ["ผลการหวยล่าสุด", "Latest draw"],
@@ -202,8 +202,6 @@ const dict = {
   "lottery.rules_close": ["ปิด", "Close"],
   "lottery.tiers_short": ["รางวัล", "prizes"],
   "lottery.my_won_summary": ["ใบของคุณที่ถูกรางวัล", "Victory"],
-  "lottery.draw_slot_noon": ["หวยเที่ยง", "Noon draw"],
-  "lottery.draw_slot_midnight": ["หวยเที่ยงคืน", "Midnight draw"],
   "packs.sort.new": ["มาใหม่ก่อน", "Newest"],
   "packs.sort.price": ["ราคาน้อยไปมาก", "Price: low to high"],
   "packs.sort.featured": ["แนะนำ", "Featured"],
