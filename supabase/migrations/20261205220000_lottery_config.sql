@@ -313,15 +313,15 @@ insert into public.tcg_settings (key, value) values
 on conflict (key) do nothing;
 
 insert into public.tcg_settings (key, value) values
-  ('lottery_price', to_jsonb(80)),
-  ('lottery_draw_time_noon', to_jsonb('12:00'::text)),
-  ('lottery_draw_time_midnight', to_jsonb('00:00'::text)),
-  ('lottery_close_minutes', to_jsonb(30)),
-  ('lottery_tier_1', to_jsonb(6000000)),
-  ('lottery_tier_2', to_jsonb(200000)),
-  ('lottery_tier_3', to_jsonb(80000)),
-  ('lottery_tier_4', to_jsonb(40000)),
-  ('lottery_tier_5', to_jsonb(20000)),
-  ('lottery_tier_6', to_jsonb(2000)),
-  ('lottery_tier_7', to_jsonb(2000))
+  ('lottery_price', '80'::jsonb),
+  ('lottery_draw_time_noon', '12:00'::jsonb),
+  ('lottery_draw_time_midnight', '00:00'::jsonb),
+  ('lottery_close_minutes', '30'::jsonb),
+  ('lottery_tier_1', '6000000'::jsonb),
+  ('lottery_tier_2', '200000'::jsonb),
+  ('lottery_tier_3', '80000'::jsonb),
+  ('lottery_tier_4', '40000'::jsonb),
+  ('lottery_tier_5', '20000'::jsonb),
+  ('lottery_tier_6', '2000'::jsonb),
+  ('lottery_tier_7', '2000'::jsonb)
 on conflict (key) do update set value = excluded.value;
