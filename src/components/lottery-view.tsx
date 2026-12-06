@@ -522,13 +522,13 @@ export function LotteryView() {
               sfx.select();
             }}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition",
+              "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "draw"
                 ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
-            <ShoppingBag className="h-4 w-4" />
+            <ShoppingBag className="h-4 w-4 shrink-0" />
             {thText("หวย", "Lottery")}
           </button>
           <button
@@ -540,18 +540,18 @@ export function LotteryView() {
               sfx.select();
             }}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition",
+              "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "mine"
                 ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
-            <Wallet className="h-4 w-4" />
-            {thText("หวยของฉัน", "My slips")}
+            <Wallet className="h-4 w-4 shrink-0" />
+            <span className="whitespace-nowrap">{thText("หวยของฉัน", "My slips")}</span>
             {tickets.length > 0 && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums leading-none",
+                  "rounded-full px-1.5 py-0.5 text-[9px] font-black tabular-nums leading-none sm:text-[10px]",
                   tab === "mine" ? "bg-black/20 text-[#1a1408]" : "bg-white/10 text-white/70",
                 )}
               >
@@ -568,13 +568,13 @@ export function LotteryView() {
               sfx.select();
             }}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition",
+              "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "winners"
                 ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
-            <Trophy className="h-4 w-4" />
+            <Trophy className="h-4 w-4 shrink-0" />
             {thText("ผู้ชนะ", "Winners")}
           </button>
         </div>
@@ -607,8 +607,9 @@ export function LotteryView() {
               fill
               sizes="(max-width: 1024px) 100vw, 1080px"
               priority
-              className="pointer-events-none object-cover object-center opacity-35 [mask-image:linear-gradient(105deg,transparent_18%,#000_78%)]"
+              className="pointer-events-none object-cover object-[72%_42%] opacity-75 [mask-image:linear-gradient(100deg,transparent_24%,#000_74%)]"
             />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1b140c] via-[#1b140c]/80 to-[#1b140c]/15" />
             <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
             <div aria-hidden className="grain pointer-events-none absolute inset-0" />
 
@@ -1136,8 +1137,9 @@ export function LotteryView() {
               aria-hidden
               fill
               sizes="(max-width: 1024px) 100vw, 1080px"
-              className="pointer-events-none object-cover opacity-40 [mask-image:linear-gradient(100deg,transparent_5%,#000_58%)]"
+              className="pointer-events-none object-cover object-[74%_45%] opacity-80 [mask-image:linear-gradient(100deg,transparent_10%,#000_62%)]"
             />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1b140c] via-[#1b140c]/75 to-[#1b140c]/5" />
             <div aria-hidden className="grain pointer-events-none absolute inset-0" />
             <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gold/40 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_32px_-12px_rgba(224,168,46,0.55)] sm:h-16 sm:w-16">
