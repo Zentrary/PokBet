@@ -108,6 +108,7 @@ export function ArcadeLayout({
   mobileBar,
   fillStage = false,
   stickyStage = false,
+  playModeDisabled = false,
 }: {
   title: string;
   sub: string;
@@ -121,6 +122,7 @@ export function ArcadeLayout({
   fillStage?: boolean;
   /** Keep a compact stage visible while a very tall desktop betting panel scrolls. */
   stickyStage?: boolean;
+  playModeDisabled?: boolean;
 }) {
   const { lang } = useI18n();
   return (
@@ -142,7 +144,7 @@ export function ArcadeLayout({
         </div>
         {/* Keep this width independent of a changing wallet so the stage doesn't jump after a result. */}
         <div className="w-full lg:w-[34rem] lg:shrink-0">
-          <PlayModeToggle th={lang === "th"} />
+          <PlayModeToggle th={lang === "th"} disabled={playModeDisabled} hideBalance={playModeDisabled} />
         </div>
       </div>
 

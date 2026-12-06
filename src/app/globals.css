@@ -717,3 +717,14 @@ h1, h2, h3, h4, .font-display {
   .fantan-reveal { animation: none; }
   .horse-finish { animation: none; left: var(--finish); }
 }
+@keyframes fan-cup-shake { 0%,100% { transform: rotate(-5deg) translateX(-4px); } 50% { transform: rotate(5deg) translateX(4px); } }
+@keyframes horse-race-run { 0% { left: 5%; } 45% { left: var(--mid); } 100% { left: var(--finish); } }
+.fan-cup { animation: fan-cup-shake .25s ease-in-out infinite; }
+.horse-race-run { animation: horse-race-run 7.2s ease-in-out both; transform: translateX(-50%); }
+@media (prefers-reduced-motion: reduce) {
+  .fan-cup { animation: none; }
+  .horse-race-run { animation: none; left: var(--finish); }
+}
+@keyframes horse-gallop { 0%,100% { transform: translateY(0) rotate(-3deg) scaleY(.96); } 50% { transform: translateY(-5px) rotate(3deg) scaleY(1.04); } }
+.horse-gallop { animation: horse-gallop .32s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .horse-gallop { animation: none; } }
