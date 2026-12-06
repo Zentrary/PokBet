@@ -20,7 +20,10 @@ export const BKK = "Asia/Bangkok";
 export const DEFAULT_CLOSE_MINUTES = 30;
 export const DEFAULT_NOON_TIME = "12:00";
 export const DEFAULT_MIDNIGHT_TIME = "00:00";
-export const DEFAULT_TIER_PRIZES = [250000, 30000, 10000, 1500, 1500, 450, 450];
+export const DEFAULT_TIER_PRIZES = [6000000, 200000, 80000, 40000, 20000, 2000, 2000];
+
+/** admin tier-prize ceiling — must cover the top tier (Thai 6,000,000). */
+export const MAX_TIER_PRIZE = 12000000;
 
 /** number of digits in a Thai slip */
 export const DIGITS = 6;
@@ -53,7 +56,7 @@ export type LotteryConfig = {
 
 export const DEFAULT_CONFIG: LotteryConfig = {
   enabled: true,
-  price: 100,
+  price: 80,
   closeMinutes: DEFAULT_CLOSE_MINUTES,
   noonTime: DEFAULT_NOON_TIME,
   midnightTime: DEFAULT_MIDNIGHT_TIME,
@@ -195,6 +198,25 @@ export function drawDateLabel(key: string, lang: "th" | "en"): string {
   }).format(d);
 }
 
+
+/**
+ * Relative day label for a draw key: วันนี้ / วันพรุ่งนี้ / วันมะรืน (today /
+ * tomorrow / day after tomorrow) — anything further out falls back to the
+ * full date. `now` anchors the comparison (Bangkok timezone).
+ */
+export function relativeDayLabel(key: string, lang: "th" | "en", now: Date): string {
+  const d = drawTimeFor(key);
+  if (!d) return drawDateLabel(key, lang);
+  const dateStr = key.slice(0, 10);
+  const todayBkk = bkkDate(now);
+  if (dateStr === todayBkk) return lang === "th" ? "วันนี้" : "Today";
+  const tomorrow = new Date(new Date(`${todayBkk}T00:00:00+07:00`).getTime() + 24 * 3600_000);
+  if (dateStr === bkkDate(tomorrow)) return lang === "th" ? "วันพรุ่งนี้" : "Tomorrow";
+  const dayAfter = new Date(tomorrow.getTime() + 24 * 3600_000);
+  if (dateStr === bkkDate(dayAfter)) return lang === "th" ? "วันมะรืน" : "Day after tomorrow";
+  return drawDateLabel(key, lang);
+}
+
 export function drawTimeLabel(key: string, lang: "th" | "en"): string {
   const d = drawTimeFor(key);
   if (!d) return "";
@@ -281,11 +303,11 @@ export function configFromSettings(raw: {
   const tiers = Array.isArray(raw.tiers) ? raw.tiers : DEFAULT_CONFIG.tiers;
   return {
     enabled: raw.enabled !== false && String(raw.enabled ?? "").toLowerCase() !== "0" && String(raw.enabled ?? "").toLowerCase() !== "false",
-    price: clampInt(raw.price, 10, 100000, 100),
+    price: clampInt(raw.price, 10, 100000, 80),
     closeMinutes: clampInt(raw.close_minutes, 1, 120, DEFAULT_CLOSE_MINUTES),
     noonTime: normalizeTime(raw.noon_time, DEFAULT_NOON_TIME),
     midnightTime: normalizeTime(raw.midnight_time, DEFAULT_MIDNIGHT_TIME),
-    tiers: DEFAULT_TIER_PRIZES.map((fb, i) => clampNum(tiers[i], 0, 250000, fb)),
+    tiers: DEFAULT_TIER_PRIZES.map((fb, i) => clampNum(tiers[i], 0, MAX_TIER_PRIZE, fb)),
   };
 }
 

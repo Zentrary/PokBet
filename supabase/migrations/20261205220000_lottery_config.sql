@@ -2,15 +2,14 @@
 -- Lottery admin config — draw times, close window, tier prizes
 -- ============================================================================
 -- Until this lands, every draw happened at 12:00 and 00:00 Asia/Bangkok with a
--- 30-minute close window and 7 hard-coded prize tiers (250,000 / 30,000 / 10,000
--- / 1,500 / 1,500 / 450 / 450 points). After it lands, the same RPCs read these
+-- 30-minute close window and 7 hard-coded prize tiers. After it lands, the same RPCs read these
 -- tcg_settings rows instead, so the admin page can set all of them without
 -- touching the RPCs:
 --
 --   lottery_draw_time_noon      "HH:MM" (Asia/Bangkok)  — default 12:00
 --   lottery_draw_time_midnight  "HH:MM" (Asia/Bangkok)  — default 00:00
 --   lottery_close_minutes       int 1–120               — default 30
---   lottery_tier_1 .. lottery_tier_7  int 0–250000      — default below
+--   lottery_tier_1 .. lottery_tier_7  int 0–12000000     — default below
 --
 -- IMPORTANT: settings only affect draws created AFTER this migration (and
 -- existing draws keep their stored draws_at). Draws already recorded with the
@@ -42,10 +41,10 @@ returns int language sql stable security definer set search_path = public, pg_te
     30))::int);
 $$;
 
-/** Prize for a tier (1–7), 0–250,000 points (defaults preserve the old table). */
+/** Prize for a tier (1–7), 0–12,000,000 points (defaults are the Thai-style structure). */
 create or replace function public.tcg_lottery_tier_prize(p_tier int, p_default numeric)
 returns numeric language sql stable security definer set search_path = public, pg_temp as $$
-  select least(250000, greatest(0, coalesce(
+  select least(12000000, greatest(0, coalesce(
     (select (s.value #>> '{}')::numeric from public.tcg_settings s
       where s.key = 'lottery_tier_' || p_tier::text
         and (s.value #>> '{}') ~ '^[0-9]+(\.[0-9]+)?$'),
@@ -128,13 +127,13 @@ begin
 
   -- Tier prizes are read from tcg_settings at call time; ticket wins are snapshotted
   -- onto the ticket at settle time, so already-settled tickets are never re-priced.
-  v_t1 := public.tcg_lottery_tier_prize(1, 250000);
-  v_t2 := public.tcg_lottery_tier_prize(2, 30000);
-  v_t3 := public.tcg_lottery_tier_prize(3, 10000);
-  v_t4 := public.tcg_lottery_tier_prize(4, 1500);
-  v_t5 := public.tcg_lottery_tier_prize(5, 1500);
-  v_t6 := public.tcg_lottery_tier_prize(6, 450);
-  v_t7 := public.tcg_lottery_tier_prize(7, 450);
+  v_t1 := public.tcg_lottery_tier_prize(1, 6000000);
+  v_t2 := public.tcg_lottery_tier_prize(2, 200000);
+  v_t3 := public.tcg_lottery_tier_prize(3, 80000);
+  v_t4 := public.tcg_lottery_tier_prize(4, 40000);
+  v_t5 := public.tcg_lottery_tier_prize(5, 20000);
+  v_t6 := public.tcg_lottery_tier_prize(6, 2000);
+  v_t7 := public.tcg_lottery_tier_prize(7, 2000);
 
   select count(*) into v_n from generate_series(1, 6) i where p_ticket[i] = p_draw[i];
   if v_n = 6 then
@@ -243,7 +242,7 @@ begin
     return jsonb_build_object('ok', true, 'replayed', true, 'ticket', to_jsonb(v_ticket));
   end if;
 
-  v_price := greatest(10, least(100000, public.tcg_setting_num('lottery_price', 100)))::bigint;
+  v_price := greatest(10, least(100000, public.tcg_setting_num('lottery_price', 80)))::bigint;
   perform public.tcg_stake_take(v_uid, '{}'::uuid[], v_price, 'lottery', p_idem);
 
   insert into public.tcg_lottery_tickets (user_id, draw_key, numbers, price_points, status, idempotency_key)
@@ -269,18 +268,18 @@ begin
        from public.tcg_settings s
        where s.key = 'lottery_price'
          and (s.value #>> '{}') ~ '^[0-9]+(\.[0-9]+)?$'),
-      100),
+      80),
     'close_minutes', public.tcg_lottery_close_minutes(),
     'noon_time', public.tcg_lottery_time_str('lottery_draw_time_noon', '12:00'),
     'midnight_time', public.tcg_lottery_time_str('lottery_draw_time_midnight', '00:00'),
     'tiers', jsonb_build_array(
-      public.tcg_lottery_tier_prize(1, 250000),
-      public.tcg_lottery_tier_prize(2, 30000),
-      public.tcg_lottery_tier_prize(3, 10000),
-      public.tcg_lottery_tier_prize(4, 1500),
-      public.tcg_lottery_tier_prize(5, 1500),
-      public.tcg_lottery_tier_prize(6, 450),
-      public.tcg_lottery_tier_prize(7, 450)
+      public.tcg_lottery_tier_prize(1, 6000000),
+      public.tcg_lottery_tier_prize(2, 200000),
+      public.tcg_lottery_tier_prize(3, 80000),
+      public.tcg_lottery_tier_prize(4, 40000),
+      public.tcg_lottery_tier_prize(5, 20000),
+      public.tcg_lottery_tier_prize(6, 2000),
+      public.tcg_lottery_tier_prize(7, 2000)
     )
   );
 end $function$;
@@ -305,17 +304,24 @@ grant execute on function public.tcg_lottery_claim(text) to authenticated;
 -- Settings seed (idempotent)
 -- ---------------------------------------------------------------------------
 
+-- lottery_enabled is seeded once and never overwritten (an admin-chosen
+-- on/off state is preserved). Everything this migration introduces is upserted
+-- so a fresh install gets the Thai-style structure (80 pts, tier 1 = 6,000,000)
+-- without touching any other settings row.
 insert into public.tcg_settings (key, value) values
-  ('lottery_enabled', 'true'::jsonb),
-  ('lottery_price', to_jsonb(100)),
+  ('lottery_enabled', 'true'::jsonb)
+on conflict (key) do nothing;
+
+insert into public.tcg_settings (key, value) values
+  ('lottery_price', to_jsonb(80)),
   ('lottery_draw_time_noon', to_jsonb('12:00')),
   ('lottery_draw_time_midnight', to_jsonb('00:00')),
   ('lottery_close_minutes', to_jsonb(30)),
-  ('lottery_tier_1', to_jsonb(250000)),
-  ('lottery_tier_2', to_jsonb(30000)),
-  ('lottery_tier_3', to_jsonb(10000)),
-  ('lottery_tier_4', to_jsonb(1500)),
-  ('lottery_tier_5', to_jsonb(1500)),
-  ('lottery_tier_6', to_jsonb(450)),
-  ('lottery_tier_7', to_jsonb(450))
-on conflict (key) do nothing;
+  ('lottery_tier_1', to_jsonb(6000000)),
+  ('lottery_tier_2', to_jsonb(200000)),
+  ('lottery_tier_3', to_jsonb(80000)),
+  ('lottery_tier_4', to_jsonb(40000)),
+  ('lottery_tier_5', to_jsonb(20000)),
+  ('lottery_tier_6', to_jsonb(2000)),
+  ('lottery_tier_7', to_jsonb(2000))
+on conflict (key) do update set value = excluded.value;

@@ -14,7 +14,10 @@ import type { SettingSection } from "@/components/admin/settings-form";
  * system, not just another game in the list. Manages the system toggle, price,
  * draw times, the purchase window and every prize tier.
  */
-const PRIZE_DEFAULTS = [250000, 30000, 10000, 1500, 1500, 450, 450];
+const PRIZE_DEFAULTS = [6000000, 200000, 80000, 40000, 20000, 2000, 2000];
+
+/** tier-prize ceiling — must cover the top tier (Thai 6,000,000). */
+const PRIZE_MAX = 12000000;
 
 const LOTTERY_FIELDS: SettingField[] = [
   {
@@ -72,9 +75,9 @@ const LOTTERY_FIELDS: SettingField[] = [
       label: [`รางวัลที่ ${tier} — ${prizeDesc[idx][0]}`, `Tier ${tier} — ${prizeDesc[idx][1]}`] as [string, string],
       type: "number" as const,
       min: 0,
-      max: 250000,
+      max: PRIZE_MAX,
       step: 100,
-      hint: ["0–250,000 พอยต์", "0–250,000 points"] as [string, string],
+      hint: [`0–${PRIZE_MAX.toLocaleString("th-TH")} พอยต์`, `0–${PRIZE_MAX.toLocaleString()} points`] as [string, string],
     };
   }),
 ];
@@ -107,7 +110,7 @@ const LOTTERY_SECTIONS: SettingSection[] = [
 
 const LOTTERY_DEFAULTS: Record<string, string> = {
   lottery_enabled: "1",
-  lottery_price: "100",
+  lottery_price: "80",
   lottery_draw_time_noon: "12:00",
   lottery_draw_time_midnight: "00:00",
   lottery_close_minutes: "30",
@@ -176,10 +179,10 @@ export default function AdminLotterySettings() {
           }
           for (let i = 1; i <= 7; i++) {
             const v = Number(values[`lottery_tier_${i}`]);
-            if (!Number.isFinite(v) || v < 0 || v > 250000) {
+            if (!Number.isFinite(v) || v < 0 || v > PRIZE_MAX) {
               return {
                 ok: false,
-                message: [`รางวัลที่ ${i} ต้องอยู่ระหว่าง 0–250,000`, `Tier ${i} prize must be 0–250,000.`],
+                message: [`รางวัลที่ ${i} ต้องอยู่ระหว่าง 0–${PRIZE_MAX.toLocaleString("th-TH")}`, `Tier ${i} prize must be 0–${PRIZE_MAX.toLocaleString()}.`],
               };
             }
             if (v !== Math.floor(v)) {
