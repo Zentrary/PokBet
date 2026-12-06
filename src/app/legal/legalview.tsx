@@ -46,7 +46,7 @@ export function LegalView() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="font-display text-3xl font-extrabold">{lang === "th" ? "ข้อกำหนดและนโยบาย" : "Terms & policies"}</h1>
       <p className="mt-1 text-xs text-white/40">
-        {lang === "th" ? "อัปเดตล่าสุด: 28 พฤศจิกายน 2026" : "Last updated: 28 November 2026"}
+        {lang === "th" ? "อัปเดตล่าสุด: 6 ธันวาคม 2026" : "Last updated: 6 December 2026"}
       </p>
 
       <div className="mt-6 space-y-3">
