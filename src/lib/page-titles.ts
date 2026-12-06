@@ -35,6 +35,8 @@ const RULES: Rule[] = [
 
   { pattern: /^\/live$/, th: "เปิดล่าสุดทั้งระบบ", en: "Live pulls" },
 
+  { pattern: /^\/lottery$/, th: "หวย", en: "Lottery" },
+
   { pattern: /^\/games$/, th: "เกมทั้งหมด", en: "Games" },
   { pattern: /^\/games\/upgrade$/, th: "ตีบวกการ์ด", en: "Card upgrade" },
   { pattern: /^\/games\/tradeup$/, th: "แลกขั้นการ์ด", en: "Card trade-up" },
@@ -72,6 +74,7 @@ const RULES: Rule[] = [
 
   { pattern: /^\/account$/, th: "บัญชีของฉัน", en: "My account" },
   { pattern: /^\/account\/game-guide$/, th: "คู่มือเกม", en: "Game guide" },
+  { pattern: /^\/account\/game-guide\/[^/]+$/, th: "คู่มือเกม", en: "Game guide" },
   { pattern: /^\/account\/vault$/, th: "คลังการ์ด", en: "My vault" },
   { pattern: /^\/account\/history$/, th: "ประวัติการเล่น", en: "Play history" },
   { pattern: /^\/account\/pokedex$/, th: "ความคืบหน้าคอลเลกชัน", en: "Collection progress" },
@@ -93,6 +96,7 @@ const RULES: Rule[] = [
   { pattern: /^\/admin\/sync$/, th: "ซิงก์แค็ตตาล็อก", en: "Catalog sync" },
   { pattern: /^\/admin\/settings$/, th: "ตั้งค่าร้าน", en: "Store settings" },
   { pattern: /^\/admin\/games$/, th: "จัดการเกม", en: "Games" },
+  { pattern: /^\/admin\/lottery$/, th: "ตั้งค่าหวย", en: "Lottery settings" },
   { pattern: /^\/admin\/games\/lootbox$/, th: "จัดการกล่องสุ่ม", en: "Loot box manager" },
   { pattern: /^\/admin\/games\/lootbox\/new$/, th: "สร้างกล่องใหม่", en: "New loot box" },
   { pattern: /^\/admin\/games\/lootbox\/[^/]+$/, th: "แก้ไขกล่องสุ่ม", en: "Edit loot box" },
