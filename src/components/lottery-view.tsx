@@ -111,7 +111,11 @@ export function LotteryView() {
   }, [profile]);
 
   const loadDraws = useCallback(async () => {
-    const { data: nextKey } = await supabase.rpc("tcg_lottery_next_key");
+    // Pass p_now explicitly — the function takes a timestamptz default but some
+    // PostgREST clients reject a bare `{}` body for a parameterised function.
+    const { data: nextKey, error: nextKeyErr } = await supabase.rpc("tcg_lottery_next_key", {
+      p_now: new Date().toISOString(),
+    });
     const k = String(nextKey ?? "");
     setKey(k);
 
@@ -126,7 +130,7 @@ export function LotteryView() {
 
     const row = (ensureRes.data as LotteryDraw | null) ?? null;
     if (row?.key) setCurrent(row);
-    const failed = Boolean(ensureRes.error) || Boolean(historyRes.error);
+    const failed = Boolean(ensureRes.error) || Boolean(historyRes.error) || Boolean(nextKeyErr);
     if (failed) {
       setLoadError(th ? "โหลดรอบหวยไม่สำเร็จ" : "Could not load the draw");
     } else {
