@@ -689,40 +689,11 @@ export function LotteryView() {
 
       {tab === "draw" && (
         <div className="mt-4 flex flex-col gap-4">
-          {/* One real lottery product: never invent additional sources or games. */}
-          <section aria-labelledby="lottery-catalog-heading" className="rounded-[24px] border border-white/10 bg-[#17130f] p-4 sm:p-5">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-gold/65">LOTTERY LOBBY</p>
-                <h2 id="lottery-catalog-heading" className="mt-1 font-display text-lg font-extrabold text-[#f4ecda]">{thText("รายการหวย", "Lottery lobby")}</h2>
-              </div>
-              <span className="text-xs text-white/45">{thText("1 ประเภทหวย", "1 lottery type")}</span>
-            </div>
-            <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-gold/20 bg-gradient-to-br from-[#302319] to-[#1c1710] p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold"><Ticket className="h-5 w-5" /></span>
-                  <div><h3 className="font-bold text-[#f4ecda]">{thText("หวย 6 ตัวของเว็บไซต์", "Website 6-digit lottery")}</h3><p className="text-xs text-white/50">{thText("ผลสุ่มโดยระบบเว็บไซต์ ไม่ใช่ผลรัฐบาล", "Drawn by this website, not an official lottery")}</p></div>
-                </div>
-                <p className="mt-3 text-xs text-white/60">
-                  {!overviewReady ? thText("กำลังโหลดข้อมูลรอบหรือไม่สามารถเชื่อมต่อได้", "Loading draw or connection unavailable") :
-                    !config.enabled ? thText("ปิดให้บริการชั่วคราว", "Temporarily unavailable") :
-                    currentState === "open" ? thText(`เปิดรับ · ปิดรับก่อนออก ${config.closeMinutes} นาที`, `Open · closes ${config.closeMinutes} minutes before the draw`) :
-                    currentState === "closing" ? thText("ปิดรับซื้อแล้ว · รอออกผล", "Sales closed · awaiting draw") :
-                    thText("รออัปเดตงวดถัดไป", "Waiting for the next draw")}
-                </p>
-                {overviewReady && current && <p className="mt-1 text-xs text-white/45">{thText("เวลาออก", "Draw time")} {drawDateLabel(current.key, th ? "th" : "en")} · {drawTimeLabel(current.key, th ? "th" : "en")} {thText("น.", "Bangkok")}</p>}
-              </div>
-              <a href="#buy" className={cn("inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold transition", overviewOpen ? "bg-gold text-[#1a1408] hover:bg-[#edbb4a]" : "border border-white/10 bg-white/5 text-white/45")}>
-                {overviewOpen ? thText("ดูสลากและเลือกเลข", "View slip and pick numbers") : thText("ดูรายละเอียดงวด", "View draw details")}
-              </a>
-            </div>
-          </section>
           {/* hero — always the CURRENT round. The last result lives in the banner below,
               never on the hero, so the page never sits on a stale "result" screen. */}
           <section className="relative overflow-hidden rounded-[26px] border border-gold/25 bg-[#1b140c]">
             <Image
-              src="/games/lottery-ticket.jpg"
+              src="/images/lottery-thai-background.jpg"
               alt=""
               aria-hidden
               fill
@@ -1341,7 +1312,7 @@ export function LotteryView() {
           {/* hero strip — same ticket artwork as the draw tab */}
           <section className="relative overflow-hidden rounded-[26px] border border-gold/30 bg-[#1b140c]">
             <Image
-              src="/games/lottery-ticket.jpg"
+              src="/images/lottery-thai-background.jpg"
               alt=""
               aria-hidden
               fill
