@@ -93,5 +93,7 @@ export const games: GameEntry[] = [
   // tcg_loot_boxes — an admin-created box appears here the moment it goes on
   // sale, no deploy needed.
   { id: "baccarat", href: "/games/baccarat", image: "/games/baccarat.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "fantan", href: "/games/fantan", image: "/games/fantan-v2.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "horseracing", href: "/games/horseracing", image: "/games/horseracing-v2.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   // CHANGED: Dragon Slot and Fruit Reels were removed at the owner's request.
 ];

@@ -43,6 +43,8 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/casebreak$/, th: "ทุบกองการ์ด", en: "Case break" },
   { pattern: /^\/games\/crash$/, th: "แครช", en: "Crash" },
   { pattern: /^\/games\/mines$/, th: "กับระเบิดการ์ด", en: "Card mines" },
+  { pattern: /^\/games\/fantan$/, th: "ฟานถัน", en: "Fan Tan" },
+  { pattern: /^\/games\/horseracing$/, th: "แข่งม้าจำลอง", en: "Simulated horse racing" },
   { pattern: /^\/games\/plinko$/, th: "พลิงโก้", en: "Plinko" },
   { pattern: /^\/games\/limbo$/, th: "ลิมโบ", en: "Limbo" },
   { pattern: /^\/games\/dice$/, th: "ไดซ์", en: "Dice" },

@@ -707,3 +707,13 @@ h1, h2, h3, h4, .font-display {
   font-size: clamp(0.75rem, 0.73rem + 0.12vw, 0.8125rem); /* ~12 → 13px */
   line-height: 1.45;
 }
+
+/* These visualizations depict already-settled outcomes. No animation decides the result. */
+@keyframes fan-tan-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes horse-finish { from { left: 5%; } to { left: var(--finish); } }
+.fantan-reveal { animation: fan-tan-reveal .55s ease-out both; }
+.horse-finish { animation: horse-finish 2.4s cubic-bezier(.2,.65,.35,1) both; transform: translateX(-50%); }
+@media (prefers-reduced-motion: reduce) {
+  .fantan-reveal { animation: none; }
+  .horse-finish { animation: none; left: var(--finish); }
+}

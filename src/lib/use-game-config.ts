@@ -152,7 +152,7 @@ export type HistoryGame =
   | "plinko" | "limbo" | "dice" | "wheel" | "keno" | "coinflip"
   | "hilo" | "tower" | "blackjack" | "chicken" | "baccarat" | "lootbox"
   // CHANGED: casino pack — roulette, Sic Bo, 7 Up 7 Down, Pok Deng, Video Poker, Bingo and Fish Hunter are live.
-  | "roulette" | "sicbo" | "updown" | "pokdeng" | "videopoker" | "bingo" | "fish"
+  | "roulette" | "sicbo" | "updown" | "pokdeng" | "videopoker" | "bingo" | "fish" | "fantan_v2" | "horseracing_v2"
   ;
 
 export function useRoundHistory(game: HistoryGame, profileId: string | null) {
