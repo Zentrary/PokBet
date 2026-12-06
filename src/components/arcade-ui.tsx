@@ -200,7 +200,7 @@ export function MobilePlayBar({
   result?: ResultMessage | null;
 }) {
   return (
-    <div className="mobile-play-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#090b12]/95 shadow-[0_-12px_35px_-18px_rgba(0,0,0,0.9)] backdrop-blur-md">
+    <div className="mobile-play-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink/95 shadow-[0_-12px_35px_-18px_rgba(0,0,0,0.9)] backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className={cn(
@@ -303,7 +303,7 @@ export function Seg<T extends string>({
           }}
           className={cn(
             "rounded-lg px-2 py-1.5 text-xs font-semibold transition",
-            value === o.value ? "bg-violet text-white shadow-[0_4px_16px_-6px_#7c5cff]" : "text-white/50 hover:bg-white/[0.06] hover:text-white",
+            value === o.value ? "bg-gold text-[#1a1408] shadow-[0_4px_16px_-6px_rgba(224,168,46,0.5)]" : "text-white/50 hover:bg-white/[0.06] hover:text-white",
             disabled && "cursor-not-allowed opacity-50",
           )}
         >

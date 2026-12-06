@@ -27,7 +27,7 @@ export function GameGuideView() {
       <header className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#101218] p-6 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/[0.09] blur-3xl" />
-          <div className="absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-cyan-500/[0.07] blur-3xl" />
+          <div className="absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-[#66855f]/[0.07] blur-3xl" />
         </div>
         <div className="relative">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-gold/85">

@@ -25,7 +25,7 @@ type HubBox = {
  *
  * CHANGED (Round 70): the tile used to be a bare picture with a small arrow in the top-right
  * corner, which made the loot box shelf look like a gallery next to the other games. It now
- * follows the lobby's own tile language — title, one line of copy, and the same white
+ * follows the lobby's own tile language — title, one line of copy, and the same paper
  * "play" pill sitting bottom-left, so every game on the page is entered the same way.
  */
 function BoxTile({ box, th }: { box: HubBox; th: boolean }) {
@@ -33,7 +33,7 @@ function BoxTile({ box, th }: { box: HubBox; th: boolean }) {
     <Link
       href={`/games/lootbox/${box.slug}`}
       aria-label={boxName(box, th)}
-      className="group relative isolate block aspect-[16/10] overflow-hidden rounded-2xl bg-[#0d1017] transition-shadow duration-500 hover:shadow-[0_0_60px_-18px_#7c5cffaa]"
+      className="group relative isolate block aspect-[16/10] overflow-hidden rounded-[18px] border border-[rgba(234,217,176,0.12)] bg-surface transition duration-300 hover:-translate-y-1 hover:border-gold/45 hover:shadow-[6px_6px_0_rgba(224,168,46,0.32)]"
     >
       {box.image_url ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -45,10 +45,10 @@ function BoxTile({ box, th }: { box: HubBox; th: boolean }) {
           draggable={false}
         />
       ) : (
-        <div className="absolute inset-0 bg-[#191c21]" />
+        <div className="absolute inset-0 bg-surface2" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/10" />
-      <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/65 to-transparent sm:block" />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/70 to-transparent sm:block" />
       <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/10 group-hover:ring-white/20" />
 
       <div className="relative flex h-full flex-col justify-end p-5 sm:p-7">
@@ -56,16 +56,16 @@ function BoxTile({ box, th }: { box: HubBox; th: boolean }) {
           {/* CHANGED (Round 71): the "กล่องสุ่ม · เปิดเคส" eyebrow was removed — every other
               game tile starts straight at its title, so the box shelf looked like a different
               kind of card sitting next to them. */}
-          <h3 className="font-display text-xl font-extrabold leading-tight text-white sm:text-2xl lg:text-3xl">
+          <h3 className="font-display text-xl font-extrabold leading-tight text-paper sm:text-2xl lg:text-3xl">
             {boxName(box, th)}
           </h3>
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs leading-5 text-white/45 sm:text-sm">
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs leading-5 text-muted sm:text-sm">
             <Coins className="h-3.5 w-3.5 shrink-0 text-gold" />
             {th ? "เปิดกล่องละ" : "Open for"}{" "}
             <span className="font-mono font-bold tabular-nums text-gold">{fmt(Number(box.price_points))}</span>{" "}
             {th ? "พอยต์" : "points"}
           </p>
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-gold group-hover:text-[#1a1408]">
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-[10px] bg-paper px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-gold group-hover:text-[#1a1408]">
             {th ? "เล่นเลย" : "Play now"}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </span>
@@ -111,9 +111,9 @@ export function GamesHub() {
         {withHeading && (
           <div className="mt-10 flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-lg font-extrabold leading-none">{title}</h2>
+              <h2 className="font-display text-lg font-extrabold leading-none text-paper">{title}</h2>
             </div>
-            <span className="text-[11px] font-medium text-white/25">{list.length}</span>
+            <span className="text-[11px] font-medium text-muted/60">{list.length}</span>
           </div>
         )}
 
@@ -130,22 +130,20 @@ export function GamesHub() {
       {/* ── header ───────────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">
-            {t("games.hub.kicker")}
-          </div>
+          <div className="eyebrow">{t("games.hub.kicker")}</div>
           <h1 className="mt-2 font-display text-3xl font-extrabold leading-none sm:text-4xl">
             {t("games.hub.title")}
           </h1>
         </div>
-        <p className="max-w-xs text-sm leading-6 text-white/40 sm:text-right">{t("games.hub.sub")}</p>
+        <p className="max-w-xs text-sm leading-6 text-muted sm:text-right">{t("games.hub.sub")}</p>
       </header>
 
       {/* ── card games: the featured banner + the rest of the card shelf ── */}
       <div className="mt-8 flex items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-lg font-extrabold leading-none">{th ? "เกมการ์ด" : "Card games"}</h2>
+          <h2 className="font-display text-lg font-extrabold leading-none text-paper">{th ? "เกมการ์ด" : "Card games"}</h2>
         </div>
-        <span className="text-[11px] font-medium text-white/25">{cardShelf.length + 1}</span>
+        <span className="text-[11px] font-medium text-muted/60">{cardShelf.length + 1}</span>
       </div>
 
       {/* Card Upgrade used to get an oversized featured banner; the owner
@@ -169,9 +167,9 @@ export function GamesHub() {
         <>
           <div className="mt-10 flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-lg font-extrabold leading-none">{th ? "กล่องสุ่ม" : "Loot boxes"}</h2>
+              <h2 className="font-display text-lg font-extrabold leading-none text-paper">{th ? "กล่องสุ่ม" : "Loot boxes"}</h2>
             </div>
-            <span className="text-[11px] font-medium text-white/25">{hubBoxes.length}</span>
+            <span className="text-[11px] font-medium text-muted/60">{hubBoxes.length}</span>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {hubBoxes.map((box) => (

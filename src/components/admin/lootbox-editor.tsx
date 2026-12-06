@@ -232,7 +232,7 @@ export function LootboxCreate() {
       </Link>
 
       <div className="mt-3 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet/35 bg-violet/12 text-violet-200">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-gold/35 bg-gold/12 text-gold">
           <PackagePlus className="h-5 w-5" />
         </span>
         <div>
@@ -523,7 +523,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
       <div className="mx-auto max-w-lg py-16 text-center">
         <Gem className="mx-auto h-8 w-8 text-white/25" />
         <h1 className="mt-3 font-display text-lg font-bold">{th ? "ไม่พบกล่องนี้" : "Box not found"}</h1>
-        <Link href="/admin/games/lootbox" className="mt-4 inline-block text-sm text-violet-300 underline">
+        <Link href="/admin/games/lootbox" className="mt-4 inline-block text-sm text-gold underline">
           {th ? "กลับไปหน้ากล่องทั้งหมด" : "Back to all boxes"}
         </Link>
       </div>
@@ -802,7 +802,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                           type="button"
                           onClick={() => void saveItem(item.id)}
                           disabled={saving || !dirtyItem(item.id)}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-violet px-3 py-2 text-[11px] font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-35 sm:flex-none"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gold px-3 py-2 text-[11px] font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-35 sm:flex-none"
                         >
                           <Save className="h-3.5 w-3.5" /> {th ? "บันทึก" : "Save"}
                         </button>
@@ -830,7 +830,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
           {/* add item */}
           <Card className="mt-3 p-4">
             <h3 className="flex items-center gap-1.5 font-display text-sm font-extrabold">
-              <Plus className="h-4 w-4 text-violet-300" /> {th ? "เพิ่มไอเทมใหม่" : "Add an item"}
+              <Plus className="h-4 w-4 text-gold" /> {th ? "เพิ่มไอเทมใหม่" : "Add an item"}
             </h3>
             <p className="mt-0.5 text-[11px] leading-4 text-white/40">
               {th ? "ชื่อ น้ำหนัก และมูลค่าเป็นตัวกำหนดโอกาสกับยอดที่ผู้เล่นได้คืน" : "Name, weight and value decide the odds and the payout."}

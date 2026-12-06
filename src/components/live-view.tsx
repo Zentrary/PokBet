@@ -2,10 +2,10 @@
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Radio, Timer, Users } from "lucide-react";
+import { ArrowRight, Radio, Timer, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
-import { Card, Skeleton, Badge } from "@/components/ui";
+import { Button, Card, Skeleton, Badge } from "@/components/ui";
 import { CardImage } from "@/components/card-image";
 import { fmt } from "@/lib/utils";
 
@@ -128,28 +128,36 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
           ))}
         </div>
       ) : list.length === 0 ? (
-        <Card className="mt-6 p-12 text-center text-sm text-white/40">
-          {th ? "ยังไม่มีการเปิดซอง — มาเป็นคนแรก!" : "No pulls yet — be the first!"}
-          <div className="mt-4">
-            <Link href="/packs" className="text-gold underline">
-              {th ? "เลือกซอง" : "Browse packs"}
-            </Link>
+        <Card className="mt-6 p-10 text-center sm:p-12">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-[rgba(234,217,176,0.3)] text-gold/70">
+            <Radio className="h-5 w-5" />
           </div>
+          <p className="mt-4 font-display text-lg font-bold text-paper">
+            {th ? "โต๊ะยังว่างอยู่" : "The table is still empty"}
+          </p>
+          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
+            {th ? "ยังไม่มีการ์ดออกจากซองในรอบนี้ — ซองแรกของวันนี้อาจเป็นของคุณ" : "No card has left a pack in this session yet. Today's first pull might be yours."}
+          </p>
+          <Link href="/packs" className="mt-5 inline-block">
+            <Button size="sm" className="gap-1.5">
+              {th ? "ไปที่ชั้นวางซอง" : "Go to the shelf"} <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </Link>
         </Card>
       ) : (
         <>
           {/* spotlight: the newest pull, big */}
           <div
-            className="relative mt-5 overflow-hidden rounded-2xl border p-4 sm:p-5"
+            className="relative mt-5 overflow-hidden rounded-[20px] border p-4 sm:p-5"
             style={{
-              borderColor: `${latest.tier_color ?? "#7c5cff"}55`,
-              background: `linear-gradient(115deg, ${latest.tier_color ?? "#7c5cff"}1f, rgba(10,12,20,0.6) 45%, rgba(10,12,20,0.2))`,
+              borderColor: `${latest.tier_color ?? "#e0a82e"}55`,
+              background: `linear-gradient(115deg, ${latest.tier_color ?? "#e0a82e"}24, rgba(30,26,22,0.92) 45%, rgba(20,17,13,0.35))`,
             }}
           >
             <div className="flex items-center gap-4 sm:gap-6">
               <div
-                className="relative w-24 shrink-0 overflow-hidden rounded-xl border sm:w-32 md:w-36"
-                style={{ borderColor: `${latest.tier_color ?? "#7c5cff"}88`, boxShadow: `0 18px 50px -22px ${latest.tier_color ?? "#7c5cff"}` }}
+                className="relative w-24 shrink-0 overflow-hidden rounded-[14px] border sm:w-32 md:w-36"
+                style={{ borderColor: `${latest.tier_color ?? "#e0a82e"}88`, boxShadow: `0 18px 50px -22px ${latest.tier_color ?? "#e0a82e"}` }}
               >
                 <CardImage src={latest.image_small} alt={latest.card_name} className="rounded-xl" />
               </div>
@@ -174,7 +182,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
             {rest.map((h, i) => (
               <div
                 key={h.id}
-                className="group relative overflow-hidden rounded-xl border bg-black/25 transition-transform duration-200 hover:z-10 hover:scale-[1.04] focus-within:z-10 focus-within:scale-[1.04]"
+                className="group relative overflow-hidden rounded-[14px] border bg-ink/40 transition duration-200 hover:z-10 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_rgba(0,0,0,0.45)] focus-within:z-10 focus-within:-translate-y-0.5"
                 style={{
                   borderColor: `${h.tier_color ?? "#666"}44`,
                   animation: `float-up 380ms cubic-bezier(.2,.8,.2,1) ${Math.min(i * 14, 420)}ms both`,

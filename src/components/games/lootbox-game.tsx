@@ -64,7 +64,7 @@ function ItemTile({ item, landed, dim }: { item: LootItem; landed?: boolean; dim
   return (
     <div
       className={cn(
-        "relative flex h-[8.25rem] w-[6.5rem] shrink-0 flex-col overflow-hidden rounded-xl border bg-[#0d1017] transition-all duration-300",
+        "relative flex h-[8.25rem] w-[6.5rem] shrink-0 flex-col overflow-hidden rounded-xl border bg-surface transition-all duration-300",
         landed ? "z-10 scale-[1.07] border-white/60" : "border-white/[0.08]",
         dim && !landed && "opacity-45 saturate-50",
       )}
@@ -459,7 +459,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
           <PackageOpen className="h-5 w-5 shrink-0 text-white/35" />
           <span>
             {th ? "ไม่พบกล่องนี้ หรือกล่องถูกปิดขายแล้ว" : "This box was not found, or it is off sale."}{" "}
-            <Link href="/games" className="font-semibold text-violet-200 underline underline-offset-2">
+            <Link href="/games" className="font-semibold text-gold underline underline-offset-2">
               {th ? "กลับไปหน้าเกม" : "Back to games"}
             </Link>
           </span>
@@ -607,7 +607,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                             // under the iOS hit-target minimum, and they are the control a
                             // player taps most often mid-session.
                             "px-2.5 py-1.5 font-mono text-[11px] font-bold transition disabled:opacity-50 sm:min-h-0 sm:py-1.5 max-sm:min-h-11 max-sm:px-3.5",
-                            qty === n ? "bg-violet text-white" : "text-white/50 hover:bg-white/5 hover:text-white",
+                            qty === n ? "bg-gold text-[#1a1408]" : "text-white/50 hover:bg-white/5 hover:text-white",
                           )}
                           aria-pressed={qty === n}
                         >
@@ -690,7 +690,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                 const info = rarityInfo(item.rarity);
                 const chance = totalWeight > 0 ? (item.weight / totalWeight) * 100 : 0;
                 return (
-                  <div key={item.id} className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0d1017]">
+                  <div key={item.id} className="overflow-hidden rounded-xl border border-white/[0.08] bg-surface">
                     <div className="flex aspect-square items-center justify-center bg-black p-2.5">
                       {item.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -757,7 +757,7 @@ export function LootboxIndexRedirect() {
           <PackageOpen className="h-5 w-5 shrink-0 text-white/35" />
           <span>
             {th ? "ยังไม่มีกล่องเปิดขายตอนนี้" : "No boxes are on sale right now."}{" "}
-            <Link href="/games" className="font-semibold text-violet-200 underline underline-offset-2">
+            <Link href="/games" className="font-semibold text-gold underline underline-offset-2">
               {th ? "กลับไปหน้าเกม" : "Back to games"}
             </Link>
           </span>

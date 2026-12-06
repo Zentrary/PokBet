@@ -929,7 +929,7 @@ export function CardUpgradeGame() {
         {demo ? (
           <Card className="order-2 flex min-h-0 flex-col overflow-hidden p-4 lg:order-1">
             <div className="flex items-center gap-2 text-sm font-semibold text-white/85">
-              <Layers className="h-4 w-4 text-violet-200" />
+              <Layers className="h-4 w-4 text-gold" />
               {th ? "เดิมพันเดโม่" : "Demo stake"}
             </div>
             <div className="mt-3">
@@ -941,7 +941,7 @@ export function CardUpgradeGame() {
                 onChange={setDemoStakeText}
                 disabled={busy || Boolean(pending)}
                 th={th}
-                accent="#7c5cff"
+                accent="#e0a82e"
                 min={1}
                 max={demoBalance}
               />
@@ -952,9 +952,9 @@ export function CardUpgradeGame() {
                 ? "โหมดเดโม่ใช้มูลค่านี้แทนการ์ดในคลัง — เลือกการ์ดเป้าหมายจากแผงขวา แล้วกดอัปเกรดได้เลย โอกาสสำเร็จคิดด้วยสูตรเดียวกับของจริง"
                 : "Demo mode uses this value instead of vault cards — pick a target on the right and upgrade. The odds use the exact real formula."}
             </div>
-            <div className="mt-3 flex items-center justify-between rounded-lg border border-violet/25 bg-violet/10 px-3 py-2">
-              <span className="text-[10px] text-violet-100/60">{th ? "มูลค่าที่ส่ง" : "Submitted"}</span>
-              <span className="font-display text-base font-extrabold tabular-nums text-violet-100">{fmt(submittedValue)}</span>
+            <div className="mt-3 flex items-center justify-between rounded-lg border border-gold/25 bg-gold/10 px-3 py-2">
+              <span className="text-[10px] text-gold/60">{th ? "มูลค่าที่ส่ง" : "Submitted"}</span>
+              <span className="font-display text-base font-extrabold tabular-nums text-gold">{fmt(submittedValue)}</span>
             </div>
           </Card>
         ) : (
@@ -963,7 +963,7 @@ export function CardUpgradeGame() {
         <Card className="order-2 flex min-h-0 flex-col overflow-hidden p-0 lg:order-1">
           <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-white/85">
-              <Layers className="h-4 w-4 text-violet-200" />
+              <Layers className="h-4 w-4 text-gold" />
               {t("games.upgrade.inventory")}
             </div>
             <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white/55">
@@ -1005,7 +1005,7 @@ export function CardUpgradeGame() {
               <div className="flex h-full flex-col items-center justify-center px-4 text-center">
                 <Layers className="h-7 w-7 text-white/15" />
                 <p className="mt-3 text-xs leading-5 text-white/45">{t("games.upgrade.signinHint")}</p>
-                <Link href="/login" className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-violet px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110">
+                <Link href="/login" className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-gold px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110">
                   <LockKeyhole className="h-3.5 w-3.5" /> {t("games.upgrade.signin")}
                 </Link>
               </div>
@@ -1024,12 +1024,12 @@ export function CardUpgradeGame() {
                       onClick={() => toggleInput(card)}
                       className={`group relative min-w-0 rounded-md border p-1 text-left transition ${
                         active
-                          ? "border-violet/70 bg-violet/10 ring-1 ring-violet/40"
+                          ? "border-gold/70 bg-gold/10 ring-1 ring-gold/40"
                           : "border-white/[0.07] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]"
                       }`}
                     >
                       {active && (
-                        <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-violet text-white">
+                        <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-gold text-[#1a1408]">
                           <Check className="h-2.5 w-2.5" />
                         </span>
                       )}
@@ -1082,7 +1082,7 @@ export function CardUpgradeGame() {
               <div className="mt-2 flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center -space-x-1.5">
                   {selectedInputs.slice(0, 6).map((card) => (
-                    <span key={card.id} className="h-7 w-6 overflow-hidden rounded border border-[#141722] bg-[#0d1118]" title={card.card_name}>
+                    <span key={card.id} className="h-7 w-6 overflow-hidden rounded border border-line bg-[#171310]" title={card.card_name}>
                       <CardImage src={card.image_small} fallbackSrc={card.image_large} alt={card.card_name} className="rounded-none" sizes="24px" />
                     </span>
                   ))}
@@ -1112,7 +1112,7 @@ export function CardUpgradeGame() {
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-white/[0.07] px-3 py-2.5 text-center">
             <div>
               <div className="text-[9px] font-semibold uppercase tracking-wider text-white/35">{t("games.upgrade.inputValue")}</div>
-              <div className="mt-0.5 truncate font-display text-sm font-bold tabular-nums text-violet-200">{fmt(submittedValue)}</div>
+              <div className="mt-0.5 truncate font-display text-sm font-bold tabular-nums text-gold">{fmt(submittedValue)}</div>
             </div>
             <div className="flex flex-col items-center">
               <ChevronRight className="h-4 w-4 text-white/25" />
@@ -1124,7 +1124,7 @@ export function CardUpgradeGame() {
             </div>
             <div>
               <div className="text-[9px] font-semibold uppercase tracking-wider text-white/35">{t("games.upgrade.value")}</div>
-              <div className="mt-0.5 truncate font-display text-sm font-bold tabular-nums text-cyan">{fmt(selectedTarget?.buyback_points ?? 0)}</div>
+              <div className="mt-0.5 truncate font-display text-sm font-bold tabular-nums text-olive">{fmt(selectedTarget?.buyback_points ?? 0)}</div>
             </div>
           </div>
 
@@ -1168,7 +1168,7 @@ export function CardUpgradeGame() {
                   <div className="flex items-center gap-1">
                       <span className="truncate text-[11px] font-semibold text-white/85">{selectedTarget.name}</span>
                       {autoTarget?.id === selectedTarget.id && (
-                        <span className="shrink-0 rounded bg-cyan/15 px-1 text-[8px] font-bold leading-4 text-cyan">
+                        <span className="shrink-0 rounded bg-olive/15 px-1 text-[8px] font-bold leading-4 text-olive">
                           {th ? "เลือกให้" : "AUTO"}
                         </span>
                       )}
@@ -1220,7 +1220,7 @@ export function CardUpgradeGame() {
                 </div>
                 <div className="text-center">
                   <div className="text-[9px] uppercase tracking-wider text-white/30">{t("games.upgrade.winIn")}</div>
-                  <div className="font-mono text-[11px] font-bold text-cyan">
+                  <div className="font-mono text-[11px] font-bold text-olive">
                     {estimatedChance > 0 ? `1/${Math.round(100 / Math.max(1, estimatedChance))}` : "—"}
                   </div>
                 </div>
@@ -1241,7 +1241,7 @@ export function CardUpgradeGame() {
             )}
 
             {!authLoading && !profile && !demo && (
-              <Link href="/login" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-violet to-[#9d7bff] text-sm font-semibold text-white transition hover:brightness-110">
+              <Link href="/login" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-gold text-sm font-semibold text-white transition hover:brightness-110">
                 <LockKeyhole className="h-4 w-4" /> {t("games.upgrade.signin")}
               </Link>
             )}
@@ -1254,7 +1254,7 @@ export function CardUpgradeGame() {
         <Card className="order-3 flex min-h-0 flex-col overflow-hidden p-0">
           <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-white/85">
-              <Target className="h-4 w-4 text-cyan" />
+              <Target className="h-4 w-4 text-olive" />
               {t("games.upgrade.target")}
             </div>
             <div className="flex items-center gap-1.5">
@@ -1273,7 +1273,7 @@ export function CardUpgradeGame() {
                       ? "เลือกการ์ดเดิมพันก่อน"
                       : "Pick your stake first"
                 }
-                className="inline-flex items-center gap-1 rounded-md border border-cyan/30 bg-cyan/10 px-1.5 py-0.5 text-[10px] font-semibold text-cyan transition hover:border-cyan/60 hover:bg-cyan/15 disabled:opacity-30"
+                className="inline-flex items-center gap-1 rounded-md border border-olive/30 bg-olive/10 px-1.5 py-0.5 text-[10px] font-semibold text-olive transition hover:border-olive/60 hover:bg-olive/15 disabled:opacity-30"
               >
                 {th ? "ใกล้สุด+1" : "Next up"}
               </button>
@@ -1346,12 +1346,12 @@ export function CardUpgradeGame() {
                       }}
                       className={`group relative min-w-0 rounded-md border p-1 text-left transition ${
                         active
-                          ? "border-cyan/70 bg-cyan/10 ring-1 ring-cyan/40"
+                          ? "border-olive/70 bg-olive/10 ring-1 ring-olive/40"
                           : "border-white/[0.07] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]"
                       } ${notHigher ? "cursor-not-allowed opacity-40" : ""}`}
                     >
                       {active && (
-                        <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-cyan text-black">
+                        <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-olive text-black">
                           <Check className="h-2.5 w-2.5" />
                         </span>
                       )}
@@ -1364,7 +1364,7 @@ export function CardUpgradeGame() {
                       <CardImage src={card.image_small} fallbackSrc={card.image_large} alt={card.name} className="w-full rounded-md" sizes="110px" />
                       <div className="mt-1 truncate text-[9.5px] font-medium leading-3 text-white/75">{card.name}</div>
                       <div className="truncate text-[8.5px] leading-3 text-white/35">{tierName(card.rarity_tier)}</div>
-                      <div className="text-[9.5px] font-bold leading-3 tabular-nums text-cyan">{fmt(card.buyback_points)}</div>
+                      <div className="text-[9.5px] font-bold leading-3 tabular-nums text-olive">{fmt(card.buyback_points)}</div>
                     </button>
                   );
                 })}
@@ -1444,7 +1444,7 @@ export function CardUpgradeGame() {
           <div className="border-t border-white/[0.07] px-4 py-2.5">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="text-white/40">{t("games.upgrade.value")}</span>
-              <span className="font-display font-bold tabular-nums text-cyan">
+              <span className="font-display font-bold tabular-nums text-olive">
                 {fmt(selectedTarget?.buyback_points ?? 0)} <span className="text-[10px] font-medium text-white/35">{t("common.points")}</span>
               </span>
             </div>

@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <p className="mt-2 text-sm text-white/45">
           {lang === "th" ? "หน้านี้สำหรับแอดมินเท่านั้น กรุณาเข้าสู่ระบบด้วยบัญชีแอดมิน" : "Admin only. Sign in with an admin account."}
         </p>
-        <Link href="/login" className="mt-4 inline-block text-sm text-violet-300 underline">
+        <Link href="/login" className="mt-4 inline-block text-sm text-gold underline">
           {t("nav.login")}
         </Link>
       </div>

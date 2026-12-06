@@ -160,15 +160,15 @@ export function LeaderboardView() {
       : `${fmt(r.vault_value)} ${th ? "พอยต์" : "pts"}`;
 
   const podiumTone = [
-    "border-gold/45 bg-[linear-gradient(160deg,rgba(245,194,75,0.16),rgba(10,12,20,0.9))] shadow-[0_30px_70px_-40px_rgba(245,194,75,0.7)]",
-    "border-white/25 bg-[linear-gradient(160deg,rgba(226,232,240,0.12),rgba(10,12,20,0.9))]",
-    "border-amber-700/40 bg-[linear-gradient(160deg,rgba(180,110,40,0.14),rgba(10,12,20,0.9))]",
+    "border-gold/45 bg-[linear-gradient(160deg,rgba(245,194,75,0.16),rgba(20,17,13,0.9))] shadow-[0_30px_70px_-40px_rgba(245,194,75,0.7)]",
+    "border-white/25 bg-[linear-gradient(160deg,rgba(226,232,240,0.12),rgba(20,17,13,0.9))]",
+    "border-amber-700/40 bg-[linear-gradient(160deg,rgba(180,110,40,0.14),rgba(20,17,13,0.9))]",
   ];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       {/* ── header ─────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#191c21] px-5 py-7 text-center">
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-surface2 px-5 py-7 text-center">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
         <Trophy className="mx-auto h-10 w-10 text-gold drop-shadow-[0_6px_18px_rgba(245,194,75,0.45)]" />
         <h1 className="mt-2 font-display text-3xl font-black tracking-tight">{th ? "กระดานผู้นำ" : "Leaderboard"}</h1>
@@ -343,7 +343,7 @@ export function LeaderboardView() {
                         <span className="flex items-center gap-1"><Package className="h-3 w-3" />{fmt(r.opens)}</span>
                         {r.secret_count > 0 && <span className="flex items-center gap-1 text-gold"><Gem className="h-3 w-3" />{fmt(r.secret_count)}</span>}
                         {r.illustration_count > 0 && <span className="flex items-center gap-1 text-pink-300"><Sparkles className="h-3 w-3" />{fmt(r.illustration_count)}</span>}
-                        {r.ultra_count > 0 && <span className="flex items-center gap-1 text-sky-300"><Award className="h-3 w-3" />{fmt(r.ultra_count)}</span>}
+                        {r.ultra_count > 0 && <span className="flex items-center gap-1 text-olive"><Award className="h-3 w-3" />{fmt(r.ultra_count)}</span>}
                         <span className="text-white/25">{fmt(r.sets_touched)} {th ? "ชุด" : "sets"}</span>
                         {r.gained_30d > 0 && <span className="flex items-center gap-1 text-emerald-300"><Flame className="h-3 w-3" />+{fmt(r.gained_30d)}</span>}
                       </div>

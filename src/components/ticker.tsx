@@ -3,6 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
 import { fmt } from "@/lib/utils";
+
+/**
+ * "when" is a receipt timestamp, not a countdown — no urgency clock on purpose.
+ * The clock lives outside render (called from event handlers only) so the component stays pure.
+ */
+function pulledAt(iso: string, lang: string) {
+  const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return lang === "th" ? "เมื่อสักครู่" : "just now";
+  if (mins < 60) return lang === "th" ? `${mins} นาทีที่แล้ว` : `${mins}m ago`;
+  const h = Math.floor(mins / 60);
+  if (h < 24) return lang === "th" ? `${h} ชม.ที่แล้ว` : `${h}h ago`;
+  return lang === "th" ? `${Math.floor(h / 24)} วันที่แล้ว` : `${Math.floor(h / 24)}d ago`;
+}
 import { CardImage } from "@/components/card-image";
 import { Flame } from "lucide-react";
 
@@ -55,7 +68,7 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
   if (!hits.length) {
     return (
       <div className="rounded-[20px] border border-dashed border-[rgba(234,217,176,0.2)] bg-[#1e1a16]/60 px-4 py-6 text-center text-sm text-[#a79b84]">
-        {lang === "th" ? "ยังไม่มีการเปิดซองใหญ่ ๆ — มาเป็นคนแรกกันเลย" : "No big hits yet — be the first."}
+        {lang === "th" ? "ยังไม่มีการ์ดออกจากซองในรอบนี้ — ซองแรกของวันนี้อาจเป็นของคุณ" : "No cards have left a pack yet this session — the first one might be yours."}
       </div>
     );
   }
@@ -65,31 +78,34 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
       {hits.map((h) => (
         <div
           key={h.id}
-          className="group relative w-[132px] shrink-0 overflow-hidden rounded-xl border border-[rgba(234,217,176,0.12)] bg-[#171310] p-1.5 transition hover:border-gold/45"
-          style={{ boxShadow: `0 12px 34px -22px ${h.tier_color}` }}
+          className="group relative w-[150px] shrink-0 overflow-hidden rounded-[14px] border border-[rgba(234,217,176,0.12)] bg-[#171310] p-1.5 transition duration-300 hover:-translate-y-1 hover:border-gold/45 hover:shadow-[5px_5px_0_rgba(224,168,46,0.28)]"
         >
-          <div className="relative aspect-[5/7] w-full overflow-hidden rounded-md bg-[#100e0b]">
+          <div className="relative aspect-[5/7] w-full overflow-hidden rounded-[9px] bg-ink">
             <CardImage
               src={h.image_small || h.image_large}
               fallbackSrc={h.image_large}
               alt={h.card_name}
-              className="rounded-md"
+              className="rounded-[9px]"
             />
-            <div className="pointer-events-none absolute inset-0 holo-shine opacity-30" />
+            <div className="pointer-events-none absolute inset-0 holo-shine opacity-25" />
             <div
-              className="absolute left-1 top-1 rounded-[8px] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide"
+              className="absolute left-1 top-1 rounded-[7px] px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-wide"
               style={{ background: `${h.tier_color}22`, color: h.tier_color, border: `1px solid ${h.tier_color}55` }}
             >
               {lang === "th" ? h.tier_name_th : h.tier_name_en}
             </div>
           </div>
           <div className="px-0.5 pt-1.5">
-            <div className="truncate text-[11px] font-semibold text-[#f4ecda]/90">{h.card_name}</div>
-            <div className="mt-0.5 flex items-center justify-between text-[9px] text-[#a79b84]">
-              <span className="truncate">{h.player_name || "Collector"}</span>
-              <span className="flex items-center gap-0.5 font-mono tabular-nums text-gold/80">
+            <div className="truncate text-[11px] font-semibold text-paper/90">{h.card_name}</div>
+            <div className="mt-0.5 flex items-center justify-between gap-1 text-[9px] text-muted">
+              <span className="truncate">@{h.player_name || "collector"}</span>
+              <span className="flex shrink-0 items-center gap-0.5 font-mono tabular-nums text-gold/80">
                 <Flame className="h-2.5 w-2.5" /> {fmt(h.buyback_points ?? 0)}
               </span>
+            </div>
+            <div className="mt-0.5 truncate font-mono text-[9px] uppercase tracking-wide text-muted/60">
+              {pulledAt(h.created_at, lang)}
+              {h.pack_name ? ` · ${h.pack_name}` : ""}
             </div>
           </div>
         </div>

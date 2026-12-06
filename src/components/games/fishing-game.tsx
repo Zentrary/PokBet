@@ -150,7 +150,7 @@ function AquariumFishButton({
       onClick={() => onFire(fish)}
       className={cn(
         "group absolute z-10 min-h-11 cursor-crosshair rounded-full outline-none transition-[filter,opacity] duration-200",
-        "hover:brightness-125 focus-visible:ring-2 focus-visible:ring-cyan-200 disabled:cursor-default",
+        "hover:brightness-125 focus-visible:ring-2 focus-visible:ring-olive-200 disabled:cursor-default",
         fish.caught && "pointer-events-none opacity-0",
       )}
       style={{
@@ -471,14 +471,14 @@ export function FishingGame() {
       stage={
         <div className="relative flex min-h-[430px] w-full flex-col overflow-hidden bg-[#061e27] sm:min-h-[520px] lg:min-h-[570px]" data-aquarium-stage>
           {/* A dedicated status rail keeps the result away from fish and the cannon. */}
-          <div className="relative z-20 flex min-h-[108px] items-center justify-between gap-2 border-b border-cyan-100/15 bg-[#061e27] px-3 py-2 sm:min-h-[68px] sm:px-4">
+          <div className="relative z-20 flex min-h-[108px] items-center justify-between gap-2 border-b border-[#e3dcc4]/15 bg-[#061e27] px-3 py-2 sm:min-h-[68px] sm:px-4">
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-200/25 bg-cyan-300/10 text-cyan-200 min-[361px]:flex">
+              <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-olive-200/25 bg-olive-300/10 text-olive-200 min-[361px]:flex">
                 <Crosshair className="h-4 w-4" />
               </span>
               <div>
-                <div className="text-xs font-bold text-cyan-50">{th ? "แตะปลาเพื่อยิง" : "Tap a fish to fire"}</div>
-                <div className="mt-0.5 text-[11px] text-cyan-100/80">
+                <div className="text-xs font-bold text-[#f0ead9]">{th ? "แตะปลาเพื่อยิง" : "Tap a fish to fire"}</div>
+                <div className="mt-0.5 text-[11px] text-[#e3dcc4]/80">
                   <span className="font-mono font-bold text-white">{fmt(stake)}</span> {th ? "พอยต์/นัด" : "points per shot"}
                 </div>
               </div>
@@ -486,7 +486,7 @@ export function FishingGame() {
             {banner ? (
               <ResultBanner compact className="w-auto max-w-[68%] min-[361px]:max-w-[60%] sm:max-w-[48%]" won={banner.won} text={banner.text} sub={banner.sub} />
             ) : (
-              <div className="max-w-[48%] shrink-0 text-right text-[10px] font-semibold text-cyan-100/70">{th ? "เลือกเป้าหมายในทะเล" : "Choose a target"}</div>
+              <div className="max-w-[48%] shrink-0 text-right text-[10px] font-semibold text-[#e3dcc4]/70">{th ? "เลือกเป้าหมายในทะเล" : "Choose a target"}</div>
             )}
           </div>
 
@@ -506,7 +506,7 @@ export function FishingGame() {
               {Array.from({ length: 14 }, (_, i) => (
                 <span
                   key={i}
-                  className="fish-bubble absolute rounded-full border border-cyan-100/40 bg-cyan-100/10"
+                  className="fish-bubble absolute rounded-full border border-[#e3dcc4]/40 bg-[#e3dcc4]/10"
                   style={{
                     left: `${(i * 71) % 100}%`,
                     bottom: `${(i * 37) % 70}%`,
@@ -556,7 +556,7 @@ export function FishingGame() {
                     className={cn(
                       "block h-16 w-16 rounded-full border-2 border-dashed shadow-[0_0_20px_rgba(165,243,252,0.5)]",
                       shot.resolved ? "fish-net-open" : "fish-net",
-                      shot.resolved && shot.hit ? "border-amber-200" : "border-cyan-100",
+                      shot.resolved && shot.hit ? "border-amber-200" : "border-[#e3dcc4]",
                     )}
                   />
                   {shot.resolved && shot.hit && Array.from({ length: 10 }, (_, i) => {
@@ -611,7 +611,7 @@ export function FishingGame() {
               onChange={setPointsText}
               disabled={busy}
               th={th}
-              accent="#22d3ee"
+              accent="#9fb894"
               min={minStake}
               max={Math.min(maxStake, balance ?? maxStake)}
               presets={[1, 5, 10, 25, 50, 100]}
@@ -642,7 +642,7 @@ export function FishingGame() {
                 <div className="text-[9px] uppercase tracking-wide text-white/35">{th ? "นัด" : "Shots"}</div>
               </div>
               <div>
-                <div className="font-mono text-sm font-black text-cyan-200">{session.hits}</div>
+                <div className="font-mono text-sm font-black text-olive-200">{session.hits}</div>
                 <div className="text-[9px] uppercase tracking-wide text-white/35">{th ? "จับได้" : "Catches"}</div>
               </div>
               <div>

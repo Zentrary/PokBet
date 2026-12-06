@@ -300,7 +300,7 @@ export function CaseBreakGame() {
                 onChange={setDemoText}
                 disabled={busy || phase !== "idle"}
                 th={th}
-                accent="#22d3ee"
+                accent="#9fb894"
                 min={config.min_points}
                 max={demoBalance}
               />
@@ -309,7 +309,7 @@ export function CaseBreakGame() {
                 <span className="flex items-center gap-1.5 text-white/55">
                   <Percent className="h-3 w-3" /> {th ? "คาดว่าจะได้" : "Expected"}
                 </span>
-                <span className="font-mono text-xs font-bold tabular-nums text-cyan">
+                <span className="font-mono text-xs font-bold tabular-nums text-olive">
                   {fmt(Math.max(1, Math.floor((demoAmount * (100 - edge)) / 100)))}
                 </span>
               </div>
@@ -339,7 +339,7 @@ export function CaseBreakGame() {
             <span className="flex items-center gap-1.5 text-white/55">
               <Percent className="h-3 w-3" /> {th ? "คาดว่าจะได้" : "Expected"}
             </span>
-            <span className="font-mono text-xs font-bold tabular-nums text-cyan">{fmt(expected)}</span>
+            <span className="font-mono text-xs font-bold tabular-nums text-olive">{fmt(expected)}</span>
           </div>
           <Button className="mt-2 w-full" variant="gold" size="lg" loading={busy} disabled={!canPlay} onClick={() => void play()}>
             <Box className="h-4 w-4" /> {th ? "ทุบกอง" : "Break the case"}
@@ -361,11 +361,11 @@ export function CaseBreakGame() {
           {phase === "idle" && (
             <div className="relative flex h-full min-h-[26rem] flex-col items-center justify-center px-6 text-center">
               <div className="relative">
-                <div className="absolute inset-0 rounded-3xl bg-cyan/20 blur-2xl" />
-                <span className="absolute inset-0 animate-ping rounded-3xl border border-cyan/25" style={{ animationDuration: "2.6s" }} aria-hidden />
-                <span className="absolute -inset-3 rounded-[1.7rem] border border-cyan/10" aria-hidden />
-                <div className="float-soft relative flex h-24 w-24 items-center justify-center rounded-2xl border border-cyan/25 bg-[#0d1118] shadow-[0_18px_40px_-16px_rgba(34,211,238,0.45)]">
-                  <Box className="h-10 w-10 text-cyan/70" />
+                <div className="absolute inset-0 rounded-3xl bg-olive/20 blur-2xl" />
+                <span className="absolute inset-0 animate-ping rounded-3xl border border-olive/25" style={{ animationDuration: "2.6s" }} aria-hidden />
+                <span className="absolute -inset-3 rounded-[1.7rem] border border-olive/10" aria-hidden />
+                <div className="float-soft relative flex h-24 w-24 items-center justify-center rounded-2xl border border-olive/25 bg-[#171310] shadow-[0_18px_40px_-16px_rgba(34,211,238,0.45)]">
+                  <Box className="h-10 w-10 text-olive/70" />
                   <span className="absolute inset-x-2 top-1 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
                   <span className="absolute inset-x-2 bottom-1 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
                 </div>
@@ -394,13 +394,13 @@ export function CaseBreakGame() {
               <div className="mt-5 w-full max-w-sm">
                 <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-white/45">
                   <span>{th ? "มูลค่ากอง" : "Case value"} {fmt(stake.stakeValue)}</span>
-                  <span className="text-cyan">
+                  <span className="text-olive">
                     {th ? "คาดหวัง" : "Expected"} {fmt(expected)}
                   </span>
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-cyan to-gold transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-olive to-gold transition-all duration-500"
                     style={{ width: `${Math.max(3, 100 - edge)}%` }}
                   />
                 </div>
@@ -415,7 +415,7 @@ export function CaseBreakGame() {
             <div className="relative flex h-full min-h-[26rem] flex-col items-center justify-center px-6 py-6">
               {(phase === "shaking" || phase === "bursting") && (
                 <div
-                  className={`relative flex h-28 w-28 items-center justify-center rounded-2xl border border-gold/30 bg-[#0d1118] ${
+                  className={`relative flex h-28 w-28 items-center justify-center rounded-2xl border border-gold/30 bg-[#171310] ${
                     phase === "shaking" ? "crate-shake" : "crate-open"
                   }`}
                   style={{ boxShadow: "0 0 44px -8px rgba(245,194,75,0.5)" }}
@@ -527,7 +527,7 @@ export function CaseBreakGame() {
                   className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px]"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-[3px] bg-cyan/70" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-[3px] bg-olive/70" />
                     <span className="truncate text-white/55">
                       {fmt(Number(row.stake_value))} → {fmt(Number(row.payout_value))}
                     </span>

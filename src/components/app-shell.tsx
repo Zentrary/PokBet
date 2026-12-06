@@ -432,7 +432,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main id="main-content" className="flex-1">{children}</main>
 
-      <footer className="mt-16 border-t border-[rgba(234,217,176,0.1)] bg-[#100e0b]">
+      <footer className="mt-16 border-t border-[rgba(234,217,176,0.1)] bg-ink">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-7 px-4 py-8 sm:px-6 md:grid-cols-4 md:gap-8 md:py-10">
           <div className="col-span-2 min-w-0 md:col-span-1">
             <div className="font-display text-lg font-extrabold">

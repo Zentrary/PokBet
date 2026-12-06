@@ -364,7 +364,7 @@ export function VideoPokerGame() {
                   onChange={setPointsText}
                   disabled={busy}
                   th={th}
-                  accent="#a78bfa"
+                  accent="#ffd77a"
                   min={minStake}
                   max={Math.min(maxStake, demo ? demoWallet.balance : wallet ?? maxStake)}
                   presets={[25, 50, 100, 250, 500, 1000]}

@@ -41,7 +41,7 @@ export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { 
               setMode("real");
             }}
             className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
-              !demo ? "bg-white text-ink shadow" : "text-white/50 hover:text-white/80"
+              !demo ? "bg-paper text-ink shadow-[2px_2px_0_rgba(0,0,0,0.45)]" : "text-white/50 hover:text-white/80"
             }`}
           >
             <Wallet className="h-3.5 w-3.5" /> {th ? "เล่นจริง" : "Real play"}

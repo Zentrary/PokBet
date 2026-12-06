@@ -630,7 +630,7 @@ export function BlackjackGame() {
                 </span>
               )}
               {hand?.doubled && (
-                <span className="ml-1.5 rounded-md bg-violet/25 px-1.5 py-0.5 font-mono text-[11px] font-bold text-violet-200">
+                <span className="ml-1.5 rounded-md bg-gold/25 px-1.5 py-0.5 font-mono text-[11px] font-bold text-gold">
                   {th ? "ดับเบิล" : "Doubled"} · {fmt(stakeTotal)}
                 </span>
               )}

@@ -161,19 +161,19 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     blurb: "",
   };
 
+  // hard sticker shadow on hover — the same tactile lift the pack cards use
   const accent = {
-    violet: "group-hover:shadow-[0_0_60px_-18px_#7c5cffaa]",
-    gold: "group-hover:shadow-[0_0_60px_-18px_#f5c24baa]",
-    cyan: "group-hover:shadow-[0_0_60px_-18px_#22d3eeaa]",
-    pink: "group-hover:shadow-[0_0_60px_-18px_#f472b6aa]",
+    gold: "hover:border-gold/45 hover:shadow-[6px_6px_0_rgba(224,168,46,0.32)]",
+    olive: "hover:border-olive/50 hover:shadow-[6px_6px_0_rgba(125,155,118,0.3)]",
+    pink: "hover:border-pink-300/50 hover:shadow-[6px_6px_0_rgba(244,114,182,0.3)]",
   }[game.accent];
   return (
     <Link
       href={game.href}
       aria-label={label.title}
       className={cn(
-        "group relative isolate block overflow-hidden rounded-2xl bg-surface",
-        "transition-shadow duration-500",
+        "group relative isolate block overflow-hidden rounded-[18px] border border-[rgba(234,217,176,0.12)] bg-surface",
+        "transition duration-300 hover:-translate-y-1",
         accent,
         className,
       )}
@@ -183,9 +183,8 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
         className={cn(
           "absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.04]",
           game.image ? "bg-cover" : `bg-gradient-to-br ${{
-            violet: "from-violet/25 via-surface to-surface",
             gold: "from-gold/20 via-surface to-surface",
-            cyan: "from-cyan-400/20 via-surface to-surface",
+            olive: "from-[#7d9b76]/20 via-surface to-surface",
             pink: "from-pink-400/20 via-surface to-surface",
           }[game.accent]}`,
         )}
@@ -194,16 +193,16 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
       {/* two scrims: bottom-up for phones (text sits lower, art is tight) and left-to-right from
           `sm` up, where the cover already frames its subject on the right */}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/10" />
-      <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/65 to-transparent sm:block" />
-      <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/10 group-hover:ring-white/20" />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/70 to-transparent sm:block" />
+      <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-[rgba(234,217,176,0.10)] group-hover:ring-gold/30" />
 
       <div className="relative flex h-full flex-col justify-end p-5 sm:p-7">
         <div className="max-w-[19rem] sm:max-w-sm">
-          <h3 className="truncate font-display text-xl font-extrabold leading-tight text-white sm:text-2xl lg:text-3xl">
+          <h3 className="truncate font-display text-xl font-extrabold leading-tight text-paper sm:text-2xl lg:text-3xl">
             {label.title}
           </h3>
-          <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-white/45 sm:text-sm">{label.blurb}</p>
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-gold group-hover:text-[#1a1408]">
+          <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted sm:text-sm">{label.blurb}</p>
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-[10px] bg-paper px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-gold group-hover:text-[#1a1408]">
             {t("games.hub.play")}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </span>

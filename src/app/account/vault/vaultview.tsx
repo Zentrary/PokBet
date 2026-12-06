@@ -422,7 +422,7 @@ export function VaultView() {
                     aria-current={n === safePage ? "page" : undefined}
                     className={`h-9 min-w-9 rounded-lg border px-2 text-sm font-semibold transition ${
                       n === safePage
-                        ? "border-gold/60 bg-gold/20 text-white"
+                        ? "border-gold/60 bg-gold/20 text-paper"
                         : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white"
                     }`}
                   >

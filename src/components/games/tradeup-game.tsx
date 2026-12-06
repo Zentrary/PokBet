@@ -378,9 +378,9 @@ export function TradeUpGame() {
                       aria-label={`${th ? "การ์ดตัวอย่าง" : "Sample card"} ${tierName(card.tier, th)} ${card.number}`}
                       disabled={busy || phase !== "idle" || locked}
                       onClick={() => toggleDemoCard(card.id, card.tier)}
-                      className={`min-w-0 rounded-md border p-1 text-left transition disabled:opacity-35 ${on ? "border-violet/70 bg-violet/10 ring-1 ring-violet/40" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20"}`}
+                      className={`min-w-0 rounded-md border p-1 text-left transition disabled:opacity-35 ${on ? "border-gold/70 bg-gold/10 ring-1 ring-gold/40" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20"}`}
                     >
-                      <span className="flex aspect-[2/3] items-center justify-center rounded bg-gradient-to-br from-violet/25 to-cyan/10">
+                      <span className="flex aspect-[2/3] items-center justify-center rounded bg-gradient-to-br from-gold/25 to-olive/10">
                         <span className="h-6 w-6 rounded-full border" style={{ borderColor: tierColor(card.tier), background: `${tierColor(card.tier)}33` }} />
                       </span>
                       <span className="mt-1 block truncate text-[9px] text-white/75">{tierName(card.tier, th)} {card.number}</span>
@@ -527,7 +527,7 @@ export function TradeUpGame() {
                     <div
                       className={`relative flex min-w-0 w-full flex-col items-center justify-center rounded-lg border px-1 py-2 transition ${
                         isFrom
-                          ? "border-violet/60 bg-violet/15 shadow-[0_0_24px_-8px_#7c5cffaa]"
+                          ? "border-gold/60 bg-gold/15 shadow-[0_0_24px_-8px_#e0a82eaa]"
                           : isTo
                             ? "border-gold/60 bg-gold/15 shadow-[0_0_24px_-8px_#f5c24baa]"
                             : "border-white/[0.07] bg-white/[0.02]"
@@ -569,15 +569,15 @@ export function TradeUpGame() {
             {phase === "idle" && !result && (
               <div className="relative flex h-full min-h-[22rem] flex-col items-center justify-center px-6 text-center">
                 <div className="relative flex h-28 w-28 items-center justify-center">
-                  <div className="absolute inset-0 animate-pulse rounded-full bg-violet/20 blur-2xl" />
+                  <div className="absolute inset-0 animate-pulse rounded-full bg-gold/20 blur-2xl" />
                   <div
                     className="spin-slow absolute inset-0 rounded-full"
                     style={{ background: "conic-gradient(from 0deg, transparent 0deg, rgba(167,139,250,0.5) 60deg, transparent 120deg, rgba(34,211,238,0.35) 220deg, transparent 300deg)" }}
                     aria-hidden
                   />
-                  <div className="absolute inset-[7px] rounded-full border border-violet/20" aria-hidden />
-                  <div className="float-soft relative flex h-20 w-20 items-center justify-center rounded-2xl border border-violet/30 bg-[#12101f] shadow-[0_16px_36px_-14px_rgba(124,92,255,0.6)]">
-                    <Zap className="h-8 w-8 text-violet-200" aria-hidden />
+                  <div className="absolute inset-[7px] rounded-full border border-gold/20" aria-hidden />
+                  <div className="float-soft relative flex h-20 w-20 items-center justify-center rounded-2xl border border-gold/30 bg-[#12101f] shadow-[0_16px_36px_-14px_rgba(124,92,255,0.6)]">
+                    <Zap className="h-8 w-8 text-gold" aria-hidden />
                   </div>
                 </div>
                 <h2 className="mt-4 font-display text-lg font-bold text-white/85">
@@ -621,8 +621,8 @@ export function TradeUpGame() {
                       />
                       <defs>
                         <linearGradient id="forge-gauge" x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%" stopColor="#7c5cff" />
-                          <stop offset="100%" stopColor="#22d3ee" />
+                          <stop offset="0%" stopColor="#e0a82e" />
+                          <stop offset="100%" stopColor="#9fb894" />
                         </linearGradient>
                       </defs>
                     </svg>
@@ -641,12 +641,12 @@ export function TradeUpGame() {
               <div className="relative flex h-full min-h-[22rem] flex-col items-center justify-center px-6 py-6">
                 {phase === "forging" && (
                   <>
-                    <div className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-violet/25 blur-3xl" aria-hidden />
+                    <div className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-gold/25 blur-3xl" aria-hidden />
                     <div className="relative flex items-end justify-center gap-1">
                       {Array.from({ length: Math.min(5, result.cards_in) }).map((_, i) => (
                         <div
                           key={i}
-                          className="h-24 w-16 shrink-0 rounded-lg border border-violet/40 bg-gradient-to-b from-violet/25 to-violet/5"
+                          className="h-24 w-16 shrink-0 rounded-lg border border-gold/40 bg-gradient-to-b from-gold/25 to-gold/5"
                           style={{
                             animation: `float-up 500ms ${i * 70}ms both`,
                             transform: `translateY(${i % 2 === 0 ? -6 : 0}px) rotate(${(i - 2) * 5}deg)`,
@@ -655,9 +655,9 @@ export function TradeUpGame() {
                       ))}
                     </div>
                     <div className="mt-6 h-1 w-40 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full animate-pulse bg-gradient-to-r from-violet to-cyan" style={{ width: "100%" }} />
+                      <div className="h-full animate-pulse bg-gradient-to-r from-gold/65 to-gold" style={{ width: "100%" }} />
                     </div>
-                    <p className="mt-3 text-xs font-medium text-violet-200/80">
+                    <p className="mt-3 text-xs font-medium text-gold/80">
                       {th ? "กำลังหลอมการ์ด…" : "Forging…"}
                     </p>
                   </>
@@ -712,7 +712,7 @@ export function TradeUpGame() {
                     {phase === "done" && (
                       <div className="mx-auto mt-4 w-44">
                         <div className="h-1 overflow-hidden rounded-full bg-white/10">
-                          <div className="reset-drain h-full bg-violet/70" />
+                          <div className="reset-drain h-full bg-gold/70" />
                         </div>
                         <p className="mt-1.5 text-center text-[9.5px] text-white/55">
                           {th ? "เริ่มรอบใหม่ได้ในอีกครู่…" : "New round in a moment…"}

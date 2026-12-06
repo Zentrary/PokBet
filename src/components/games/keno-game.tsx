@@ -243,7 +243,7 @@ export function KenoGame() {
                     hit
                       ? "border-gold bg-gold text-[#231a04] shadow-[0_0_18px_-2px_#f5c24b99]"
                       : picked
-                        ? "border-violet bg-violet/80 text-white shadow-[0_0_14px_-4px_#7c5cff]"
+                        ? "border-gold bg-gold/85 text-[#1a1408] shadow-[0_0_14px_-4px_#e0a82e]"
                         : isDrawn
                           ? "border-white/40 bg-white/[0.13] text-white"
                           : "border-white/[0.08] bg-white/[0.03] text-white/60 hover:border-white/25 hover:bg-white/[0.07] hover:text-white",

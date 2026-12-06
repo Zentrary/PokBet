@@ -48,7 +48,7 @@ type BallState = {
 function binColor(m: number) {
   if (m >= 50) return "#ec4899";
   if (m >= 10) return "#f5c24b";
-  if (m >= 3) return "#a78bfa";
+  if (m >= 3) return "#ffd77a";
   if (m >= 1) return "#38bdf8";
   if (m >= 0.7) return "#3f4c63";
   return "#252c3f";
@@ -386,7 +386,7 @@ export function PlinkoGame() {
           <style>{`@keyframes plinko-flash { 0% { filter: brightness(2.1); } 100% { filter: none; } }`}</style>
 
           <div className="mt-2 flex items-center gap-2 text-xs text-white/40">
-            <CircleDot className="h-3.5 w-3.5 text-cyan-300" />
+            <CircleDot className="h-3.5 w-3.5 text-olive-300" />
             {th ? "กดปล่อยรัวได้ ไม่ต้องรอลูกก่อนหน้า" : "Drop freely — no need to wait for falling balls"}
           </div>
         </div>
@@ -413,7 +413,7 @@ export function PlinkoGame() {
                   }}
                   className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition disabled:opacity-40 ${
                     mode === tab.id
-                      ? "bg-gradient-to-r from-cyan/25 to-violet/20 text-white ring-1 ring-cyan/40"
+                      ? "bg-gradient-to-r from-olive/25 to-gold/20 text-white ring-1 ring-olive/40"
                       : "text-white/50 hover:text-white/80"
                   }`}
                 >
@@ -431,7 +431,7 @@ export function PlinkoGame() {
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <span>{th ? "จำนวนแถว" : "Rows"}</span>
-                <span className="font-mono text-sm font-bold text-cyan-300">{rows}</span>
+                <span className="font-mono text-sm font-bold text-olive-300">{rows}</span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {Array.from({ length: 9 }, (_, i) => i + 8).map((r) => (
@@ -443,7 +443,7 @@ export function PlinkoGame() {
                     className={cn(
                       "min-w-[2rem] flex-1 rounded-lg border px-1 py-1.5 font-mono text-xs font-bold transition",
                       rows === r
-                        ? "border-cyan-300/50 bg-cyan-300/15 text-cyan-200"
+                        ? "border-olive-300/50 bg-olive-300/15 text-olive-200"
                         : "border-white/10 bg-white/[0.04] text-white/50 hover:bg-white/10 hover:text-white",
                     )}
                   >
@@ -486,7 +486,7 @@ export function PlinkoGame() {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
                     <span>{th ? "จำนวนลูก" : "Number of balls"}</span>
-                    <span className="font-mono text-sm font-bold text-cyan-300">
+                    <span className="font-mono text-sm font-bold text-olive-300">
                       {autoRunning ? `${autoLeft} / ${autoCount}` : autoCount}
                     </span>
                   </div>
@@ -503,7 +503,7 @@ export function PlinkoGame() {
                         className={cn(
                           "flex-1 rounded-lg border py-1.5 font-mono text-xs font-bold transition disabled:opacity-40",
                           autoCount === n && !autoRunning
-                            ? "border-cyan-300/50 bg-cyan-300/15 text-cyan-200"
+                            ? "border-olive-300/50 bg-olive-300/15 text-olive-200"
                             : "border-white/10 bg-white/[0.04] text-white/50 hover:bg-white/10 hover:text-white",
                         )}
                       >
@@ -516,7 +516,7 @@ export function PlinkoGame() {
                       disabled={autoRunning}
                       value={autoCountText}
                       onChange={(e) => setAutoCountText(e.target.value.replace(/[^0-9]/g, ""))}
-                      className="h-auto w-16 min-w-0 rounded-lg border border-white/10 bg-black/40 px-2 text-center font-mono text-xs font-bold text-white outline-none transition focus:border-cyan-300/60 disabled:opacity-40"
+                      className="h-auto w-16 min-w-0 rounded-lg border border-white/10 bg-black/40 px-2 text-center font-mono text-xs font-bold text-white outline-none transition focus:border-olive-300/60 disabled:opacity-40"
                     />
                   </div>
                   <p className="mt-1.5 text-[11px] text-white/35">

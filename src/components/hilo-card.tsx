@@ -12,7 +12,7 @@ export function RankCard({ rank, suit: suitIndex, bust, small }: { rank: number;
     <div
       className={cn(
         "relative flex flex-col justify-between overflow-hidden rounded-xl border bg-gradient-to-br from-[#fdfcf8] to-[#d9d4e8] text-[#241f3a] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.7)]",
-        hot ? "border-gold" : warm ? "border-violet/70" : "border-white/40",
+        hot ? "border-gold" : warm ? "border-gold/70" : "border-white/40",
         small ? "h-16 w-11 p-1.5" : "h-44 w-32 p-3 sm:h-52 sm:w-40 sm:p-4",
         bust && "outline outline-2 outline-red-400",
         !small && "hilo-card-deal",

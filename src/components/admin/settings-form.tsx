@@ -173,7 +173,7 @@ export function SettingsForm({
               className={cn(
                 "flex-1 rounded-[10px] border px-3 py-1.5 text-[12px] font-semibold transition",
                 active
-                  ? "border-violet bg-violet text-white"
+                  ? "border-gold bg-gold text-[#1a1408]"
                   : warm
                     ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-200/80 hover:bg-emerald-500/15 hover:text-emerald-100"
                     : "border-rose-400/25 bg-rose-500/10 text-rose-200/80 hover:bg-rose-500/15 hover:text-rose-100",
