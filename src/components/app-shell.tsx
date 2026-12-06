@@ -217,7 +217,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <>
                       <button className="fixed inset-0 z-40 cursor-default" onClick={() => setMenuOpen(false)} aria-hidden />
                       <div className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-xl border border-[rgba(234,217,176,0.14)] bg-[#1e1a16] py-1.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)]">
-                        <div className="px-3.5 pb-1.5 pt-1 text-[11px] text-white/35">@{profile.username}</div>
+                        <div className="px-3.5 pb-1.5 pt-1 text-[12px] text-white/35">@{profile.username}</div>
                         {[
                           { href: "/account/profile", label: t("nav.myprofile"), icon: UserRound },
                           { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
@@ -345,9 +345,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           <span className="flex items-center gap-1.5 rounded-lg border border-gold/30 bg-gold/10 px-2 py-1 text-xs font-bold text-gold">
                             <Coins className="h-3.5 w-3.5" />
                             <span className="font-mono tabular-nums">{fmt(balance)}</span>
-                            <span className="font-sans text-[11px] font-semibold text-gold/80">{t("common.points")}</span>
+                            <span className="font-sans text-[12px] font-semibold text-gold/80">{t("common.points")}</span>
                           </span>
-                          <span className="truncate text-[11px] text-white/30">@{profile.username}</span>
+                          <span className="truncate text-[12px] text-white/30">@{profile.username}</span>
                         </div>
                       </div>
                     </div>

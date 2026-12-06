@@ -76,7 +76,7 @@ export default function AdminGameSettings() {
             </span>
             <div>
               <h2 className="font-display text-sm font-extrabold">{th ? "กล่องและไอเทม" : "Boxes and items"}</h2>
-              <p className="text-[11px] leading-4 text-white/45">
+              <p className="text-[12px] leading-4 text-white/45">
                 {th ? "สร้างกล่อง แก้ราคา และจัดการไอเทมในหน้าของตัวเอง" : "Create boxes, edit prices and manage items on their own pages."}
               </p>
             </div>

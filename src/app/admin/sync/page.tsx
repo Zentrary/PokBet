@@ -103,17 +103,17 @@ export default function AdminSync() {
             {steps.map((s, idx) => (
               <div key={s.key} className="flex items-center justify-between gap-2 rounded-xl border border-white/8 bg-black/20 px-3 py-2.5">
                 <div className="flex min-w-0 items-center gap-2 text-xs">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] bg-white/10 text-[10px] text-white/50">{idx + 1}</span>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] bg-white/10 text-[11px] text-white/50">{idx + 1}</span>
                   <s.icon className="h-3.5 w-3.5 shrink-0 text-white/40" />
                   <span className="truncate">{s.label}</span>
                 </div>
-                <Button size="sm" variant="ghost" className="h-8 shrink-0 px-3 text-[11px]" onClick={() => void run(s.label, s.key)} loading={busy === s.key}>
+                <Button size="sm" variant="ghost" className="h-8 shrink-0 px-3 text-[12px]" onClick={() => void run(s.label, s.key)} loading={busy === s.key}>
                   Run
                 </Button>
               </div>
             ))}
           </div>
-          <p className="mt-3 shrink-0 border-t border-white/6 pt-2 text-[11px] leading-relaxed text-white/30">
+          <p className="mt-3 shrink-0 border-t border-white/6 pt-2 text-[12px] leading-relaxed text-white/30">
             {lang === "th"
               ? "ระบบใช้ pg_net ยิง request แบบ async — กดขั้นถัดไปหลังผ่านไป ~5 วินาที ถ้าคิวค้างให้กด “ดึงผลลัพธ์จากคิว” ซ้ำ"
               : "pg_net is async — wait ~5s between steps. If a job stalls, press “Pull responses” again."}
@@ -144,13 +144,13 @@ export default function AdminSync() {
                       <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-300/70" />
                     )}
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-mono text-[11px] text-white/65">{j.purpose}</div>
-                      <div className="truncate text-[10px] text-white/30">
+                      <div className="truncate font-mono text-[12px] text-white/65">{j.purpose}</div>
+                      <div className="truncate text-[11px] text-white/30">
                         {j.ref ?? "-"} · {new Date(j.created_at).toLocaleTimeString(lang === "th" ? "th-TH" : "en-GB")}
                       </div>
-                      {j.err && <div className="truncate text-[10px] text-red-300/70">{j.err}</div>}
+                      {j.err && <div className="truncate text-[11px] text-red-300/70">{j.err}</div>}
                     </div>
-                    <span className={`shrink-0 rounded-md border px-2 py-0.5 text-[9px] font-medium ${statusTone(j.status)}`}>{j.status}</span>
+                    <span className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-medium ${statusTone(j.status)}`}>{j.status}</span>
                   </li>
                 ))}
               </ul>

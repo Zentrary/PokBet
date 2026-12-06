@@ -121,7 +121,7 @@ export function RegisterView() {
                 </span>
               )}
             </div>
-            <p className="mt-1 text-[11px] text-white/35">
+            <p className="mt-1 text-[12px] text-white/35">
               {nameOk === false
                 ? th ? "ชื่อนี้ถูกใช้แล้ว" : "Username taken"
                 : th ? "ชื่อนี้จะใช้ระบุตัวตนตอนแจ้งโอนเงิน" : "Used to match your transfers."}
@@ -147,7 +147,7 @@ export function RegisterView() {
               autoComplete="new-password"
             />
             {confirm && confirm !== password && (
-              <p className="mt-1 text-[11px] text-red-400">{th ? "รหัสผ่านไม่ตรงกัน" : "Passwords do not match"}</p>
+              <p className="mt-1 text-[12px] text-red-400">{th ? "รหัสผ่านไม่ตรงกัน" : "Passwords do not match"}</p>
             )}
           </div>
           <Button type="submit" className="w-full" loading={busy}>

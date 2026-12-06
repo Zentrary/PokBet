@@ -551,7 +551,7 @@ export function LotteryView() {
             {tickets.length > 0 && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[9px] font-black tabular-nums leading-none sm:text-[10px]",
+                  "rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums leading-none sm:text-[11px]",
                   tab === "mine" ? "bg-black/20 text-[#1a1408]" : "bg-white/10 text-white/70",
                 )}
               >
@@ -581,7 +581,7 @@ export function LotteryView() {
       </div>
 
       {loadError && (
-        <div className="mt-2 flex items-center justify-center gap-2 rounded-[12px] border border-red-400/25 bg-red-500/10 px-3 py-1.5 text-[11px] text-red-200">
+        <div className="mt-2 flex items-center justify-center gap-2 rounded-[12px] border border-red-400/25 bg-red-500/10 px-3 py-1.5 text-[12px] text-red-200">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           {loadError}
           <button
@@ -590,7 +590,7 @@ export function LotteryView() {
               setLoading(true);
               void load();
             }}
-            className="ml-1 inline-flex items-center gap-1 rounded-md border border-red-300/30 bg-red-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-100 transition hover:bg-red-400/20"
+            className="ml-1 inline-flex items-center gap-1 rounded-md border border-red-300/30 bg-red-400/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-red-100 transition hover:bg-red-400/20"
           >
             <RefreshCw className="h-3 w-3" /> {thText("ลองใหม่", "Retry")}
           </button>
@@ -617,12 +617,12 @@ export function LotteryView() {
               {/* left: status + headline + countdown */}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-gold/30 bg-black/40 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-gold">
+                  <span className="rounded-full border border-gold/30 bg-black/40 px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-gold">
                     {primaryDraw ? slotText(primaryDraw.slot, th ? "th" : "en") : ""}
                   </span>
                   <StateBadge state={primaryState} enabled={enabled} th={th} />
                 </div>
-                <h1 className="mt-4 font-display text-[28px] font-black leading-[1.05] text-[#f4ecda] sm:text-5xl">
+                <h1 className="text-fluid-display mt-4 font-display font-black text-[#f4ecda]">
                   {primaryDrawn ? thText("หวยออกแล้ว", "Draw complete") : thText("รอหวยออก", "Waiting for the draw")}
                 </h1>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-white/60">
@@ -636,7 +636,7 @@ export function LotteryView() {
 
                 {!primaryDrawn && primaryDraw ? (
                   <div className="mt-5 inline-flex flex-col rounded-2xl border border-gold/30 bg-black/45 px-5 py-3.5 backdrop-blur-sm">
-                    <span className="text-[9px] font-black uppercase tracking-[0.32em] text-gold/70">{thText("หวยออกใน", "Draw in")}</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.32em] text-gold/70">{thText("หวยออกใน", "Draw in")}</span>
                     <span className="mt-1 font-mono text-4xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_14px_rgba(224,168,46,0.4)] sm:text-5xl">
                       {formatCountdown(primarySecLeft)}
                     </span>
@@ -650,16 +650,16 @@ export function LotteryView() {
 
                 <dl className="mt-6 grid grid-cols-3 gap-2 text-left">
                   <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
-                    <dt className="text-[9px] font-black uppercase tracking-[0.18em] text-white/40">{thText("ต่อใบ", "Per slip")}</dt>
-                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-[#f4ecda]">{fmt(price)} <span className="text-[10px] font-semibold text-white/40">pts</span></dd>
+                    <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("ต่อใบ", "Per slip")}</dt>
+                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-[#f4ecda]">{fmt(price)} <span className="text-[11px] font-semibold text-white/40">pts</span></dd>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
-                    <dt className="text-[9px] font-black uppercase tracking-[0.18em] text-white/40">{thText("หน้าต่างรับซื้อ", "Window")}</dt>
-                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-[#f4ecda]">{config.closeMinutes} <span className="text-[10px] font-semibold text-white/40">{thText("นาที", "min")}</span></dd>
+                    <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("หน้าต่างรับซื้อ", "Window")}</dt>
+                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-[#f4ecda]">{config.closeMinutes} <span className="text-[11px] font-semibold text-white/40">{thText("นาที", "min")}</span></dd>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
-                    <dt className="text-[9px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัล", "Tiers")}</dt>
-                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-gold">{tiers.length} <span className="text-[10px] font-semibold text-white/40">{thText("ระดับ", "tiers")}</span></dd>
+                    <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัล", "Tiers")}</dt>
+                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-gold">{tiers.length} <span className="text-[11px] font-semibold text-white/40">{thText("ระดับ", "tiers")}</span></dd>
                   </div>
                 </dl>
               </div>
@@ -667,15 +667,15 @@ export function LotteryView() {
               {/* right: the six-digit stage */}
               <div className="min-w-0 lg:pt-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gold/70">
+                  <span className="text-[11px] font-black uppercase tracking-[0.3em] text-gold/70">
                     {primaryDrawn ? thText("ผลการหวย", "Draw result") : thText("สลาก — 6 ตัวเลข", "Slip — 6 digits")}
                   </span>
                   {primaryDrawn ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                       <CheckCircle2 className="h-3 w-3" /> {t("lottery.drawn")}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">
                       <Timer className="h-3 w-3" /> {thText("รอผล", "Pending")}
                     </span>
                   )}
@@ -695,7 +695,7 @@ export function LotteryView() {
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-[11px] leading-relaxed text-white/45">
+                <p className="mt-3 text-[12px] leading-relaxed text-white/45">
                   {primaryDrawn
                     ? thText(`หวยออกแล้ว — ใบของคุณจะถูกจ่ายรางวัลอัตโนมัติ`, `Drawn — winnings pay automatically after the draw`)
                     : thText(`สลากของคุณจะถูกจ่ายเมื่อหวยออก (วันเดียวกับการซื้อ)`, `Prizes pay once the draw completes`)}
@@ -707,7 +707,7 @@ export function LotteryView() {
       <section aria-label={thText("รางวัล", "Prizes")} className="rounded-[24px] border border-gold/20 bg-[#1a1512] p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-[#f4ecda]">{t("lottery.prizes")}</h2>
-          <span className="text-[10px] font-semibold text-white/40">
+          <span className="text-[11px] font-semibold text-white/40">
             {thText(
               `รับรางวัลเมื่อหวยออก — ปิดรับซื้อ ${config.closeMinutes} นาทีก่อนหวยออก`,
               `Prizes pay when the draw completes — purchases close ${config.closeMinutes} minutes before`,
@@ -718,13 +718,13 @@ export function LotteryView() {
           {/* tier 1 — hero prize card */}
           <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-b from-[#2c2110] via-[#241b0e] to-[#17130a] p-5 text-center shadow-[4px_4px_0_rgba(0,0,0,0.35)]">
             <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gold/15 blur-xl" />
-            <div className="mt-2 text-[10px] font-black uppercase tracking-[0.26em] text-gold/80">
+            <div className="mt-2 text-[11px] font-black uppercase tracking-[0.26em] text-gold/80">
               {tierCards[0] ? (th ? tierCards[0].label : tierCards[0].labelEn) : ""}
             </div>
             <div className="mt-2 font-display text-4xl font-black tabular-nums leading-none text-gold sm:text-5xl">
               {fmt(tierCards[0]?.prize ?? 0)}
             </div>
-            <div className="mt-2 text-[11px] text-gold/60">
+            <div className="mt-2 text-[12px] text-gold/60">
               {tierCards[0] ? (th ? tierCards[0].desc : tierCards[0].descEn) : ""}
             </div>
           </div>
@@ -735,13 +735,13 @@ export function LotteryView() {
                 key={dz.tier}
                 className="rounded-xl border border-emerald-400/25 bg-emerald-500/[0.08] p-3 text-center"
               >
-                <div className="text-[8px] font-black uppercase tracking-[0.14em] text-emerald-200/70">
+                <div className="text-[9px] font-black uppercase tracking-[0.14em] text-emerald-200/70">
                   {th ? dz.label : dz.labelEn}
                 </div>
                 <div className="mt-1 font-display text-base font-extrabold tabular-nums leading-none text-emerald-100 sm:text-lg">
                   {fmt(dz.prize)}
                 </div>
-                <div className="mt-1 text-[9px] text-emerald-100/50">{th ? dz.desc : dz.descEn}</div>
+                <div className="mt-1 text-[10px] text-emerald-100/50">{th ? dz.desc : dz.descEn}</div>
               </div>
             ))}
           </div>
@@ -777,7 +777,7 @@ export function LotteryView() {
                         <Dices className="h-3.5 w-3.5" />
                         {t("lottery.pick_system")}
                       </div>
-                      <div className="mt-1 text-[10px] font-normal leading-relaxed text-white/45">{t("lottery.system_note")}</div>
+                      <div className="mt-1 text-[11px] font-normal leading-relaxed text-white/45">{t("lottery.system_note")}</div>
                     </button>
                     <button
                       type="button"
@@ -796,13 +796,13 @@ export function LotteryView() {
                         <Ticket className="h-3.5 w-3.5" />
                         {t("lottery.pick_own")}
                       </div>
-                      <div className="mt-1 text-[10px] font-normal leading-relaxed text-white/45">{t("lottery.own_note")}</div>
+                      <div className="mt-1 text-[11px] font-normal leading-relaxed text-white/45">{t("lottery.own_note")}</div>
                     </button>
                   </div>
 
                   {!pickSystem ? (
                     <div className="mt-4">
-                      <div className="text-[10px] font-black uppercase tracking-[0.22em] text-white/45">{t("lottery.enter_digits")}</div>
+                      <div className="text-[11px] font-black uppercase tracking-[0.22em] text-white/45">{t("lottery.enter_digits")}</div>
                       <div className="mt-2 flex gap-1.5 sm:gap-2">
                         {tplDigits.map((d, i) => (
                           <input
@@ -826,7 +826,7 @@ export function LotteryView() {
                           />
                         ))}
                       </div>
-                      {!ownPickReady && <p className="mt-2 text-[11px] text-white/40">{t("lottery.empty_digits")}</p>}
+                      {!ownPickReady && <p className="mt-2 text-[12px] text-white/40">{t("lottery.empty_digits")}</p>}
                     </div>
                   ) : (
                     <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-black/30 px-4 py-3 text-center text-xs text-white/50">
@@ -852,7 +852,7 @@ export function LotteryView() {
                 <div className="relative border-t border-gold/15 bg-[#221a10]/70 p-5 sm:p-6 lg:border-l lg:border-t-0">
                   <div className="flex items-end justify-between gap-2">
                     <div>
-                      <div className="text-[9px] font-black uppercase tracking-[0.26em] text-white/40">{thText("ราคาต่อใบ", "Price per slip")}</div>
+                      <div className="text-[10px] font-black uppercase tracking-[0.26em] text-white/40">{thText("ราคาต่อใบ", "Price per slip")}</div>
                       <div className="mt-1 font-display text-3xl font-black tabular-nums leading-none text-[#f4ecda]">
                         {fmt(price)} <span className="text-sm font-semibold text-white/40">{t("common.points")}</span>
                       </div>
@@ -860,7 +860,7 @@ export function LotteryView() {
                     <Badge>{todaysTickets.length} {thText("ใบรอบนี้", "this draw")}</Badge>
                   </div>
 
-                  <p className="mt-2 text-[11px] leading-relaxed text-white/45">
+                  <p className="mt-2 text-[12px] leading-relaxed text-white/45">
                     {t("lottery.one_slip")} — {thText(`ปิดรับซื้อ ${config.closeMinutes} นาทีก่อนหวยออก`, `Purchases close ${config.closeMinutes} minutes before`)}
                   </p>
 
@@ -872,7 +872,7 @@ export function LotteryView() {
                         loading={buyPending}
                         disabled={!canBuy}
                         onClick={() => void doBuy()}
-                        className="mt-4 h-14 w-full text-base font-bold"
+                        className="mt-4 hidden h-14 w-full text-base font-bold lg:inline-flex"
                       >
                         <Ticket className="h-4 w-4" />
                         {t("lottery.buy_slip")} {fmt(price)} {t("common.points")}
@@ -883,7 +883,7 @@ export function LotteryView() {
                         </p>
                       )}
                       {!pickSystem && tplDigits.every((d) => d) && (
-                        <button type="button" onClick={resetForm} className="mt-2 w-full text-center text-[11px] text-white/40 underline-offset-2 hover:text-white/70 hover:underline">
+                        <button type="button" onClick={resetForm} className="mt-2 w-full text-center text-[12px] text-white/40 underline-offset-2 hover:text-white/70 hover:underline">
                           {thText("เริ่มใหม่ — ล้างเลข", "Start over — clear digits")}
                         </button>
                       )}
@@ -910,7 +910,7 @@ export function LotteryView() {
                   )}
 
                   <div className="mt-auto pt-4">
-                    <div className="flex items-center justify-between text-[10px] uppercase tracking-widest text-white/40">
+                    <div className="flex items-center justify-between text-[11px] uppercase tracking-widest text-white/40">
                       <span>{thText("รับรางวัลหลังหวยออก", "Prizes claim after the draw")}</span>
                       <ShieldCheck className="h-3.5 w-3.5 text-gold/70" />
                     </div>
@@ -932,7 +932,7 @@ export function LotteryView() {
                 {history.map((d) => (
                   <li key={d.key} className="flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-black/30 px-3 py-2">
                     <div className="min-w-0">
-                      <div className="truncate text-[11px] text-white/65">
+                      <div className="truncate text-[12px] text-white/65">
                         {drawDateLabel(d.key, th ? "th" : "en")}, {drawTimeLabel(d.key, th ? "th" : "en")}
                       </div>
                     </div>
@@ -945,7 +945,7 @@ export function LotteryView() {
                         ))}
                       </div>
                     ) : (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/8 px-2 py-1 text-[10px] font-semibold text-white/50">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/8 px-2 py-1 text-[11px] font-semibold text-white/50">
                         <Clock className="h-3 w-3" /> {t("lottery.hold")}
                       </span>
                     )}
@@ -964,14 +964,14 @@ export function LotteryView() {
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.results")}</h2>
                 {lastDrawn ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                     <CheckCircle2 className="h-3 w-3" /> {t("lottery.drawn")}
                   </span>
                 ) : null}
               </div>
               {lastDrawn ? (
                 <>
-                  <div className="mt-3 text-center text-[11px] uppercase tracking-widest text-white/45">
+                  <div className="mt-3 text-center text-[12px] uppercase tracking-widest text-white/45">
                     {drawDateLabel(lastDrawn.key, th ? "th" : "en")}, {drawTimeLabel(lastDrawn.key, th ? "th" : "en")}
                   </div>
                   <div className="mt-3 flex justify-center">
@@ -1017,7 +1017,7 @@ export function LotteryView() {
                   <h3 className="font-display text-lg font-extrabold text-[#f4ecda]">{t("lottery.no_draws")}</h3>
                   {currentEffective && config.drawsPerDay > 0 ? (
                     <div className="w-full max-w-xs overflow-hidden rounded-2xl border border-gold/25 bg-black/40">
-                      <div className="border-b border-gold/15 bg-gold/[0.07] px-4 py-1.5 text-[9px] font-black uppercase tracking-[0.32em] text-gold/80">
+                      <div className="border-b border-gold/15 bg-gold/[0.07] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.32em] text-gold/80">
                         {thText("รอบถัดไป", "Next draw")}
                       </div>
                       <div className="px-4 py-3">
@@ -1027,7 +1027,7 @@ export function LotteryView() {
                           <span className="tabular-nums text-gold">{drawTimeLabel(currentEffective.key, th ? "th" : "en")}</span>
                           {th && <span className="ml-1 text-sm font-bold text-white/50">น.</span>}
                         </div>
-                        <div className="mt-2.5 flex items-center justify-center gap-1.5 border-t border-white/8 pt-2.5 text-[11px] text-white/50">
+                        <div className="mt-2.5 flex items-center justify-center gap-1.5 border-t border-white/8 pt-2.5 text-[12px] text-white/50">
                           <Clock className="h-3.5 w-3.5 text-gold/60" />
                           {thText("ผลจะขึ้นที่นี่ทันทีที่หวยออก", "Results appear here the moment the draw runs")}
                         </div>
@@ -1049,7 +1049,7 @@ export function LotteryView() {
             <div className="flex items-center gap-2">
               <Badge>{todaysTickets.length} {thText("ใบรอบนี้", "this draw")}</Badge>
               {tickets.length > SLIPS_PER_PAGE && (
-                <span className="text-[10px] font-semibold text-white/40">
+                <span className="text-[11px] font-semibold text-white/40">
                   {thText(`ทั้งหมด ${tickets.length} ใบ`, `${tickets.length} slips`)}
                 </span>
               )}
@@ -1059,7 +1059,7 @@ export function LotteryView() {
             <div className="mt-3 rounded-2xl border border-dashed border-white/12 px-4 py-10 text-center">
               <Ticket className="mx-auto h-6 w-6 text-white/25" />
               <p className="mt-2 text-xs text-white/45">{t("lottery.no_slips")}</p>
-              <p className="mt-0.5 text-[11px] text-white/30">{t("lottery.no_slips_sub")}</p>
+              <p className="mt-0.5 text-[12px] text-white/30">{t("lottery.no_slips_sub")}</p>
             </div>
           ) : (
             <>
@@ -1091,7 +1091,7 @@ export function LotteryView() {
                       <div className="mt-1.5 flex items-center justify-between px-1">
                         <span
                           className={cn(
-                            "text-[10px] font-semibold uppercase tracking-wider",
+                            "text-[11px] font-semibold uppercase tracking-wider",
                             won ? "text-emerald-300" : isPending ? "text-gold/80" : "text-white/40",
                           )}
                         >
@@ -1146,7 +1146,7 @@ export function LotteryView() {
                 <Crown className="h-7 w-7 text-gold sm:h-8 sm:w-8" />
               </div>
               <div className="min-w-0">
-                <div className="text-[9px] font-black uppercase tracking-[0.32em] text-gold/80">
+                <div className="text-[10px] font-black uppercase tracking-[0.32em] text-gold/80">
                   {thText("ประกาศผลผู้โชคดี", "Winners announced")}
                 </div>
                 <h1 className="mt-1 font-display text-2xl font-black leading-[1.08] text-[#f4ecda] sm:text-3xl">
@@ -1162,13 +1162,13 @@ export function LotteryView() {
               <div className="flex gap-2 sm:ml-auto">
                 <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-black tabular-nums leading-none text-gold">{winners.length}</div>
-                  <div className="mt-1 text-[9px] font-black uppercase tracking-[0.18em] text-white/40">{thText("ผู้ถูกรางวัล", "Winners")}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("ผู้ถูกรางวัล", "Winners")}</div>
                 </div>
                 <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-black tabular-nums leading-none text-gold">
                     {fmt(winners.reduce((sum, w) => sum + (w.payout || 0), 0))}
                   </div>
-                  <div className="mt-1 text-[9px] font-black uppercase tracking-[0.18em] text-white/40">{thText("พอยต์ที่จ่าย", "Points paid")}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("พอยต์ที่จ่าย", "Points paid")}</div>
                 </div>
               </div>
             </div>
@@ -1183,7 +1183,7 @@ export function LotteryView() {
               <button
                 type="button"
                 onClick={() => void loadWinners()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55 transition hover:border-gold/40 hover:text-gold"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white/55 transition hover:border-gold/40 hover:text-gold"
               >
                 <RefreshCw className="h-3 w-3" />
                 {thText("รีเฟรช", "Refresh")}
@@ -1218,9 +1218,9 @@ export function LotteryView() {
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-bold text-[#f4ecda]">
                           {w.display_name || w.username}
-                          <span className="ml-1.5 text-[10px] font-semibold text-white/30">@{w.username}</span>
+                          <span className="ml-1.5 text-[11px] font-semibold text-white/30">@{w.username}</span>
                         </div>
-                        <div className="mt-0.5 text-[10px] font-medium text-white/40">
+                        <div className="mt-0.5 text-[11px] font-medium text-white/40">
                           {drawDateLabel(w.draw_key, th ? "th" : "en")} · {drawTimeLabel(w.draw_key, th ? "th" : "en")}
                           {th && " น."}
                         </div>
@@ -1231,7 +1231,7 @@ export function LotteryView() {
                               <span
                                 key={j}
                                 className={cn(
-                                  "flex h-6 w-5 items-center justify-center rounded font-mono text-[11px] font-bold",
+                                  "flex h-6 w-5 items-center justify-center rounded font-mono text-[12px] font-bold",
                                   hit ? "bg-gold text-[#1a1408]" : "bg-white/8 text-white/40",
                                 )}
                               >
@@ -1242,13 +1242,13 @@ export function LotteryView() {
                         </div>
                       </div>
                       <div className="shrink-0 text-right">
-                        <span className={cn("inline-block rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em]", tierChip)}>
+                        <span className={cn("inline-block rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em]", tierChip)}>
                           {winLabel(w.tier)}
                         </span>
                         <div className="mt-1 font-display text-sm font-extrabold tabular-nums leading-none text-gold sm:text-base">
                           +{fmt(w.payout)}
                         </div>
-                        <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-widest text-white/30">
+                        <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-white/30">
                           {t("common.points")}
                         </div>
                       </div>
@@ -1289,11 +1289,11 @@ export function LotteryView() {
 
       {/* mobile sticky CTA — draw tab only */}
       {tab === "draw" && profile && (
-        <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden" style={{ paddingBottom: "max(0px, env(safe-area-inset-bottom))" }}>
           <div className="m-3 flex items-center gap-3 rounded-2xl border border-gold/30 bg-[#16120c]/95 px-3 py-2.5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.85)] backdrop-blur">
             {!primaryDrawn && primaryDraw ? (
               <div className="shrink-0 leading-tight">
-                <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/45">{thText("ออกใน", "Draw in")}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-white/45">{thText("ออกใน", "Draw in")}</div>
                 <div className="font-mono text-sm font-bold tabular-nums text-gold">{formatCountdown(primarySecLeft)}</div>
               </div>
             ) : null}
@@ -1316,7 +1316,7 @@ export function LotteryView() {
 /* ---------- small subcomponents ---------- */
 
 function StateBadge({ state, enabled, th }: { state: WindowState | null; enabled: boolean; th: boolean }) {
-  const base = "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-widest";
+  const base = "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-black uppercase tracking-widest";
   if (!enabled) {
     return <span className={cn(base, "bg-red-500/15 text-red-300")}>{th ? "ปิดระบบ" : "Disabled"}</span>;
   }

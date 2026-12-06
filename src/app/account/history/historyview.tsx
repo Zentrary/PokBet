@@ -128,7 +128,7 @@ export function HistoryView() {
     <div className="mx-auto max-w-4xl px-4 py-10 pb-24 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/account" className="text-[11px] text-white/35 hover:text-white/70">
+          <Link href="/account" className="text-[12px] text-white/35 hover:text-white/70">
             ← {th ? "กระเป๋าพอยต์" : "Wallet"}
           </Link>
           <h1 className="mt-1 font-display text-2xl font-extrabold">{th ? "ประวัติพอยต์" : "Point history"}</h1>
@@ -142,23 +142,23 @@ export function HistoryView() {
       {/* mini dashboard */}
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-3.5">
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40"><Wallet className="h-3.5 w-3.5 text-gold" /> {th ? "ยอดคงเหลือ" : "Balance"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40"><Wallet className="h-3.5 w-3.5 text-gold" /> {th ? "ยอดคงเหลือ" : "Balance"}</div>
           <div className="mt-1 font-display text-xl font-extrabold text-gold">{fmt(balance)}</div>
         </Card>
         <Card className="p-3.5">
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40"><ArrowDownLeft className="h-3.5 w-3.5 text-emerald-400" /> {th ? "ได้มาทั้งหมด" : "Total in"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40"><ArrowDownLeft className="h-3.5 w-3.5 text-emerald-400" /> {th ? "ได้มาทั้งหมด" : "Total in"}</div>
           <div className="mt-1 font-display text-xl font-extrabold text-emerald-400">+{fmt(sum?.in_all ?? 0)}</div>
-          <div className="text-[10px] text-white/30">{th ? "30 วัน" : "30d"} +{fmt(sum?.in_30d ?? 0)}</div>
+          <div className="text-[11px] text-white/30">{th ? "30 วัน" : "30d"} +{fmt(sum?.in_30d ?? 0)}</div>
         </Card>
         <Card className="p-3.5">
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40"><ArrowUpRight className="h-3.5 w-3.5 text-red-300" /> {th ? "ใช้ไปทั้งหมด" : "Total out"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40"><ArrowUpRight className="h-3.5 w-3.5 text-red-300" /> {th ? "ใช้ไปทั้งหมด" : "Total out"}</div>
           <div className="mt-1 font-display text-xl font-extrabold text-red-300">-{fmt(sum?.out_all ?? 0)}</div>
-          <div className="text-[10px] text-white/30">{th ? "30 วัน" : "30d"} -{fmt(sum?.out_30d ?? 0)}</div>
+          <div className="text-[11px] text-white/30">{th ? "30 วัน" : "30d"} -{fmt(sum?.out_30d ?? 0)}</div>
         </Card>
         <Card className="p-3.5">
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40"><Filter className="h-3.5 w-3.5" /> {th ? "รายการทั้งหมด" : "Entries"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40"><Filter className="h-3.5 w-3.5" /> {th ? "รายการทั้งหมด" : "Entries"}</div>
           <div className="mt-1 font-display text-xl font-extrabold">{fmt(sum?.tx_count ?? 0)}</div>
-          <div className="text-[10px] text-white/30">{th ? `กำลังดู ${fmt(total)} รายการ` : `${fmt(total)} matching`}</div>
+          <div className="text-[11px] text-white/30">{th ? `กำลังดู ${fmt(total)} รายการ` : `${fmt(total)} matching`}</div>
         </Card>
       </div>
 
@@ -182,11 +182,11 @@ export function HistoryView() {
           </Select>
         </div>
         <div className="mt-2 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <label className="flex min-w-0 flex-col gap-1 text-[11px] text-white/45 sm:min-w-0 sm:flex-row sm:items-center sm:gap-1.5">
+          <label className="flex min-w-0 flex-col gap-1 text-[12px] text-white/45 sm:min-w-0 sm:flex-row sm:items-center sm:gap-1.5">
             <span className="shrink-0">{th ? "จากวันที่" : "From"}</span>
             <Input type="date" className="h-9 w-full min-w-0 text-xs sm:w-40" value={from} onChange={(e) => setFromF(e.target.value)} />
           </label>
-          <label className="flex min-w-0 flex-col gap-1 text-[11px] text-white/45 sm:min-w-0 sm:flex-row sm:items-center sm:gap-1.5">
+          <label className="flex min-w-0 flex-col gap-1 text-[12px] text-white/45 sm:min-w-0 sm:flex-row sm:items-center sm:gap-1.5">
             <span className="shrink-0">{th ? "ถึงวันที่" : "To"}</span>
             <Input type="date" className="h-9 w-full min-w-0 text-xs sm:w-40" value={to} onChange={(e) => setToF(e.target.value)} />
           </label>
@@ -228,20 +228,20 @@ export function HistoryView() {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-sm font-medium">{k ? (th ? k.th : k.en) : r.kind}</span>
                     {r.ref_id && (
-                      <span className="rounded border border-white/10 px-1.5 py-px font-mono text-[9px] text-white/35">
+                      <span className="rounded border border-white/10 px-1.5 py-px font-mono text-[10px] text-white/35">
                         <span className="sm:hidden">{String(r.ref_id).slice(0, 8)}</span>
                         <span className="hidden sm:inline">{String(r.ref_id).slice(0, 18)}</span>
                       </span>
                     )}
                   </div>
-                  <div className="truncate text-[11px] text-white/35">{r.note || "—"}</div>
+                  <div className="truncate text-[12px] text-white/35">{r.note || "—"}</div>
                 </div>
                 <div className="shrink-0 text-right">
                   <div className={cn("font-display text-sm font-bold", positive ? "text-emerald-400" : "text-red-300")}>
                     {positive ? "+" : ""}{fmt(r.delta_points)}
                   </div>
-                  <div className="text-[10px] text-white/30">{th ? "คงเหลือ" : "bal"} {fmt(r.balance_after)}</div>
-                  <div className="text-[10px] text-white/25">{fmtDateTime(r.created_at, th ? "th-TH" : "en-GB")}</div>
+                  <div className="text-[11px] text-white/30">{th ? "คงเหลือ" : "bal"} {fmt(r.balance_after)}</div>
+                  <div className="text-[11px] text-white/25">{fmtDateTime(r.created_at, th ? "th-TH" : "en-GB")}</div>
                 </div>
               </Card>
             );

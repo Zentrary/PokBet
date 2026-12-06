@@ -305,7 +305,7 @@ export default function AdminCodesPage() {
 
           <div className="mt-5 space-y-5">
             <section>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/35">{th ? "ข้อมูลคูปอง" : "Coupon details"}</p>
+              <p className="mb-2 text-[12px] font-bold uppercase tracking-wider text-white/35">{th ? "ข้อมูลคูปอง" : "Coupon details"}</p>
               <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
                 <label className="block">
                   <span className="mb-1 block text-xs text-white/50">{th ? "รหัสคูปอง" : "Coupon code"}</span>
@@ -316,27 +316,27 @@ export default function AdminCodesPage() {
                   <Input type="number" min={1} value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} />
                 </label>
               </div>
-              <p className="mt-1 text-[11px] text-white/30">{th ? "A-Z 0-9 _ - ยาว 3–40 ตัว · มูลค่าเป็นพอยต์" : "A-Z 0-9 _ - (3–40 chars) · value in points"}</p>
+              <p className="mt-1 text-[12px] text-white/30">{th ? "A-Z 0-9 _ - ยาว 3–40 ตัว · มูลค่าเป็นพอยต์" : "A-Z 0-9 _ - (3–40 chars) · value in points"}</p>
             </section>
 
             <section className="border-t border-white/8 pt-4">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/35">{th ? "ขีดจำกัดการใช้งาน" : "Usage limits"}</p>
+              <p className="mb-2 text-[12px] font-bold uppercase tracking-wider text-white/35">{th ? "ขีดจำกัดการใช้งาน" : "Usage limits"}</p>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="mb-1 block text-xs text-white/50">{th ? "ใช้ได้ทั้งหมด" : "Max redemptions"}</span>
                   <Input type="number" min={1} value={form.max_redemptions} onChange={(e) => setForm({ ...form, max_redemptions: e.target.value })} placeholder="100" />
-                  <span className="mt-1 block text-[11px] text-white/30">{th ? "เว้นว่าง = ไม่จำกัด" : "Blank = unlimited"}</span>
+                  <span className="mt-1 block text-[12px] text-white/30">{th ? "เว้นว่าง = ไม่จำกัด" : "Blank = unlimited"}</span>
                 </label>
                 <label className="block">
                   <span className="mb-1 block text-xs text-white/50">{th ? "ต่อผู้ใช้ 1 คน" : "Per user"}</span>
                   <Input type="number" min={1} value={form.per_user_limit} onChange={(e) => setForm({ ...form, per_user_limit: e.target.value })} />
-                  <span className="mt-1 block text-[11px] text-white/30">{th ? "ครั้ง" : "times"}</span>
+                  <span className="mt-1 block text-[12px] text-white/30">{th ? "ครั้ง" : "times"}</span>
                 </label>
               </div>
             </section>
 
             <section className="border-t border-white/8 pt-4">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/35">{th ? "ช่วงเวลา (ไม่บังคับ)" : "Active window (optional)"}</p>
+              <p className="mb-2 text-[12px] font-bold uppercase tracking-wider text-white/35">{th ? "ช่วงเวลา (ไม่บังคับ)" : "Active window (optional)"}</p>
               <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
                 <label className="block min-w-0">
                   <span className="mb-1 block text-xs text-white/50">{th ? "เริ่มใช้" : "Starts at"}</span>
@@ -356,7 +356,7 @@ export default function AdminCodesPage() {
             >
               <span>
                 <span className="block text-sm font-semibold text-white/80">{th ? "เปิดใช้งานคูปองนี้" : "Active"}</span>
-                <span className="block text-[11px] text-white/35">{form.is_active ? (th ? "ผู้ใช้เอารหัสคูปองไปแลกได้ตอนนี้" : "Users can redeem it now") : th ? "ปิดอยู่ — ยังแลกไม่ได้" : "Off — cannot be redeemed yet"}</span>
+                <span className="block text-[12px] text-white/35">{form.is_active ? (th ? "ผู้ใช้เอารหัสคูปองไปแลกได้ตอนนี้" : "Users can redeem it now") : th ? "ปิดอยู่ — ยังแลกไม่ได้" : "Off — cannot be redeemed yet"}</span>
               </span>
               <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${form.is_active ? "bg-gold" : "bg-white/15"}`}>
                 <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${form.is_active ? "left-[22px]" : "left-0.5"}`} />

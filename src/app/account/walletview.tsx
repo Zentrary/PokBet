@@ -78,11 +78,11 @@ function Tile({
 }) {
   return (
     <Card className="p-3.5">
-      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40">
+      <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40">
         <Icon className={`h-3.5 w-3.5 ${tone}`} /> {label}
       </div>
       <div className={`mt-1.5 font-display text-xl font-extrabold ${tone}`}>{value}</div>
-      {hint && <div className="mt-0.5 text-[10px] text-white/35">{hint}</div>}
+      {hint && <div className="mt-0.5 text-[11px] text-white/35">{hint}</div>}
     </Card>
   );
 }
@@ -177,7 +177,7 @@ export function WalletView() {
       <div className="mt-6 grid gap-4 sm:grid-cols-[1.3fr_1fr]">
         <Card className="relative overflow-hidden p-6">
 
-          <div className="text-[11px] uppercase tracking-widest text-white/40">{t("wallet.balance")}</div>
+          <div className="text-[12px] uppercase tracking-widest text-white/40">{t("wallet.balance")}</div>
           <div className="mt-2 flex items-center gap-2 font-display text-4xl font-extrabold">
             <Coins className="h-8 w-8 text-gold" />
             {loading ? <Skeleton className="h-10 w-32" /> : fmt(balance)}
@@ -234,7 +234,7 @@ export function WalletView() {
           <div className="flex items-center gap-1.5 text-xs font-semibold text-white/70">
             <Gift className="h-4 w-4 text-gold" /> {th ? "มีโค้ดส่วนลด/โค้ดพอยต์?" : "Have a coupon code?"}
           </div>
-          <p className="mt-0.5 text-[11px] text-white/35">
+          <p className="mt-0.5 text-[12px] text-white/35">
             {th ? "กรอกโค้ดเพื่อรับพอยต์เข้าถึงทันที" : "Redeem a code for instant points."}
           </p>
         </div>
@@ -252,7 +252,7 @@ export function WalletView() {
       {/* ── dashboard ─────────────────────────────────────────────── */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-lg font-bold">{th ? "ภาพรวมกระเป๋าพอยต์" : "Wallet dashboard"}</h2>
-        <span className="text-[11px] text-white/35">
+        <span className="text-[12px] text-white/35">
           {dash ? `${fmt(dash.tx_count)} ${th ? "รายการทั้งหมด" : "transactions all-time"}` : ""}
         </span>
       </div>
@@ -309,7 +309,7 @@ export function WalletView() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-semibold text-white/65">{th ? "พอยต์เข้า-ออก 14 วันล่าสุด" : "Points in / out — last 14 days"}</div>
-                <div className="flex items-center gap-2 text-[10px] text-white/40">
+                <div className="flex items-center gap-2 text-[11px] text-white/40">
                   <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-emerald-400/80" />{th ? "เข้า" : "in"}</span>
                   <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-red-400/70" />{th ? "ออก" : "out"}</span>
                 </div>
@@ -335,8 +335,8 @@ export function WalletView() {
                         )}
                         {inn === 0 && out === 0 && <div className="h-0.5 w-full rounded bg-white/10" />}
                       </div>
-                      <span className="text-[8px] text-white/25">{s.d.slice(8, 10)}</span>
-                      <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-[#0b0d13] px-2 py-1 text-[10px] group-hover:block">
+                      <span className="text-[9px] text-white/25">{s.d.slice(8, 10)}</span>
+                      <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-[#0b0d13] px-2 py-1 text-[11px] group-hover:block">
                         <span className="text-white/45">{s.d.slice(5).replace("-", "/")}</span>
                         <span className="ml-1.5 text-emerald-300">+{fmt(inn)}</span>
                         <span className="ml-1 text-red-300">-{fmt(out)}</span>
@@ -366,7 +366,7 @@ export function WalletView() {
                       <span className={`w-20 shrink-0 text-right font-semibold ${positive ? "text-emerald-300" : "text-red-300"}`}>
                         {positive ? "+" : ""}{fmt(k.all)}
                       </span>
-                      <span className="w-10 shrink-0 text-right text-[10px] text-white/25">×{fmt(k.n)}</span>
+                      <span className="w-10 shrink-0 text-right text-[11px] text-white/25">×{fmt(k.n)}</span>
                     </div>
                   );
                 })}
@@ -401,13 +401,13 @@ export function WalletView() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{th ? label[0] : label[1]}</div>
-                      <div className="truncate text-[11px] text-white/35">{r.note || "—"}</div>
+                      <div className="truncate text-[12px] text-white/35">{r.note || "—"}</div>
                     </div>
                     <div className="shrink-0 text-right">
                       <div className={`font-display text-sm font-bold ${positive ? "text-emerald-400" : "text-red-300"}`}>
                         {positive ? "+" : ""}{fmt(r.delta_points)}
                       </div>
-                      <div className="text-[10px] text-white/25">{fmtDateTime(r.created_at, th ? "th-TH" : "en-GB")}</div>
+                      <div className="text-[11px] text-white/25">{fmtDateTime(r.created_at, th ? "th-TH" : "en-GB")}</div>
                     </div>
                   </Card>
                 );

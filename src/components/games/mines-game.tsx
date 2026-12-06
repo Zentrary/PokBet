@@ -464,14 +464,14 @@ export function MinesGame() {
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">
               {th ? "กับระเบิดการ์ด" : "Card mines"}
             </h1>
-            <p className="hidden truncate text-[11px] text-white/55 sm:block">
+            <p className="hidden truncate text-[12px] text-white/55 sm:block">
               {th ? "เปิดการ์ดทีละใบ หลบระเบิด ถอนให้ทันก่อนพลาด" : "Reveal cards one by one, dodge the mines, cash out in time"}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {effectiveBalance !== null && (
-            <span className="rounded-lg border border-white/10 bg-black/30 px-2.5 py-1 text-[11px] tabular-nums text-white/55">
+            <span className="rounded-lg border border-white/10 bg-black/30 px-2.5 py-1 text-[12px] tabular-nums text-white/55">
               {th ? "มี" : "have"} <span className="font-bold text-gold">{fmt(effectiveBalance)}</span>
             </span>
           )}
@@ -508,7 +508,7 @@ export function MinesGame() {
           <div className="relative border-b border-white/[0.07] px-4 py-3">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">
                   {th ? "ตัวคูณตอนนี้" : "Current multiplier"}
                 </div>
                 <div
@@ -526,7 +526,7 @@ export function MinesGame() {
                   ×{multiplier.toFixed(2)}
                 </div>
               </div>
-              <div className="text-right text-[10px] leading-4 text-white/55">
+              <div className="text-right text-[11px] leading-4 text-white/55">
                 <div>
                   {th ? "เปิดแล้ว" : "Revealed"} <span className="font-bold tabular-nums text-white/80">{picks.length}/{safeTotal}</span>
                   {" · "}
@@ -592,7 +592,7 @@ export function MinesGame() {
                       {isPicked ? (
                         <span className="slot-pop flex flex-col items-center">
                           <Gem className="h-6 w-6 text-emerald-300" />
-                          <span className="mt-0.5 text-[8px] font-bold tabular-nums text-emerald-200/70">
+                          <span className="mt-0.5 text-[9px] font-bold tabular-nums text-emerald-200/70">
                             {picks.indexOf(tile) + 1}
                           </span>
                         </span>
@@ -624,7 +624,7 @@ export function MinesGame() {
                 if (count === 0) return null;
                 return (
                   <div className="mt-4">
-                    <div className="mb-1.5 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.16em] text-white/40">
+                    <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
                       <span>{th ? "ตัวคูณช่องถัดไป" : "Next tiles"}</span>
                       <span>
                         {th ? "ระเบิด" : "Mines"} {lMines} · {th ? "ปลอดภัย" : "Safe"} {safe}
@@ -642,13 +642,13 @@ export function MinesGame() {
                               first ? "border-pink-300/50 bg-pink-400/15" : "border-white/[0.08] bg-black/30"
                             }`}
                           >
-                            <div className="text-[8.5px] uppercase tracking-wider text-white/40">
+                            <div className="text-[10px] uppercase tracking-wider text-white/40">
                               {th ? "ช่อง" : "Tile"} {k}
                             </div>
                             <div className={`font-display text-[13px] font-extrabold tabular-nums ${first ? "text-pink-200" : "text-white/80"}`}>
                               ×{m.toFixed(2)}
                             </div>
-                            {lStake > 0 && <div className="text-[9px] tabular-nums text-emerald-300/80">{fmt(Math.floor(lStake * m))}</div>}
+                            {lStake > 0 && <div className="text-[10px] tabular-nums text-emerald-300/80">{fmt(Math.floor(lStake * m))}</div>}
                           </div>
                         );
                       })}
@@ -658,7 +658,7 @@ export function MinesGame() {
               })()}
 
             {phase === "idle" && (
-              <p className="mt-3 text-center text-[11px] text-white/55">
+              <p className="mt-3 text-center text-[12px] text-white/55">
                 {th ? "วางเดิมพัน เลือกจำนวนระเบิด แล้วกดเริ่มรอบ" : "Set your stake, pick a mine count, and start the round"}
               </p>
             )}
@@ -669,7 +669,7 @@ export function MinesGame() {
                   <div className="h-1 overflow-hidden rounded-full bg-white/10">
                     <div className={`reset-drain h-full ${phase === "busted" ? "bg-red-400/70" : "bg-emerald-400/70"}`} />
                   </div>
-                  <p className="mt-1.5 text-[10px] text-white/70">{th ? "เริ่มรอบใหม่ได้ในอีกครู่…" : "New round in a moment…"}</p>
+                  <p className="mt-1.5 text-[11px] text-white/70">{th ? "เริ่มรอบใหม่ได้ในอีกครู่…" : "New round in a moment…"}</p>
                 </div>
               </div>
             )}
@@ -696,7 +696,7 @@ export function MinesGame() {
             </div>
 
             <div className="mt-3">
-              <div className="mb-1.5 flex items-center justify-between text-[10px]">
+              <div className="mb-1.5 flex items-center justify-between text-[11px]">
                 <span className="font-semibold uppercase tracking-wider text-white/55">{th ? "จำนวนระเบิด" : "Mines"}</span>
                 <span className="font-mono font-bold tabular-nums text-pink-200">{phase === "playing" || ended ? minesCount : minesChoice}</span>
               </div>
@@ -708,7 +708,7 @@ export function MinesGame() {
                     disabled={phase !== "idle" || busy}
                     aria-pressed={minesChoice === m}
                     onClick={() => setMinesChoice(m)}
-                    className={`h-8 rounded-lg border text-[11px] font-bold tabular-nums transition disabled:opacity-40 ${
+                    className={`h-8 rounded-lg border text-[12px] font-bold tabular-nums transition disabled:opacity-40 ${
                       minesChoice === m && phase === "idle"
                         ? "border-pink-300/60 bg-pink-400/15 text-pink-200"
                         : "border-white/10 bg-white/[0.03] text-white/55 hover:border-pink-300/40 hover:text-pink-200"
@@ -728,7 +728,7 @@ export function MinesGame() {
                 aria-label={th ? "ปรับจำนวนระเบิด" : "Adjust mine count"}
                 className="mt-2 w-full accent-pink-400 disabled:opacity-40"
               />
-              <p className="mt-1 text-[9px] leading-3 text-white/55">
+              <p className="mt-1 text-[10px] leading-3 text-white/55">
                 {th
                   ? `ระเบิดเยอะ = ตัวคูณโตเร็ว แต่พลาดง่าย · เปิดช่องแรกโดนระเบิดโอกาส ${(100 / TILES) * (phase === "idle" ? minesChoice : minesCount)}%`
                   : `More mines = faster multiplier, easier to bust · first-tile bust chance ${(100 / TILES) * (phase === "idle" ? minesChoice : minesCount)}%`}
@@ -737,7 +737,7 @@ export function MinesGame() {
 
             {/* CHANGED (Round 48): safe tiles remaining, mirroring the reference panel */}
             <div className="mt-3 flex items-center justify-between rounded-lg border border-white/[0.07] bg-black/25 px-2.5 py-2">
-              <span className="flex items-center gap-1.5 text-[10px] text-white/55">
+              <span className="flex items-center gap-1.5 text-[11px] text-white/55">
                 <Gem className="h-3.5 w-3.5 text-emerald-300/80" /> {th ? "ช่องปลอดภัยที่เหลือ" : "Safe tiles left"}
               </span>
               <span className="font-mono text-xs font-bold tabular-nums text-emerald-300">
@@ -746,7 +746,7 @@ export function MinesGame() {
             </div>
 
             {(tooSmall || tooBig) && (
-              <p className="mt-1.5 text-[10px] text-amber-200/80">
+              <p className="mt-1.5 text-[11px] text-amber-200/80">
                 {tooSmall
                   ? th ? `ขั้นต่ำ ${config.min_points} พอยต์` : `Minimum ${config.min_points} points`
                   : th ? `สูงสุด ${fmt(Math.min(maxStake, wallet ?? maxStake))}` : `Maximum ${fmt(Math.min(maxStake, wallet ?? maxStake))}`}
@@ -777,7 +777,7 @@ export function MinesGame() {
               </Link>
             )}
             {!demo && profile && wallet !== null && wallet < config.min_points && (
-              <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-2 text-[10px] leading-4 text-amber-100/75">
+              <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-2 text-[11px] leading-4 text-amber-100/75">
                 {th ? "พอยต์ไม่พอ — ขายการ์ดในคลังเป็นพอยต์ได้" : "Not enough points — sell cards from your vault"}
                 <Link href="/account/vault" className="ml-1 font-semibold underline underline-offset-2">
                   {th ? "ไปขายการ์ด" : "Sell cards"}
@@ -788,13 +788,13 @@ export function MinesGame() {
 
           <Card className="p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
                 {th ? "รอบล่าสุด" : "Recent rounds"}
               </span>
-              <span className="text-[10px] text-white/55">{(demo ? demoRounds : history).length}</span>
+              <span className="text-[11px] text-white/55">{(demo ? demoRounds : history).length}</span>
             </div>
             {(demo ? demoRounds : history).length === 0 ? (
-              <p className="mt-3 text-center text-[11px] text-white/55">{th ? "ยังไม่มีประวัติ" : "No rounds yet"}</p>
+              <p className="mt-3 text-center text-[12px] text-white/55">{th ? "ยังไม่มีประวัติ" : "No rounds yet"}</p>
             ) : (
               <div className="scroll-slim mt-2 max-h-40 space-y-1 overflow-y-auto overscroll-contain pr-0.5">
                 {(demo ? demoRounds : history).map((row, index) => {
@@ -803,7 +803,7 @@ export function MinesGame() {
                   return (
                     <div
                       key={`${row.created_at}-${index}`}
-                      className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px] tabular-nums"
+                      className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[11px] tabular-nums"
                     >
                       <span className="flex items-center gap-1.5">
                         <span className={`h-1.5 w-1.5 rounded-[3px] ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
@@ -821,14 +821,14 @@ export function MinesGame() {
             )}
           </Card>
 
-          <div className="flex items-start gap-1.5 rounded-lg border border-pink-300/15 bg-pink-400/[0.04] px-2.5 py-2 text-[10px] leading-4 text-pink-100/60">
+          <div className="flex items-start gap-1.5 rounded-lg border border-pink-300/15 bg-pink-400/[0.04] px-2.5 py-2 text-[11px] leading-4 text-pink-100/60">
             <Info className="mt-0.5 h-3 w-3 shrink-0" />
             {th
               ? `ตัวคูณคิดจากโอกาสเปิดรอดจริงของทุกช่อง หักค่าธรรมเนียม ${Number(config.mines_edge_percent || 3)}% (RTP ${100 - Number(config.mines_edge_percent || 3)}%) · ตำแหน่งระเบิดถูกตรึงที่เซิร์ฟเวอร์ตั้งแต่เริ่มรอบและเปิดเผยหลังจบรอบเท่านั้น`
               : `Multipliers come from the true survival odds of every tile, minus a ${Number(config.mines_edge_percent || 3)}% fee (RTP ${100 - Number(config.mines_edge_percent || 3)}%). Mine positions are committed on the server at round start and revealed only after the round ends.`}
           </div>
 
-          <p className="flex items-center gap-1.5 text-[10px] leading-4 text-white/55">
+          <p className="flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
             <ShieldQuestion className="h-3 w-3 shrink-0" />
             {th ? "เล่นได้เฉพาะผู้มีอายุ 18 ปีขึ้นไป" : "18+ only"}
           </p>

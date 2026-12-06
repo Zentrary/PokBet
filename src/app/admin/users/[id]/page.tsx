@@ -175,7 +175,7 @@ export default function AdminUserDetailPage() {
                 <div key={i} className="rounded-xl border border-white/[0.07] bg-black/20 p-3 text-xs leading-5 text-white/70">
                   <div className="flex items-center gap-2 font-semibold text-white/85">
                     {String(a.recipient ?? "")}
-                    {!!a.is_default && <Badge className="border-gold/30 bg-gold/10 text-[9px] text-gold">{th ? "ที่อยู่หลัก" : "default"}</Badge>}
+                    {!!a.is_default && <Badge className="border-gold/30 bg-gold/10 text-[10px] text-gold">{th ? "ที่อยู่หลัก" : "default"}</Badge>}
                   </div>
                   <div>{String(a.phone ?? "")}</div>
                   <div>
@@ -227,7 +227,7 @@ function HistoryRows({ kind, rows, th, loading }: { kind: HistoryKind; rows: Jso
   if (rows.length === 0) return <p className="py-3 text-xs text-white/35">{th ? "ไม่มีรายการ" : "No records"}</p>;
 
   const head = (cells: string[]) => (
-    <thead className="border-b border-white/10 text-[10px] uppercase tracking-wide text-white/35">
+    <thead className="border-b border-white/10 text-[11px] uppercase tracking-wide text-white/35">
       <tr>{cells.map((c) => <th key={c} className="px-2 py-1.5 text-left font-medium">{c}</th>)}</tr>
     </thead>
   );
@@ -244,7 +244,7 @@ function HistoryRows({ kind, rows, th, loading }: { kind: HistoryKind; rows: Jso
               <td className="px-2 py-1.5 font-mono">{fmt(Number(r.stake_value ?? 0))}</td>
               <td className="px-2 py-1.5 font-mono">{fmt(Number(r.payout_value ?? 0))}</td>
               <td className="px-2 py-1.5">
-                <Badge className={r.won ? "border-emerald-400/30 bg-emerald-500/10 text-[10px] text-emerald-300" : "border-red-400/30 bg-red-500/10 text-[10px] text-red-300"}>
+                <Badge className={r.won ? "border-emerald-400/30 bg-emerald-500/10 text-[11px] text-emerald-300" : "border-red-400/30 bg-red-500/10 text-[11px] text-red-300"}>
                   {r.won ? (th ? "ชนะ" : "Won") : (th ? "แพ้" : "Lost")}
                 </Badge>
               </td>
@@ -320,7 +320,7 @@ function StatusBadge({ v }: { v: string }) {
   const good = v === "approved" || v === "paid";
   const bad = v === "rejected" || v === "cancelled";
   return (
-    <Badge className={good ? "border-emerald-400/30 bg-emerald-500/10 text-[10px] text-emerald-300" : bad ? "border-red-400/30 bg-red-500/10 text-[10px] text-red-300" : "border-amber-300/30 bg-amber-300/10 text-[10px] text-amber-200"}>
+    <Badge className={good ? "border-emerald-400/30 bg-emerald-500/10 text-[11px] text-emerald-300" : bad ? "border-red-400/30 bg-red-500/10 text-[11px] text-red-300" : "border-amber-300/30 bg-amber-300/10 text-[11px] text-amber-200"}>
       {v}
     </Badge>
   );

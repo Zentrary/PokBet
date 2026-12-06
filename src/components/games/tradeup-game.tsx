@@ -339,7 +339,7 @@ export function TradeUpGame() {
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">
               {th ? "แลกขั้นการ์ด" : "Card trade-up"}
             </h1>
-            <p className="hidden truncate text-[11px] text-white/55 sm:block">
+            <p className="hidden truncate text-[12px] text-white/55 sm:block">
               {th ? "5 ใบระดับเดียวกัน → 1 ใบระดับถัดไป" : "5 cards of one tier → 1 card of the next"}
             </p>
           </div>
@@ -358,7 +358,7 @@ export function TradeUpGame() {
           {demo ? (
             <>
               {/* CHANGED: sample cards have the same first-card tier lock as the real vault. */}
-              <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-white/55">
+              <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-white/55">
                 <span>{th ? "เลือกการ์ดตัวอย่าง" : "Pick sample cards"} {demoPicked.length}/{REQUIRED}</span>
                 {demoPicked.length > 0 && (
                   <button type="button" disabled={busy || phase !== "idle"} onClick={() => setDemoIds([])} className="underline disabled:opacity-40">
@@ -383,12 +383,12 @@ export function TradeUpGame() {
                       <span className="flex aspect-[2/3] items-center justify-center rounded bg-gradient-to-br from-violet/25 to-cyan/10">
                         <span className="h-6 w-6 rounded-full border" style={{ borderColor: tierColor(card.tier), background: `${tierColor(card.tier)}33` }} />
                       </span>
-                      <span className="mt-1 block truncate text-[9px] text-white/75">{tierName(card.tier, th)} {card.number}</span>
+                      <span className="mt-1 block truncate text-[10px] text-white/75">{tierName(card.tier, th)} {card.number}</span>
                     </button>
                   );
                 })}
               </div>
-              <div className="mt-2 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.05] px-2.5 py-2 text-[10px] leading-4 text-emerald-200/70">
+              <div className="mt-2 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.05] px-2.5 py-2 text-[11px] leading-4 text-emerald-200/70">
                 {!demoTier
                   ? (th ? "แตะการ์ดใบแรกเพื่อกำหนดระดับ" : "Tap the first card to set the tier")
                   : enoughCards
@@ -398,7 +398,7 @@ export function TradeUpGame() {
               {/* CHANGED (Round 54): the odds' denominator, shown up front like skin sites show
                   the target item's price — stake ÷ this number × (100 − fee) is your chance. */}
               {pickedTier && targetTier && targetValue > 0 && (
-                <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[10px] leading-4 text-white/55">
+                <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[11px] leading-4 text-white/55">
                   <span>
                     {th ? "มูลค่าเป้าหมาย (ค่ากลางเทียร์" : "Target value (typical"} {tierName(targetTier, th)})
                   </span>
@@ -408,7 +408,7 @@ export function TradeUpGame() {
                 </div>
               )}
               {overCap && (
-                <p className="mt-1.5 text-[10px] leading-4 text-amber-200/80">
+                <p className="mt-1.5 text-[11px] leading-4 text-amber-200/80">
                   {th ? `เดิมพันเกินเพดานระดับเป้าหมาย ${fmt(tierCap)}` : `Stake is over the target tier ceiling of ${fmt(tierCap)}`}
                 </p>
               )}
@@ -422,7 +422,7 @@ export function TradeUpGame() {
               >
                 <Zap className="h-4 w-4" /> {th ? "แลกขั้น (เดโม่)" : "Trade up (demo)"}
               </Button>
-              <p className="mt-2 text-[9.5px] leading-4 text-amber-200/60">
+              <p className="mt-2 text-[10.5px] leading-4 text-amber-200/60">
                 {th ? "โหมดเดโม่: การ์ดและรางวัลเป็นตัวอย่าง ไม่ใช้หรือเพิ่มการ์ดในคลังจริง" : "Demo: cards and prizes are samples; nothing is taken from or added to your vault."}
               </p>
             </>
@@ -443,7 +443,7 @@ export function TradeUpGame() {
             quickPick={REQUIRED}
             refreshSignal={refreshSignal}
           />
-          <div className={`mt-2 rounded-lg border px-2.5 py-2 text-[10px] leading-4 ${
+          <div className={`mt-2 rounded-lg border px-2.5 py-2 text-[11px] leading-4 ${
             enoughCards
               ? "border-emerald-400/20 bg-emerald-400/[0.05] text-emerald-200/70"
               : "border-white/10 bg-white/[0.02] text-white/55"
@@ -464,7 +464,7 @@ export function TradeUpGame() {
               commits a stake the reward cannot match. */}
           {pickedTier && tierCap > 0 && (
             <div
-              className={`mt-2 flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-[10px] leading-4 ${
+              className={`mt-2 flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-[11px] leading-4 ${
                 overCap
                   ? "border-amber-400/30 bg-amber-400/[0.07] text-amber-200/85"
                   : "border-white/10 bg-white/[0.02] text-white/55"
@@ -477,7 +477,7 @@ export function TradeUpGame() {
             </div>
           )}
           {overCap && (
-            <p className="mt-1.5 text-[10px] leading-4 text-amber-200/80">
+            <p className="mt-1.5 text-[11px] leading-4 text-amber-200/80">
               {th
                 ? `มูลค่าการ์ด ${fmt(stake.stakeValue)} เกินเพดาน ${fmt(tierCap)} — ลดจำนวนการ์ดลง`
                 : `Card value ${fmt(stake.stakeValue)} is over the ${fmt(tierCap)} ceiling — use fewer cards`}
@@ -510,10 +510,10 @@ export function TradeUpGame() {
           {/* the ladder */}
           <Card className="p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
                 {th ? "บันไดระดับการ์ด" : "Tier ladder"}
               </span>
-              <span className="text-[10px] text-white/55">
+              <span className="text-[11px] text-white/55">
                 {th ? "โอกาสสำเร็จ" : "Chance"} <span className="font-mono font-bold text-emerald-300">{chance.toFixed(2)}%</span>
               </span>
             </div>
@@ -539,7 +539,7 @@ export function TradeUpGame() {
                         style={{ background: tierColor(step.code) }}
                       />
                       <span
-                        className={`truncate text-[9px] font-semibold leading-3 ${
+                        className={`truncate text-[10px] font-semibold leading-3 ${
                           isFrom || isTo ? "text-white" : "text-white/55"
                         }`}
                         style={isFrom || isTo ? { color: tierColor(step.code) } : undefined}
@@ -547,12 +547,12 @@ export function TradeUpGame() {
                         {tierName(step.code, th)}
                       </span>
                       {isFrom && (
-                        <span className="mt-0.5 text-[8px] font-bold uppercase tracking-wide text-white/55">
+                        <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-white/55">
                           {th ? "ของคุณ" : "yours"}
                         </span>
                       )}
                       {isTo && (
-                        <span className="mt-0.5 text-[8px] font-bold uppercase tracking-wide text-gold/80">
+                        <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-gold/80">
                           {th ? "เป้าหมาย" : "target"}
                         </span>
                       )}
@@ -598,7 +598,7 @@ export function TradeUpGame() {
                       ? "การ์ดจะหลอมรวมกันเป็น 1 ใบในระดับถัดไป ถ้าพลาดการ์ดหายทั้งหมด"
                       : "They melt into one card of the next tier. Miss, and the cards are gone."}
                 </p>
-                <div className="mt-4 flex items-center gap-2 text-[10px] text-white/55">
+                <div className="mt-4 flex items-center gap-2 text-[11px] text-white/55">
                   <span className="rounded-md border border-white/10 px-2 py-1">5 {th ? "ใบ" : "cards"}</span>
                   <ArrowRight className="h-3 w-3" />
                   <span className="rounded-md border border-gold/25 bg-gold/10 px-2 py-1 text-gold">1 {th ? "ใบ" : "card"}</span>
@@ -630,7 +630,7 @@ export function TradeUpGame() {
                       <span className="font-display text-xl font-black tabular-nums text-white">{chance.toFixed(2)}%</span>
                     </div>
                   </div>
-                  <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/45">
+                  <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
                     {th ? "โอกาสสำเร็จ" : "Success chance"}
                   </span>
                 </div>
@@ -693,11 +693,11 @@ export function TradeUpGame() {
                           </div>
                         </div>
                         <div className="mt-3 text-center">
-                          <div className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: tierColor(result.card.tier) }}>
+                          <div className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: tierColor(result.card.tier) }}>
                             {tierName(result.card.tier, th)}
                           </div>
                           <div className="mt-0.5 font-display text-sm font-bold text-white">{result.card.card_name}</div>
-                          <div className="mt-1 inline-flex items-center gap-1 rounded-md chip-value px-2 py-0.5 text-[11px] font-bold tabular-nums">
+                          <div className="mt-1 inline-flex items-center gap-1 rounded-md chip-value px-2 py-0.5 text-[12px] font-bold tabular-nums">
                             {th ? "มูลค่าการ์ด" : "Card value"} {fmt(result.card.value)}
                           </div>
                         </div>
@@ -714,7 +714,7 @@ export function TradeUpGame() {
                         <div className="h-1 overflow-hidden rounded-full bg-white/10">
                           <div className="reset-drain h-full bg-violet/70" />
                         </div>
-                        <p className="mt-1.5 text-center text-[9.5px] text-white/55">
+                        <p className="mt-1.5 text-center text-[10.5px] text-white/55">
                           {th ? "เริ่มรอบใหม่ได้ในอีกครู่…" : "New round in a moment…"}
                         </p>
                       </div>
@@ -728,19 +728,19 @@ export function TradeUpGame() {
           {/* history */}
           <Card className="p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
                 {th ? "รอบล่าสุด" : "Recent rounds"}
               </span>
-              <span className="text-[10px] text-white/55">{(demo ? demoRounds : history).length}</span>
+              <span className="text-[11px] text-white/55">{(demo ? demoRounds : history).length}</span>
             </div>
             {(demo ? demoRounds : history).length === 0 ? (
-              <p className="mt-3 text-center text-[11px] text-white/55">{th ? "ยังไม่มีประวัติ" : "No rounds yet"}</p>
+              <p className="mt-3 text-center text-[12px] text-white/55">{th ? "ยังไม่มีประวัติ" : "No rounds yet"}</p>
             ) : (
               <div className="scroll-slim mt-2 max-h-40 space-y-1 overflow-y-auto overscroll-contain pr-0.5">
                 {(demo ? demoRounds : history).map((row, index) => (
                   <div
                     key={`${row.created_at}-${index}`}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px]"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[11px]"
                   >
                     <span className="flex min-w-0 items-center gap-1.5">
                       <span className={`h-1.5 w-1.5 shrink-0 rounded-[3px] ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
@@ -761,7 +761,7 @@ export function TradeUpGame() {
             )}
           </Card>
 
-          <p className="flex items-center gap-1.5 text-[10px] leading-4 text-white/55">
+          <p className="flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
             <ShieldQuestion className="h-3 w-3 shrink-0" />
             {demo
               ? (th ? "เดโม่จำลองในเครื่อง · การ์ดรางวัลไม่เข้าคลัง" : "Demo runs locally · prize cards are not granted")

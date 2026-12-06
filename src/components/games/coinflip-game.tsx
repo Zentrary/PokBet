@@ -197,7 +197,7 @@ export function CoinflipGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={flipping} />
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "เลือกด้าน" : "Your call"}
               </div>
               <Seg

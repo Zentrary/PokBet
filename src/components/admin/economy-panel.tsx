@@ -264,7 +264,7 @@ export function AdminEconomyPanel() {
                 {th ? "จ่ายคืนจริง" : "Pays back"} {payout.toFixed(1)}%
               </Badge>
             </div>
-            <p className="mt-0.5 text-[11px] leading-4 text-white/40">
+            <p className="mt-0.5 text-[12px] leading-4 text-white/40">
               {th
                 ? `เป้าที่ตั้งไว้ ${targetNow}% · กำไรของร้านโดยเฉลี่ย ${edge.toFixed(1)}% ต่อซอง`
                 : `Target ${targetNow}% · the house keeps ${edge.toFixed(1)}% per pack on average`}
@@ -308,11 +308,11 @@ export function AdminEconomyPanel() {
                of their own three inches away from the numbers they explain ─── */}
         <div className="rounded-xl border border-white/8 bg-black/25 p-3 lg:col-span-2">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45">
+            <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-white/45">
               <TrendingDown className="h-3.5 w-3.5" />
               {th ? "เรตจ่ายรายซอง" : "Payout per pack"}
             </div>
-            <span className="text-[10px] text-white/30">
+            <span className="text-[11px] text-white/30">
               {th ? `ทั้งหมด ${report.packs} ซอง · สูงสุด ${worstPct.toFixed(0)}%` : `${report.packs} packs · highest ${worstPct.toFixed(0)}%`}
             </span>
           </div>
@@ -322,7 +322,7 @@ export function AdminEconomyPanel() {
               const over = pack.payout_pct > targetNow + 5;
               const critical = pack.payout_pct > 90;
               return (
-                <div key={`${pack.name}-${pack.price}`} className="flex items-center gap-2 text-[11px]">
+                <div key={`${pack.name}-${pack.price}`} className="flex items-center gap-2 text-[12px]">
                   <span className="min-w-0 flex-1 truncate text-white/60">{pack.name}</span>
                   <span className="shrink-0 font-mono text-white/30">{fmt(pack.price)}</span>
                   <span
@@ -338,7 +338,7 @@ export function AdminEconomyPanel() {
             })}
           </div>
 
-          <div className="mt-2 flex flex-wrap gap-3 border-t border-white/5 pt-2 text-[10px] text-white/30">
+          <div className="mt-2 flex flex-wrap gap-3 border-t border-white/5 pt-2 text-[11px] text-white/30">
             <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> {th ? "อยู่ในเป้า" : "on target"}</span>
             <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-amber-300" /> {th ? `เกินเป้า ${targetNow + 5}%` : `above ${targetNow + 5}%`}</span>
             <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-red-400" /> {th ? "เกิน 90% (ควรแก้)" : "over 90% (fix)"}</span>
@@ -349,7 +349,7 @@ export function AdminEconomyPanel() {
               culprits are the card prices those packs draw from. Name them and
               give the one action that fixes the cause. */}
           {over90 > 0 ? (
-            <div className="mt-2 rounded-lg border border-amber-400/20 bg-amber-500/[0.06] p-2.5 text-[11px] leading-5 text-amber-100/85">
+            <div className="mt-2 rounded-lg border border-amber-400/20 bg-amber-500/[0.06] p-2.5 text-[12px] leading-5 text-amber-100/85">
               <div className="flex items-start gap-1.5">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
                 <div className="min-w-0">
@@ -364,7 +364,7 @@ export function AdminEconomyPanel() {
                       : `These pack prices are stale. Press "Apply setting" below: every one of the ${report.packs} packs is re-priced off current card values (tested to land on ${targetNow}%). You only need to re-price cards first if you just changed card prices.`}
                   </p>
                   {report.over_90_names?.length > 0 && (
-                    <p className="mt-1 truncate font-mono text-[10px] text-amber-200/45">
+                    <p className="mt-1 truncate font-mono text-[11px] text-amber-200/45">
                       {report.over_90_names.slice(0, 5).join(" · ")}
                       {over90 > 5 ? ` · +${over90 - 5}` : ""}
                     </p>
@@ -373,14 +373,14 @@ export function AdminEconomyPanel() {
               </div>
             </div>
           ) : aboveTarget.length > 0 ? (
-            <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-white/8 bg-white/[0.02] p-2 text-[10px] leading-4 text-white/45">
+            <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-white/8 bg-white/[0.02] p-2 text-[11px] leading-4 text-white/45">
               <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-300/70" />
               {th
                 ? `${aboveTarget.length} ซองจ่ายคืนเกินเป้าเล็กน้อย (${targetNow + 5}%) — ยังไม่จำเป็นต้องแก้ แต่ถ้าจะจัดแคมเปญให้กด "ใช้การตั้งค่านี้" อีกรอบ`
                 : `${aboveTarget.length} packs sit a little above target (${targetNow + 5}%). Nothing urgent — apply the setting again before a campaign.`}
             </div>
           ) : (
-            <div className="mt-2 flex items-center gap-1.5 rounded-lg border border-emerald-400/15 bg-emerald-500/[0.05] p-2 text-[10px] text-emerald-200/70">
+            <div className="mt-2 flex items-center gap-1.5 rounded-lg border border-emerald-400/15 bg-emerald-500/[0.05] p-2 text-[11px] text-emerald-200/70">
               <CheckCircle2 className="h-3 w-3" />
               {th ? `ทุกซองอยู่ในเป้า (±${5}% ของ ${targetNow}%)` : `Every pack is inside the target band (±5% of ${targetNow}%)`}
             </div>
@@ -389,12 +389,12 @@ export function AdminEconomyPanel() {
 
         {/* ── 2. one control panel: pack target + upgrade odds + the two actions ── */}
         <div className="rounded-xl border border-white/8 bg-black/25 p-3">
-          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45">
+          <div className="mb-2 flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-white/45">
             <Wand2 className="h-3.5 w-3.5" /> {th ? "ปรับเศรษฐศาสตร์ทั้งระบบ" : "Tune the economy"}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="mb-1 block text-[10px] text-white/40">{th ? "เรตจ่ายซอง (%)" : "Pack payout (%)"}</span>
+              <span className="mb-1 block text-[11px] text-white/40">{th ? "เรตจ่ายซอง (%)" : "Pack payout (%)"}</span>
               <input
                 type="number"
                 min={40}
@@ -405,7 +405,7 @@ export function AdminEconomyPanel() {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[10px] text-white/40">{th ? "เพดานโอกาสตีบวก (%)" : "Upgrade cap (%)"}</span>
+              <span className="mb-1 block text-[11px] text-white/40">{th ? "เพดานโอกาสตีบวก (%)" : "Upgrade cap (%)"}</span>
               <input
                 type="number"
                 min={1}
@@ -416,7 +416,7 @@ export function AdminEconomyPanel() {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[10px] text-white/40">{th ? "โอกาสขั้นต่ำ (%)" : "Min chance (%)"}</span>
+              <span className="mb-1 block text-[11px] text-white/40">{th ? "โอกาสขั้นต่ำ (%)" : "Min chance (%)"}</span>
               <input
                 type="number"
                 min={1}
@@ -427,7 +427,7 @@ export function AdminEconomyPanel() {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[10px] text-white/40">{th ? "RTP ของการตีบวก (%)" : "Upgrade RTP (%)"}</span>
+              <span className="mb-1 block text-[11px] text-white/40">{th ? "RTP ของการตีบวก (%)" : "Upgrade RTP (%)"}</span>
               <input
                 type="number"
                 min={25}
@@ -446,12 +446,12 @@ export function AdminEconomyPanel() {
               <Coins className="h-4 w-4" /> {th ? "ตั้งราคาการ์ดใหม่" : "Re-price cards"}
             </Button>
           </div>
-          <p className="mt-2 text-[10px] leading-4 text-white/30">
+          <p className="mt-2 text-[11px] leading-4 text-white/30">
             {th
               ? `ตั้งราคาการ์ด = เขียนราคาฐาน/ราคารับซื้อของการ์ดตามเส้นโค้ง และยังไม่แตะราคาซอง · ใช้การตั้งค่านี้ = เอาราคาการ์ดปัจจุบันมาคิดราคาซองใหม่ให้ได้เรต ${targetNow}% และบันทึกกติกาตีบวก`
               : `Re-price cards rewrites card buyback prices from the curve and leaves pack prices alone. Apply setting then prices every pack off those card values to hit ${targetNow}% and saves the upgrade odds.`}
           </p>
-          <p className="mt-1 text-[10px] leading-4 text-white/25">
+          <p className="mt-1 text-[11px] leading-4 text-white/25">
             {th
               ? `ค่าธรรมเนียมขายคืน ${feePercent}% ถูกหักอีกชั้นตอนผู้เล่นขายการ์ดคืน`
               : `The ${feePercent}% resale fee is charged again when a player sells cards back.`}
@@ -461,7 +461,7 @@ export function AdminEconomyPanel() {
         {/* ── 3. upgrade simulation stays, beside the odds it tests ─────── */}
         <div className="rounded-xl border border-white/8 bg-black/25 p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45">
+            <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-white/45">
               <FlaskConical className="h-3.5 w-3.5" /> {th ? "ทดลองตีบวก" : "Upgrade play test"}
             </div>
             <div className="flex items-center gap-1">
@@ -471,7 +471,7 @@ export function AdminEconomyPanel() {
                 max={20000}
                 value={simRuns}
                 onChange={(e) => setSimRuns(e.target.value)}
-                className="h-7 w-16 rounded-md border border-white/10 bg-black/40 px-1.5 text-right font-mono text-[11px] text-white"
+                className="h-7 w-16 rounded-md border border-white/10 bg-black/40 px-1.5 text-right font-mono text-[12px] text-white"
               />
               <Button variant="ghost" size="sm" onClick={() => void simulate()} loading={busy === "sim"} disabled={busy !== ""}>
                 {th ? "จำลอง" : "Run"}
@@ -482,21 +482,21 @@ export function AdminEconomyPanel() {
             <>
               <div className="grid grid-cols-4 gap-1.5 text-center">
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-white/30">{th ? "ชนะ" : "Wins"}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/30">{th ? "ชนะ" : "Wins"}</div>
                   <div className="font-mono text-[12px] font-bold text-emerald-300">{sim.win_rate_pct}%</div>
                 </div>
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-white/30">{th ? "โอกาสเฉลี่ย" : "Avg odds"}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/30">{th ? "โอกาสเฉลี่ย" : "Avg odds"}</div>
                   <div className="font-mono text-[12px] font-bold text-white/70">{sim.avg_chance}%</div>
                 </div>
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-white/30">RTP</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/30">RTP</div>
                   <div className={`font-mono text-[12px] font-bold ${Math.abs(sim.rtp_pct - sim.theoretical_rtp_pct) > 12 ? "text-amber-300" : "text-cyan"}`}>
                     {sim.rtp_pct}%
                   </div>
                 </div>
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-white/30">{th ? "ร้านได้" : "House"}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/30">{th ? "ร้านได้" : "House"}</div>
                   <div className="font-mono text-[12px] font-bold text-gold">{sim.edge_pct}%</div>
                 </div>
               </div>
@@ -504,7 +504,7 @@ export function AdminEconomyPanel() {
                 {Object.entries(sim.by_multiplier)
                   .sort((a, b) => Number(a[0]) - Number(b[0]))
                   .map(([mult, row]) => (
-                    <div key={mult} className="flex items-center gap-2 text-[10px]">
+                    <div key={mult} className="flex items-center gap-2 text-[11px]">
                       <span className="w-8 font-mono text-white/45">x{Number(mult).toFixed(1)}</span>
                       <span className="w-10 text-right font-mono text-white/40">{row.chance}%</span>
                       <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/8">
@@ -515,14 +515,14 @@ export function AdminEconomyPanel() {
                     </div>
                   ))}
               </div>
-              <p className="mt-2 text-[10px] leading-4 text-white/30">
+              <p className="mt-2 text-[11px] leading-4 text-white/30">
                 {th
                   ? `ผลจำลอง ${sim.runs} รอบ · ทฤษฎี RTP ${sim.theoretical_rtp_pct}% · เลขซ้าย = โอกาสที่ระบบให้ เลขขวา = อัตราชนะจริง`
                   : `${sim.runs} rounds · theoretical RTP ${sim.theoretical_rtp_pct}% · left = odds granted, right = measured win rate.`}
               </p>
             </>
           ) : (
-            <p className="text-[10px] leading-4 text-white/30">
+            <p className="text-[11px] leading-4 text-white/30">
               {th
                 ? "จำลองด้วยสูตรเดียวกับที่เกมจ่ายจริง ดูอัตราชนะของแต่ละขั้นตัวคูณก่อนบันทึกค่าใหม่"
                 : "Runs the same maths the game pays with: win rate per multiplier tier before you save."}

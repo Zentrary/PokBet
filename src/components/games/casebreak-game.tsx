@@ -275,7 +275,7 @@ export function CaseBreakGame() {
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">
               {th ? "ทุบกองการ์ด" : "Case break"}
             </h1>
-            <p className="hidden truncate text-[11px] text-white/55 sm:block">
+            <p className="hidden truncate text-[12px] text-white/55 sm:block">
               {th ? "รวมการ์ดทั้งกอง เปิดออกมาเป็นการ์ดใบเดียว" : "Pile your cards in, one card comes out"}
             </p>
           </div>
@@ -305,7 +305,7 @@ export function CaseBreakGame() {
                 max={demoBalance}
               />
               </div>
-              <div className="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[10px]">
+              <div className="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[11px]">
                 <span className="flex items-center gap-1.5 text-white/55">
                   <Percent className="h-3 w-3" /> {th ? "คาดว่าจะได้" : "Expected"}
                 </span>
@@ -316,7 +316,7 @@ export function CaseBreakGame() {
               <Button className="mt-2 w-full" variant="gold" size="lg" loading={busy} disabled={!demoCanPlay} onClick={() => void demoPlay()}>
                 <Box className="h-4 w-4" /> {th ? "ทุบกอง (เดโม่)" : "Break the case (demo)"}
               </Button>
-              <p className="mt-2 text-[9.5px] leading-4 text-amber-200/60">
+              <p className="mt-2 text-[10.5px] leading-4 text-amber-200/60">
                 {th ? "โหมดเดโม่: ใช้พอยต์จำลองแทนการ์ดจริง การ์ดที่เปิดได้เป็นตัวอย่าง ไม่เข้าคลัง" : "Demo: pretend points stand in for cards; the prize card is a sample and is not granted."}
               </p>
             </>
@@ -335,7 +335,7 @@ export function CaseBreakGame() {
             allowMixed
             refreshSignal={refreshSignal}
           />
-          <div className="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[10px]">
+          <div className="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[11px]">
             <span className="flex items-center gap-1.5 text-white/55">
               <Percent className="h-3 w-3" /> {th ? "คาดว่าจะได้" : "Expected"}
             </span>
@@ -386,13 +386,13 @@ export function CaseBreakGame() {
                 ].map((cell) => (
                   <div key={cell.label} className="rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2">
                     <div className="font-display text-sm font-bold tabular-nums text-white/80">{cell.value}</div>
-                    <div className="text-[9px] uppercase tracking-wider text-white/55">{cell.label}</div>
+                    <div className="text-[10px] uppercase tracking-wider text-white/55">{cell.label}</div>
                   </div>
                 ))}
               </div>
               {/* CHANGED (Round 49): expected-return meter — stake in, expected value out */}
               <div className="mt-5 w-full max-w-sm">
-                <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-white/45">
+                <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-white/45">
                   <span>{th ? "มูลค่ากอง" : "Case value"} {fmt(stake.stakeValue)}</span>
                   <span className="text-cyan">
                     {th ? "คาดหวัง" : "Expected"} {fmt(expected)}
@@ -404,7 +404,7 @@ export function CaseBreakGame() {
                     style={{ width: `${Math.max(3, 100 - edge)}%` }}
                   />
                 </div>
-                <p className="mt-1 text-center text-[9px] text-white/40">
+                <p className="mt-1 text-center text-[10px] text-white/40">
                   {th ? `ระบบจ่ายคืนเฉลี่ย ${100 - edge}% ของมูลค่ากอง` : `Pays back ${100 - edge}% of the case value on average`}
                 </p>
               </div>
@@ -466,11 +466,11 @@ export function CaseBreakGame() {
                     </div>
                   </div>
                   <div className="mt-3 text-center">
-                    <div className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: tierColor(result.card.tier) }}>
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: tierColor(result.card.tier) }}>
                       {tierName(result.card.tier, th)}
                     </div>
                     <div className="mt-0.5 font-display text-sm font-bold text-white">{result.card.name}</div>
-                    <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[10px]">
+                    <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[11px]">
                       <span className="text-white/55">{th ? "เข้า" : "in"} {fmt(result.stake_value)}</span>
                       <ArrowRight className="h-3 w-3 text-white/55" />
                       <span className="rounded-md chip-value px-2 py-0.5 font-bold tabular-nums">
@@ -497,7 +497,7 @@ export function CaseBreakGame() {
                   {Array.from({ length: Math.min(8, result.cards_in) }).map((_, i) => (
                     <span key={i} className="h-9 w-7 rounded border border-white/10 bg-white/[0.04]" />
                   ))}
-                  {result.cards_in > 8 && <span className="ml-3 self-center text-[10px] text-white/55">+{result.cards_in - 8}</span>}
+                  {result.cards_in > 8 && <span className="ml-3 self-center text-[11px] text-white/55">+{result.cards_in - 8}</span>}
                 </div>
               )}
             </div>
@@ -508,13 +508,13 @@ export function CaseBreakGame() {
       {/* what the last few breaks actually paid — without it the board has no memory */}
       <Card className="mt-4 p-3">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
             {th ? "รอบล่าสุด" : "Recent rounds"}
           </span>
-          <span className="text-[10px] tabular-nums text-white/55">{(demo ? demoRounds : history).length}</span>
+          <span className="text-[11px] tabular-nums text-white/55">{(demo ? demoRounds : history).length}</span>
         </div>
         {(demo ? demoRounds : history).length === 0 ? (
-          <p className="mt-3 text-center text-[11px] text-white/55">
+          <p className="mt-3 text-center text-[12px] text-white/55">
             {profile ? (th ? "ยังไม่มีประวัติ" : "No rounds yet") : th ? "เข้าสู่ระบบเพื่อเก็บประวัติ" : "Sign in to keep a history"}
           </p>
         ) : (
@@ -524,7 +524,7 @@ export function CaseBreakGame() {
               return (
                 <div
                   key={`${row.created_at}-${index}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px]"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[11px]"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span className="h-1.5 w-1.5 shrink-0 rounded-[3px] bg-cyan/70" />
@@ -543,7 +543,7 @@ export function CaseBreakGame() {
         )}
       </Card>
 
-      <p className="mt-4 flex items-center gap-1.5 text-[10px] leading-4 text-white/55">
+      <p className="mt-4 flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
         <ShieldQuestion className="h-3 w-3 shrink-0" />
         {th
           ? "เล่นได้เฉพาะผู้มีอายุ 18 ปีขึ้นไป · การ์ดที่ใส่ในกองจะถูกใช้ทันทีและเพิกถอนไม่ได้"

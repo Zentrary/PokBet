@@ -265,24 +265,24 @@ export default function AdminWithdrawals() {
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className={stats?.pending ? "border-amber-400/30 bg-amber-500/[0.06] p-3.5" : "p-3.5"}>
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40"><Clock className="h-3 w-3" /> {th ? "รอโอน" : "Pending"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40"><Clock className="h-3 w-3" /> {th ? "รอโอน" : "Pending"}</div>
           <div className="mt-1 font-display text-xl font-extrabold text-amber-300">{fmt(stats?.pending ?? 0)}</div>
-          <div className="text-[10px] text-white/35">฿{fmt(stats?.pending_amount ?? 0)} · {fmt(stats?.pending_points ?? 0)} {th ? "พอยต์พักไว้" : "pts held"}</div>
+          <div className="text-[11px] text-white/35">฿{fmt(stats?.pending_amount ?? 0)} · {fmt(stats?.pending_points ?? 0)} {th ? "พอยต์พักไว้" : "pts held"}</div>
         </Card>
         <Card className="p-3.5">
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40"><BadgeCheck className="h-3 w-3" /> {th ? "โอนวันนี้" : "Paid today"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40"><BadgeCheck className="h-3 w-3" /> {th ? "โอนวันนี้" : "Paid today"}</div>
           <div className="mt-1 font-display text-xl font-extrabold text-emerald-400">฿{fmt(stats?.paid_amount_today ?? 0)}</div>
-          <div className="text-[10px] text-white/35">{fmt(stats?.paid_today ?? 0)} {th ? "รายการ" : "requests"}</div>
+          <div className="text-[11px] text-white/35">{fmt(stats?.paid_today ?? 0)} {th ? "รายการ" : "requests"}</div>
         </Card>
         <Card className="p-3.5">
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40"><Landmark className="h-3 w-3" /> {th ? "โอน 30 วัน" : "Paid 30d"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40"><Landmark className="h-3 w-3" /> {th ? "โอน 30 วัน" : "Paid 30d"}</div>
           <div className="mt-1 font-display text-xl font-extrabold">฿{fmt(stats?.paid_amount_30d ?? 0)}</div>
-          <div className="text-[10px] text-white/35">{th ? "รวมตลอดกาล" : "all-time"} ฿{fmt(stats?.paid_amount_total ?? 0)}</div>
+          <div className="text-[11px] text-white/35">{th ? "รวมตลอดกาล" : "all-time"} ฿{fmt(stats?.paid_amount_total ?? 0)}</div>
         </Card>
         <Card className="p-3.5">
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40"><UserRound className="h-3 w-3" /> {th ? "คำขอทั้งหมด" : "Requests"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40"><UserRound className="h-3 w-3" /> {th ? "คำขอทั้งหมด" : "Requests"}</div>
           <div className="mt-1 font-display text-xl font-extrabold">{fmt(stats?.requests_total ?? 0)}</div>
-          <div className="text-[10px] text-white/35">{th ? "ถูกปฏิเสธ" : "rejected"} {fmt(stats?.rejected_total ?? 0)}</div>
+          <div className="text-[11px] text-white/35">{th ? "ถูกปฏิเสธ" : "rejected"} {fmt(stats?.rejected_total ?? 0)}</div>
         </Card>
       </div>
 
@@ -304,18 +304,18 @@ export default function AdminWithdrawals() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-display text-lg font-bold text-gold">฿{fmt(row.receive_thb || row.amount_thb)}</span>
                     <Badge className={statusStyle[row.status] ?? "border-white/15"}>{row.status}</Badge>
-                    <span className="font-mono text-[10px] text-white/30">{row.ref_code}</span>
-                    {Number(row.fee_thb) > 0 && <Badge className="border-white/10 text-[9px]">{th ? "ค่าธรรมเนียม" : "fee"} ฿{fmt(row.fee_thb)}</Badge>}
+                    <span className="font-mono text-[11px] text-white/30">{row.ref_code}</span>
+                    {Number(row.fee_thb) > 0 && <Badge className="border-white/10 text-[10px]">{th ? "ค่าธรรมเนียม" : "fee"} ฿{fmt(row.fee_thb)}</Badge>}
                   </div>
                   <div className="mt-1 flex items-center gap-1.5 text-xs text-white/50">
                     <Avatar src={row.avatar_url} name={row.username} size={20} />
                     <span className="min-w-0 truncate">@{row.username} · {row.bank_name} · <span className="font-mono">{row.account_no}</span> · {row.account_name}</span>
                   </div>
-                  <div className="mt-0.5 text-[10px] text-white/30">
+                  <div className="mt-0.5 text-[11px] text-white/30">
                     {fmt(row.points_spent)} {th ? "พอยต์ถูกพัก" : "pts held"} · {fmtDateTime(row.created_at, th ? "th-TH" : "en-GB")}
                     {row.history && row.history.paid > 0 && <> · {th ? "เคยถอนสำเร็จ" : "paid before"} {row.history.paid} (฿{fmt(row.history.paid_amount)})</>}
                   </div>
-                  {row.reject_reason && <div className="mt-1 text-[11px] text-red-300/80">{th ? "เหตุผล" : "Reason"}: {row.reject_reason}</div>}
+                  {row.reject_reason && <div className="mt-1 text-[12px] text-red-300/80">{th ? "เหตุผล" : "Reason"}: {row.reject_reason}</div>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void openDetail(row)}>
@@ -350,23 +350,23 @@ export default function AdminWithdrawals() {
             <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_280px]">
               <div>
                 <div className="rounded-xl border border-white/10 bg-black/30 p-3.5">
-                  <div className="text-[10px] uppercase tracking-wider text-white/40">{th ? "โอนไปยังบัญชีนี้" : "Transfer to this account"}</div>
+                  <div className="text-[11px] uppercase tracking-wider text-white/40">{th ? "โอนไปยังบัญชีนี้" : "Transfer to this account"}</div>
                   <div className="mt-2 space-y-1.5 text-sm">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-white/55">{viewing.bank_name}</span>
-                      <button onClick={() => void copy(viewing.bank_name, th ? "ชื่อธนาคาร" : "bank")} className="text-[10px] text-violet-300 hover:underline">
+                      <button onClick={() => void copy(viewing.bank_name, th ? "ชื่อธนาคาร" : "bank")} className="text-[11px] text-violet-300 hover:underline">
                         <Copy className="mr-0.5 inline h-3 w-3" />{th ? "คัดลอก" : "copy"}
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-base font-bold">{viewing.account_no}</span>
-                      <button onClick={() => void copy(viewing.account_no, th ? "เลขบัญชี" : "account no")} className="text-[10px] text-violet-300 hover:underline">
+                      <button onClick={() => void copy(viewing.account_no, th ? "เลขบัญชี" : "account no")} className="text-[11px] text-violet-300 hover:underline">
                         <Copy className="mr-0.5 inline h-3 w-3" />{th ? "คัดลอก" : "copy"}
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-white/75">{viewing.account_name}</span>
-                      <button onClick={() => void copy(viewing.account_name, th ? "ชื่อบัญชี" : "name")} className="text-[10px] text-violet-300 hover:underline">
+                      <button onClick={() => void copy(viewing.account_name, th ? "ชื่อบัญชี" : "name")} className="text-[11px] text-violet-300 hover:underline">
                         <Copy className="mr-0.5 inline h-3 w-3" />{th ? "คัดลอก" : "copy"}
                       </button>
                     </div>
@@ -374,7 +374,7 @@ export default function AdminWithdrawals() {
                       <span className="text-white/45">{th ? "จำนวนเงินที่ต้องโอน" : "Amount to send"}</span>
                       <span className="font-display text-xl font-black text-gold">฿{fmt(viewing.receive_thb || viewing.amount_thb)}</span>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-white/35">
+                    <div className="flex items-center justify-between text-[12px] text-white/35">
                       <span>@{viewing.username} · {fmt(viewing.points_spent)} {th ? "พอยต์" : "pts"}</span>
                       <span>{fmtDateTime(viewing.created_at, th ? "th-TH" : "en-GB")}</span>
                     </div>
@@ -382,14 +382,14 @@ export default function AdminWithdrawals() {
                 </div>
 
                 {viewing.history && (
-                  <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-white/40">
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-white/40">
                     <Badge className="border-white/10">{th ? "เคยโอนสำเร็จ" : "paid"} {viewing.history.paid} · ฿{fmt(viewing.history.paid_amount)}</Badge>
                     <Badge className="border-white/10">{th ? "เคยถูกปฏิเสธ" : "rejected"} {viewing.history.rejected}</Badge>
                   </div>
                 )}
 
                 <div className="mt-3">
-                  <div className="text-[11px] font-semibold text-white/50">{th ? "สลิปโอนเงินของแอดมิน (ลูกค้าเห็นได้)" : "Your transfer slip (visible to the customer)"}</div>
+                  <div className="text-[12px] font-semibold text-white/50">{th ? "สลิปโอนเงินของแอดมิน (ลูกค้าเห็นได้)" : "Your transfer slip (visible to the customer)"}</div>
                   <div className="mt-1.5 flex items-center gap-2">
                     <label className="cursor-pointer">
                       <input
@@ -403,12 +403,12 @@ export default function AdminWithdrawals() {
                         <FileUp className="h-4 w-4" /> {uploading ? (th ? "กำลังอัปโหลด…" : "Uploading…") : pendingSlip ? (th ? "เปลี่ยนสลิป" : "Replace slip") : (th ? "อัปโหลดสลิป" : "Upload slip")}
                       </span>
                     </label>
-                    {pendingSlip && <span className="text-[10px] text-emerald-300">{th ? "แนบแล้ว" : "attached"}</span>}
+                    {pendingSlip && <span className="text-[11px] text-emerald-300">{th ? "แนบแล้ว" : "attached"}</span>}
                   </div>
                 </div>
 
                 <div className="mt-3">
-                  <div className="text-[11px] font-semibold text-white/50">{th ? "ข้อความถึงลูกค้า (ไม่บังคับ)" : "Note to the customer (optional)"}</div>
+                  <div className="text-[12px] font-semibold text-white/50">{th ? "ข้อความถึงลูกค้า (ไม่บังคับ)" : "Note to the customer (optional)"}</div>
                   <Input className="mt-1.5" value={note} onChange={(e) => setNote(e.target.value)} placeholder={th ? "เช่น โอนแล้วนะคะ เลขที่อ้างอิง xxx" : "e.g. Sent via KBank, ref xxx"} />
                 </div>
               </div>
@@ -433,7 +433,7 @@ export default function AdminWithdrawals() {
                     <Button variant="danger" onClick={() => setRejecting(viewing)}>
                       <X className="h-4 w-4" /> {th ? "ปฏิเสธ + คืนพอยต์" : "Reject + refund"}
                     </Button>
-                    <p className="text-center text-[10px] text-white/35">
+                    <p className="text-center text-[11px] text-white/35">
                       {th
                         ? "กดยืนยันหลังโอนเงินจริงเท่านั้น ลูกค้าจะได้แจ้งเตือนพร้อมสลิปทันที"
                         : "Only confirm after the money is really sent — the customer is notified with the slip instantly."}
@@ -441,13 +441,13 @@ export default function AdminWithdrawals() {
                   </div>
                 )}
                 {viewing.status === "paid" && (
-                  <div className="mt-3 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.07] p-3 text-[11px] text-emerald-200/85">
+                  <div className="mt-3 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.07] p-3 text-[12px] text-emerald-200/85">
                     {th ? "โอนแล้วเมื่อ" : "Paid at"} {viewing.paid_at ? fmtDateTime(viewing.paid_at, th ? "th-TH" : "en-GB") : "—"}
                     {viewing.admin_note && <div className="mt-1 text-white/50">{viewing.admin_note}</div>}
                   </div>
                 )}
                 {viewing.status === "rejected" && (
-                  <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/[0.07] p-3 text-[11px] text-red-200/85">
+                  <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/[0.07] p-3 text-[12px] text-red-200/85">
                     {viewing.reject_reason} · {fmt(viewing.points_spent)} {th ? "พอยต์คืนแล้ว" : "pts refunded"}
                   </div>
                 )}

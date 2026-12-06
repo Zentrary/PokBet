@@ -411,7 +411,7 @@ export function PlinkoGame() {
                     sfx.click();
                     setMode(tab.id);
                   }}
-                  className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition disabled:opacity-40 ${
+                  className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[12px] font-bold transition disabled:opacity-40 ${
                     mode === tab.id
                       ? "bg-gradient-to-r from-cyan/25 to-violet/20 text-white ring-1 ring-cyan/40"
                       : "text-white/50 hover:text-white/80"
@@ -420,7 +420,7 @@ export function PlinkoGame() {
                   <tab.icon className="h-3 w-3" />
                   {tab.label}
                   {tab.id === "auto" && autoRunning && (
-                    <span className="rounded bg-emerald-400/20 px-1 font-mono text-[9px] font-bold tabular-nums text-emerald-300">
+                    <span className="rounded bg-emerald-400/20 px-1 font-mono text-[10px] font-bold tabular-nums text-emerald-300">
                       {autoLeft}
                     </span>
                   )}
@@ -429,7 +429,7 @@ export function PlinkoGame() {
             </div>
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={autoRunning} />
             <div>
-              <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <span>{th ? "จำนวนแถว" : "Rows"}</span>
                 <span className="font-mono text-sm font-bold text-cyan-300">{rows}</span>
               </div>
@@ -453,7 +453,7 @@ export function PlinkoGame() {
               </div>
             </div>
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "ระดับความเสี่ยง" : "Risk"}
               </div>
               <Seg
@@ -484,7 +484,7 @@ export function PlinkoGame() {
             ) : (
               <div className="flex flex-col gap-2">
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+                  <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                     <span>{th ? "จำนวนลูก" : "Number of balls"}</span>
                     <span className="font-mono text-sm font-bold text-cyan-300">
                       {autoRunning ? `${autoLeft} / ${autoCount}` : autoCount}
@@ -519,7 +519,7 @@ export function PlinkoGame() {
                       className="h-auto w-16 min-w-0 rounded-lg border border-white/10 bg-black/40 px-2 text-center font-mono text-xs font-bold text-white outline-none transition focus:border-cyan-300/60 disabled:opacity-40"
                     />
                   </div>
-                  <p className="mt-1.5 text-[11px] text-white/35">
+                  <p className="mt-1.5 text-[12px] text-white/35">
                     {th
                       ? `ใช้ทั้งหมด ${fmt(autoCount * points)} พอยต์ · หยุดเองเมื่อเงินไม่พอ`
                       : `${fmt(autoCount * points)} points total · stops when the balance runs short`}

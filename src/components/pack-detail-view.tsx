@@ -262,11 +262,11 @@ export default function PackDetailView({ slug }: { slug: string }) {
           </div>
           <div className="mx-auto mt-4 grid w-full max-w-[240px] grid-cols-2 gap-2 text-center sm:max-w-[280px] lg:max-w-[300px]">
             <Card className="p-3">
-              <div className="text-[10px] uppercase tracking-wide text-white/40">{t("pack.cards")}</div>
+              <div className="text-[11px] uppercase tracking-wide text-white/40">{t("pack.cards")}</div>
               <div className="font-display text-lg font-bold">{pack.cards_per_pack}</div>
             </Card>
             <Card className="p-3">
-              <div className="text-[10px] uppercase tracking-wide text-white/40">{t("pack.pool")}</div>
+              <div className="text-[11px] uppercase tracking-wide text-white/40">{t("pack.pool")}</div>
               <div className="font-display text-lg font-bold">{fmt(pack.pool_size)}</div>
             </Card>
           </div>
@@ -324,7 +324,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
           ) : (
             <div className="mt-6 flex flex-wrap items-end gap-4">
               <div>
-                <div className="text-[11px] uppercase tracking-wide text-white/40">{lang === "th" ? "ราคาต่อซอง" : "Price per pack"}</div>
+                <div className="text-[12px] uppercase tracking-wide text-white/40">{lang === "th" ? "ราคาต่อซอง" : "Price per pack"}</div>
                 <div className="flex items-center gap-1.5 font-display text-3xl font-extrabold text-gold">
                   <Coins className="h-6 w-6" /> {fmt(pack.price_points)}
                 </div>
@@ -389,10 +389,10 @@ export default function PackDetailView({ slug }: { slug: string }) {
                   <span className="text-xs font-semibold text-gold">{lang === "th" ? "ทดลองฟรี" : "Free demo"}</span>
                 ) : (
                   <>
-                    <div className="truncate text-[10px] uppercase tracking-wide text-white/35">{lang === "th" ? "รวมทั้งหมด" : "Total"}</div>
+                    <div className="truncate text-[11px] uppercase tracking-wide text-white/35">{lang === "th" ? "รวมทั้งหมด" : "Total"}</div>
                     <div className="font-display text-lg font-extrabold leading-tight text-gold tabular-nums">
                       {fmt(pack.price_points * qty)}
-                      <span className="ml-1 text-[11px] font-semibold text-white/40">{t("common.points")}</span>
+                      <span className="ml-1 text-[12px] font-semibold text-white/40">{t("common.points")}</span>
                     </div>
                   </>
                 )}
@@ -427,7 +427,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
             )}
 
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] uppercase tracking-wide text-white/30">{lang === "th" ? "ลัด" : "Quick"}</span>
+              <span className="text-[11px] uppercase tracking-wide text-white/30">{lang === "th" ? "ลัด" : "Quick"}</span>
               {[1, 5, 10, 20, 30, 50].map((q) => (
                 <button
                   key={q}
@@ -437,7 +437,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                     setQtyText(String(q));
                   }}
                   className={cn(
-                    "rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition",
+                    "rounded-lg border px-2.5 py-1 text-[12px] font-semibold transition",
                     qty === q
                       ? "border-gold/50 bg-gold/20 text-gold"
                       : "border-white/10 bg-white/5 text-white/45 hover:text-white/80",
@@ -446,7 +446,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                   {q}
                 </button>
               ))}
-              <span className="ml-auto text-[11px] text-white/35">
+              <span className="ml-auto text-[12px] text-white/35">
                 {demo
                   ? (lang === "th" ? "ทดลองได้โดยไม่ใช้พอยต์" : "Practice without points")
                   : (lang === "th" ? "ยืนยันก่อนหักพอยต์" : "Points are charged after confirmation")}
@@ -469,7 +469,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
               <div className="flex items-center gap-2 font-display text-sm font-semibold">
                 <Percent className="h-4 w-4 text-gold" /> {t("pack.odds")}
               </div>
-              <span className="text-[11px] text-white/35">
+              <span className="text-[12px] text-white/35">
                 {demo
                   ? (lang === "th" ? "อัตราแสดงสำหรับการเปิดจริง" : "Rates shown are for real openings")
                   : (lang === "th" ? `การันตี Rare+ ${pack.guarantees?.min_rare_plus ?? 0} ใบ · Pity ${pack.guarantees?.pity_opens ?? 15} ซอง` : `Guaranteed Rare+ ${pack.guarantees?.min_rare_plus ?? 0} · Pity ${pack.guarantees?.pity_opens ?? 15}`)}
@@ -501,7 +501,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                 );
               })}
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-white/35">
+            <p className="mt-3 text-[12px] leading-relaxed text-white/35">
               {demo
                 ? (lang === "th"
                     ? "การทดลองสุ่มบนอุปกรณ์จากการ์ดในพูล ไม่บันทึกหรือใช้ Pity จริง ผลอาจต่างจากการเปิดจริง"
@@ -524,8 +524,8 @@ export default function PackDetailView({ slug }: { slug: string }) {
                   <div key={c.id} className="relative overflow-hidden rounded-xl border border-white/10 bg-black/30">
                     <CardImage src={c.image_small} alt={c.name} className="rounded-xl" />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-1.5 pb-1 pt-4">
-                      <div className="truncate text-[10px] font-medium text-white/85">{c.name}</div>
-                      {!demo && <div className="text-[9px] text-gold/80">{fmt(c.buyback_points ?? 0)} pts</div>}
+                      <div className="truncate text-[11px] font-medium text-white/85">{c.name}</div>
+                      {!demo && <div className="text-[10px] text-gold/80">{fmt(c.buyback_points ?? 0)} pts</div>}
                     </div>
                   </div>
                 ))}
@@ -572,12 +572,12 @@ export default function PackDetailView({ slug }: { slug: string }) {
                     className="min-w-0 cursor-zoom-in rounded-lg border border-white/8 bg-black/20 p-1 text-left transition hover:border-violet-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                   >
                     <CardImage src={c.image_small || c.image_large} alt={c.name} loading={i < 16 ? "eager" : "lazy"} className="rounded" />
-                    <div className="truncate pt-1 text-[10px] text-white/60">{c.name}</div>
+                    <div className="truncate pt-1 text-[11px] text-white/60">{c.name}</div>
                   </button>
                 ))}
               </div>
             )}
-            <p className="mt-3 text-[11px] tabular-nums text-white/45" aria-live="polite">
+            <p className="mt-3 text-[12px] tabular-nums text-white/45" aria-live="polite">
               {poolLoading ? (lang === "th" ? "กำลังโหลด…" : "Loading…") : poolError ? "" : lang === "th"
                 ? `แสดง ${fmt(filteredPool.length)} จาก ${fmt(pool.length)} ใบ${poolQ ? ` (ค้นหา “${poolQ}”)` : ""}`
                 : `Showing ${fmt(filteredPool.length)} of ${fmt(pool.length)} cards${poolQ ? ` (search “${poolQ}”)` : ""}`}

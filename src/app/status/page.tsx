@@ -106,7 +106,7 @@ export default async function StatusPage() {
         )}
       </div>
 
-      <p className="mt-4 text-[11px] leading-relaxed text-white/30">
+      <p className="mt-4 text-[12px] leading-relaxed text-white/30">
         ถ้าฐานข้อมูลขึ้นสีแดง = เซิร์ฟเวอร์คุยกับ Supabase ไม่ได้ (ตรวจ env vars บน Vercel หรือสถานะโปรเจกต์ Supabase)
         ถ้า CSS ขึ้นสีแดง = ไฟล์สไตล์ไม่ได้ถูกคอมไพล์ตอน build (ตรวจ next.config.ts / @tailwindcss loader)
       </p>

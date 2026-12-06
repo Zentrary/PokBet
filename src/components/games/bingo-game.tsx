@@ -292,7 +292,7 @@ export function BingoGame() {
                   </div>
                   <div className="mt-1 flex max-w-[14rem] flex-wrap gap-1">
                     {shownDraws.slice(-12).map((ball, index) => (
-                      <span key={`${ball}-${index}`} className="flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-white/10 px-1 font-mono text-[9px] font-bold text-white/70">
+                      <span key={`${ball}-${index}`} className="flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-white/10 px-1 font-mono text-[10px] font-bold text-white/70">
                         {ball}
                       </span>
                     ))}
@@ -308,10 +308,10 @@ export function BingoGame() {
                   return (
                     <div key={cardIndex} className="rounded-2xl border border-amber-200/20 bg-[#171106]/80 p-2.5 shadow-[0_14px_34px_-16px_#000]">
                       <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200/70">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200/70">
                           {th ? `การ์ด ${cardIndex + 1}` : `Card ${cardIndex + 1}`}
                         </span>
-                        <span className="font-mono text-[10px] font-bold text-white/60">
+                        <span className="font-mono text-[11px] font-bold text-white/60">
                           {phase === "done"
                             ? lineBall > 0
                               ? `${th ? "เส้น" : "Line"} ${lineBall} · ${result.multiplier}×`
@@ -323,7 +323,7 @@ export function BingoGame() {
                       </div>
                       <div className="grid grid-cols-5 gap-1">
                         {COLUMN_LETTERS.map((letter) => (
-                          <div key={letter} className="flex h-5 items-center justify-center rounded-md bg-amber-300/15 font-display text-[10px] font-black text-amber-200">
+                          <div key={letter} className="flex h-5 items-center justify-center rounded-md bg-amber-300/15 font-display text-[11px] font-black text-amber-200">
                             {letter}
                           </div>
                         ))}
@@ -334,7 +334,7 @@ export function BingoGame() {
                             <div
                               key={cellIndex}
                               className={cn(
-                                "flex h-9 items-center justify-center rounded-md border font-mono text-[11px] font-bold transition-colors duration-300 sm:h-10 sm:text-xs",
+                                "flex h-9 items-center justify-center rounded-md border font-mono text-[12px] font-bold transition-colors duration-300 sm:h-10 sm:text-xs",
                                 isWinning
                                   ? "border-gold bg-gold/30 text-gold shadow-[0_0_14px_-4px_#f5c24b]"
                                   : isMarked
@@ -378,7 +378,7 @@ export function BingoGame() {
             {phase === "betting" && (
               <>
                 <div>
-                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+                  <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                     {th ? "จำนวนการ์ด" : "Cards"}
                   </div>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -420,7 +420,7 @@ export function BingoGame() {
                     <span>{th ? "เดิมพันรวม" : "Total stake"}</span>
                     <span className="font-mono text-base font-black text-white">{fmt(totalStake)}</span>
                   </div>
-                  <div className="mt-1 text-[10px] text-white/35">
+                  <div className="mt-1 text-[11px] text-white/35">
                     {th ? `หน่วยละ ${stakeUnit} พอยต์ · ${cardCount} การ์ด` : `${stakeUnit}-point units · ${cardCount} card${cardCount > 1 ? "s" : ""}`}
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export function BingoGame() {
                   {th ? "ซื้อการ์ดและจั่ว" : "Buy cards & draw"}
                 </Button>
                 {stakePerCard % stakeUnit !== 0 && stakePerCard > 0 && (
-                  <p className="text-center text-[11px] text-amber-300/80">
+                  <p className="text-center text-[12px] text-amber-300/80">
                     {th ? `เดิมพันต้องเป็นหน่วยละ ${stakeUnit} พอยต์` : `Stake in multiples of ${stakeUnit} points`}
                   </p>
                 )}
@@ -457,10 +457,10 @@ export function BingoGame() {
             )}
 
             <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "ตารางจ่ายต่อการ์ด" : "Paytable per card"}
               </div>
-              <div className="space-y-0.5 text-[10px] text-white/55">
+              <div className="space-y-0.5 text-[11px] text-white/55">
                 {paytable.map((row, index) => {
                   const from = index === 0 ? 1 : paytable[index - 1].maxBall + 1;
                   return (
@@ -475,7 +475,7 @@ export function BingoGame() {
                   <span className="font-mono text-white">0×</span>
                 </div>
               </div>
-              <p className="mt-2 text-[9px] leading-relaxed text-white/35">
+              <p className="mt-2 text-[10px] leading-relaxed text-white/35">
                 {th
                   ? "นับแถว คอลัมน์ และทแยงรวมช่องฟรี · ตัวคูณคือยอดคืนรวมเดิมพัน"
                   : "Rows, columns and diagonals count, free centre included · multipliers are total returns."}

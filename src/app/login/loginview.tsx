@@ -77,7 +77,7 @@ export function LoginView() {
           </Link>
         </div>
       </Card>
-      <p className="mt-4 text-center text-[11px] leading-relaxed text-white/35">
+      <p className="mt-4 text-center text-[12px] leading-relaxed text-white/35">
         {lang === "th" ? "หากเข้าสู่ระบบไม่ได้ ติดต่อทีมงานได้ที่ support@tcg.bet" : "Trouble signing in? Contact support@tcg.bet"}
       </p>
     </div>

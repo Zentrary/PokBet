@@ -352,7 +352,7 @@ export default function AdminTopups() {
                   <div className="mt-1 text-xs text-white/45">
                     @{row.username ?? "—"} · {row.ref_code} · {fmtDateTime(row.created_at, lang === "th" ? "th-TH" : "en-GB")}
                   </div>
-                  {row.reject_reason && <div className="mt-1 text-[11px] text-red-300/80">{lang === "th" ? "เหตุผล" : "Reason"}: {row.reject_reason}</div>}
+                  {row.reject_reason && <div className="mt-1 text-[12px] text-red-300/80">{lang === "th" ? "เหตุผล" : "Reason"}: {row.reject_reason}</div>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void openSlip(row)}>
@@ -412,12 +412,12 @@ export default function AdminTopups() {
                       @{claim.username ?? "—"} · {claim.provider_code ?? "TrueMoney"} · {fmtDateTime(claim.created_at, lang === "th" ? "th-TH" : "en-GB")}
                     </div>
                     {claim.provider_message && (
-                      <div className="mt-1 max-w-2xl text-[11px] leading-relaxed text-white/45">
+                      <div className="mt-1 max-w-2xl text-[12px] leading-relaxed text-white/45">
                         {claim.provider_message}
                       </div>
                     )}
                     {claim.resolution_note && (
-                      <div className="mt-1 text-[11px] text-amber-200/80">
+                      <div className="mt-1 text-[12px] text-amber-200/80">
                         {lang === "th" ? "หมายเหตุ" : "Note"}: {claim.resolution_note}
                       </div>
                     )}
@@ -455,14 +455,14 @@ export default function AdminTopups() {
               <div className="flex justify-between"><span className="text-white/45">{lang === "th" ? "ผู้ใช้" : "User"}</span><span>@{viewing?.username}</span></div>
               <div className="flex justify-between"><span className="text-white/45">{lang === "th" ? "ยอด" : "Amount"}</span><span className="font-semibold text-gold">฿{fmt(viewing?.amount_thb ?? 0)}</span></div>
               <div className="flex justify-between"><span className="text-white/45">{lang === "th" ? "พอยต์" : "Points"}</span><span>{fmt(viewing?.points ?? 0)}</span></div>
-              <div className="break-all text-[10px] text-white/30">hash: {viewing?.slip_hash?.slice(0, 32)}…</div>
+              <div className="break-all text-[11px] text-white/30">hash: {viewing?.slip_hash?.slice(0, 32)}…</div>
               {viewing?.status === "pending" && (
                 <div className="grid gap-2 pt-2">
                   <Button variant="gold" onClick={() => viewing && void approve(viewing)} loading={busy === viewing?.id} disabled={!viewing?.slip_path}>
                     <Check className="h-4 w-4" /> {lang === "th" ? "อนุมัติและเพิ่มพอยต์" : "Approve & credit"}
                   </Button>
                   {!viewing?.slip_path && (
-                    <p className="text-center text-[11px] text-amber-300/80">
+                    <p className="text-center text-[12px] text-amber-300/80">
                       {lang === "th" ? "รายการนี้ยังไม่มีรูปสลิป — ผู้เล่นต้องแนบสลิปก่อนจึงจะอนุมัติได้ (ปฏิเสธได้ตลอด)" : "No slip attached — the player must upload one before approval (reject is always available)."}
                     </p>
                   )}
@@ -499,7 +499,7 @@ export default function AdminTopups() {
               ? "ตรวจยอดเงินจริงใน TrueMoney Wallet ของร้านก่อน แล้วจึงเพิ่มพอยต์หรือปิดรายการ"
               : "Verify the actual amount in the merchant TrueMoney wallet before crediting or closing."}
           </p>
-          <div className="mt-3 rounded-xl border border-white/8 bg-black/25 p-3 text-[11px] text-white/45">
+          <div className="mt-3 rounded-xl border border-white/8 bg-black/25 p-3 text-[12px] text-white/45">
             <div>@{resolving?.username ?? "—"} · {resolving?.provider_code ?? "TrueMoney"}</div>
             {resolving?.provider_message && <div className="mt-1">{resolving.provider_message}</div>}
           </div>

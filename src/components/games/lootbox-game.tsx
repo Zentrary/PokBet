@@ -84,8 +84,8 @@ function ItemTile({ item, landed, dim }: { item: LootItem; landed?: boolean; dim
         )}
       </div>
       <div className="px-1.5 pb-1 text-center">
-        <div className="truncate text-[10px] font-semibold leading-4 text-white/85">{item.name}</div>
-        <div className="font-mono text-[10px] font-bold tabular-nums text-gold">{fmt(item.value_points)}</div>
+        <div className="truncate text-[11px] font-semibold leading-4 text-white/85">{item.name}</div>
+        <div className="font-mono text-[11px] font-bold tabular-nums text-gold">{fmt(item.value_points)}</div>
       </div>
       <div className="h-1 w-full" style={{ background: info.color }} />
     </div>
@@ -479,7 +479,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                 <p className="text-sm font-semibold text-white/85">
                   {th ? "ปิดเครื่องมือนักพัฒนาเพื่อเล่นต่อ" : "Close developer tools to keep playing"}
                 </p>
-                <p className="max-w-xs text-[11px] leading-relaxed text-white/40">
+                <p className="max-w-xs text-[12px] leading-relaxed text-white/40">
                   {th
                     ? "ผลการเปิดกล่องถูกสุ่มบนเซิร์ฟเวอร์ ไม่ได้อยู่ในหน้านี้ — การดูโค้ดจึงไม่ช่วยให้รู้ผลก่อน"
                     : "Every roll is committed server-side, so reading the page cannot reveal an outcome."}
@@ -506,7 +506,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                         laneLanded ? "border-white/20" : "border-white/[0.08]",
                       )}
                     >
-                      <span className="pointer-events-none absolute left-2.5 top-2 z-30 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white/70">
+                      <span className="pointer-events-none absolute left-2.5 top-2 z-30 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white/70">
                         {th ? `กล่องที่ ${li + 1}` : `Box ${li + 1}`}
                       </span>
                       <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[3px] -translate-x-1/2 bg-gradient-to-b from-gold via-amber-300 to-gold shadow-[0_0_16px_rgba(245,194,75,0.8)]" />
@@ -564,7 +564,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                     return (
                       <span
                         key={`${item.id}-${i}`}
-                        className="inline-flex h-7 max-w-[12rem] items-center gap-1.5 rounded-lg border px-2 text-[11px]"
+                        className="inline-flex h-7 max-w-[12rem] items-center gap-1.5 rounded-lg border px-2 text-[12px]"
                         style={{ borderColor: `${info.color}44`, background: `${info.color}0f` }}
                       >
                         <span className="h-1.5 w-1.5 shrink-0 rounded-[3px]" style={{ background: info.color }} />
@@ -583,7 +583,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
           <div className="flex min-h-0 flex-col gap-4 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
             <Card className="flex flex-col gap-3 p-4">
               <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2">
-                <span className="flex items-center gap-1.5 text-[11px] font-medium text-white/45">
+                <span className="flex items-center gap-1.5 text-[12px] font-medium text-white/45">
                   {demo ? <FlaskConical className="h-3.5 w-3.5 text-gold" /> : <Coins className="h-3.5 w-3.5 text-gold" />}
                   {demo ? (th ? "ยอดทดลอง" : "Demo balance") : th ? "ยอดพอยต์" : "Balance"}
                 </span>
@@ -592,7 +592,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               {(demo || profile) && config.lootbox_enabled && !configLoading && (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-white/45">{th ? "จำนวนกล่องต่อครั้ง" : "Boxes per open"}</span>
+                    <span className="text-[12px] font-medium text-white/45">{th ? "จำนวนกล่องต่อครั้ง" : "Boxes per open"}</span>
                     <div className="flex overflow-hidden rounded-lg border border-white/12">
                       {/* CHANGED (Round 73): five boxes is the ceiling now — six reels stacked in
                           one column is more scrolling than fun. */}
@@ -606,7 +606,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                             // 44px tall on touch screens: at py-1.5 these chips were 29px, well
                             // under the iOS hit-target minimum, and they are the control a
                             // player taps most often mid-session.
-                            "px-2.5 py-1.5 font-mono text-[11px] font-bold transition disabled:opacity-50 sm:min-h-0 sm:py-1.5 max-sm:min-h-11 max-sm:px-3.5",
+                            "px-2.5 py-1.5 font-mono text-[12px] font-bold transition disabled:opacity-50 sm:min-h-0 sm:py-1.5 max-sm:min-h-11 max-sm:px-3.5",
                             qty === n ? "bg-violet text-white" : "text-white/50 hover:bg-white/5 hover:text-white",
                           )}
                           aria-pressed={qty === n}
@@ -617,15 +617,15 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                     </div>
                   </div>
                   <div className="flex items-center justify-between rounded-xl border border-gold/20 bg-gold/[0.06] px-3 py-2">
-                    <span className="text-[11px] text-white/50">
+                    <span className="text-[12px] text-white/50">
                       {fmt(price)} × {qty} {th ? "กล่อง" : "boxes"}
                     </span>
                     <span className="font-mono text-sm font-extrabold tabular-nums text-gold">
-                      {fmt(totalCost)} <span className="text-[10px] font-semibold text-gold/70">{th ? "พอยต์" : "pts"}</span>
+                      {fmt(totalCost)} <span className="text-[11px] font-semibold text-gold/70">{th ? "พอยต์" : "pts"}</span>
                     </span>
                   </div>
                   {balance !== null && balance < totalCost && !demo && (
-                    <p className="text-center text-[11px] text-red-300/80">
+                    <p className="text-center text-[12px] text-red-300/80">
                       {th ? "พอยต์ไม่พอสำหรับจำนวนนี้" : "Not enough points for this many boxes"}
                     </p>
                   )}
@@ -647,14 +647,14 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                 </Button>
               )}
               {demo && (
-                <p className="text-center text-[11px] text-white/35">
+                <p className="text-center text-[12px] text-white/35">
                   {th ? "โหมดทดลอง: สุ่มจากน้ำหนักจริงของกล่อง ไม่ใช้พอยต์จริง" : "Demo: drawn with the box's real weights, no real points"}
                 </p>
               )}
               {/* Round 75: the disclosure line the brief asks for — every drop pays out game points
                   only, and the product artwork is a rendered illustration rather than a photo of a
                   real item, so nobody reads the shelf as a shop. */}
-              <p className="text-center text-[11px] leading-relaxed text-white/30">
+              <p className="text-center text-[12px] leading-relaxed text-white/30">
                 {th
                   ? "พอยต์ในเกมล้วน ไม่มีการจัดส่งของจริง · ภาพสินค้าเป็นภาพจำลองที่สร้างด้วย AI"
                   : "Game points only — nothing is shipped · Item artwork is AI-generated illustration"}
@@ -679,7 +679,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
         <div className="lg:col-start-1 lg:row-start-2">
           <div className="flex items-center gap-2">
             <h3 className="font-display text-base font-extrabold">{th ? "ไอเทมในกล่องนี้" : "What's inside"}</h3>
-            <span className="text-[11px] text-white/30">
+            <span className="text-[12px] text-white/30">
               {items.length} {th ? "ชิ้น · โอกาสคิดจากน้ำหนักจริงที่เซิร์ฟเวอร์ใช้สุ่ม" : "items · odds from the exact weights the server draws with"}
             </span>
           </div>
@@ -708,10 +708,10 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                     <div className="px-2.5 pb-2.5">
                       <div className="truncate text-xs font-semibold text-white/85">{item.name}</div>
                       <div className="mt-0.5 flex items-center justify-between">
-                        <span className="text-[10px] font-semibold" style={{ color: info.color }}>
+                        <span className="text-[11px] font-semibold" style={{ color: info.color }}>
                           {info.label[th ? 0 : 1]}
                         </span>
-                        <span className="font-mono text-[10px] tabular-nums text-white/40">{chance.toFixed(2)}%</span>
+                        <span className="font-mono text-[11px] tabular-nums text-white/40">{chance.toFixed(2)}%</span>
                       </div>
                       <div className="font-mono text-xs font-bold tabular-nums text-gold">{fmt(item.value_points)} {th ? "พอยต์" : "pts"}</div>
                     </div>

@@ -148,12 +148,12 @@ export function DiscordWebhooks() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
                 {h.name}
-                {!h.enabled && <Badge className="border-white/15 bg-white/5 text-[9px] text-white/45">{th ? "ปิดอยู่" : "off"}</Badge>}
+                {!h.enabled && <Badge className="border-white/15 bg-white/5 text-[10px] text-white/45">{th ? "ปิดอยู่" : "off"}</Badge>}
               </div>
-              <div className="truncate font-mono text-[10px] text-white/30">{h.url.slice(0, 48)}…</div>
+              <div className="truncate font-mono text-[11px] text-white/30">{h.url.slice(0, 48)}…</div>
               <div className="mt-1 flex flex-wrap gap-1">
                 {h.events.map((ev) => (
-                  <Badge key={ev} className="border-violet-400/25 bg-violet-500/10 text-[9px] text-violet-200">
+                  <Badge key={ev} className="border-violet-400/25 bg-violet-500/10 text-[10px] text-violet-200">
                     {NOTIFY_EVENTS.find((e) => e.key === ev)?.label[th ? 0 : 1] ?? ev}
                   </Badge>
                 ))}
@@ -186,7 +186,7 @@ export function DiscordWebhooks() {
               <div>
                 <label className="mb-1.5 block text-xs text-white/60">Webhook URL</label>
                 <Input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://discord.com/api/webhooks/…" autoComplete="off" />
-                <p className="mt-1 text-[10px] leading-4 text-white/35">
+                <p className="mt-1 text-[11px] leading-4 text-white/35">
                   {th ? "ใน Discord: ตั้งค่าช่อง → Integrations → Webhooks → New Webhook → Copy URL" : "In Discord: Channel settings → Integrations → Webhooks → New Webhook → Copy URL"}
                 </p>
               </div>

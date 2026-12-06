@@ -487,24 +487,24 @@ export function StakeBuilder({
       <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#191c21] p-3">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <div className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/55">
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/55">
               {label ? label[th ? 0 : 1] : th ? "เดิมพันรวม" : "Total stake"}
             </div>
             <div className="mt-0.5 flex items-baseline gap-1.5">
               <span className="font-display text-2xl font-extrabold leading-none tabular-nums text-white">
                 {fmt(value.stakeValue)}
               </span>
-              {!cardsOnly && <span className="text-[11px] font-medium text-white/55">{th ? "พอยต์" : "pts"}</span>}
+              {!cardsOnly && <span className="text-[12px] font-medium text-white/55">{th ? "พอยต์" : "pts"}</span>}
             </div>
           </div>
-          <div className="text-right text-[10px] leading-4">
+          <div className="text-right text-[11px] leading-4">
             <div className="text-white/55">
               {th ? "การ์ด" : "cards"}{" "}
               <span className="font-semibold tabular-nums text-white/75">{value.cards}</span>
               {value.cardValue > 0 && (
                 <span className="ml-1 text-emerald-300/80">
                   → {fmt(value.cardValue)}
-                  <span className="ml-0.5 text-[9px] text-emerald-300/60">
+                  <span className="ml-0.5 text-[10px] text-emerald-300/60">
                     (+{config.card_bonus_percent}%)
                   </span>
                 </span>
@@ -520,7 +520,7 @@ export function StakeBuilder({
         </div>
 
         {value.cardValue > 0 && (
-          <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-emerald-400/[0.07] px-2 py-1 text-[9.5px] leading-3 text-emerald-200/70">
+          <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-emerald-400/[0.07] px-2 py-1 text-[10.5px] leading-3 text-emerald-200/70">
             <Check className="h-2.5 w-2.5 shrink-0" />
             {th
               ? `ใช้การ์ดได้โบนัส +${config.card_bonus_percent}% (${fmt(value.cardValueRaw)} → ${fmt(value.cardValue)})`
@@ -529,7 +529,7 @@ export function StakeBuilder({
         )}
 
         {overBudget && (
-          <div className="mt-2 flex items-center gap-1.5 text-[9.5px] text-amber-200/80">
+          <div className="mt-2 flex items-center gap-1.5 text-[10.5px] text-amber-200/80">
             <X className="h-2.5 w-2.5" />
             {th ? `เกินเพดาน ${fmt(config.max_value)}` : `Over the ${fmt(config.max_value)} limit`}
           </div>
@@ -541,11 +541,11 @@ export function StakeBuilder({
       {!cardsOnly && (
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
             <Coins className="h-3 w-3 text-gold" /> {th ? "เติมพอยต์" : "Top up with points"}
           </span>
           {wallet !== null && (
-            <span className="text-[10px] tabular-nums text-white/55">
+            <span className="text-[11px] tabular-nums text-white/55">
               {th ? "มี" : "have"} {fmt(wallet)}
             </span>
           )}
@@ -577,7 +577,7 @@ export function StakeBuilder({
       {/* ── vault picker ────────────────────────────────────────────────── */}
       <div className="min-h-0">
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
             <Layers className="h-3 w-3 text-violet-200" /> {th ? "เลือกการ์ด" : "Pick cards"}{" "}
             <span className="tabular-nums text-white/55">
               {value.cards}/{maxCards}
@@ -588,19 +588,19 @@ export function StakeBuilder({
               type="button"
               disabled={disabled || !rows?.length || value.cards >= Math.min(quickPick, maxCards)}
               onClick={quickFill}
-              className="rounded-md border border-violet/35 bg-violet/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-violet-100 transition hover:border-violet/70 hover:bg-violet/20 disabled:opacity-30"
+              className="rounded-md border border-violet/35 bg-violet/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-violet-100 transition hover:border-violet/70 hover:bg-violet/20 disabled:opacity-30"
             >
               {th ? `หยิบ ${quickPick} ใบถูกสุด` : `Take ${quickPick} cheapest`}
             </button>
           )}
-          {hint && <span className="text-[9.5px] text-white/55">{hint[th ? 0 : 1]}</span>}
+          {hint && <span className="text-[10.5px] text-white/55">{hint[th ? 0 : 1]}</span>}
         </div>
 
         <div className="flex gap-1.5">
           <label className="relative block flex-1">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-white/55" />
             <Input
-              className="h-8 pl-7 text-[11px]"
+              className="h-8 pl-7 text-[12px]"
               value={search}
               disabled={disabled}
               onChange={(e) => setSearch(e.target.value)}
@@ -612,7 +612,7 @@ export function StakeBuilder({
             disabled={disabled}
             onChange={(e) => setTier(e.target.value)}
             aria-label={th ? "ระดับ" : "Tier"}
-            className="h-8 max-w-[8.5rem] rounded-lg border border-white/12 bg-black/30 px-2 text-[11px] text-white/70 outline-none focus:border-violet/70"
+            className="h-8 max-w-[8.5rem] rounded-lg border border-white/12 bg-black/30 px-2 text-[12px] text-white/70 outline-none focus:border-violet/70"
           >
             <option value="">{th ? "ทุกระดับ" : "All tiers"}</option>
             {tiers.map((t) => (
@@ -627,7 +627,7 @@ export function StakeBuilder({
             half. A soft fade makes that read as "there is more below" instead of as a clipping bug. */}
         <div className="vault-scroll mt-1.5 max-h-[15.5rem] min-h-[6rem] overflow-y-auto overscroll-contain rounded-lg border border-white/[0.06] bg-black/20 p-1.5">
           {!userId ? (
-            <p className="px-2 py-6 text-center text-[11px] text-white/55">
+            <p className="px-2 py-6 text-center text-[12px] text-white/55">
               {th ? "เข้าสู่ระบบเพื่อใช้การ์ดของคุณ" : "Sign in to use your cards"}
             </p>
           ) : loading && !rows?.length ? (
@@ -668,9 +668,9 @@ export function StakeBuilder({
                       className="w-full rounded-md"
                       sizes="90px"
                     />
-                    <div className="mt-1 truncate text-[9px] font-medium leading-3 text-white/75">{row.card_name}</div>
-                    <div className="truncate text-[8px] leading-3 text-white/55">{tierName(row.rarity_tier)}</div>
-                    <div className="text-[9px] font-bold leading-3 tabular-nums text-gold">
+                    <div className="mt-1 truncate text-[10px] font-medium leading-3 text-white/75">{row.card_name}</div>
+                    <div className="truncate text-[9px] leading-3 text-white/55">{tierName(row.rarity_tier)}</div>
+                    <div className="text-[10px] font-bold leading-3 tabular-nums text-gold">
                       {fmt(Number(row.buyback_points_snapshot || 0))}
                     </div>
                   </button>
@@ -678,7 +678,7 @@ export function StakeBuilder({
               })}
             </div>
           ) : (
-            <p className="px-2 py-6 text-center text-[11px] text-white/55">
+            <p className="px-2 py-6 text-center text-[12px] text-white/55">
               {query ? (th ? "ไม่พบการ์ดที่ค้นหา" : "No cards match") : th ? "ยังไม่มีการ์ดในคลัง" : "Your vault is empty"}
             </p>
           )}
@@ -688,7 +688,7 @@ export function StakeBuilder({
               type="button"
               disabled={disabled || loading}
               onClick={() => void loadVault(rows?.length ?? 0)}
-              className="mt-1.5 flex h-8 w-full items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[10px] font-semibold text-white/60 transition hover:border-violet/40 hover:text-violet-100 disabled:opacity-40"
+              className="mt-1.5 flex h-8 w-full items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[11px] font-semibold text-white/60 transition hover:border-violet/40 hover:text-violet-100 disabled:opacity-40"
             >
               {loading ? (th ? "กำลังโหลด…" : "Loading…") : th ? "โหลดการ์ดเพิ่ม" : "Load more cards"}
             </button>
@@ -713,13 +713,13 @@ export function StakeBuilder({
                   />
                 </span>
               ))}
-              {value.cards > 8 && <span className="ml-2 text-[10px] text-white/55">+{value.cards - 8}</span>}
+              {value.cards > 8 && <span className="ml-2 text-[11px] text-white/55">+{value.cards - 8}</span>}
             </div>
             <button
               type="button"
               disabled={disabled}
               onClick={() => emit([], 0)}
-              className="shrink-0 text-[10px] text-white/55 underline decoration-white/20 underline-offset-2 transition hover:text-white/70"
+              className="shrink-0 text-[11px] text-white/55 underline decoration-white/20 underline-offset-2 transition hover:text-white/70"
             >
               {th ? "ล้างทั้งหมด" : "Clear"}
             </button>
@@ -738,7 +738,7 @@ export function useStakeReady(value: StakeValue) {
 /** Shared card-shaped empty slot for the games' "what you will receive" panels. */
 export function StakeHint({ children }: { children: React.ReactNode }) {
   return (
-    <Card className="border-dashed bg-transparent p-3 text-[11px] leading-4 text-white/55">{children}</Card>
+    <Card className="border-dashed bg-transparent p-3 text-[12px] leading-4 text-white/55">{children}</Card>
   );
 }
 
@@ -753,7 +753,7 @@ export function ConfigWarning({ show, th }: { show: boolean; th: boolean }) {
   return (
     <div
       role="status"
-      className="mt-4 flex items-start gap-2 rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-3 py-2 text-[11px] leading-relaxed text-amber-200/85"
+      className="mt-4 flex items-start gap-2 rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-3 py-2 text-[12px] leading-relaxed text-amber-200/85"
     >
       <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-[3px] bg-amber-300" aria-hidden />
       {th

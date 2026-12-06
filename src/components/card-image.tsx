@@ -78,8 +78,8 @@ export function CardImage({
           <div className="pointer-events-none absolute inset-[6%] rounded-[10px] border border-gold/25" />
           <div className="pointer-events-none absolute inset-[9%] rounded-[8px] border border-gold/12" />
           <div className="pointer-events-none absolute left-1/2 top-1/2 h-[52%] w-[52%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[conic-gradient(from_0deg,rgba(56,189,248,0.4),rgba(124,92,255,0.35),rgba(245,194,75,0.3),rgba(56,189,248,0.4))] opacity-40 blur-md" />
-          <span className="font-display text-[9px] font-black tracking-[0.18em] text-gold/75">TCGBET</span>
-          <span className="mt-1 line-clamp-3 px-1 text-[11px] font-medium text-white/70">{alt}</span>
+          <span className="font-display text-[10px] font-black tracking-[0.18em] text-gold/75">TCGBET</span>
+          <span className="mt-1 line-clamp-3 px-1 text-[12px] font-medium text-white/70">{alt}</span>
         </div>
       )}
     </div>

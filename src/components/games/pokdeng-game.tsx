@@ -442,11 +442,11 @@ export function PokDengGame() {
               )}
             </div>
             {dealerKey && phase === "done" && (
-              <span className="text-[11px] font-semibold text-white/50">{handName(dealerKey)}</span>
+              <span className="text-[12px] font-semibold text-white/50">{handName(dealerKey)}</span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/30">
+          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/30">
             {th ? "9 แต้มสูงสุด · เสมอคืนเงิน" : "9 is highest · ties push"}
           </div>
 
@@ -477,7 +477,7 @@ export function PokDengGame() {
               th={th}
             />
             {playerKey && hand.playerValue !== null && (
-              <span className="text-[11px] font-semibold text-emerald-200/80">{handName(playerKey)}</span>
+              <span className="text-[12px] font-semibold text-emerald-200/80">{handName(playerKey)}</span>
             )}
           </div>
         </div>
@@ -530,7 +530,7 @@ export function PokDengGame() {
             )}
 
             {phase === "betting" && points % stakeUnit !== 0 && points > 0 && (
-              <p className="text-center text-[11px] text-amber-300/80">
+              <p className="text-center text-[12px] text-amber-300/80">
                 {th ? `เดิมพันต้องเป็นหน่วยละ ${stakeUnit} พอยต์` : `Stake in multiples of ${stakeUnit} points`}
               </p>
             )}
@@ -544,10 +544,10 @@ export function PokDengGame() {
             )}
 
             <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "อัตราจ่าย" : "Paytable"}
               </div>
-              <div className="space-y-1 text-[10px] text-white/55">
+              <div className="space-y-1 text-[11px] text-white/55">
                 <div className="flex justify-between gap-2"><span>{th ? "ชนะธรรมดา" : "Normal win"}</span><span className="font-mono text-white">{(economy.winProfitPercent / 100).toFixed(2)} : 1</span></div>
                 <div className="flex justify-between gap-2"><span>{th ? "ป็อก 8/9 · คู่ · เด้ง (ดอกเดียวกัน)" : "Pok 8/9 · pair · deng"}</span><span className="font-mono text-white">×{mult.pok}/{mult.pair}/{mult.deng}</span></div>
                 <div className="flex justify-between gap-2"><span>{th ? "สเตรท · ฟลัช · ไพ่รูป 3 ใบ" : "Straight · flush · 3 pictures"}</span><span className="font-mono text-white">×{mult.straight}/{mult.flush}/{mult.pictures}</span></div>

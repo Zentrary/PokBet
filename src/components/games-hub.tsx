@@ -113,7 +113,7 @@ export function GamesHub() {
             <div>
               <h2 className="font-display text-lg font-extrabold leading-none">{title}</h2>
             </div>
-            <span className="text-[11px] font-medium text-white/25">{list.length}</span>
+            <span className="text-[12px] font-medium text-white/25">{list.length}</span>
           </div>
         )}
 
@@ -130,10 +130,10 @@ export function GamesHub() {
       {/* ── header ───────────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.2em] text-white/35">
             {t("games.hub.kicker")}
           </div>
-          <h1 className="mt-2 font-display text-3xl font-extrabold leading-none sm:text-4xl">
+          <h1 className="text-fluid-h2 mt-2 font-display font-extrabold leading-none">
             {t("games.hub.title")}
           </h1>
         </div>
@@ -145,7 +145,7 @@ export function GamesHub() {
         <div>
           <h2 className="font-display text-lg font-extrabold leading-none">{th ? "เกมการ์ด" : "Card games"}</h2>
         </div>
-        <span className="text-[11px] font-medium text-white/25">{cardShelf.length + 1}</span>
+        <span className="text-[12px] font-medium text-white/25">{cardShelf.length + 1}</span>
       </div>
 
       {/* Card Upgrade used to get an oversized featured banner; the owner
@@ -171,7 +171,7 @@ export function GamesHub() {
             <div>
               <h2 className="font-display text-lg font-extrabold leading-none">{th ? "กล่องสุ่ม" : "Loot boxes"}</h2>
             </div>
-            <span className="text-[11px] font-medium text-white/25">{hubBoxes.length}</span>
+            <span className="text-[12px] font-medium text-white/25">{hubBoxes.length}</span>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {hubBoxes.map((box) => (

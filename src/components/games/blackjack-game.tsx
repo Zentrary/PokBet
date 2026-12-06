@@ -95,12 +95,12 @@ function CardFace({ code }: { code: number }) {
     <div className="flex h-full w-full flex-col justify-between rounded-lg border border-white/50 bg-gradient-to-br from-[#fdfcf8] to-[#dcd7ea] p-1.5 text-[#241f3a] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)]">
       <div className={cn("font-display text-base font-black leading-none sm:text-lg", red ? "text-red-500" : "text-[#241f3a]")}>
         {RANKS[code % 13]}
-        <div className="text-[11px] leading-tight">{SUITS[Math.floor(code / 13)]}</div>
+        <div className="text-[12px] leading-tight">{SUITS[Math.floor(code / 13)]}</div>
       </div>
       <div className={cn("self-center text-2xl sm:text-3xl", red ? "text-red-400" : "text-[#3a3358]")}>
         {SUITS[Math.floor(code / 13)]}
       </div>
-      <div className="flex justify-between font-mono text-[8px] font-bold text-[#241f3a]/45">
+      <div className="flex justify-between font-mono text-[9px] font-bold text-[#241f3a]/45">
         <span>POKÉBET</span>
         <span>{RANKS[code % 13]}</span>
       </div>
@@ -593,13 +593,13 @@ export function BlackjackGame() {
               <div className="h-24 w-[4.4rem]">
                 <CardBack />
               </div>
-              <div className="mt-1 text-center font-mono text-[9px] uppercase tracking-widest text-white/30">Pokébet deck</div>
+              <div className="mt-1 text-center font-mono text-[10px] uppercase tracking-widest text-white/30">Pokébet deck</div>
             </div>
             <div className="flex flex-col items-center">
-              <div className="text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
+              <div className="text-center text-[12px] font-semibold uppercase tracking-[0.18em] text-white/40">
                 {th ? "เจ้ามือ" : "Dealer"}
                 {hand && (
-                  <span className="ml-2 rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[11px] font-bold text-white">
+                  <span className="ml-2 rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[12px] font-bold text-white">
                     {dealerBadge}
                   </span>
                 )}
@@ -609,7 +609,7 @@ export function BlackjackGame() {
           </div>
 
           {/* center line */}
-          <div className="my-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/25">
+          <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/25">
             <span className="h-px flex-1 bg-white/[0.07]" />
             {th ? "แบล็คแจ็คจ่าย 3:2 · เจ้ามือหยุดที่ 17" : "Blackjack pays 3:2 · dealer stands on 17"}
             <span className="h-px flex-1 bg-white/[0.07]" />
@@ -617,12 +617,12 @@ export function BlackjackGame() {
 
           {/* player — centred under the line */}
           <div className="flex flex-col items-center">
-            <div className="text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
+            <div className="text-center text-[12px] font-semibold uppercase tracking-[0.18em] text-white/40">
               {th ? "มือของคุณ" : "Your hand"}
               {hand && (
                 <span
                   className={cn(
-                    "ml-2 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold",
+                    "ml-2 rounded-md px-1.5 py-0.5 font-mono text-[12px] font-bold",
                     shownValue > 21 ? "bg-red-500/25 text-red-200" : shownValue === 21 ? "bg-gold/25 text-gold" : "bg-white/[0.07] text-white",
                   )}
                 >
@@ -630,7 +630,7 @@ export function BlackjackGame() {
                 </span>
               )}
               {hand?.doubled && (
-                <span className="ml-1.5 rounded-md bg-violet/25 px-1.5 py-0.5 font-mono text-[11px] font-bold text-violet-200">
+                <span className="ml-1.5 rounded-md bg-violet/25 px-1.5 py-0.5 font-mono text-[12px] font-bold text-violet-200">
                   {th ? "ดับเบิล" : "Doubled"} · {fmt(stakeTotal)}
                 </span>
               )}
@@ -682,7 +682,7 @@ export function BlackjackGame() {
                 {th ? "เดิมพันมือนี้" : "Hand stake"}: <span className="font-mono font-bold text-white">{fmt(stakeTotal)}</span>
                 <span className="text-white/30"> · </span>
                 {th ? "ชนะได้" : "Win pays"} <span className="font-mono font-bold text-emerald-300">{fmt(stakeTotal * 2)}</span>
-                <p className="mt-1 text-[11px] text-white/35">
+                <p className="mt-1 text-[12px] text-white/35">
                   {th ? "ใช้ปุ่ม จั่ว / หยุด / ดับเบิล บนโต๊ะ" : "Use Hit / Stand / Double on the table"}
                 </p>
               </div>
@@ -699,7 +699,7 @@ export function BlackjackGame() {
                     {busy ? (th ? "กำลังแจก…" : "Dealing…") : th ? "แจกไพ่" : "Deal"}
                   </Button>
                 )}
-                <div className="flex items-center gap-1.5 text-[11px] text-white/35">
+                <div className="flex items-center gap-1.5 text-[12px] text-white/35">
                   <Layers className="h-3.5 w-3.5" />
                   {th ? "สำรับ 52 ใบสุ่มฝั่งเซิร์ฟเวอร์ · แบล็คแจ็คจ่าย ×2.5" : "Server-shuffled 52-card deck · blackjack pays ×2.5 total"}
                 </div>

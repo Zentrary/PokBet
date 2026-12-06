@@ -45,7 +45,7 @@ export function LotterySlip({
     <div
       className={cn(
         "relative overflow-hidden rounded-lg border border-[#d8b56a]/50 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]",
-        small ? "text-[11px]" : "text-sm",
+        small ? "text-[12px]" : "text-sm",
       )}
       style={{ background: "linear-gradient(180deg,#faf1dc 0%,#f3e2bd 100%)" }}
     >
@@ -62,7 +62,7 @@ export function LotterySlip({
           {labels.header}
         </span>
         {chip && (
-          <span className="rounded-full bg-[#f6e8c8]/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#f6e8c8]">
+          <span className="rounded-full bg-[#f6e8c8]/15 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-[#f6e8c8]">
             {chip}
           </span>
         )}
@@ -70,7 +70,7 @@ export function LotterySlip({
 
       <div className={cn("text-center", small ? "px-2.5 py-2" : "px-4 py-3")}>
         {dateLabel && (
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7a4a20]/70">{dateLabel}</div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#7a4a20]/70">{dateLabel}</div>
         )}
         {/* the six digits */}
         <div className={cn("my-1.5 flex justify-center", small ? "gap-1" : "gap-1.5")}>
@@ -88,7 +88,7 @@ export function LotterySlip({
           ))}
         </div>
         {/* nother row: id + price + status */}
-        <div className="flex items-center justify-between gap-2 text-[10.5px] text-[#7a4a20]">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[#7a4a20]">
           <span className="font-mono uppercase tracking-wider">{key}</span>
           <span className="flex items-center gap-2">
             {price !== undefined && <span>{price.toLocaleString("en-US")} pts</span>}
@@ -116,7 +116,7 @@ export function LotterySlip({
       {/* prize stamp overlay (settled winners) */}
       {showResult && (
         <div className="pointer-events-none absolute right-3 top-9 rotate-[7deg]">
-          <div className="rounded border-2 border-[#b91c1c]/80 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#b91c1c]/90">
+          <div className="rounded border-2 border-[#b91c1c]/80 px-2 py-0.5 text-[11px] font-black uppercase tracking-widest text-[#b91c1c]/90">
             {labels.won}: {prizeLabel ?? (th ? "รางวัล" : "Prize")}
           </div>
         </div>

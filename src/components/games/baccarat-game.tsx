@@ -101,12 +101,12 @@ function PlayCardView({ card, index }: { card: BCard; index: number }) {
     >
       <div className={cn("font-display text-xs font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-slate-900")}>
         {rankLabel(card.rank)}
-        <div className="text-[10px] sm:text-sm">{SUITS[card.suit]}</div>
+        <div className="text-[11px] sm:text-sm">{SUITS[card.suit]}</div>
       </div>
       <div className={cn("self-center text-xl sm:text-[1.7rem]", red ? "text-red-500/90" : "text-slate-800/90")}>{SUITS[card.suit]}</div>
       <div className={cn("rotate-180 self-end font-display text-xs font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-slate-900")}>
         {rankLabel(card.rank)}
-        <div className="text-[10px] sm:text-sm">{SUITS[card.suit]}</div>
+        <div className="text-[11px] sm:text-sm">{SUITS[card.suit]}</div>
       </div>
     </div>
   );
@@ -143,7 +143,7 @@ function HandZone({
       <div className="flex items-center gap-2">
         <span
           className={cn(
-            "rounded-md px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.14em]",
+            "rounded-md px-2 py-0.5 font-display text-[12px] font-extrabold uppercase tracking-[0.14em]",
             tone === "blue" ? "bg-sky-500/20 text-sky-200" : "bg-rose-500/20 text-rose-200",
           )}
         >
@@ -152,7 +152,7 @@ function HandZone({
         <span className="flex h-7 min-w-7 items-center justify-center rounded-[10px] border border-white/15 bg-black/40 px-1.5 font-display text-sm font-black tabular-nums text-white">
           {total === null ? "–" : total}
         </span>
-        <span className="text-[10px] text-white/35">{th ? "แต้ม" : "pts"}</span>
+        <span className="text-[11px] text-white/35">{th ? "แต้ม" : "pts"}</span>
       </div>
       <div className="mt-3 flex min-h-[5.4rem] items-start justify-center sm:min-h-[8rem] sm:gap-2">
         {visible.length === 0 ? (
@@ -360,7 +360,7 @@ export function BaccaratGame() {
                 { label: th ? "เสมอ จ่าย" : "Tie pays", value: "8 : 1" },
               ].map((row) => (
                 <div key={row.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2">
-                  <div className="text-[10px] font-medium uppercase tracking-wider text-white/35">{row.label}</div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{row.label}</div>
                   <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-gold">{row.value}</div>
                 </div>
               ))}
@@ -374,7 +374,7 @@ export function BaccaratGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "แทงฝั่ง" : "Bet on"}
               </div>
               <Seg

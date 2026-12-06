@@ -272,7 +272,7 @@ export function WheelGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={spinning} />
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "แทงสี" : "Your colour"}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -293,7 +293,7 @@ export function WheelGame() {
                       style={{ background: FILL[o.value] }}
                     />
                     <span className="mt-1 block text-xs font-bold text-white">{o.label}</span>
-                    <span className="block font-mono text-[10px] text-white/45">
+                    <span className="block font-mono text-[11px] text-white/45">
                       ×{o.mult} · {o.chance}
                     </span>
                   </button>

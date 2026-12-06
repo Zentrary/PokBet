@@ -198,7 +198,7 @@ export function KenoGame() {
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
+            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/40">
               <Hash className="h-4 w-4 text-gold" />
               {th ? "เลือกเลขของคุณ" : "Your numbers"}
               <span className="font-mono text-gold">{picks.length}/{MAX_PICKS}</span>
@@ -257,7 +257,7 @@ export function KenoGame() {
           </div>
 
           <div className="mt-5 flex min-h-[3rem] flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40">
+            <span className="mr-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
               {th ? "เลขที่ออก" : "Drawn"}
             </span>
             {shownDrawn.length === 0 && <span className="text-sm text-white/30">{th ? "กดสุ่มเลขเมื่อพร้อม" : "Press draw when ready"}</span>}
@@ -306,7 +306,7 @@ export function KenoGame() {
 
           {picks.length > 0 && (
             <Card className="p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40">
+              <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
                 {th ? `ตารางจ่าย · เลือก ${picks.length} ตัว` : `Paytable · ${picks.length} spots`}
               </div>
               <div className="mt-2.5 flex flex-col divide-y divide-white/[0.05]">

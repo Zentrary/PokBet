@@ -190,13 +190,13 @@ export function ImageUpload({
 
       {linkMode && (
         <Input
-          className="mt-2 font-mono text-[11px]"
+          className="mt-2 font-mono text-[12px]"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="https://…"
         />
       )}
-      {hint && <p className="mt-2 text-[11px] leading-relaxed text-white/35">{hint}</p>}
+      {hint && <p className="mt-2 text-[12px] leading-relaxed text-white/35">{hint}</p>}
     </div>
   );
 }

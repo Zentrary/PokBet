@@ -252,7 +252,7 @@ export function WithdrawView() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 pb-24 sm:px-6">
-      <Link href="/account" className="text-[11px] text-white/35 hover:text-white/70">← {th ? "กระเป๋าพอยต์" : "Wallet"}</Link>
+      <Link href="/account" className="text-[12px] text-white/35 hover:text-white/70">← {th ? "กระเป๋าพอยต์" : "Wallet"}</Link>
       <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold">
@@ -274,29 +274,29 @@ export function WithdrawView() {
           {/* summary strip */}
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Card className="p-3.5">
-              <div className="text-[10px] uppercase tracking-wider text-white/40">{th ? "ถอนสำเร็จ" : "Paid out"}</div>
+              <div className="text-[11px] uppercase tracking-wider text-white/40">{th ? "ถอนสำเร็จ" : "Paid out"}</div>
               <div className="mt-1 font-display text-lg font-extrabold text-emerald-400">฿{fmt(stats.paidAmount)}</div>
-              <div className="text-[10px] text-white/30">{stats.paid} {th ? "ครั้ง" : "times"}</div>
+              <div className="text-[11px] text-white/30">{stats.paid} {th ? "ครั้ง" : "times"}</div>
             </Card>
             <Card className="p-3.5">
-              <div className="text-[10px] uppercase tracking-wider text-white/40">{th ? "กำลังดำเนินการ" : "In progress"}</div>
+              <div className="text-[11px] uppercase tracking-wider text-white/40">{th ? "กำลังดำเนินการ" : "In progress"}</div>
               <div className="mt-1 font-display text-lg font-extrabold text-amber-300">฿{fmt(stats.pendingAmount)}</div>
-              <div className="text-[10px] text-white/30">{th ? "พอยต์ถูกพักไว้" : "points on hold"}</div>
+              <div className="text-[11px] text-white/30">{th ? "พอยต์ถูกพักไว้" : "points on hold"}</div>
             </Card>
             <Card className="p-3.5">
-              <div className="text-[10px] uppercase tracking-wider text-white/40">{th ? "ถอนได้ต่อครั้ง" : "Per request"}</div>
+              <div className="text-[11px] uppercase tracking-wider text-white/40">{th ? "ถอนได้ต่อครั้ง" : "Per request"}</div>
               <div className="mt-1 font-display text-lg font-extrabold">฿{fmt(min)}–{fmt(max)}</div>
-              <div className="text-[10px] text-white/30">{th ? `ค่าธรรมเนียม ฿${fmt(fee)}` : `fee ฿${fmt(fee)}`}</div>
+              <div className="text-[11px] text-white/30">{th ? `ค่าธรรมเนียม ฿${fmt(fee)}` : `fee ฿${fmt(fee)}`}</div>
             </Card>
             <Card className="p-3.5">
-              <div className="text-[10px] uppercase tracking-wider text-white/40">{th ? "อัตราแลก" : "Rate"}</div>
+              <div className="text-[11px] uppercase tracking-wider text-white/40">{th ? "อัตราแลก" : "Rate"}</div>
               <div className="mt-1 font-display text-lg font-extrabold">1 {th ? "พอยต์" : "pt"} = ฿{fmt(rate)}</div>
-              <div className="text-[10px] text-white/30">{th ? "ถูกปฏิเสธ" : "rejected"} {stats.rejected}</div>
+              <div className="text-[11px] text-white/30">{th ? "ถูกปฏิเสธ" : "rejected"} {stats.rejected}</div>
             </Card>
           </div>
 
           {cfg.note && (
-            <Card className="mt-3 flex items-start gap-2 border-white/8 bg-white/[0.03] p-3.5 text-[11px] text-white/50">
+            <Card className="mt-3 flex items-start gap-2 border-white/8 bg-white/[0.03] p-3.5 text-[12px] text-white/50">
               <Info className="mt-px h-4 w-4 shrink-0 text-white/35" />
               <span>{cfg.note}</span>
             </Card>
@@ -318,7 +318,7 @@ export function WithdrawView() {
                     {th ? "คำขอถอนเงินกำลังดำเนินการ" : "Withdrawal in progress"}
                   </span>
                   <Badge className={statusStyle.pending}>{pending.status}</Badge>
-                  <span className="ml-auto font-mono text-[11px] text-white/40">{pending.ref_code}</span>
+                  <span className="ml-auto font-mono text-[12px] text-white/40">{pending.ref_code}</span>
                 </div>
                 <p className="mt-1 text-xs text-white/45">
                   {th
@@ -336,7 +336,7 @@ export function WithdrawView() {
                         <s.icon className={`h-4 w-4 ${done ? "text-emerald-300" : "text-white/25"}`} />
                         <div>
                           <div className="font-semibold">{th ? s.th : s.en}</div>
-                          <div className="text-[10px] text-white/35">{i === 0 ? fmtDateTime(pending.created_at, th ? "th-TH" : "en-GB") : th ? "รอ" : "waiting"}</div>
+                          <div className="text-[11px] text-white/35">{i === 0 ? fmtDateTime(pending.created_at, th ? "th-TH" : "en-GB") : th ? "รอ" : "waiting"}</div>
                         </div>
                       </div>
                     );
@@ -366,7 +366,7 @@ export function WithdrawView() {
                     <CalendarClock className="h-4 w-4" /> {th ? "รีเฟรชสถานะ" : "Refresh status"}
                   </Button>
                 </div>
-                <p className="mt-3 text-[11px] text-white/35">
+                <p className="mt-3 text-[12px] text-white/35">
                   {th
                     ? "ยกเลิกได้ตราบใดที่แอดมินยังไม่ได้โอนเงิน เมื่อยกเลิกแล้วพอยต์กลับเข้ากระเป๋าทันที"
                     : "You can cancel until an admin transfers the money. Cancelling returns the points instantly."}
@@ -380,7 +380,7 @@ export function WithdrawView() {
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="text-[11px] font-semibold text-white/50">{th ? "จำนวนเงินที่อยากได้ (บาท)" : "Amount you want (THB)"}</label>
+                  <label className="text-[12px] font-semibold text-white/50">{th ? "จำนวนเงินที่อยากได้ (บาท)" : "Amount you want (THB)"}</label>
                   <Input
                     className="mt-1.5 h-12 font-display text-lg"
                     inputMode="numeric"
@@ -394,7 +394,7 @@ export function WithdrawView() {
                         key={v}
                         type="button"
                         onClick={() => setThb(String(v))}
-                        className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/60 transition hover:border-gold/40 hover:text-gold"
+                        className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[12px] text-white/60 transition hover:border-gold/40 hover:text-gold"
                       >
                         ฿{fmt(v)}
                       </button>
@@ -402,7 +402,7 @@ export function WithdrawView() {
                     <button
                       type="button"
                       onClick={() => setThb(String(Math.max(0, effectiveMax)))}
-                      className="rounded-lg border border-gold/30 bg-gold/10 px-2.5 py-1 text-[11px] font-semibold text-gold transition hover:bg-gold/20"
+                      className="rounded-lg border border-gold/30 bg-gold/10 px-2.5 py-1 text-[12px] font-semibold text-gold transition hover:bg-gold/20"
                     >
                       {th ? "ถอนสูงสุด" : "Max possible"}
                     </button>
@@ -422,7 +422,7 @@ export function WithdrawView() {
                     <span className="text-white/55">{th ? "รับสุทธิ" : "You receive"}</span>
                     <span className="font-display text-lg font-extrabold text-gold">฿{fmt(amount > 0 ? receive : 0)}</span>
                   </div>
-                  <div className="mt-1.5 text-[10px] text-white/30">
+                  <div className="mt-1.5 text-[11px] text-white/30">
                     {th ? `คงเหลือหลังถอน ${fmt(Math.max(0, balance - points))} พอยต์` : `Balance after: ${fmt(Math.max(0, balance - points))} pts`}
                   </div>
                 </div>
@@ -430,7 +430,7 @@ export function WithdrawView() {
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="text-[11px] font-semibold text-white/50">{th ? "ธนาคาร / วอลเล็ต" : "Bank / wallet"}</label>
+                  <label className="text-[12px] font-semibold text-white/50">{th ? "ธนาคาร / วอลเล็ต" : "Bank / wallet"}</label>
                   <Select className="mt-1.5" value={bank} onChange={(e) => setBank(e.target.value)}>
                     {BANKS.map((b) => <option key={b} value={b}>{b}</option>)}
                     <option value="__other">{th ? "อื่น ๆ (ระบุเอง)" : "Other (specify)"}</option>
@@ -440,7 +440,7 @@ export function WithdrawView() {
                   )}
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-white/50">{th ? "เลขบัญชี" : "Account number"}</label>
+                  <label className="text-[12px] font-semibold text-white/50">{th ? "เลขบัญชี" : "Account number"}</label>
                   <Input
                     className="mt-1.5"
                     inputMode="numeric"
@@ -450,7 +450,7 @@ export function WithdrawView() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-[11px] font-semibold text-white/50">
+                  <label className="text-[12px] font-semibold text-white/50">
                     {th ? "ชื่อ-นามสกุลจริงของเจ้าของบัญชี (ต้องตรงกับบัญชีธนาคาร)" : "Real account holder name (must match the bank account)"}
                   </label>
                   <Input className="mt-1.5" value={accName} onChange={(e) => setAccName(e.target.value)} placeholder={th ? "นาย สมชาย ใจดี" : "Full name"} />
@@ -458,7 +458,7 @@ export function WithdrawView() {
               </div>
 
               {effectiveMax < min && (
-                <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-[11px] text-white/50">
+                <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-[12px] text-white/50">
                   <Info className="h-4 w-4 shrink-0 text-white/35" />
                   <span>
                     {th
@@ -475,7 +475,7 @@ export function WithdrawView() {
                 <Button variant="gold" onClick={() => void submit()} loading={busy} disabled={!amount || amount < min || amount > effectiveMax}>
                   <Send className="h-4 w-4" /> {th ? "ส่งคำขอถอนเงิน" : "Submit request"}
                 </Button>
-                <span className="text-[11px] text-white/35">
+                <span className="text-[12px] text-white/35">
                   {amount > effectiveMax
                     ? th ? `เกินยอดที่ถอนได้ (สูงสุด ฿${fmt(effectiveMax)})` : `Above your limit (max ฿${fmt(effectiveMax)})`
                     : amount < min && amount > 0
@@ -516,24 +516,24 @@ export function WithdrawView() {
                             : r.status === "rejected" ? (th ? "ถูกปฏิเสธ" : "Rejected")
                             : (th ? "ยกเลิก" : "Cancelled")}
                         </Badge>
-                        <span className="font-mono text-[10px] text-white/30">{r.ref_code}</span>
+                        <span className="font-mono text-[11px] text-white/30">{r.ref_code}</span>
                       </div>
-                      <div className="mt-1 text-[11px] text-white/45">
+                      <div className="mt-1 text-[12px] text-white/45">
                         {r.bank_name} · xxx{String(r.account_no).slice(-4)} · {r.account_name}
                       </div>
-                      <div className="mt-0.5 text-[10px] text-white/30">
+                      <div className="mt-0.5 text-[11px] text-white/30">
                         {th ? "ส่งคำขอ" : "Requested"} {fmtDateTime(r.created_at, th ? "th-TH" : "en-GB")}
                         {r.paid_at && <> · {th ? "โอนเมื่อ" : "paid"} {fmtDateTime(r.paid_at, th ? "th-TH" : "en-GB")}</>}
                         {" · "}{fmt(r.points_spent)} {th ? "พอยต์" : "pts"}
                         {Number(r.fee_thb) > 0 && <> · {th ? "ค่าธรรมเนียม" : "fee"} ฿{fmt(r.fee_thb)}</>}
                       </div>
                       {r.reject_reason && (
-                        <div className="mt-1.5 rounded-lg border border-red-400/20 bg-red-500/[0.07] px-2.5 py-1.5 text-[11px] text-red-200/85">
+                        <div className="mt-1.5 rounded-lg border border-red-400/20 bg-red-500/[0.07] px-2.5 py-1.5 text-[12px] text-red-200/85">
                           {th ? "เหตุผล" : "Reason"}: {r.reject_reason} · {th ? "พอยต์คืนเข้ากระเป๋าแล้ว" : "points refunded"}
                         </div>
                       )}
                       {r.admin_note && r.status === "paid" && (
-                        <div className="mt-1.5 rounded-lg border border-white/8 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-white/50">
+                        <div className="mt-1.5 rounded-lg border border-white/8 bg-white/[0.03] px-2.5 py-1.5 text-[12px] text-white/50">
                           {th ? "ข้อความจากแอดมิน" : "Note from admin"}: {r.admin_note}
                         </div>
                       )}
@@ -562,7 +562,7 @@ export function WithdrawView() {
               <Skeleton className="h-64 w-48" />
             )}
           </div>
-          <p className="mt-3 text-[11px] text-white/35">
+          <p className="mt-3 text-[12px] text-white/35">
             {th
               ? "ตรวจสอบชื่อ-เลขบัญชีและยอดเงินให้ตรง หากไม่ถูกต้องให้ติดต่อแอดมินทันที"
               : "Check the name, account number and amount. Contact an admin immediately if something is wrong."}

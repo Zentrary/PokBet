@@ -274,7 +274,7 @@ export function TowerGame() {
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
+            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/40">
               <Castle className="h-4 w-4 text-cyan-300" />
               {th ? "หอคอย 9 ชั้น" : "9-floor tower"}
             </div>
@@ -302,7 +302,7 @@ export function TowerGame() {
                     )}
                   >
                     <div className="w-12 shrink-0 text-right">
-                      <div className={cn("font-mono text-[11px] font-bold tabular-nums", isCurrent ? "text-cyan-200" : "text-white/40")}>
+                      <div className={cn("font-mono text-[12px] font-bold tabular-nums", isCurrent ? "text-cyan-200" : "text-white/40")}>
                         ×{multAt(f + 1, tiles).toFixed(2)}
                       </div>
                     </div>
@@ -357,7 +357,7 @@ export function TowerGame() {
               { label: th ? "ชั้นถัดไป" : "Next floor", value: floor < FLOORS ? `×${multAt(floor + 1, tiles).toFixed(2)}` : "—" },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
                 <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
               </div>
             ))}
@@ -379,7 +379,7 @@ export function TowerGame() {
                   <HandCoins className="mr-1.5 h-4 w-4" />
                   {floor < 1 ? (th ? "ผ่านชั้นแรกก่อนถึงถอนได้" : "Clear floor 1 to cash out") : `${th ? "ถอน" : "Cash out"} ${fmt(potential)}`}
                 </Button>
-                <p className="text-center text-[11px] text-white/35">
+                <p className="text-center text-[12px] text-white/35">
                   {th ? `ตัวคูณสูงสุด ×${fmt(cap)} · ครบ 9 ชั้นจ่ายเต็มทันที` : `Cap ×${fmt(cap)} · clearing floor 9 pays at once`}
                 </p>
               </>
@@ -387,7 +387,7 @@ export function TowerGame() {
               <>
                 <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
                 <div>
-                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+                  <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                     {th ? "ความยาก" : "Difficulty"}
                   </div>
                   <Seg
@@ -399,7 +399,7 @@ export function TowerGame() {
                       { value: "hard", label: th ? "ยาก · 2 ช่อง" : "Hard · 2 tiles" },
                     ]}
                   />
-                  <p className="mt-1.5 text-[11px] text-white/35">
+                  <p className="mt-1.5 text-[12px] text-white/35">
                     {difficulty === "hard"
                       ? th
                         ? "2 ช่อง ระเบิด 1 — แต่ละชั้น ×1.94"

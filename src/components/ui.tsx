@@ -150,7 +150,7 @@ export function Card({ className, children }: { className?: string; children: Re
 
 export function Badge({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#f4ecda]/85", className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-white/[0.05] px-2.5 py-1 text-[12px] font-medium text-[#f4ecda]/85", className)}>
       {children}
     </span>
   );
@@ -225,7 +225,7 @@ export function Modal({
 export function Stat({ label, value, hint, accent }: { label: string; value: string; hint?: string; accent?: string }) {
   return (
     <Card className="p-4">
-      <div className="text-[11px] uppercase tracking-wide text-white/45">{label}</div>
+      <div className="text-[12px] uppercase tracking-wide text-white/45">{label}</div>
       <div className={cn("mt-1 font-display text-2xl font-bold", accent)}>{value}</div>
       {hint && <div className="mt-0.5 text-xs text-white/40">{hint}</div>}
     </Card>

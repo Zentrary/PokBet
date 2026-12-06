@@ -66,10 +66,10 @@ function BetSpot({
         className,
       )}
     >
-      <span className="text-[11px] font-bold leading-tight">{label}</span>
-      {sub && <span className="mt-0.5 font-mono text-[9px] font-semibold text-white/45">{sub}</span>}
+      <span className="text-[12px] font-bold leading-tight">{label}</span>
+      {sub && <span className="mt-0.5 font-mono text-[10px] font-semibold text-white/45">{sub}</span>}
       {amount > 0 && (
-        <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1 py-0.5 text-center font-mono text-[9px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
+        <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1 py-0.5 text-center font-mono text-[10px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
           {fmt(amount)}
         </span>
       )}
@@ -397,7 +397,7 @@ export function SicBoGame() {
             </div>
 
             <div>
-              <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">
+              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/35">
                 {th ? "ผลรวมแต้ม" : "Total sum"}
               </div>
               <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
@@ -408,12 +408,12 @@ export function SicBoGame() {
             </div>
 
             <details className="group rounded-xl border border-white/[0.08] bg-black/20 p-3">
-              <summary className="cursor-pointer list-none text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45 transition group-open:text-gold">
+              <summary className="cursor-pointer list-none text-center text-[12px] font-semibold uppercase tracking-[0.14em] text-white/45 transition group-open:text-gold">
                 {th ? "เดิมพันพิเศษ: ตอง คู่ คอมโบ เดี่ยว" : "More bets: triples, doubles, combos, singles"}
               </summary>
               <div className="mt-3 space-y-3">
                 <div>
-                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">
                     {th ? "ตอง" : "Triples"}
                   </div>
                   <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
@@ -422,7 +422,7 @@ export function SicBoGame() {
                   </div>
                 </div>
                 <div>
-                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">
                     {th ? "คู่เหมือน" : "Doubles"}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
@@ -430,7 +430,7 @@ export function SicBoGame() {
                   </div>
                 </div>
                 <div>
-                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">
                     {th ? "คอมโบสองหน้า" : "Two-number combos"}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
@@ -443,7 +443,7 @@ export function SicBoGame() {
                   </div>
                 </div>
                 <div>
-                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">
                     {th ? "เลขเดี่ยว (จ่ายตามจำนวนลูก)" : "Single die (pays per hit)"}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
@@ -461,7 +461,7 @@ export function SicBoGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
 
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "ชิปที่เลือก" : "Selected chip"}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -492,7 +492,7 @@ export function SicBoGame() {
                 <span>{th ? "เดิมพันรวม" : "Total stake"}</span>
                 <span className="font-mono text-base font-black text-white">{fmt(total)}</span>
               </div>
-              <div className="mt-1 text-[10px] text-white/35">
+              <div className="mt-1 text-[11px] text-white/35">
                 {th ? `ต่ำสุด ${fmt(minStake)} · สูงสุด ${fmt(maxStake)}` : `Min ${fmt(minStake)} · Max ${fmt(maxStake)}`}
               </div>
             </div>
@@ -527,11 +527,11 @@ export function SicBoGame() {
               </Button>
             </div>
             {removeMode && (
-              <p className="text-center text-[11px] text-rose-200/80">
+              <p className="text-center text-[12px] text-rose-200/80">
                 {th ? "โหมดถอนชิป: แตะช่องเดิมเพื่อเอาชิปออก" : "Remove mode: tap a spot to take chips off"}
               </p>
             )}
-            <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[11px] text-white/60">
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[12px] text-white/60">
               <input
                 type="checkbox"
                 checked={keepBets}
@@ -543,10 +543,10 @@ export function SicBoGame() {
             </label>
 
             <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "อัตราจ่าย" : "Paytable"}
               </div>
-              <div className="space-y-1 text-[10px] text-white/55">
+              <div className="space-y-1 text-[11px] text-white/55">
                 <div className="flex justify-between"><span>{th ? "เล็ก / ใหญ่" : "Small / Big"}</span><span className="font-mono text-white">{payouts.smallBig - 1}:1</span></div>
                 <div className="flex justify-between"><span>{th ? "ผลรวม 4/17 · 5/16 · 6/15" : "Totals 4/17 · 5/16 · 6/15"}</span><span className="font-mono text-white">{payouts.total4_17 - 1}/{payouts.total5_16 - 1}/{payouts.total6_15 - 1}:1</span></div>
                 <div className="flex justify-between"><span>{th ? "ผลรวม 7/14 · 8/13 · 9–12" : "Totals 7/14 · 8/13 · 9–12"}</span><span className="font-mono text-white">{payouts.total7_14 - 1}/{payouts.total8_13 - 1}/{payouts.total9_12 - 1}:1</span></div>

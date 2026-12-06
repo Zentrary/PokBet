@@ -21,7 +21,7 @@ export function RankCard({ rank, suit: suitIndex, bust, small }: { rank: number;
     >
       <div className={cn("relative z-10 self-start font-display font-black leading-none", small ? "text-sm" : "text-3xl sm:text-4xl", red ? "text-red-500" : "text-[#241f3a]")}>
         {RANKS[rank]}
-        <div className={small ? "text-[10px]" : "text-lg"}>{suit}</div>
+        <div className={small ? "text-[11px]" : "text-lg"}>{suit}</div>
       </div>
       <div className={cn("absolute inset-0 flex items-center justify-center", small ? "text-base" : "text-6xl sm:text-7xl", red ? "text-red-400" : "text-[#3a3358]")}>
         {suit}

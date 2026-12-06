@@ -177,7 +177,7 @@ export function LimboGame() {
             }}
           />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
+          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/40">
             <Gauge className="h-4 w-4 text-violet" />
             {th ? "ตัวคูณที่ออก" : "Result multiplier"}
           </div>
@@ -197,7 +197,7 @@ export function LimboGame() {
               { label: th ? "ชนะได้" : "Payout", value: fmt(Math.floor(points * target)) },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
                 <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
               </div>
             ))}
@@ -210,7 +210,7 @@ export function LimboGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
             <div>
-              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <Crosshair className="h-3.5 w-3.5" />
                 {th ? "เป้าตัวคูณ (ชนะถ้าออกเท่ากับหรือสูงกว่า)" : "Target multiplier"}
               </div>

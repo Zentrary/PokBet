@@ -75,7 +75,7 @@ export function PriceFilterBar({
     <div className="space-y-2">
       {/* price range boxes */}
       <div>
-        <div className="mb-1 flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-white/35">
+        <div className="mb-1 flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-white/35">
           <span>{th ? "ช่วงราคา" : "Price range"}</span>
           {hasRange && (
             <button
@@ -84,7 +84,7 @@ export function PriceFilterBar({
                 onRangeChange({ min: "", max: "" });
                 setDraft({ min: "", max: "" });
               }}
-              className="text-[10px] normal-case tracking-normal text-white/40 underline decoration-white/20 underline-offset-2 transition hover:text-white/80"
+              className="text-[11px] normal-case tracking-normal text-white/40 underline decoration-white/20 underline-offset-2 transition hover:text-white/80"
             >
               {th ? "ล้างช่วงราคา" : "Clear range"}
             </button>
@@ -109,7 +109,7 @@ export function PriceFilterBar({
             aria-label={th ? "ราคาสูงสุด" : "Maximum price"}
           />
         </div>
-        <div className="mt-1 text-[9px] text-white/25">
+        <div className="mt-1 text-[10px] text-white/25">
           {hasRange
             ? `${th ? "แสดง" : "Showing"} ${range.min ? fmt(Number(range.min)) : "0"} – ${range.max ? fmt(Number(range.max)) : "∞"} ${unitLabel}`
             : th
@@ -141,7 +141,7 @@ export function PriceFilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="shrink-0 rounded-md border border-white/10 px-2 py-2 text-[10px] text-white/40 transition hover:border-white/25 hover:text-white/80"
+            className="shrink-0 rounded-md border border-white/10 px-2 py-2 text-[11px] text-white/40 transition hover:border-white/25 hover:text-white/80"
           >
             {th ? "ทั้งหมด" : "All"}
           </button>

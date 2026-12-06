@@ -213,7 +213,7 @@ export default function AdminUsers() {
         <Card className="mt-4 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/10 text-[10px] uppercase tracking-wide text-white/35">
+              <thead className="border-b border-white/10 text-[11px] uppercase tracking-wide text-white/35">
                 <tr>
                   <th className="px-3 py-2">{lang === "th" ? "สมาชิก" : "Member"}</th>
                   <th className="px-3 py-2">{lang === "th" ? "พอยต์" : "Balance"}</th>
@@ -231,9 +231,9 @@ export default function AdminUsers() {
                         <div>
                           <div className="flex items-center gap-1.5 font-medium text-white/85">
                             {u.username}
-                            {u.role !== "customer" && <Badge className="border-gold/30 bg-gold/10 text-[9px] text-gold">{u.role}</Badge>}
+                            {u.role !== "customer" && <Badge className="border-gold/30 bg-gold/10 text-[10px] text-gold">{u.role}</Badge>}
                           </div>
-                          <div className="text-[10px] text-white/35">{new Date(u.created_at).toLocaleDateString("th-TH")}</div>
+                          <div className="text-[11px] text-white/35">{new Date(u.created_at).toLocaleDateString("th-TH")}</div>
                         </div>
                       </div>
                     </td>
@@ -277,9 +277,9 @@ export default function AdminUsers() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-sm font-medium text-white/85">
                     <span className="truncate">{u.username}</span>
-                    {u.role !== "customer" && <Badge className="border-gold/30 bg-gold/10 text-[9px] text-gold">{u.role}</Badge>}
+                    {u.role !== "customer" && <Badge className="border-gold/30 bg-gold/10 text-[10px] text-gold">{u.role}</Badge>}
                   </div>
-                  <div className="text-[10px] text-white/35">{new Date(u.created_at).toLocaleDateString("th-TH")}</div>
+                  <div className="text-[11px] text-white/35">{new Date(u.created_at).toLocaleDateString("th-TH")}</div>
                 </div>
                 <Badge className={u.status === "active" ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300" : "border-red-400/30 bg-red-500/10 text-red-300"}>
                   {u.status}
@@ -287,11 +287,11 @@ export default function AdminUsers() {
               </div>
               <div className="mt-2.5 grid grid-cols-2 gap-2">
                 <div className="rounded-lg border border-white/8 bg-black/25 px-2.5 py-1.5">
-                  <div className="text-[10px] uppercase tracking-wide text-white/40">{lang === "th" ? "พอยต์" : "Balance"}</div>
+                  <div className="text-[11px] uppercase tracking-wide text-white/40">{lang === "th" ? "พอยต์" : "Balance"}</div>
                   <div className="font-mono text-sm text-gold">{fmt(u.balance ?? 0)}</div>
                 </div>
                 <div className="rounded-lg border border-white/8 bg-black/25 px-2.5 py-1.5">
-                  <div className="text-[10px] uppercase tracking-wide text-white/40">{lang === "th" ? "เติมสะสม" : "Lifetime"}</div>
+                  <div className="text-[11px] uppercase tracking-wide text-white/40">{lang === "th" ? "เติมสะสม" : "Lifetime"}</div>
                   <div className="font-mono text-sm text-white/60">฿{fmt(u.lifetime_topup ?? 0)}</div>
                 </div>
               </div>

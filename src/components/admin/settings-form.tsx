@@ -184,7 +184,7 @@ export function SettingsForm({
           );
         })}
       </div>
-      {f.hint && <span className="mt-1 block px-1 text-[10px] leading-relaxed text-white/30">{lang === "th" ? f.hint[0] : f.hint[1]}</span>}
+      {f.hint && <span className="mt-1 block px-1 text-[11px] leading-relaxed text-white/30">{lang === "th" ? f.hint[0] : f.hint[1]}</span>}
     </div>
   );
 
@@ -213,7 +213,7 @@ export function SettingsForm({
         value={values[f.key] ?? ""}
         onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
       />
-      {f.hint && <span className="mt-1 block px-1 text-[10px] leading-relaxed text-white/30">{lang === "th" ? f.hint[0] : f.hint[1]}</span>}
+      {f.hint && <span className="mt-1 block px-1 text-[11px] leading-relaxed text-white/30">{lang === "th" ? f.hint[0] : f.hint[1]}</span>}
     </label>
   );
 
@@ -242,7 +242,7 @@ export function SettingsForm({
           className="w-full sm:w-auto"
         >
           <Save className="h-4 w-4" /> {t("common.save")}
-          {changed.length > 0 && <span className="ml-1 rounded-[8px] bg-black/20 px-1.5 text-[10px] font-bold">{changed.length}</span>}
+          {changed.length > 0 && <span className="ml-1 rounded-[8px] bg-black/20 px-1.5 text-[11px] font-bold">{changed.length}</span>}
         </Button>
       </div>
 
@@ -263,7 +263,7 @@ export function SettingsForm({
 
       {footer}
 
-      <p className="mt-3 text-[11px] text-white/30">
+      <p className="mt-3 text-[12px] text-white/30">
         {lang === "th" ? "ทุกการแก้ไขถูกบันทึกใน Audit Log พร้อมผู้แก้และเวลา" : "Every change is written to the audit log with actor and timestamp."}
       </p>
     </div>

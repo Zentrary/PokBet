@@ -40,14 +40,14 @@ export function PlayingCard({
         <>
           <div className={cn("font-display text-sm font-black leading-[1.05] sm:text-xl", red ? "text-red-600" : "text-slate-900")}>
             {POKDENG_RANKS[rank]}
-            <div className="text-[11px] sm:text-base">{POKDENG_SUITS[suit]}</div>
+            <div className="text-[12px] sm:text-base">{POKDENG_SUITS[suit]}</div>
           </div>
           <div className={cn("self-center text-2xl drop-shadow-sm sm:text-4xl", red ? "text-red-500" : "text-slate-800")}>
             {POKDENG_SUITS[suit]}
           </div>
           <div className={cn("rotate-180 self-end font-display text-sm font-black leading-[1.05] sm:text-xl", red ? "text-red-600" : "text-slate-900")}>
             {POKDENG_RANKS[rank]}
-            <div className="text-[11px] sm:text-base">{POKDENG_SUITS[suit]}</div>
+            <div className="text-[12px] sm:text-base">{POKDENG_SUITS[suit]}</div>
           </div>
         </>
       )}
@@ -101,7 +101,7 @@ export function HandBadge({
     >
       <span
         className={cn(
-          "rounded-md px-2 py-0.5 font-display text-[10px] font-extrabold uppercase tracking-[0.14em]",
+          "rounded-md px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.14em]",
           tone === "blue" ? "bg-sky-500/20 text-sky-200" : "bg-rose-500/20 text-rose-200",
         )}
       >
@@ -110,9 +110,9 @@ export function HandBadge({
       <span className="flex h-8 min-w-8 items-center justify-center rounded-[10px] border border-white/15 bg-black/40 px-2 font-display text-base font-black tabular-nums text-white">
         {value === null ? "–" : value}
       </span>
-      <span className="text-[10px] text-white/35">{th ? "แต้ม" : "pts"}</span>
+      <span className="text-[11px] text-white/35">{th ? "แต้ม" : "pts"}</span>
       {multiplier && multiplier > 1 ? (
-        <span className="rounded-[10px] border border-gold/40 bg-gold/10 px-2 py-0.5 font-mono text-[10px] font-black text-gold">
+        <span className="rounded-[10px] border border-gold/40 bg-gold/10 px-2 py-0.5 font-mono text-[11px] font-black text-gold">
           ×{multiplier}
         </span>
       ) : null}
