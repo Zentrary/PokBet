@@ -106,7 +106,7 @@ begin
   end if;
 
   return (v_date::date at time zone 'Asia/Bangkok')
-    + make_interval(hours => v_i * 24.0 / v_n);
+    + make_interval(secs => v_i * 86400.0 / v_n);
 end $function$;
 
 -- ---------------------------------------------------------------------------
@@ -123,7 +123,7 @@ begin
   v_n := public.tcg_lottery_draws_per_day();
 
   for v_i in 0..v_n - 1 loop
-    v_t := (v_date at time zone 'Asia/Bangkok') + make_interval(hours => v_i * 24.0 / v_n);
+    v_t := (v_date at time zone 'Asia/Bangkok') + make_interval(secs => v_i * 86400.0 / v_n);
     if v_t > p_now then
       return v_date::text || '-d' || v_i::text;
     end if;

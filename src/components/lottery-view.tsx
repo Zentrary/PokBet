@@ -93,7 +93,7 @@ export function LotteryView() {
   const cellRefs = useRef<(HTMLInputElement | null)[]>([]);
   const drawnRef = useRef(false);
 
-  const [tab, setTab] = useState<"draw" | "mine">("draw");
+  const [tab, setTab] = useState<"mine" | "draw">("mine");
   const [slipPage, setSlipPage] = useState(0);
 
   const thText = (thText: string, enText: string) => (th ? thText : enText);
@@ -483,24 +483,6 @@ export function LotteryView() {
           <button
             type="button"
             role="tab"
-            aria-selected={tab === "draw"}
-            onClick={() => {
-              setTab("draw");
-              sfx.select();
-            }}
-            className={cn(
-              "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition",
-              tab === "draw"
-                ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
-                : "text-white/55 hover:bg-white/[0.06] hover:text-white",
-            )}
-          >
-            <ShoppingBag className="h-4 w-4" />
-            {thText("หวย", "Lottery")}
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-selected={tab === "mine"}
             onClick={() => {
               setTab("mine");
@@ -525,6 +507,24 @@ export function LotteryView() {
                 {tickets.length}
               </span>
             )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "draw"}
+            onClick={() => {
+              setTab("draw");
+              sfx.select();
+            }}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition",
+              tab === "draw"
+                ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
+                : "text-white/55 hover:bg-white/[0.06] hover:text-white",
+            )}
+          >
+            <ShoppingBag className="h-4 w-4" />
+            {thText("หวย", "Lottery")}
           </button>
         </div>
       </div>
