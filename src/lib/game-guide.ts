@@ -633,12 +633,12 @@ export const gameGuide: GuideEntry[] = [
       ["เข้าหน้าหวย TCGBet", "Open the TCGBet Lottery page"],
       ["เลือก “ระบบสุ่ม” หรือ “เลือกเลขเอง”", "Choose “System pick” or “My digits”"],
       ["ยืนยันซื้อก่อนเวลาปิดรับซื้อ", "Confirm the purchase before the window closes"],
-      ["รับรางวัลหลังหวยออก (12:00 และ 00:00 เวลาไทย)", "Claim prizes after the draw (noon and midnight, Bangkok time)"],
+      ["รับรางวัลหลังหวยออก (เวลากรุงเทพ)", "Claim prizes after the draw (Bangkok time)"],
     ],
-    note: ["หวยออกทุกวัน 12:00 และ 00:00 เวลาไทย · ปิดรับซื้อก่อนหวย 30 นาที", "Draws run every day at 12:00 and 00:00, Bangkok time · purchases close 30 minutes before."],
+    note: ["หวยออกหลายรอบต่อวัน ตามรอบที่ตั้งค่าไว้ · ปิดรับซื้อก่อนหวย 30 นาที", "Draws run several times a day, per the configured schedule · purchases close 30 minutes before."],
     details: [
       ["หวยในระบบนี้สุ่มเองโดยระบบ — จุดประสงค์เพื่อความสนุกและฝึกจากระบบ — ไม่ใช่หวยจริงและไม่มีเงินจริง", "This lottery draws itself — it is for fun, not a real lottery, and no cash is involved."],
-      ["แต่ละวันที่ 2 รอบ — กลางวัน (12:00) และกลางคืน (00:00) — สลากแต่ละชุดไม่ซ้ำกันในแต่ละรอบ", "Each day has two draws — noon (12:00) and midnight (00:00) — each digit set can only be bought once per draw."],
+      ["ออกหลายรอบต่อวัน — เช่น 4 รอบ = ออกทุก 6 ชั่วโมง — สลากแต่ละชุดไม่ซ้ำกันในแต่ละรอบ", "Draws run several times a day — e.g. 4 draws = every 6 hours — each digit set can only be bought once per draw."],
       ["รางวัลแต่ละระดับ — ที่ 1: 6,000,000 · ที่ 2: 200,000 · ที่ 3: 80,000 · ที่ 4: 40,000 · ที่ 5: 20,000 · ที่ 6: 2,000 · ที่ 7: 2,000 จุด", "The prize tiers — 1: 6,000,000 · 2: 200,000 · 3: 80,000 · 4: 40,000 · 5: 20,000 · 6: 2,000 · 7: 2,000 points."],
     ],
     tips: [

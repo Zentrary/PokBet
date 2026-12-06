@@ -1,25 +1,29 @@
 /**
  * TCGBet หวย (lottery) — Thai-style system, self-drawn.
  *
- * Draws run at Bangkok noon and Bangkok midnight (default 12:00 / 00:00),
- * configurable by admin in 12:00/00:00 style HH:MM strings. The purchase window
- * closes `lottery_close_minutes` (default 30) before the draw. Tickets are
+ * Draws run N times per day (draws_per_day, default 2). For a given Bangkok
+ * date the draws happen evenly spaced through the day: slot 0 at 00:00, slot
+ * 1 at (24/N)·1 hours after midnight, and so on (N=4 → 00:00, 06:00, 12:00, 18:00).
+ * Draws are keyed `YYYY-MM-DD-d{i}` where i is the slot index. The purchase
+ * window closes `close_minutes` (default 30) before the draw. Tickets are
  * 6-digit sets bought for `lottery_price` points each, one slip per unique set
  * per draw per user. Draw numbers are generated at draw time (no government
  * feed) and stored in tcg_lottery_draws; the DB is the source of truth for the
  * draw itself — everything here is derived for display (countdown, labels,
  * prize strip) and never gates purchases.
  *
- * Config comes from `tcg_lottery_public_config()` and is passed down explicitly
- * so this module stays pure (no globals, no fetches).
+ * Config comes from `tcg_lottery_public_config()` — with `draws_per_day` and
+ * `close_minutes` — and is passed down explicitly so this module stays pure
+ * (no globals, no fetches).
  */
 
 export const BKK = "Asia/Bangkok";
 
 /** defaults — used until the DB config has loaded */
 export const DEFAULT_CLOSE_MINUTES = 30;
-export const DEFAULT_NOON_TIME = "12:00";
-export const DEFAULT_MIDNIGHT_TIME = "00:00";
+export const MIN_DRAWS_PER_DAY = 1;
+export const MAX_DRAWS_PER_DAY = 24;
+export const DEFAULT_DRAWS_PER_DAY = 2;
 export const DEFAULT_TIER_PRIZES = [6000000, 200000, 80000, 40000, 20000, 2000, 2000];
 
 /** admin tier-prize ceiling — must cover the top tier (Thai 6,000,000). */
@@ -49,8 +53,8 @@ export type LotteryConfig = {
   enabled: boolean;
   price: number;
   closeMinutes: number;
-  noonTime: string;
-  midnightTime: string;
+  /** number of draws per day (1–24) */
+  drawsPerDay: number;
   tiers: number[]; // 7 prize points, index 0 = tier 1
 };
 
@@ -58,12 +62,11 @@ export const DEFAULT_CONFIG: LotteryConfig = {
   enabled: true,
   price: 80,
   closeMinutes: DEFAULT_CLOSE_MINUTES,
-  noonTime: DEFAULT_NOON_TIME,
-  midnightTime: DEFAULT_MIDNIGHT_TIME,
+  drawsPerDay: DEFAULT_DRAWS_PER_DAY,
   tiers: DEFAULT_TIER_PRIZES,
 };
 
-export type Slot = "noon" | "midnight";
+export type Slot = string;
 
 export type LotteryDraw = {
   key: string;
@@ -125,22 +128,40 @@ export function bkkClock(d: Date): { h: number; m: number; s: number } {
   return { h, m, s };
 }
 
-/** Next draw key (DB-mirrored): the earliest of today/tomorrow noon+midnight. */
-export function nextDrawKey(d: Date, config: Pick<LotteryConfig, "noonTime" | "midnightTime"> = DEFAULT_CONFIG): string {
+export function clampDrawsPerDay(n: unknown, fallback: number = DEFAULT_DRAWS_PER_DAY): number {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return fallback;
+  return Math.min(MAX_DRAWS_PER_DAY, Math.max(MIN_DRAWS_PER_DAY, Math.round(v)));
+}
+
+/** Slot index for a draw key (d{i} → i), or null when the key is malformed. */
+export function roundIndex(key: string): number | null {
+  const m = key.match(/^(\d{4}-\d{2}-\d{2})-d(\d{1,2})$/);
+  if (!m) return null;
+  return Number(m[2]);
+}
+
+/** Draw time for a slot index and Bangkok date — draws are evenly spaced within the day. */
+export function drawSlotTime(date: string, i: number, drawsPerDay: number): Date | null {
+  const n = clampDrawsPerDay(drawsPerDay);
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)) return null;
+  if (!Number.isInteger(i) || i < 0 || i >= n) return null;
+  const start = new Date(`${date}T00:00:00+07:00`);
+  if (Number.isNaN(start.getTime())) return null;
+  return new Date(start.getTime() + (i * 86_400_000) / n);
+}
+
+/** Draws key for a given moment — the slot that is next up (DB-mirrored). */
+export function nextDrawKey(d: Date, config: Pick<LotteryConfig, "drawsPerDay"> = DEFAULT_CONFIG): string {
+  const n = clampDrawsPerDay(config.drawsPerDay);
   const date = bkkDate(d);
-  const noonToday = drawTimeFor(`${date}-noon`, config);
-  const midToday = drawTimeFor(`${date}-midnight`, config);
-  if (!noonToday || !midToday) return `${date}-noon`;
-  const nextDay = new Date(new Date(`${date}T00:00:00+07:00`).getTime() + 24 * 3600_000);
-  const nextDayStr = bkkDate(nextDay);
-  const noonCandidate =
-    noonToday.getTime() > d.getTime() ? `${date}-noon` : `${nextDayStr}-noon`;
-  const midCandidate =
-    midToday.getTime() > d.getTime() ? `${date}-midnight` : `${nextDayStr}-midnight`;
-  const a = drawTimeFor(noonCandidate, config);
-  const b = drawTimeFor(midCandidate, config);
-  if (!a || !b) return noonCandidate;
-  return a.getTime() <= b.getTime() ? noonCandidate : midCandidate;
+  for (let i = 0; i < n; i++) {
+    const t = drawSlotTime(date, i, n);
+    if (t && t.getTime() > d.getTime()) return `${date}-d${i}`;
+  }
+  // no more draws today — tomorrow's first
+  const tomorrow = new Date(new Date(`${date}T00:00:00+07:00`).getTime() + 24 * 3600_000);
+  return `${bkkDate(tomorrow)}-d0`;
 }
 
 /** Draws key for a given moment — kept for compatibility with older callers. */
@@ -151,37 +172,39 @@ export function keyFor(d: Date): string {
 /** draws time as a UTC Date for a draw key (config-aware). */
 export function drawTimeFor(
   key: string,
-  config: Pick<LotteryConfig, "noonTime" | "midnightTime"> = DEFAULT_CONFIG,
+  config: Pick<LotteryConfig, "drawsPerDay"> = DEFAULT_CONFIG,
 ): Date | null {
-  const m = key.match(/^(\d{4}-\d{2}-\d{2})-(noon|midnight)$/);
+  const m = key.match(/^(\d{4}-\d{2}-\d{2})-d(\d{1,2})$/);
   if (!m) return null;
-  const [, date, slot] = m;
-  const t =
-    slot === "noon"
-      ? config.noonTime || DEFAULT_NOON_TIME
-      : config.midnightTime || DEFAULT_MIDNIGHT_TIME;
-  if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t)) return null;
-  const d = new Date(`${date}T${t}:00+07:00`);
-  return Number.isNaN(d.getTime()) ? null : d;
+  const [, date, iRaw] = m;
+  const i = Number(iRaw);
+  return drawSlotTime(date, i, config.drawsPerDay);
 }
 
-/** The draw dates after `startKey`, alternating noon/midnight (up to `count`). */
-export function upcomingDrawKeys(startKey: string, count: number): string[] {
-  const m = startKey.match(/^(\d{4}-\d{2}-\d{2})-(noon|midnight)$/);
+/** The draw keys after `startKey`, walking forward in time (up to `count`). */
+export function upcomingDrawKeys(startKey: string, count: number, config: Pick<LotteryConfig, "drawsPerDay"> = DEFAULT_CONFIG): string[] {
+  const m = startKey.match(/^(\d{4}-\d{2}-\d{2})-d(\d{1,2})$/);
   if (!m) return [];
-  const [, date, slot] = m;
-  const day = new Date(`${date}T00:00:00+07:00`);
+  const n = clampDrawsPerDay(config.drawsPerDay);
   const keys: string[] = [];
-  let cursor = new Date(day.getTime());
-  // the next slot after the current one, walking forward forever
-  let curSlot: Slot = slot === "noon" ? "midnight" : "noon";
+  const [year, month, day] = m[1].split("-").map(Number);
+  let slot = Number(m[2]);
+  let date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  let cursor = new Date(new Date(`${date}T00:00:00+07:00`).getTime());
+  // advance to the slot right after the current one
+  slot += 1;
+  if (slot >= n) {
+    slot = 0;
+    cursor = new Date(cursor.getTime() + 24 * 3600_000);
+    date = bkkDate(cursor);
+  }
   while (keys.length < count) {
-    keys.push(`${bkkDate(cursor)}-${curSlot}`);
-    if (curSlot === "midnight") {
+    keys.push(`${date}-d${slot}`);
+    slot += 1;
+    if (slot >= n) {
+      slot = 0;
       cursor = new Date(cursor.getTime() + 24 * 3600_000);
-      curSlot = "noon";
-    } else {
-      curSlot = "midnight";
+      date = bkkDate(cursor);
     }
   }
   return keys;
@@ -284,11 +307,12 @@ export function prizeTiers(config: Pick<LotteryConfig, "tiers"> = DEFAULT_CONFIG
   }));
 }
 
-/** Thai-friendly slot chip text. */
+/** Thai-friendly round chip text ("รอบที่ 1" / "Round 1"). */
 export function slotText(slot: Slot | string, lang: "th" | "en"): string {
-  return slot === "noon"
-    ? lang === "th" ? "กลางวัน" : "Noon"
-    : lang === "th" ? "กลางคืน" : "Midnight";
+  const m = String(slot ?? "").match(/^d(\d{1,2})$/);
+  if (!m) return "";
+  const i = Number(m[1]);
+  return lang === "th" ? `รอบที่ ${i + 1}` : `Round ${i + 1}`;
 }
 
 /** Clamp a raw value coming from tcg_settings into a valid LotteryConfig. */
@@ -296,8 +320,7 @@ export function configFromSettings(raw: {
   enabled?: unknown;
   price?: unknown;
   close_minutes?: unknown;
-  noon_time?: unknown;
-  midnight_time?: unknown;
+  draws_per_day?: unknown;
   tiers?: unknown;
 }): LotteryConfig {
   const tiers = Array.isArray(raw.tiers) ? raw.tiers : DEFAULT_CONFIG.tiers;
@@ -305,8 +328,7 @@ export function configFromSettings(raw: {
     enabled: raw.enabled !== false && String(raw.enabled ?? "").toLowerCase() !== "0" && String(raw.enabled ?? "").toLowerCase() !== "false",
     price: clampInt(raw.price, 10, 100000, 80),
     closeMinutes: clampInt(raw.close_minutes, 1, 120, DEFAULT_CLOSE_MINUTES),
-    noonTime: normalizeTime(raw.noon_time, DEFAULT_NOON_TIME),
-    midnightTime: normalizeTime(raw.midnight_time, DEFAULT_MIDNIGHT_TIME),
+    drawsPerDay: clampDrawsPerDay(raw.draws_per_day, DEFAULT_DRAWS_PER_DAY),
     tiers: DEFAULT_TIER_PRIZES.map((fb, i) => clampNum(tiers[i], 0, MAX_TIER_PRIZE, fb)),
   };
 }
@@ -321,9 +343,4 @@ function clampNum(n: unknown, min: number, max: number, fallback: number): numbe
   const v = Number(n);
   if (!Number.isFinite(v)) return fallback;
   return Math.min(max, Math.max(min, v));
-}
-
-function normalizeTime(n: unknown, fallback: string): string {
-  const s = String(n ?? "").trim();
-  return /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(s) ? s : fallback;
 }

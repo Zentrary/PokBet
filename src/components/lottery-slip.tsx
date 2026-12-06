@@ -5,7 +5,9 @@ import { cn } from "@/lib/utils";
 type Props = {
   digits: string[];
   key: string;
-  slot?: string;
+  /** optional label for the crimson band chip — draw time or round label */
+  timeLabel?: string;
+  roundLabel?: string;
   dateLabel?: string;
   price?: number;
   payout?: number | null;
@@ -24,7 +26,8 @@ type Props = {
 export function LotterySlip({
   digits,
   key,
-  slot,
+  timeLabel,
+  roundLabel,
   dateLabel,
   price,
   payout,
@@ -34,9 +37,10 @@ export function LotterySlip({
   th = true,
 }: Props) {
   const showResult = status === "settled" && (payout ?? 0) > 0;
+  const chip = timeLabel || roundLabel || "";
   const labels = th
-    ? { header: slot === "midnight" ? "หวยเว็บเที่ยงคืน" : "หวยเว็บเที่ยง", won: "ถูกรางวัล", noMatch: "ไม่ได้รางวัล", pending: "รอผล" }
-    : { header: slot === "midnight" ? "Midnight slip" : "Noon slip", won: "Won", noMatch: "No match", pending: "Pending" };
+    ? { header: "หวยเว็บ", won: "ถูกรางวัล", noMatch: "ไม่ได้รางวัล", pending: "รอผล" }
+    : { header: "Lottery", won: "Won", noMatch: "No match", pending: "Pending" };
   return (
     <div
       className={cn(
@@ -57,9 +61,11 @@ export function LotterySlip({
         <span className="font-display font-extrabold tracking-wide text-[#f6e8c8]">
           {labels.header}
         </span>
-        <span className="rounded-full bg-[#f6e8c8]/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#f6e8c8]">
-          {slot === "midnight" ? "MIDNIGHT" : "NOON"}
-        </span>
+        {chip && (
+          <span className="rounded-full bg-[#f6e8c8]/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#f6e8c8]">
+            {chip}
+          </span>
+        )}
       </div>
 
       <div className={cn("text-center", small ? "px-2.5 py-2" : "px-4 py-3")}>

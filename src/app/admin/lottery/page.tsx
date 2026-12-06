@@ -12,7 +12,7 @@ import type { SettingSection } from "@/components/admin/settings-form";
  *
  * Separate category, kept ahead of the games index on purpose: หวย is its own
  * system, not just another game in the list. Manages the system toggle, price,
- * draw times, the purchase window and every prize tier.
+ * the number of draws per day (and the purchase window), and every prize tier.
  */
 const PRIZE_DEFAULTS = [6000000, 200000, 80000, 40000, 20000, 2000, 2000];
 
@@ -39,16 +39,16 @@ const LOTTERY_FIELDS: SettingField[] = [
     hint: ["10–100,000 พอยต์", "10–100,000 points"],
   },
   {
-    key: "lottery_draw_time_noon",
-    label: ["ตั้งเวลาหวยออก — เที่ยง", "Noon draw time"],
-    type: "time",
-    hint: ["เวลาไทย (UTC+7) เช่น 12:00", "Bangkok time (UTC+7), e.g. 12:00"],
-  },
-  {
-    key: "lottery_draw_time_midnight",
-    label: ["ตั้งเวลาหวยออก — เที่ยงคืน", "Midnight draw time"],
-    type: "time",
-    hint: ["เวลาไทย (UTC+7) เช่น 00:00", "Bangkok time (UTC+7), e.g. 00:00"],
+    key: "lottery_draws_per_day",
+    label: ["ออกหวยกี่รอบต่อวัน", "Draws per day"],
+    type: "number",
+    min: 1,
+    max: 24,
+    step: 1,
+    hint: [
+      "1–24 รอบต่อวัน (เช่น 4 = ออกทุก 6 ชั่วโมง) — เวลาไทย",
+      "1–24 draws per day (e.g. 4 = every 6 hours) — Bangkok time",
+    ],
   },
   {
     key: "lottery_close_minutes",
@@ -90,8 +90,8 @@ const LOTTERY_SECTIONS: SettingSection[] = [
   },
   {
     id: "schedule",
-    label: ["เวลาออกหวยและหน้าต่างรับซื้อ", "Draw times & purchase window"],
-    keys: ["lottery_draw_time_noon", "lottery_draw_time_midnight", "lottery_close_minutes"],
+    label: ["รอบการออกหวยและหน้าต่างรับซื้อ", "Draws per day & purchase window"],
+    keys: ["lottery_draws_per_day", "lottery_close_minutes"],
   },
   {
     id: "prizes",
@@ -111,13 +111,10 @@ const LOTTERY_SECTIONS: SettingSection[] = [
 const LOTTERY_DEFAULTS: Record<string, string> = {
   lottery_enabled: "1",
   lottery_price: "80",
-  lottery_draw_time_noon: "12:00",
-  lottery_draw_time_midnight: "00:00",
+  lottery_draws_per_day: "2",
   lottery_close_minutes: "30",
   ...Object.fromEntries(PRIZE_DEFAULTS.map((v, i) => [`lottery_tier_${i + 1}`, String(v)])),
 };
-
-const TIME_RE = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
 export default function AdminLotterySettings() {
   const { lang } = useI18n();
@@ -137,7 +134,7 @@ export default function AdminLotterySettings() {
           </span>
           <div>
             <h1 className="font-display text-xl font-extrabold">{th ? "หวย" : "Lottery"}</h1>
-            <p className="text-[11px] text-white/40">{th ? "เวลาออก · ราคา · รางวัล" : "Schedule · price · prizes"}</p>
+            <p className="text-[11px] text-white/40">{th ? "รอบออกหวย · ราคา · รางวัล" : "Schedule · price · prizes"}</p>
           </div>
         </div>
         <Link
@@ -168,13 +165,11 @@ export default function AdminLotterySettings() {
               message: ["หน้าต่างปิดรับซื้อต้องอยู่ที่ 1–120 นาที", "Close window must be 1–120 minutes."],
             };
           }
-          if (!TIME_RE.test(String(values.lottery_draw_time_noon ?? ""))) {
-            return { ok: false, message: ["เวลากลางวันต้องเป็น HH:MM (เช่น 12:00)", "Noon time must be HH:MM (e.g. 12:00)."] };
-          }
-          if (!TIME_RE.test(String(values.lottery_draw_time_midnight ?? ""))) {
+          const draws = Number(values.lottery_draws_per_day);
+          if (!Number.isInteger(draws) || draws < 1 || draws > 24) {
             return {
               ok: false,
-              message: ["เวลากลางคืนต้องเป็น HH:MM (เช่น 00:00)", "Midnight time must be HH:MM (e.g. 00:00)."],
+              message: ["จำนวนรอบต่อวันต้องเป็นจำนวนเต็ม 1–24", "Draws per day must be a whole number from 1 to 24."],
             };
           }
           for (let i = 1; i <= 7; i++) {
@@ -197,8 +192,8 @@ export default function AdminLotterySettings() {
               <Clock className="h-4 w-4 shrink-0 text-gold/80" />
               <span>
                 {th
-                  ? "การตั้งเวลาหวยมีผลกับรอบที่เปิดรับซื้อใหม่เท่านั้น — รอบที่บันทึกไว้แล้ว (และผลลัพธ์ที่ออกไปแล้ว) จะยังคงเป็นไปตามช่วงเวลาเก่า"
-                  : "Draw time changes apply to new purchases only — draws already recorded, and already-drawn results, keep their original times."}
+                  ? "จำนวนรอบต่อวันที่เปลี่ยนจะมีผลเฉพาะรอบที่เปิดรับซื้อใหม่เท่านั้น — รอบที่บันทึกไว้แล้ว (และผลลัพธ์ที่ออกไปแล้ว) จะยังคงเป็นไปตามเวลาเดิม"
+                  : "Changes to draws per day apply to new purchases only — draws already recorded, and already-drawn results, keep their original times."}
               </span>
             </div>
             <div className="flex gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
