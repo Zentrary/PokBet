@@ -242,9 +242,10 @@ export function LotteryView() {
     const id = setInterval(() => {
       void loadDraws();
       void loadWinners();
+      void loadTickets();
     }, 30_000);
     return () => clearInterval(id);
-  }, [loadDraws, loadWinners]);
+  }, [loadDraws, loadWinners, loadTickets]);
 
   /* ---------- my slips pagination ---------- */
   const SLIPS_PER_PAGE = 9;
@@ -299,6 +300,16 @@ export function LotteryView() {
   const myWinForDrawn = useCallback(
     (draw: LotteryDraw) => tickets.find((tk) => tk.draw_key === draw.key && tk.status === "settled" && (tk.payout_points ?? 0) > 0) ?? null,
     [tickets],
+  );
+
+  /* tickets still claimable for the latest drawn round — normally zero, because the
+     database now settles tickets automatically the moment a draw runs */
+  const claimableForDrawn = useMemo(
+    () =>
+      lastDrawn
+        ? tickets.filter((tk) => tk.draw_key === lastDrawn.key && tk.status === "active").length
+        : 0,
+    [lastDrawn, tickets],
   );
 
   const tiers: PrizeTier[] = useMemo(() => prizeTiers(config), [config]);
@@ -644,7 +655,7 @@ export function LotteryView() {
                 ) : primaryDrawn ? (
                   <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-emerald-200">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span className="text-xs font-semibold">{thText("ออกแล้ว — รับรางวัลได้", "Drawn — claim prizes")}</span>
+                    <span className="text-xs font-semibold">{thText("ออกแล้ว — จ่ายรางวัลอัตโนมัติ", "Drawn — prizes pay automatically")}</span>
                   </div>
                 ) : null}
 
@@ -863,6 +874,14 @@ export function LotteryView() {
                   <p className="mt-2 text-[12px] leading-relaxed text-white/45">
                     {t("lottery.one_slip")} — {thText(`ปิดรับซื้อ ${config.closeMinutes} นาทีก่อนหวยออก`, `Purchases close ${config.closeMinutes} minutes before`)}
                   </p>
+                  {lastDrawn && currentEffective && lastDrawn.key !== currentEffective.key && (
+                    <p className="mt-1 text-[11px] leading-snug text-white/35">
+                      {thText(
+                        `ผลรอบ ${drawTimeLabel(lastDrawn.key, "th")} น. ออกแล้ว — ปุ่มซื้อนี้คือรอบ ${drawDateLabel(currentEffective.key, "th")} ${drawTimeLabel(currentEffective.key, "th")} น.`,
+                        `Results for ${drawTimeLabel(lastDrawn.key, "en")} are out — this buys the ${drawDateLabel(currentEffective.key, "en")} ${drawTimeLabel(currentEffective.key, "en")} draw`,
+                      )}
+                    </p>
+                  )}
 
                   {profile ? (
                     <>
@@ -1003,10 +1022,12 @@ export function LotteryView() {
                     variant="primary"
                     loading={claimPending}
                     onClick={() => void doClaim(lastDrawn.key)}
-                    disabled={claimPending || !profile}
+                    disabled={claimPending || !profile || claimableForDrawn === 0}
                     className="mt-3 w-full"
                   >
-                    {t("lottery.claim")}
+                    {claimableForDrawn === 0
+                      ? thText("รับรางวัลแล้ว", "Claimed")
+                      : t("lottery.claim")}
                   </Button>
                 </>
               ) : (
