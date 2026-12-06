@@ -1453,7 +1453,7 @@ export function CardUpgradeGame() {
       </div>
 
       {/* CHANGED: one board-wide action stays in view on mobile and desktop, including safe areas. */}
-      <div className="sticky bottom-0 z-40 -mx-3 mt-3 shrink-0 border-t border-white/[0.07] bg-[#0c0e14]/95 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:-mx-4 sm:px-4 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0">
+      <div className="sticky bottom-0 z-40 -mx-3 mt-3 shrink-0 border-t border-white/[0.07] bg-[#171310]/95 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:-mx-4 sm:px-4 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0">
         <div className="mx-auto w-full lg:max-w-[340px]">
           <Button
             className="w-full"

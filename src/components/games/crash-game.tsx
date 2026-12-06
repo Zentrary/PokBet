@@ -919,7 +919,7 @@ export function CrashGame() {
                             <svg viewBox="0 0 48 48" className="relative h-11 w-11 drop-shadow-[0_4px_10px_rgba(124,92,255,0.45)]">
                               <path d="M24 2 C31 9 34 17 34 27 L14 27 C14 17 17 9 24 2 Z" fill="#f4f1ea" />
                               <path d="M24 2 C28 6 31 11 32.5 17 L15.5 17 C17 11 20 6 24 2 Z" fill="#e0a82e" />
-                              <circle cx="24" cy="21" r="4.6" fill="#171225" />
+                              <circle cx="24" cy="21" r="4.6" fill="#171310" />
                               <circle cx="24" cy="21" r="3.2" fill="#9fb894" />
                               <path d="M14 24 C9 28 6 34 6 40 L14 36 Z" fill="#d8404a" />
                               <path d="M34 24 C39 28 42 34 42 40 L34 36 Z" fill="#d8404a" />

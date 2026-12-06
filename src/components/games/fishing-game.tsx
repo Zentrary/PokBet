@@ -584,10 +584,10 @@ export function FishingGame() {
                       <stop offset="100%" stopColor="#102e3c" />
                     </linearGradient>
                   </defs>
-                  <path d="M28 51 L33 13 Q40 5 47 13 L52 51 Z" fill="url(#cannon-metal)" stroke="#082631" strokeWidth="2" />
+                  <path d="M28 51 L33 13 Q40 5 47 13 L52 51 Z" fill="url(#cannon-metal)" stroke="#0b2a30" strokeWidth="2" />
                   <path d="M33 24 H47 M31 42 H49" stroke="#b9e5e5" strokeOpacity="0.55" strokeWidth="2" />
-                  <ellipse cx="40" cy="13" rx="7" ry="4" fill="#082631" stroke="#8be9e8" strokeWidth="1.5" />
-                  <circle cx="40" cy="55" r="19" fill="url(#cannon-metal)" stroke="#082631" strokeWidth="2" />
+                  <ellipse cx="40" cy="13" rx="7" ry="4" fill="#0b2a30" stroke="#8be9e8" strokeWidth="1.5" />
+                  <circle cx="40" cy="55" r="19" fill="url(#cannon-metal)" stroke="#0b2a30" strokeWidth="2" />
                   <circle cx="40" cy="55" r="11" fill="#093846" stroke="#a8e0dc" strokeWidth="1.5" />
                   <circle cx="40" cy="55" r="6" fill="#32c9c6" stroke="#d4ffff" strokeWidth="1.5" />
                 </svg>

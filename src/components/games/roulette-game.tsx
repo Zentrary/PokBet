@@ -409,7 +409,7 @@ export function RouletteGame() {
           "min-h-11 font-mono text-sm",
           removeMode && "ring-1 ring-rose-400/45",
           color === "red" && "bg-[#a82b38]/80 text-white",
-          color === "black" && "bg-[#1b2130]/90 text-white",
+          color === "black" && "bg-[#2a231b]/90 text-white",
           color === "green" && "bg-[#138455]/85 text-white",
         )}
       />
@@ -453,7 +453,7 @@ export function RouletteGame() {
                   className={cn(
                     "inline-flex h-7 min-w-7 items-center justify-center rounded-[10px] px-1.5 font-mono text-sm font-black text-white",
                     numberColor(result) === "red" && "bg-[#b82f3c]",
-                    numberColor(result) === "black" && "bg-[#1b2130] ring-1 ring-white/20",
+                    numberColor(result) === "black" && "bg-[#2a231b] ring-1 ring-white/20",
                     numberColor(result) === "green" && "bg-[#15935c]",
                   )}
                 >
@@ -589,7 +589,7 @@ export function RouletteGame() {
 
             <div className="mt-2 grid grid-cols-2 gap-1.5">
               {outside("red", th ? "แดง" : "Red", "bg-[#a82b38]/80 text-white")}
-              {outside("black", th ? "ดำ" : "Black", "bg-[#1b2130]/90 text-white")}
+              {outside("black", th ? "ดำ" : "Black", "bg-[#2a231b]/90 text-white")}
               {outside("odd", th ? "คี่" : "Odd")}
               {outside("even", th ? "คู่" : "Even")}
               {outside("low", "1–18")}
