@@ -172,6 +172,9 @@ export default function AdminLotterySettings() {
               message: ["จำนวนรอบต่อวันต้องเป็นจำนวนเต็ม 1–24", "Draws per day must be a whole number from 1 to 24."],
             };
           }
+          if (clos >= 1440 / draws) {
+            return { ok: false, message: ["เวลาปิดรับซื้อต้องน้อยกว่าระยะห่างระหว่างรอบ", "The close window must be shorter than the interval between draws."] };
+          }
           for (let i = 1; i <= 7; i++) {
             const v = Number(values[`lottery_tier_${i}`]);
             if (!Number.isFinite(v) || v < 0 || v > PRIZE_MAX) {
@@ -192,16 +195,16 @@ export default function AdminLotterySettings() {
               <Clock className="h-4 w-4 shrink-0 text-gold/80" />
               <span>
                 {th
-                  ? "จำนวนรอบต่อวันที่เปลี่ยนจะมีผลเฉพาะรอบที่เปิดรับซื้อใหม่เท่านั้น — รอบที่บันทึกไว้แล้ว (และผลลัพธ์ที่ออกไปแล้ว) จะยังคงเป็นไปตามเวลาเดิม"
-                  : "Changes to draws per day apply to new purchases only — draws already recorded, and already-drawn results, keep their original times."}
+                  ? "เพื่อป้องกันรอบชนกัน ระบบจะไม่อนุญาตให้เปลี่ยนจำนวนรอบหากมีงวดวันนี้หรืออนาคต ต้องให้ผู้ดูแลวางแผนเปลี่ยนตารางอย่างปลอดภัย"
+                  : "To prevent collisions, schedule changes are blocked while today’s or future draws exist. An operator must plan a safe schedule migration."}
               </span>
             </div>
             <div className="flex gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
               <Trophy className="h-4 w-4 shrink-0 text-gold/80" />
               <span>
                 {th
-                  ? "รางวัลแต่ละระดับจะถูกคำนวณใหม่อัตโนมัติเมื่อตอนรับรางวัล — ยังไม่ถูกคำนวณซ้ำกับถุงรางวัลเก่าที่รับไปแล้ว"
-                  : "Tier prices are recalculated at claim time — tickets already claimed are not re-paid."}
+                  ? "รางวัลถูกบันทึกไว้เมื่อสร้างงวด การแก้ค่าจะมีผลกับงวดที่สร้างหลังจากนั้น"
+                  : "Prize amounts are captured when a draw is created; changes apply to subsequently created draws."}
               </span>
             </div>
           </div>

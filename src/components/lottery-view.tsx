@@ -13,6 +13,7 @@ import {
   Clock,
   Dices,
   RefreshCw,
+  Search,
   Crown,
   ShieldCheck,
   ShoppingBag,
@@ -34,8 +35,8 @@ import {
   DIGITS,
   DEFAULT_CONFIG,
   configFromSettings,
-  drawDateLabel,
-  drawTimeLabel,
+  drawDateLabel as formatDrawDateLabel,
+  drawTimeLabel as formatDrawTimeLabel,
   formatCountdown,
   prizeTiers,
   slotText,
@@ -43,6 +44,7 @@ import {
   drawTimeFor,
   nextDrawKey,
   validDigits,
+  ticketMatchesQuery,
   windowState,
   type LotteryConfig,
   type LotteryDraw,
@@ -99,6 +101,7 @@ export function LotteryView() {
   const [current, setCurrent] = useState<LotteryDraw | null>(null);
   const [history, setHistory] = useState<LotteryDraw[]>([]);
   const [tickets, setTickets] = useState<LotteryTicket[]>([]);
+  const [ticketError, setTicketError] = useState(false);
   const [config, setConfig] = useState<LotteryConfig>(DEFAULT_CONFIG);
   const [now, setNow] = useState<Date>(() => new Date());
   const [loading, setLoading] = useState(true);
@@ -116,9 +119,19 @@ export function LotteryView() {
 
   const [tab, setTab] = useState<"draw" | "mine" | "winners">("draw");
   const [showExpired, setShowExpired] = useState(false);
+  const [ticketSearch, setTicketSearch] = useState("");
   const [winners, setWinners] = useState<WinnerRow[]>([]);
 
   const thText = (thText: string, enText: string) => (th ? thText : enText);
+  const drawInstant = (drawKey: string) =>
+    (current?.key === drawKey ? current.draws_at : undefined) ??
+    history.find((d) => d.key === drawKey)?.draws_at ??
+    winners.find((w) => w.draw_key === drawKey)?.draws_at ??
+    tickets.find((ticket) => ticket.draw_key === drawKey)?.draw_at ?? undefined;
+  const drawDateLabel = (drawKey: string, language: "th" | "en") =>
+    formatDrawDateLabel(drawKey, language, config, drawInstant(drawKey));
+  const drawTimeLabel = (drawKey: string, language: "th" | "en") =>
+    formatDrawTimeLabel(drawKey, language, config, drawInstant(drawKey));
 
   /* ---------- data loading ---------- */
 
@@ -127,13 +140,28 @@ export function LotteryView() {
       setTickets([]);
       return;
     }
-    const { data } = await supabase
-      .from("tcg_lottery_tickets")
-      .select("id,user_id,draw_key,numbers,price_points,status,payout_points,wins,created_at,updated_at")
-      .eq("user_id", profile.id)
-      .order("created_at", { ascending: false })
-      .limit(40);
-    setTickets((data as LotteryTicket[] | null) ?? []);
+    // Fetch all pages rather than silently hiding slips after the first 40.
+    // Preserve previously loaded tickets if any page fails.
+    const pageSize = 200;
+    const rows: LotteryTicket[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await supabase
+        .from("tcg_lottery_tickets")
+        .select("id,user_id,draw_key,numbers,price_points,status,payout_points,wins,created_at,updated_at,tcg_lottery_draws(draws_at)")
+        .eq("user_id", profile.id)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (error) {
+        setTicketError(true);
+        return;
+      }
+      const page = (data ?? []) as unknown as (LotteryTicket & { tcg_lottery_draws: { draws_at: string } | null })[];
+      rows.push(...page.map(({ tcg_lottery_draws, ...ticket }) => ({ ...ticket, draw_at: tcg_lottery_draws?.draws_at ?? null })));
+      if (page.length < pageSize) break;
+    }
+    setTicketError(false);
+    setTickets(rows);
   }, [profile]);
 
   const loadWinners = useCallback(async () => {
@@ -155,7 +183,8 @@ export function LotteryView() {
       supabase
         .from("tcg_lottery_draws")
         .select("key,draw_date,slot,draws_at,numbers,status,created_at,updated_at")
-        .order("key", { ascending: false })
+        .eq("status", "drawn")
+        .order("draws_at", { ascending: false })
         .limit(6),
     ]);
 
@@ -253,7 +282,8 @@ export function LotteryView() {
   /* ---------- my slips pagination ---------- */
   /* Only slips whose round has not been drawn yet belong in the waiting list.
      Settled slips expired with their round — they live in the collapsed history, never deleted. */
-  const pendingTickets = tickets.filter((tk) => tk.status === "active");
+  const filteredTickets = tickets.filter((tk) => ticketMatchesQuery(tk, ticketSearch));
+  const pendingTickets = filteredTickets.filter((tk) => tk.status === "active");
   const pendingCount = pendingTickets.length;
   const pendingGroups = (() => {
     const byKey = new Map<string, LotteryTicket[]>();
@@ -265,12 +295,13 @@ export function LotteryView() {
     return [...byKey.entries()]
       .sort((a, b) => (a[0] < b[0] ? -1 : 1))
       .map(([drawKey, list]) => {
-        const tDraw = drawTimeFor(drawKey, config);
+        const instant = drawInstant(drawKey);
+        const tDraw = instant ? new Date(instant) : drawTimeFor(drawKey, config);
         const secLeft = tDraw ? Math.max(0, Math.floor((tDraw.getTime() - now.getTime()) / 1000)) : null;
         return { key: drawKey, list, secLeft };
       });
   })();
-  const expiredTickets = tickets.filter((tk) => tk.status === "settled");
+  const expiredTickets = filteredTickets.filter((tk) => tk.status === "settled");
   const expiredGroups = (() => {
     const byKey = new Map<string, LotteryTicket[]>();
     for (const tk of expiredTickets) {
@@ -316,7 +347,7 @@ export function LotteryView() {
     } as LotteryDraw;
   }, [effectiveKey, config, now]);
 
-  const currentEffective = current ?? fallbackDraw;
+  const currentEffective = current?.key === effectiveKey ? current : fallbackDraw;
 
   const currentState: WindowState | null = currentEffective ? windowState(currentEffective, now, config) : null;
 
@@ -339,7 +370,9 @@ export function LotteryView() {
   const lastDrawnPayout = lastDrawnTickets.reduce((sum, tk) => sum + (tk.payout_points ?? 0), 0);
   const lastResultSummary = (() => {
     if (!lastDrawn) return "";
+    if (ticketError) return thText("ไม่สามารถยืนยันประวัติสลากได้ กรุณาลองใหม่", "Unable to verify your slips; please retry");
     if (lastDrawnTickets.length === 0) return thText("คุณไม่ได้ซื้อในงวดนี้", "You didn't play this round");
+    if (lastDrawnTickets.some((ticket) => ticket.status === "active")) return thText("กำลังตรวจและจ่ายรางวัล", "Settlement in progress");
     if (lastDrawnPayout > 0)
       return thText(
         `ถูกรางวัล — จ่ายเข้ากระเป๋าแล้ว +${fmt(lastDrawnPayout)} พอยต์`,
@@ -351,7 +384,7 @@ export function LotteryView() {
     );
   })();
 
-  const tiers: PrizeTier[] = useMemo(() => prizeTiers(config), [config]);
+  const tiers: PrizeTier[] = useMemo(() => prizeTiers({ tiers: currentEffective?.prize_tiers ?? config.tiers }), [config.tiers, currentEffective?.prize_tiers]);
 
   const winLabel = (tier: string | number | null | undefined): string => {
     if (!tier) return thText("ไม่ได้รางวัล", "No prize");
@@ -364,19 +397,23 @@ export function LotteryView() {
   };
 
   const currentSecLeft = currentEffective ? countdownOf(currentEffective, now) : 0;
-  const currentDrawnNow = Boolean(current && current.status === "drawn" && current.numbers);
+  const currentDrawnNow = Boolean(currentEffective && currentEffective.status === "drawn" && currentEffective.numbers);
+  const overviewReady = !loading && !loadError && current?.key === effectiveKey;
+  const overviewOpen = overviewReady && config.enabled && currentState === "open";
 
   const digits = tplDigits;
   const ownPickReady = !pickSystem && validDigits(digits);
   const enabled = config.enabled;
   const price = config.price;
   const slipPreviewDigits = pickSystem ? ["?", "?", "?", "?", "?", "?"] : digits.map((d) => d || "?");
-  const currentDrawn = current?.status === "drawn" && Boolean(current?.numbers);
+  const currentDrawn = currentEffective?.status === "drawn" && Boolean(currentEffective?.numbers);
 
   const windowNow = currentState;
   const canBuy =
     Boolean(profile) &&
     enabled &&
+    !loadError &&
+    current?.key === effectiveKey &&
     currentEffective &&
     !currentDrawn &&
     windowNow !== null &&
@@ -392,6 +429,7 @@ export function LotteryView() {
   const buyBlockReason: { tone: "warn" | "info" | "error"; text: string } | null = (() => {
     if (!profile || buyPending) return null;
     if (loading) return { tone: "info", text: thText("กำลังโหลด…", "Loading…") };
+    if (loadError || current?.key !== effectiveKey) return { tone: "error", text: thText("ตรวจสอบรอบจากเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่", "Unable to verify the draw; please retry") };
     if (!enabled) return { tone: "error", text: t("lottery.disabled") };
     if (!currentEffective) return { tone: "info", text: thText("กำลังโหลดรอบถัดไป…", "Loading the next draw…") };
     if (currentDrawn) return { tone: "error", text: t("lottery.draw_closed_err") };
@@ -627,6 +665,11 @@ export function LotteryView() {
         </div>
       </div>
 
+      {ticketError && (
+        <div role="alert" className="mb-4 rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">
+          {thText("โหลดประวัติสลากไม่สำเร็จ ข้อมูลที่แสดงอาจไม่ครบ กรุณาลองใหม่", "Could not load all tickets. Displayed data may be incomplete; please retry.")}
+        </div>
+      )}
       {loadError && (
         <div className="mt-2 flex items-center justify-center gap-2 rounded-[12px] border border-red-400/25 bg-red-500/10 px-3 py-1.5 text-[12px] text-red-200">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -646,6 +689,35 @@ export function LotteryView() {
 
       {tab === "draw" && (
         <div className="mt-4 flex flex-col gap-4">
+          {/* One real lottery product: never invent additional sources or games. */}
+          <section aria-labelledby="lottery-catalog-heading" className="rounded-[24px] border border-white/10 bg-[#17130f] p-4 sm:p-5">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-gold/65">LOTTERY LOBBY</p>
+                <h2 id="lottery-catalog-heading" className="mt-1 font-display text-lg font-extrabold text-[#f4ecda]">{thText("รายการหวย", "Lottery lobby")}</h2>
+              </div>
+              <span className="text-xs text-white/45">{thText("1 ประเภทหวย", "1 lottery type")}</span>
+            </div>
+            <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-gold/20 bg-gradient-to-br from-[#302319] to-[#1c1710] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold"><Ticket className="h-5 w-5" /></span>
+                  <div><h3 className="font-bold text-[#f4ecda]">{thText("หวย 6 ตัวของเว็บไซต์", "Website 6-digit lottery")}</h3><p className="text-xs text-white/50">{thText("ผลสุ่มโดยระบบเว็บไซต์ ไม่ใช่ผลรัฐบาล", "Drawn by this website, not an official lottery")}</p></div>
+                </div>
+                <p className="mt-3 text-xs text-white/60">
+                  {!overviewReady ? thText("กำลังโหลดข้อมูลรอบหรือไม่สามารถเชื่อมต่อได้", "Loading draw or connection unavailable") :
+                    !config.enabled ? thText("ปิดให้บริการชั่วคราว", "Temporarily unavailable") :
+                    currentState === "open" ? thText(`เปิดรับ · ปิดรับก่อนออก ${config.closeMinutes} นาที`, `Open · closes ${config.closeMinutes} minutes before the draw`) :
+                    currentState === "closing" ? thText("ปิดรับซื้อแล้ว · รอออกผล", "Sales closed · awaiting draw") :
+                    thText("รออัปเดตงวดถัดไป", "Waiting for the next draw")}
+                </p>
+                {overviewReady && current && <p className="mt-1 text-xs text-white/45">{thText("เวลาออก", "Draw time")} {drawDateLabel(current.key, th ? "th" : "en")} · {drawTimeLabel(current.key, th ? "th" : "en")} {thText("น.", "Bangkok")}</p>}
+              </div>
+              <a href="#buy" className={cn("inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold transition", overviewOpen ? "bg-gold text-[#1a1408] hover:bg-[#edbb4a]" : "border border-white/10 bg-white/5 text-white/45")}>
+                {overviewOpen ? thText("ดูสลากและเลือกเลข", "View slip and pick numbers") : thText("ดูรายละเอียดงวด", "View draw details")}
+              </a>
+            </div>
+          </section>
           {/* hero — always the CURRENT round. The last result lives in the banner below,
               never on the hero, so the page never sits on a stale "result" screen. */}
           <section className="relative overflow-hidden rounded-[26px] border border-gold/25 bg-[#1b140c]">
@@ -672,13 +744,13 @@ export function LotteryView() {
                   <StateBadge state={currentState} enabled={enabled} th={th} />
                 </div>
                 <h1 className="text-fluid-display mt-4 font-display font-black text-[#f4ecda]">
-                  {currentDrawnNow ? thText("กำลังออกหวย…", "Drawing…") : thText("หวยงวดถัดไป — ซื้อได้เลย", "Next draw — buy now")}
+                  {!overviewReady ? thText("กำลังโหลดข้อมูลหวย", "Loading lottery") : currentDrawnNow ? thText("ผลหวยออกแล้ว", "Draw complete") : overviewOpen ? thText("หวยงวดถัดไป — เปิดรับซื้อ", "Next draw — sales open") : thText("หวยงวดถัดไป", "Next draw")}
                 </h1>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-white/60">
                   {currentEffective
                     ? thText(
-                        `ออกวันที่ ${drawDateLabel(currentEffective.key, "th")} · ${drawTimeLabel(currentEffective.key, "th")} น. — พอยต์เข้ากระเป๋าทันทีที่หวยออก`,
-                        `Draws on ${drawDateLabel(currentEffective.key, "en")} at ${drawTimeLabel(currentEffective.key, "en")} Bangkok — winnings pay instantly`,
+                        `ออกวันที่ ${drawDateLabel(currentEffective.key, "th")} · ${drawTimeLabel(currentEffective.key, "th")} น. — ระบบจะตรวจและจ่ายรางวัลหลังออกผล`,
+                        `Draws on ${drawDateLabel(currentEffective.key, "en")} at ${drawTimeLabel(currentEffective.key, "en")} Bangkok — prizes are settled after the draw`,
                       )
                     : thText("สลากจะถูกหวยออกโดยอัตโนมัติ", "Slips are drawn automatically")}
                 </p>
@@ -1043,6 +1115,14 @@ export function LotteryView() {
 
       {tab === "mine" && (
         <div className="mt-4 flex flex-col gap-4">
+          <div className="rounded-2xl border border-white/10 bg-[#1a1512] p-4">
+            <label htmlFor="lottery-ticket-search" className="text-sm font-bold text-[#f4ecda]">{thText("ค้นหาสลากของฉัน", "Search my slips")}</label>
+            <div className="relative mt-2">
+              <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+              <input id="lottery-ticket-search" type="search" value={ticketSearch} onChange={(event) => setTicketSearch(event.target.value)} placeholder={thText("เลขสลาก รหัสงวด หรือรหัสรายการ", "Slip number, draw key or ticket ID")} className="h-11 w-full rounded-xl border border-white/15 bg-black/30 pl-10 pr-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-gold/70" />
+            </div>
+            {ticketSearch.trim() && <p role="status" className="mt-2 text-xs text-white/50">{thText(`พบ ${filteredTickets.length} ใบ`, `${filteredTickets.length} matching slips`)}</p>}
+          </div>
           {/* ===== สลากที่รอผล — เฉพาะงวดที่ยังไม่ออก แยกตามรอบ ===== */}
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1053,7 +1133,7 @@ export function LotteryView() {
               <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-white/12 px-4 py-10 text-center">
                 <Ticket className="h-6 w-6 text-white/25" />
                 <p className="text-xs leading-relaxed text-white/45">
-                  {thText("ไม่มีสลากรอผล — งวดที่แล้วจบไปแล้ว ไปซื้องวดถัดไปกันเลย", "Nothing pending — grab the next round")}
+                  {ticketSearch.trim() ? thText("ไม่พบสลากรอผลที่ตรงกับคำค้น", "No pending slips match your search") : thText("ไม่มีสลากรอผล", "No pending slips")}
                 </p>
                 <button
                   type="button"
@@ -1130,8 +1210,12 @@ export function LotteryView() {
                 </div>
               </div>
               <div className={cn("mt-4 rounded-xl border p-3 text-center", lastDrawnPayout > 0 ? "border-emerald-400/25 bg-emerald-500/10" : "border-white/10 bg-black/25")}>
-                {lastDrawnTickets.length === 0 ? (
+                {ticketError ? (
+                  <p className="text-xs text-red-200">{thText("ไม่สามารถยืนยันประวัติสลากได้ กรุณาลองใหม่", "Unable to verify your slips; please retry")}</p>
+                ) : lastDrawnTickets.length === 0 ? (
                   <p className="text-xs text-white/45">{thText("คุณไม่ได้ซื้อในงวดนี้", "You didn't buy in this round")}</p>
+                ) : lastDrawnTickets.some((ticket) => ticket.status === "active") ? (
+                  <p className="text-xs text-gold">{thText("กำลังตรวจและจ่ายรางวัล", "Settlement in progress")}</p>
                 ) : lastDrawnPayout > 0 ? (
                   <>
                     <Trophy className="mx-auto h-5 w-5 text-emerald-300" />
@@ -1162,7 +1246,7 @@ export function LotteryView() {
                             won ? "bg-emerald-500/15 text-emerald-300" : "bg-white/5 text-white/40",
                           )}
                         >
-                          {won ? `+${fmt(payout)} พอยต์ · ${winLabel(tk.wins?.tier)}` : t("lottery.settled")}
+                          {tk.status === "active" ? thText("รอตรวจผล", "Pending settlement") : won ? `+${fmt(payout)} พอยต์ · ${winLabel(tk.wins?.tier)}` : t("lottery.settled")}
                         </span>
                       </li>
                     );
@@ -1192,15 +1276,15 @@ export function LotteryView() {
                 setShowExpired((v) => !v);
                 sfx.select();
               }}
-              aria-expanded={showExpired}
+              aria-expanded={showExpired || Boolean(ticketSearch.trim())}
               className="flex w-full items-center justify-between gap-2 px-5 py-4 text-left transition hover:bg-white/[0.03]"
             >
               <span className="font-display text-sm font-extrabold text-[#d8cfbc]">
                 {thText(`ประวัติสลากที่หมดอายุ (${expiredTickets.length} ใบ)`, `Expired slips (${expiredTickets.length})`)}
               </span>
-              {showExpired ? <ChevronUp className="h-4 w-4 shrink-0 text-white/45" /> : <ChevronDown className="h-4 w-4 shrink-0 text-white/45" />}
+              {showExpired || ticketSearch.trim() ? <ChevronUp className="h-4 w-4 shrink-0 text-white/45" /> : <ChevronDown className="h-4 w-4 shrink-0 text-white/45" />}
             </button>
-            {showExpired && (
+            {(showExpired || Boolean(ticketSearch.trim())) && (
               <div className="border-t border-white/8 px-4 pb-4 pt-3 sm:px-5">
                 <p className="text-[10px] leading-snug text-white/35">
                   {thText(
@@ -1209,7 +1293,7 @@ export function LotteryView() {
                   )}
                 </p>
                 {expiredGroups.length === 0 ? (
-                  <p className="mt-3 text-center text-[12px] text-white/35">{thText("ยังไม่มีประวัติ", "No history yet")}</p>
+                  <p className="mt-3 text-center text-[12px] text-white/35">{ticketSearch.trim() ? thText("ไม่พบสลากที่ตรงกับคำค้น", "No slips match your search") : thText("ยังไม่มีประวัติ", "No history yet")}</p>
                 ) : (
                   expiredGroups.map((group) => (
                     <div key={group.key} className="mt-3 border-t border-white/5 pt-3 first:mt-2 first:border-0 first:pt-0">

@@ -74,6 +74,7 @@ export type LotteryDraw = {
   slot: Slot;
   draws_at: string;
   numbers: string[] | null;
+  prize_tiers?: number[] | null;
   status: "open" | "closed" | "drawn";
   created_at: string;
   updated_at: string;
@@ -85,6 +86,7 @@ export type LotteryTicket = {
   draw_key: string;
   numbers: string[];
   price_points: number;
+  draw_at?: string | null;
   status: "active" | "settled";
   payout_points: number;
   wins: { payout?: number; tier?: string | null; matched?: number } | null;
@@ -210,8 +212,8 @@ export function upcomingDrawKeys(startKey: string, count: number, config: Pick<L
   return keys;
 }
 
-export function drawDateLabel(key: string, lang: "th" | "en"): string {
-  const d = drawTimeFor(key);
+export function drawDateLabel(key: string, lang: "th" | "en", config: Pick<LotteryConfig, "drawsPerDay"> = DEFAULT_CONFIG, drawsAt?: string): string {
+  const d = drawsAt ? new Date(drawsAt) : drawTimeFor(key, config);
   if (!d) return key;
   return new Intl.DateTimeFormat(lang === "th" ? "th-TH" : "en-US", {
     timeZone: BKK,
@@ -240,8 +242,8 @@ export function relativeDayLabel(key: string, lang: "th" | "en", now: Date): str
   return drawDateLabel(key, lang);
 }
 
-export function drawTimeLabel(key: string, lang: "th" | "en"): string {
-  const d = drawTimeFor(key);
+export function drawTimeLabel(key: string, lang: "th" | "en", config: Pick<LotteryConfig, "drawsPerDay"> = DEFAULT_CONFIG, drawsAt?: string): string {
+  const d = drawsAt ? new Date(drawsAt) : drawTimeFor(key, config);
   if (!d) return "";
   return new Intl.DateTimeFormat(lang === "th" ? "th-TH" : "en-US", {
     timeZone: BKK,
@@ -257,6 +259,7 @@ export function windowState(
   config: Pick<LotteryConfig, "closeMinutes"> = DEFAULT_CONFIG,
 ): WindowState {
   if (draw.status === "drawn") return "drawn";
+  if (draw.status === "closed") return "closed";
   const t = new Date(draw.draws_at);
   const diff = t.getTime() - now.getTime();
   if (diff <= 0) return "closed";
@@ -343,4 +346,12 @@ function clampNum(n: unknown, min: number, max: number, fallback: number): numbe
   const v = Number(n);
   if (!Number.isFinite(v)) return fallback;
   return Math.min(max, Math.max(min, v));
+}
+
+/** Match a slip by its full/partial number, draw key, or ticket reference. */
+export function ticketMatchesQuery(ticket: Pick<LotteryTicket, "numbers" | "draw_key" | "id">, query: string): boolean {
+  const text = query.trim().toLowerCase();
+  if (!text) return true;
+  return ticket.numbers.join("").includes(text.replace(/\s+/g, "")) ||
+    ticket.draw_key.toLowerCase().includes(text) || ticket.id.toLowerCase().includes(text);
 }

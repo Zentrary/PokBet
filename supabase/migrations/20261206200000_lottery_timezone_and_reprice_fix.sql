@@ -176,8 +176,7 @@ grant execute on function public.tcg_lottery_trigger_draw(text) to anon, authent
 -- ---------------------------------------------------------------------------
 -- 4. Reset the lottery to a clean slate (authorised by the operator)
 -- ---------------------------------------------------------------------------
-delete from public.tcg_lottery_tickets;
-delete from public.tcg_lottery_draws;
+-- Historical production reset intentionally omitted: migrations must preserve lottery records.
 
 -- ---------------------------------------------------------------------------
 -- 5. Card re-pricing (missing from this project entirely)
