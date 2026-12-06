@@ -25,8 +25,9 @@
     "test:pack-mobile": "node --test tests/pack-mobile.browser.test.mjs",
     "test:summary": "node --test tests/summary-rail.test.mjs",
     "test:lottery": "node --experimental-strip-types --test tests/lottery.test.mjs && node --test tests/lottery-database.test.mjs",
-    "test:fantan-horse": "node --experimental-strip-types --test tests/fantan-horse-rules.test.mjs && node --test tests/fantan-horse-database.test.mjs",
-    "test:fantan-horse-browser": "node --test tests/fantan-horse.browser.test.mjs"
+    "test:fantan-horse": "node --experimental-strip-types --test tests/fantan-horse-rules.test.mjs tests/fantan-horse-retry.test.mjs tests/horse-race-scene.test.mjs && node --test tests/fantan-horse-database.test.mjs",
+    "test:fantan-horse-browser": "node --test tests/fantan-horse.browser.test.mjs",
+    "test:fantan-horse-postgres": "node --test tests/fantan-horse-postgres.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -38,7 +39,8 @@
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "tailwind-merge": "^3.7.1"
+    "tailwind-merge": "^3.7.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
@@ -46,8 +48,10 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "pg": "^8.23.1",
     "playwright": "1.65.2",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",

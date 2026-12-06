@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import { HorseRaceScene } from "@/components/games/horse-race-scene";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, useArcadeWallet, type ArcadeHistoryRow } from "@/components/arcade-ui";
 import { useAuth } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
@@ -9,6 +10,7 @@ import { StakeAmountInput } from "@/components/stake-amount-input";
 import { sfx } from "@/lib/sound";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { fanTanOutcome, totalReturn } from "@/lib/fantan-horse-rules";
+import { isDefinitiveBetRejection, secureRoundId } from "@/lib/fantan-horse-retry";
 import { useI18n } from "@/lib/i18n";
 import { useRoundHistory } from "@/lib/use-game-config";
 import { supabase } from "@/lib/supabase";
@@ -83,12 +85,12 @@ export function NewCasinoGame({ game }: { game: Game }) {
   useEffect(() => {
     if (!revealing || !scene) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const end = reduced ? 1 : game === "fantan" ? 8 + Math.floor(((scene.beads ?? 36) - 1) / 4) : 30;
+    const end = reduced ? 1 : game === "fantan" ? 11 + Math.floor(((scene.beads ?? 36) - 1) / 4) : 30;
     let step = 0;
     const timer = window.setInterval(() => {
       step += 1;
       setTick(step);
-      if (!reduced && game === "fantan" && step >= 7 && step % 2 === 0) sfx.spinTick();
+      if (!reduced && game === "fantan" && step >= 10) sfx.spinTick();
       if (step >= end) {
         window.clearInterval(timer);
         setOutcome(scene); setRevealing(false);
@@ -117,17 +119,17 @@ export function NewCasinoGame({ game }: { game: Game }) {
         return;
       }
       if (!profile) return;
-      const request = pending ?? { user: profile.id, game: name, choice, stake, idem: uid() };
+      const request = pending ?? { user: profile.id, game: name, choice, stake, idem: secureRoundId() };
       // Persist before sending. If storage fails, do not risk an unrecoverable debit.
       try { localStorage.setItem(storageKey(profile.id, name), JSON.stringify(request)); } catch { setError(th ? "บันทึกรายการเพื่อกู้คืนไม่ได้ จึงยังไม่ส่งเดิมพัน" : "Could not save recovery data; bet was not sent."); return; }
       setPending(request);
       const { data, error: rpcError } = await supabase.rpc("tcg_new_games_play", { p_game: name, p_choice: request.choice, p_stake: request.stake, p_idem: request.idem, p_legal_confirmed: true });
       if (rpcError || !data) {
         // Network failures can occur after commit. Keep the exact request for retry.
-        // A PostgreSQL error response is definitive: its transaction rolled back.
-        if (rpcError?.code && /^[0-9A-Z]{5}$/.test(rpcError.code) && !rpcError.code.startsWith("PGRST") && rpcError.code !== "57014") {
+        // Only known business rejections are safe to discard; uncertain failures retain the key.
+        if (isDefinitiveBetRejection(rpcError)) {
           localStorage.removeItem(storageKey(profile.id, name)); setPending(null);
-          setError(th ? `เดิมพันไม่สำเร็จ (${rpcError.message})` : `Bet rejected (${rpcError.message})`);
+          setError(th ? `เดิมพันไม่สำเร็จ (${rpcError?.message})` : `Bet rejected (${rpcError?.message})`);
         } else setError(th ? "ยังยืนยันผลไม่ได้ กรุณากดตรวจสอบรายการเดิมอีกครั้ง" : "Result not confirmed. Retry the same request.");
         return;
       }
@@ -154,29 +156,19 @@ export function NewCasinoGame({ game }: { game: Game }) {
           </button>)}
         </div>
         {scene && game === "fantan" && typeof scene.beads === "number" && (() => {
-          const remaining = revealing ? Math.max(scene.result, scene.beads! - Math.max(0, tick - 7) * 4) : scene.result;
-          const hidden = revealing && tick < 7;
+          const remaining = revealing ? Math.max(scene.result, scene.beads! - Math.max(0, tick - 10) * 4) : scene.result;
+          const hidden = revealing && tick < 10;
+          const phase = tick < 3 ? "gather" : tick < 7 ? "shake" : "pour";
           return <div key={`beads-${animationId}`} className="mt-6 rounded-2xl border border-gold/25 bg-[#16120e] p-4 shadow-[inset_0_0_40px_#000a]" aria-label={th ? "ภาพจำลองการนับลูกปัด" : "Simulated bead counting"}>
-            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[.18em] text-gold/70"><span>FAN TAN TABLE</span><span>{hidden ? (th ? "กำลังเขย่าถ้วย" : "SHAKING") : (th ? `เหลือ ${remaining} เม็ด` : `${remaining} REMAINING`)}</span></div>
+            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[.18em] text-gold/70"><span>FAN TAN TABLE</span><span>{hidden ? (phase === "gather" ? (th ? "กำลังรวมลูกปัด" : "GATHERING") : phase === "shake" ? (th ? "กำลังเขย่าถ้วย" : "SHAKING") : (th ? "กำลังเทลูกปัด" : "POURING")) : (th ? `เหลือ ${remaining} เม็ด` : `${remaining} REMAINING`)}</span></div>
             <div className="relative mt-3 flex min-h-36 items-center justify-center overflow-hidden rounded-xl border border-gold/20 bg-[radial-gradient(ellipse_at_center,#264639,#101d17)] p-4">
-              {hidden ? <div className="fan-cup flex h-24 w-28 items-center justify-center rounded-b-[45%] rounded-t-xl border-4 border-[#cda758] bg-gradient-to-b from-[#f3d28b] via-[#b8883b] to-[#694519] shadow-[0_14px_24px_#0009]" aria-label={th ? "เขย่าถ้วย" : "Shaking cup"}><span className="text-3xl text-[#51350e]">✦</span></div> :
+              {hidden ? <><div aria-hidden className={`fan-bead-stream fan-bead-${phase}`}>{Array.from({length: 12}, (_, i) => <span key={i} style={{ "--bead-x": `${(i % 6) * 12 - 30}px`, "--bead-delay": `${i * .04}s` } as CSSProperties} />)}</div><div className={`fan-cup fan-${phase} flex h-24 w-28 items-center justify-center rounded-b-[45%] rounded-t-xl border-4 border-[#cda758] bg-gradient-to-b from-[#f3d28b] via-[#b8883b] to-[#694519] shadow-[0_14px_24px_#0009]`} aria-label={th ? "ถ้วยลูกปัด" : "Bead cup"}><span className="text-3xl text-[#51350e]">✦</span></div></> :
                 <div className="flex max-w-sm flex-wrap justify-center gap-1.5">{Array.from({ length: remaining }, (_, i) => <span key={i} className={`h-3 w-3 rounded-full border shadow-[inset_-2px_-2px_3px_#0005] ${!revealing ? "border-amber-100 bg-amber-400" : "border-[#e4dcc4] bg-[#d8d0b6]"}`} />)}</div>}
             </div>
-            <p className="mt-3 text-xs text-white/55">{hidden ? (th ? "รวมลูกปัดใส่ถ้วย เขย่าและเทลงบนโต๊ะ" : "Gather, shake and pour the beads") : revealing ? (th ? "นับออกทีละ 4 เม็ด..." : "Removing groups of four...") : (th ? "เม็ดสุดท้ายคือผลของรอบนี้" : "The final beads determine the result.")}</p>
+            <p className="mt-3 text-xs text-white/55">{hidden ? (phase === "gather" ? (th ? "รวมลูกปัดใส่ถ้วย" : "Gathering beads into the cup") : phase === "shake" ? (th ? "เขย่าถ้วย" : "Shaking the cup") : (th ? "เทลูกปัดลงบนโต๊ะ" : "Pouring beads onto the table")) : revealing ? (th ? "นับออกทีละ 4 เม็ด..." : "Removing groups of four...") : (th ? "เม็ดสุดท้ายคือผลของรอบนี้" : "The final beads determine the result.")}</p>
           </div>;
         })()}
-        {scene?.ranking && game === "horse" && (
-          <div key={`race-${animationId}`} className="mt-6 overflow-hidden rounded-2xl border border-gold/25 bg-[#101d18] p-3 shadow-[inset_0_0_40px_#0008]" aria-label={th ? "ภาพการแข่งขันม้าจำลอง" : "Simulated horse race"}>
-            <div className="mb-2 flex justify-between px-1 text-[10px] font-black uppercase tracking-[.18em] text-gold/70"><span>START</span><span>FINISH · {th ? "จำลอง" : "SIMULATED"}</span></div>
-            {horseColors.map((color, index) => {
-              const horse = index + 1, position = scene.ranking!.indexOf(horse);
-              const end = 92 - position * 10;
-              const style = { "--finish": `${end}%`, "--mid": `${31 + ((index * 19 + animationId * 7) % 27)}%`, "--hue": `${index * 45}deg` } as CSSProperties;
-              return <div key={horse} className="relative my-1 h-12 overflow-hidden rounded-md border-b border-white/10 bg-gradient-to-r from-[#203c2e] via-[#325441] to-[#1a3226]"><div className="absolute inset-y-0 right-[5%] border-r-2 border-dashed border-white/50" /><span className="absolute left-1 top-3 z-10 grid h-6 w-6 place-items-center rounded-full text-xs font-black text-[#111]" style={{ background: color }}>{horse}</span><span className="horse-race-run absolute top-0 h-11 w-16" style={style}><Image src="/games/horse-racer.png" alt="" width={128} height={80} className="horse-gallop h-full w-full object-contain" style={{ filter: `hue-rotate(${index * 45}deg)` }} /></span></div>;
-            })}
-            <p className="mt-3 text-xs text-white/50">{th ? "การแข่งขันจำลอง · แอนิเมชันแสดงผลที่สุ่มไว้แล้ว" : "Simulated race · animation illustrates a predetermined random result."}</p>
-          </div>
-        )}
+        {scene?.ranking && game === "horse" && <HorseRaceScene key={animationId} ranking={scene.ranking} tick={tick} reduced={typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches} th={th} />}
         <div role="status" aria-live="polite" className="mt-6 min-h-28 rounded-2xl border border-amber-200/20 bg-black/45 p-4 text-center">
           {revealing ? <p className="pt-5 text-sm text-amber-200">{game === "fantan" ? (th ? "กำลังนับลูกปัด..." : "Counting beads...") : (th ? "กำลังแข่งขัน..." : "Race in progress...")}</p> : outcome ? <><p className="text-xs uppercase tracking-widest text-amber-200/65">{th ? "ผลรอบล่าสุด" : "Latest result"}</p><p className="mt-2 text-xl font-black text-amber-100">{game === "fantan" ? `${th ? "เศษ" : "Remainder"} ${outcome.result} · ${outcome.beads} ${th ? "เม็ด" : "beads"}` : `${th ? "ผู้ชนะ ม้า" : "Winner: horse"} ${outcome.result}`}</p>{outcome.ranking && <p className="mt-1 text-xs text-white/60">{th ? "อันดับ" : "Finish order"}: {outcome.ranking.join(" → ")}</p>}<p className="mt-2 text-sm text-white/80">{th ? "รับคืน" : "Total return"} {fmt(outcome.payout_points)} pts · {th ? "สุทธิ" : "Net"} {fmt(outcome.payout_points - outcome.stake_value)}</p></> : <p className="pt-5 text-sm text-white/50">{th ? "เลือกเดิมพันและเริ่มเล่นเพื่อดูผล" : "Choose a bet and play to see the result."}</p>}
         </div>

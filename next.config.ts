@@ -33,7 +33,7 @@ const securityHeaders = [
       // the PocketDecks raw mirror and scrydex — all must pass img-src or the
       // browser silently swaps every repaired card back to the fallback plate
       "img-src 'self' data: blob: https://assets.tcgdex.net https://*.supabase.co https://images.pokemontcg.io https://raw.githubusercontent.com https://images.scrydex.com",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      "connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co",
       sandboxPreview ? "frame-ancestors *" : "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
