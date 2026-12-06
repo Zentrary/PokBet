@@ -25,18 +25,18 @@ type StudioResult =
 
 /** foil shards that fly off when the pack tears (dx/dy/rot consumed by the .rip-shard keyframes) */
 const RIP_SHARDS: { left: string; top: string; w: string; h: string; dx: string; dy: string; rot: string; bg: string; delay: string }[] = [
-  { left: "50%", top: "44%", w: "26px", h: "13px", dx: "-24vmax", dy: "-26vmax", rot: "-220deg", bg: "linear-gradient(120deg,#a78bfa,#f5c24b)", delay: "0ms" },
+  { left: "50%", top: "44%", w: "26px", h: "13px", dx: "-24vmax", dy: "-26vmax", rot: "-220deg", bg: "linear-gradient(120deg,#ffd77a,#f5c24b)", delay: "0ms" },
   { left: "52%", top: "48%", w: "18px", h: "10px", dx: "22vmax", dy: "-28vmax", rot: "190deg", bg: "linear-gradient(160deg,#f5c24b,#fff3c4)", delay: "40ms" },
-  { left: "48%", top: "52%", w: "22px", h: "12px", dx: "-30vmax", dy: "18vmax", rot: "-150deg", bg: "linear-gradient(140deg,#22d3ee,#7c5cff)", delay: "70ms" },
-  { left: "54%", top: "46%", w: "14px", h: "9px", dx: "28vmax", dy: "20vmax", rot: "240deg", bg: "linear-gradient(120deg,#f472b6,#a78bfa)", delay: "90ms" },
-  { left: "50%", top: "50%", w: "30px", h: "15px", dx: "-8vmax", dy: "-34vmax", rot: "-90deg", bg: "linear-gradient(90deg,#ffffff,#a78bfa)", delay: "110ms" },
+  { left: "48%", top: "52%", w: "22px", h: "12px", dx: "-30vmax", dy: "18vmax", rot: "-150deg", bg: "linear-gradient(140deg,#9fb894,#e0a82e)", delay: "70ms" },
+  { left: "54%", top: "46%", w: "14px", h: "9px", dx: "28vmax", dy: "20vmax", rot: "240deg", bg: "linear-gradient(120deg,#f472b6,#ffd77a)", delay: "90ms" },
+  { left: "50%", top: "50%", w: "30px", h: "15px", dx: "-8vmax", dy: "-34vmax", rot: "-90deg", bg: "linear-gradient(90deg,#ffffff,#ffd77a)", delay: "110ms" },
   { left: "47%", top: "47%", w: "16px", h: "8px", dx: "34vmax", dy: "-6vmax", rot: "300deg", bg: "linear-gradient(180deg,#f5c24b,#f472b6)", delay: "130ms" },
-  { left: "53%", top: "54%", w: "20px", h: "11px", dx: "-20vmax", dy: "30vmax", rot: "-260deg", bg: "linear-gradient(150deg,#7c5cff,#22d3ee)", delay: "150ms" },
+  { left: "53%", top: "54%", w: "20px", h: "11px", dx: "-20vmax", dy: "30vmax", rot: "-260deg", bg: "linear-gradient(150deg,#e0a82e,#9fb894)", delay: "150ms" },
   { left: "46%", top: "42%", w: "12px", h: "7px", dx: "-34vmax", dy: "-12vmax", rot: "120deg", bg: "linear-gradient(90deg,#fff3c4,#f5c24b)", delay: "170ms" },
-  { left: "56%", top: "50%", w: "17px", h: "9px", dx: "10vmax", dy: "34vmax", rot: "200deg", bg: "linear-gradient(135deg,#22d3ee,#ffffff)", delay: "190ms" },
-  { left: "50%", top: "56%", w: "24px", h: "12px", dx: "-16vmax", dy: "-30vmax", rot: "-300deg", bg: "linear-gradient(110deg,#a78bfa,#22d3ee)", delay: "210ms" },
+  { left: "56%", top: "50%", w: "17px", h: "9px", dx: "10vmax", dy: "34vmax", rot: "200deg", bg: "linear-gradient(135deg,#9fb894,#ffffff)", delay: "190ms" },
+  { left: "50%", top: "56%", w: "24px", h: "12px", dx: "-16vmax", dy: "-30vmax", rot: "-300deg", bg: "linear-gradient(110deg,#ffd77a,#9fb894)", delay: "210ms" },
   { left: "44%", top: "50%", w: "13px", h: "8px", dx: "-30vmax", dy: "4vmax", rot: "-60deg", bg: "linear-gradient(90deg,#f472b6,#fff3c4)", delay: "225ms" },
-  { left: "58%", top: "44%", w: "15px", h: "8px", dx: "26vmax", dy: "-16vmax", rot: "140deg", bg: "linear-gradient(120deg,#f5c24b,#7c5cff)", delay: "240ms" },
+  { left: "58%", top: "44%", w: "15px", h: "8px", dx: "26vmax", dy: "-16vmax", rot: "140deg", bg: "linear-gradient(120deg,#f5c24b,#e0a82e)", delay: "240ms" },
 ];
 
 export function OpeningStudio({
@@ -466,7 +466,7 @@ export function OpeningStudio({
       
       {phase === "pack" && (
         <div className="relative flex w-full max-w-sm flex-col items-center px-6">
-          <div className="absolute -inset-10 rounded-full bg-violet/20 blur-3xl" />
+          <div className="absolute -inset-10 rounded-full bg-gold/20 blur-3xl" />
           <div
             className="relative w-full touch-none select-none"
             style={{ perspective: "1200px", maxWidth: "min(100%, max(70px, calc(71.43dvh - 9rem)))" }}
@@ -549,7 +549,7 @@ export function OpeningStudio({
               )}
             >
               <div
-                className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-violet/75 via-[#a78bfa]/75 to-cyan/75"
+                className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold/85 to-gold"
                 style={{
                   width: `calc(${drag} * (100% - 3.5rem) + 3.5rem)`,
                   transition: sliderActive ? undefined : "width 300ms cubic-bezier(.2,.8,.2,1)",
@@ -693,7 +693,7 @@ export function OpeningStudio({
                 className="opening-card absolute inset-0"
                 style={{ animationDelay: `${i * 170}ms`, zIndex: 10 - i, transformOrigin: "50% 130%" }}
               >
-                <CardBack glow={i === 0 ? "#7c5cff" : undefined} />
+                <CardBack glow={i === 0 ? "#e0a82e" : undefined} />
               </div>
             ))}
           </div>
@@ -706,7 +706,7 @@ export function OpeningStudio({
               <div className="mt-3 w-44">
                 <div className="h-1 overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-violet to-cyan transition-all duration-200"
+                    className="h-full rounded-full bg-gradient-to-r from-gold/65 to-gold transition-all duration-200"
                     style={{ width: `${Math.round((art.done / art.total) * 100)}%` }}
                   />
                 </div>
@@ -756,7 +756,7 @@ export function OpeningStudio({
 
           <div className="mx-auto mb-2 mt-2 h-1 w-full max-w-sm overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-violet to-cyan transition-all duration-300"
+              className="h-full rounded-full bg-gradient-to-r from-gold/65 to-gold transition-all duration-300"
               style={{ width: `${pulls.length ? (revealedCount / pulls.length) * 100 : 0}%` }}
             />
           </div>

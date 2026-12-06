@@ -336,7 +336,7 @@ export function WalletView() {
                         {inn === 0 && out === 0 && <div className="h-0.5 w-full rounded bg-white/10" />}
                       </div>
                       <span className="text-[8px] text-white/25">{s.d.slice(8, 10)}</span>
-                      <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-[#0b0d13] px-2 py-1 text-[10px] group-hover:block">
+                      <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-ink px-2 py-1 text-[10px] group-hover:block">
                         <span className="text-white/45">{s.d.slice(5).replace("-", "/")}</span>
                         <span className="ml-1.5 text-emerald-300">+{fmt(inn)}</span>
                         <span className="ml-1 text-red-300">-{fmt(out)}</span>

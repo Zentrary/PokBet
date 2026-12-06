@@ -94,7 +94,7 @@ export function HandBadge({
         "flex items-center gap-2 rounded-2xl border px-3 py-2 transition-all duration-500",
         winner
           ? tone === "blue"
-            ? "border-sky-300/60 bg-sky-400/[0.12] shadow-[0_0_36px_-8px_rgba(56,189,248,0.6)]"
+            ? "border-olive/60 bg-olive/[0.12] shadow-[0_0_36px_-8px_rgba(56,189,248,0.6)]"
             : "border-rose-300/60 bg-rose-400/[0.12] shadow-[0_0_36px_-8px_rgba(251,113,133,0.6)]"
           : "border-white/[0.08] bg-black/25",
       )}
@@ -102,7 +102,7 @@ export function HandBadge({
       <span
         className={cn(
           "rounded-md px-2 py-0.5 font-display text-[10px] font-extrabold uppercase tracking-[0.14em]",
-          tone === "blue" ? "bg-sky-500/20 text-sky-200" : "bg-rose-500/20 text-rose-200",
+          tone === "blue" ? "bg-olive/20 text-olive" : "bg-rose-500/20 text-rose-200",
         )}
       >
         {label}

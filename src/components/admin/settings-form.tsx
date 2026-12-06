@@ -173,7 +173,7 @@ export function SettingsForm({
               className={cn(
                 "flex-1 rounded-[10px] border px-3 py-1.5 text-[12px] font-semibold transition",
                 active
-                  ? "border-violet bg-violet text-white"
+                  ? "border-gold bg-gold text-[#1a1408]"
                   : warm
                     ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-200/80 hover:bg-emerald-500/15 hover:text-emerald-100"
                     : "border-rose-400/25 bg-rose-500/10 text-rose-200/80 hover:bg-rose-500/15 hover:text-rose-100",
@@ -227,7 +227,7 @@ export function SettingsForm({
       <div
         className={cn(
           "z-20 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end",
-          stickySave && "sticky top-[68px] mt-4 -mx-1 rounded-xl border border-white/[0.07] bg-[#0a0c13]/85 px-2 py-2 backdrop-blur-md",
+          stickySave && "sticky top-[68px] mt-4 -mx-1 rounded-xl border border-white/[0.07] bg-[#171310]/85 px-2 py-2 backdrop-blur-md",
         )}
       >
         {changed.length > 0 && (

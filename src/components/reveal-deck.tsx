@@ -68,7 +68,7 @@ export function RevealDeck({
 
   const revealed = useMemo(() => pulls.filter((p) => isRevealed(p.reveal_id)), [pulls, isRevealed]);
   const behind = pulls.slice(cursor + 1, cursor + 3);
-  const aura = card?.tier_color ?? "#7c5cff";
+  const aura = card?.tier_color ?? "#e0a82e";
   const rare = card ? ["secret", "illustration", "ultra"].includes(card.tier) : false;
 
   return (
@@ -133,7 +133,7 @@ export function RevealDeck({
               {/* face */}
               <div
                 className={cn(
-                  "absolute inset-0 overflow-hidden rounded-2xl border bg-[#0b0d13] [backface-visibility:hidden]",
+                  "absolute inset-0 overflow-hidden rounded-2xl border bg-ink [backface-visibility:hidden]",
                   tierFx(card.tier),
                 )}
                 style={{

@@ -26,10 +26,10 @@ type Side = "heads" | "tails";
 function PokeBallFace() {
   return (
     <svg viewBox="0 0 100 100" className="h-[62%] w-[62%]">
-      <circle cx="50" cy="50" r="46" fill="#2a2140" />
+      <circle cx="50" cy="50" r="46" fill="#3a3226" />
       <path d="M4 50a46 46 0 0 1 92 0z" fill="#e8e4f5" />
-      <rect x="4" y="46" width="92" height="8" fill="#2a2140" />
-      <circle cx="50" cy="50" r="13" fill="#2a2140" />
+      <rect x="4" y="46" width="92" height="8" fill="#3a3226" />
+      <circle cx="50" cy="50" r="13" fill="#3a3226" />
       <circle cx="50" cy="50" r="8.5" fill="#e8e4f5" />
     </svg>
   );
@@ -176,7 +176,7 @@ export function CoinflipGame() {
                     boxShadow: "inset 0 0 0 6px #8a5a0c55, inset 0 -14px 30px #7c4a0088, 0 24px 50px -18px #f5c24b66",
                   }}
                 >
-                  {s === "heads" ? <PokeBallFace /> : <Star className="h-[54%] w-[54%] text-[#2a2140]" fill="#2a2140" />}
+                  {s === "heads" ? <PokeBallFace /> : <Star className="h-[54%] w-[54%] text-[#3a3226]" fill="#3a3226" />}
                 </div>
               ))}
             </div>

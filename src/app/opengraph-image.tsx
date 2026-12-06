@@ -8,7 +8,7 @@ export const contentType = "image/png";
 /**
  * Social share image.
  * Warm archival system (warm ink #14110D, foil gold #E0A82E, flame #FF4A2D, paper #F4ECDA)
- * — matches the redesign locked in DESIGN.md. No violet/cyan gradients.
+ * — matches the redesign locked in DESIGN.md. No violet/cyan gradients anywhere.
  */
 export default async function OpengraphImage() {
   return new ImageResponse(

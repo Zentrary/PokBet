@@ -257,7 +257,7 @@ export function AdminEconomyPanel() {
           label={th ? "ตีบวกการ์ด" : "Card upgrade"}
           value={upgradeOn ? `${num(report.upgrade_max_chance, 0)}%` : th ? "ปิด" : "Off"}
           hint={th ? `ตัวปรับ ${num(report.upgrade_difficulty, 100)}% · เพดานโอกาส` : `Difficulty ${num(report.upgrade_difficulty, 100)}% · odds cap`}
-          accent={upgradeOn ? "text-cyan" : "text-white/40"}
+          accent={upgradeOn ? "text-olive" : "text-white/40"}
         />
       </div>
 
@@ -359,7 +359,7 @@ export function AdminEconomyPanel() {
                 </div>
                 <div>
                   <div className="text-[9px] uppercase tracking-wider text-white/30">RTP</div>
-                  <div className={`font-mono text-[12px] font-bold ${Math.abs(sim.rtp_pct - sim.theoretical_rtp_pct) > 12 ? "text-amber-300" : "text-cyan"}`}>
+                  <div className={`font-mono text-[12px] font-bold ${Math.abs(sim.rtp_pct - sim.theoretical_rtp_pct) > 12 ? "text-amber-300" : "text-olive"}`}>
                     {sim.rtp_pct}%
                   </div>
                 </div>
@@ -376,7 +376,7 @@ export function AdminEconomyPanel() {
                       <span className="w-8 font-mono text-white/45">x{Number(mult).toFixed(1)}</span>
                       <span className="w-10 text-right font-mono text-white/40">{row.chance}%</span>
                       <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/8">
-                        <div className="h-full rounded-full bg-linear-to-r from-violet-500 to-cyan-500" style={{ width: `${Math.min(100, row.win_rate)}%` }} />
+                        <div className="h-full rounded-full bg-linear-to-r from-gold to-[#66855f]" style={{ width: `${Math.min(100, row.win_rate)}%` }} />
                       </div>
                       <span className="w-9 text-right font-mono text-white/55">{row.win_rate}%</span>
                       <span className="w-8 text-right font-mono text-white/25">{row.n}</span>

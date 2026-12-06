@@ -47,8 +47,8 @@ const SPOTS: { type: UpDownBetType; icon: typeof ArrowDown; range: string; class
     type: "down",
     icon: ArrowDown,
     range: "2–6",
-    className: "border-sky-300/35 bg-sky-500/10 hover:border-sky-200/70",
-    ring: "ring-sky-300",
+    className: "border-olive/35 bg-olive/10 hover:border-olive/70",
+    ring: "ring-olive",
   },
   {
     type: "seven",
@@ -312,7 +312,7 @@ export function UpDownGame() {
             ))}
           </div>
           <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-white/60">
-            <Dices className="h-4 w-4 text-sky-300" />
+            <Dices className="h-4 w-4 text-olive" />
             {shownSum === null ? (
               th ? "เลือกชิปแล้ววางเดิมพัน" : "Pick a chip and place your bets"
             ) : (

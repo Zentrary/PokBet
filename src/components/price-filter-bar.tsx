@@ -121,7 +121,7 @@ export function PriceFilterBar({
       {/* sort */}
       <div className="flex items-center gap-1.5">
         {sort === "price-desc" ? (
-          <ArrowDownNarrowWide className="h-3.5 w-3.5 shrink-0 text-cyan/70" />
+          <ArrowDownNarrowWide className="h-3.5 w-3.5 shrink-0 text-olive/70" />
         ) : (
           <ArrowUpNarrowWide className="h-3.5 w-3.5 shrink-0 text-white/30" />
         )}

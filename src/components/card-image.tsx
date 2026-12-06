@@ -55,7 +55,7 @@ export function CardImage({
   const failed = current === null || idx >= candidates.length;
 
   return (
-    <div className={cn("relative aspect-[5/7] w-full overflow-hidden rounded-lg bg-[#12141b]", className)}>
+    <div className={cn("relative aspect-[5/7] w-full overflow-hidden rounded-lg bg-surface", className)}>
       {!loaded && !failed && <div className="shimmer absolute inset-0" />}
       {current && !failed ? (
         <img

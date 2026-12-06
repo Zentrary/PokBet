@@ -225,7 +225,7 @@ export default function AdminUsers() {
                   <tr key={u.id} className="border-b border-white/5 hover:bg-white/[0.02]">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet/20 text-[11px] font-bold text-violet-200">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gold/20 text-[11px] font-bold text-gold">
                           {u.username.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
@@ -246,7 +246,7 @@ export default function AdminUsers() {
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-1">
-                        <Link href={`/admin/users/${u.id}`} className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[10px] px-2 text-xs font-semibold text-violet-300 transition hover:bg-white/5">
+                        <Link href={`/admin/users/${u.id}`} className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[10px] px-2 text-xs font-semibold text-gold transition hover:bg-white/5">
                           <Eye className="h-3.5 w-3.5" /> {lang === "th" ? "รายละเอียด" : "Details"}
                         </Link>
                         <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void openEdit(u)}>
@@ -273,7 +273,7 @@ export default function AdminUsers() {
           {rows.map((u) => (
             <Card key={u.id} className="p-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet/20 text-[11px] font-bold text-violet-200">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/20 text-[11px] font-bold text-gold">
                   {u.username.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -298,7 +298,7 @@ export default function AdminUsers() {
                 </div>
               </div>
               <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <Link href={`/admin/users/${u.id}`} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-xs font-semibold text-violet-300 transition hover:bg-white/5">
+                <Link href={`/admin/users/${u.id}`} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-xs font-semibold text-gold transition hover:bg-white/5">
                   <Eye className="h-3.5 w-3.5" /> {lang === "th" ? "รายละเอียด" : "Details"}
                 </Link>
                 <Button size="sm" variant="ghost" className="min-h-10 w-full whitespace-nowrap" onClick={() => void openEdit(u)}>

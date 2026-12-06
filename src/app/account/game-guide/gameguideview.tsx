@@ -24,10 +24,10 @@ export function GameGuideView() {
       </Link>
 
       {/* ===== hero ===== */}
-      <header className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#101218] p-6 sm:p-8">
+      <header className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#1e1a16] p-6 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/[0.09] blur-3xl" />
-          <div className="absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-cyan-500/[0.07] blur-3xl" />
+          <div className="absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-[#66855f]/[0.07] blur-3xl" />
         </div>
         <div className="relative">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-gold/85">
@@ -77,10 +77,10 @@ export function GameGuideView() {
                   return (
                     <article
                       key={entry.id}
-                      className="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#101218] transition-colors hover:border-white/20"
+                      className="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#1e1a16] transition-colors hover:border-white/20"
                     >
                       <Link href={`/account/game-guide/${entry.id}`} className="block" aria-label={entry.title}>
-                        <div className="relative aspect-[16/10] overflow-hidden bg-[#090b10] sm:aspect-[16/10]">
+                        <div className="relative aspect-[16/10] overflow-hidden bg-[#14110d] sm:aspect-[16/10]">
                           <Image
                             src={cover.image}
                             alt=""

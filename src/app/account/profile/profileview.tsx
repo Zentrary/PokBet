@@ -154,7 +154,7 @@ export function ProfileView() {
       <div className="grid items-start gap-4 lg:grid-cols-[330px_1fr] lg:gap-5">
         {/* ── identity column ─────────────────────────────── */}
         <Card className="overflow-hidden p-0 lg:sticky lg:top-24">
-          <div className="relative bg-[#191c21] px-5 pb-5 pt-7 text-center">
+          <div className="relative bg-surface2 px-5 pb-5 pt-7 text-center">
             <div className="relative mx-auto h-28 w-28">
               <div className="h-28 w-28 overflow-hidden rounded-full border-2 border-white/15 bg-black/40 shadow-[0_18px_50px_-20px_rgba(124,92,255,0.8)]">
                 {avatar && !avatarBroken ? (
@@ -271,7 +271,7 @@ export function ProfileView() {
 
           <Card className="flex flex-col p-5 sm:p-6">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan/15 text-cyan-300">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-olive/15 text-olive-300">
                 <Phone className="h-4 w-4" />
               </div>
               <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white/85">

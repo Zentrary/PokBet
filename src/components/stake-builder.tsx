@@ -484,7 +484,7 @@ export function StakeBuilder({
   return (
     <div className="flex min-h-0 flex-col gap-3">
       {/* ── summary ─────────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#191c21] p-3">
+      <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-surface2 p-3">
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/55">
@@ -578,7 +578,7 @@ export function StakeBuilder({
       <div className="min-h-0">
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
-            <Layers className="h-3 w-3 text-violet-200" /> {th ? "เลือกการ์ด" : "Pick cards"}{" "}
+            <Layers className="h-3 w-3 text-gold" /> {th ? "เลือกการ์ด" : "Pick cards"}{" "}
             <span className="tabular-nums text-white/55">
               {value.cards}/{maxCards}
             </span>
@@ -588,7 +588,7 @@ export function StakeBuilder({
               type="button"
               disabled={disabled || !rows?.length || value.cards >= Math.min(quickPick, maxCards)}
               onClick={quickFill}
-              className="rounded-md border border-violet/35 bg-violet/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-violet-100 transition hover:border-violet/70 hover:bg-violet/20 disabled:opacity-30"
+              className="rounded-md border border-gold/35 bg-gold/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-gold transition hover:border-gold/70 hover:bg-gold/20 disabled:opacity-30"
             >
               {th ? `หยิบ ${quickPick} ใบถูกสุด` : `Take ${quickPick} cheapest`}
             </button>
@@ -612,7 +612,7 @@ export function StakeBuilder({
             disabled={disabled}
             onChange={(e) => setTier(e.target.value)}
             aria-label={th ? "ระดับ" : "Tier"}
-            className="h-8 max-w-[8.5rem] rounded-lg border border-white/12 bg-black/30 px-2 text-[11px] text-white/70 outline-none focus:border-violet/70"
+            className="h-8 max-w-[8.5rem] rounded-lg border border-white/12 bg-black/30 px-2 text-[11px] text-white/70 outline-none focus:border-gold/70"
           >
             <option value="">{th ? "ทุกระดับ" : "All tiers"}</option>
             {tiers.map((t) => (
@@ -652,12 +652,12 @@ export function StakeBuilder({
                     onClick={() => toggle(row)}
                     className={`relative min-w-0 rounded-md border p-1 text-left transition ${autoTier ? "disabled:cursor-not-allowed disabled:opacity-40" : ""} ${
                       on
-                        ? "border-violet/70 bg-violet/10 ring-1 ring-violet/40"
+                        ? "border-gold/70 bg-gold/10 ring-1 ring-gold/40"
                         : "border-white/[0.07] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]"
                     }`}
                   >
                     {on && (
-                      <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-violet text-white">
+                      <span className="absolute right-1 top-1 z-10 flex h-4 w-4 items-center justify-center rounded-[5px] bg-gold text-[#1a1408]">
                         <Check className="h-2.5 w-2.5" />
                       </span>
                     )}
@@ -688,7 +688,7 @@ export function StakeBuilder({
               type="button"
               disabled={disabled || loading}
               onClick={() => void loadVault(rows?.length ?? 0)}
-              className="mt-1.5 flex h-8 w-full items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[10px] font-semibold text-white/60 transition hover:border-violet/40 hover:text-violet-100 disabled:opacity-40"
+              className="mt-1.5 flex h-8 w-full items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[10px] font-semibold text-white/60 transition hover:border-gold/40 hover:text-gold disabled:opacity-40"
             >
               {loading ? (th ? "กำลังโหลด…" : "Loading…") : th ? "โหลดการ์ดเพิ่ม" : "Load more cards"}
             </button>
@@ -701,7 +701,7 @@ export function StakeBuilder({
               {selectedRows.slice(0, 8).map((row) => (
                 <span
                   key={row.id}
-                  className="slot-pop h-7 w-6 overflow-hidden rounded border border-[#141722] bg-[#0d1118]"
+                  className="slot-pop h-7 w-6 overflow-hidden rounded border border-line bg-[#171310]"
                   title={row.card_name}
                 >
                   <CardImage

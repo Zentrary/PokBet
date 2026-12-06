@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownWideNarrow, ChevronLeft, ChevronRight, Images, Layers, Package, Search, SlidersHorizontal } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
-import { Input, Skeleton, Badge, Card } from "@/components/ui";
+import { Input, Skeleton, Badge } from "@/components/ui";
 import { PackCard, type PackRow } from "@/components/pack-card";
 import { cn, fmt } from "@/lib/utils";
 
@@ -97,8 +97,8 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
     cn(
       "shrink-0 rounded-[10px] border px-3.5 py-1.5 text-xs font-semibold transition whitespace-nowrap",
       active
-        ? "border-transparent bg-[#2a231b] text-[#f4ecda] ring-1 ring-gold/40"
-        : "border-white/10 bg-white/[0.04] text-white/50 hover:border-white/25 hover:text-white",
+        ? "border-gold/50 bg-gold/[0.14] text-paper"
+        : "border-[rgba(234,217,176,0.14)] bg-paper/[0.03] text-muted hover:border-gold/40 hover:text-paper",
     );
 
   const sortOptions: { key: SortKey; th: string; en: string }[] = [
@@ -118,29 +118,31 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{t("packs.title")}</h1>
-        <div className="flex items-center gap-2 text-xs text-white/40">
-          <Badge>{filtered.length} {lang === "th" ? "ซอง" : "packs"}</Badge>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[rgba(234,217,176,0.14)] pb-4">
+        <div>
+          <div className="eyebrow">{lang === "th" ? "ชั้นวางของร้าน" : "The shelf"}</div>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-paper sm:text-3xl">{t("packs.title")}</h1>
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">{t("packs.sub")}</p>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-muted">
+          <Badge className="border-gold/30 bg-gold/10 text-gold">{filtered.length} {lang === "th" ? "ซอง" : "packs"}</Badge>
         </div>
       </div>
 
       {/* catalog size at a glance: packs on sale, card sets, and every card in the database */}
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
+      <div className="mt-5 grid grid-cols-3 divide-x divide-[rgba(234,217,176,0.12)] border-y border-[rgba(234,217,176,0.1)] py-3.5">
         {[
           { icon: Package, label: lang === "th" ? "ซองในระบบ" : "Packs", value: stats ? fmt(stats.packs) : "—" },
           { icon: Layers, label: lang === "th" ? "ชุดการ์ด" : "Card sets", value: stats ? fmt(stats.sets) : "—" },
           { icon: Images, label: lang === "th" ? "การ์ดทั้งหมด" : "All cards", value: stats ? fmt(stats.cards) : "—" },
-        ].map((s) => (
-          <Card key={s.label} className="flex items-center gap-2.5 p-3 sm:gap-3 sm:p-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-gold">
-              <s.icon className="h-4 w-4" />
-            </div>
+        ].map((s, i) => (
+          <div key={s.label} className={i === 0 ? "flex items-end gap-2.5 pr-4" : "flex items-end gap-2.5 px-4"}>
+            <s.icon className="mb-1 h-3.5 w-3.5 shrink-0 text-gold/70" aria-hidden />
             <div className="min-w-0">
-              <div className="truncate font-display text-base font-bold tabular-nums sm:text-lg">{s.value}</div>
-              <div className="truncate text-[10px] text-white/40 sm:text-[11px]">{s.label}</div>
+              <div className="truncate font-display text-lg font-extrabold tabular-nums leading-none text-paper sm:text-2xl">{s.value}</div>
+              <div className="mt-1 truncate font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted">{s.label}</div>
             </div>
-          </Card>
+          </div>
         ))}
       </div>
 
@@ -188,8 +190,8 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
               className={cn(
                 "rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition whitespace-nowrap",
                 sort === o.key
-                  ? "bg-[#2a231b] text-[#f4ecda] "
-                  : "text-white/45 hover:text-white",
+                  ? "bg-surface2 text-paper"
+                  : "text-muted hover:text-paper",
               )}
             >
               {lang === "th" ? o.th : o.en}
@@ -273,7 +275,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
               className={cn(
                 "h-9 min-w-9 rounded-lg border px-2 text-sm font-semibold transition",
                 n === safePage
-                  ? "border-gold/60 bg-gold/20 text-white"
+                  ? "border-gold/60 bg-gold/20 text-paper"
                   : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white",
               )}
             >
