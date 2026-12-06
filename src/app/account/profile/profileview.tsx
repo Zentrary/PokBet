@@ -196,14 +196,14 @@ export function ProfileView() {
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-[#e0a82e] px-3 text-[11px] font-semibold text-[#1a1408] transition hover:bg-[#edbb4a] disabled:opacity-60"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-[#e0a82e] px-3 text-[12px] font-semibold text-[#1a1408] transition hover:bg-[#edbb4a] disabled:opacity-60"
               >
                 <Upload className="h-3 w-3" /> {uploading ? label("กำลังอัปโหลด…", "Uploading…") : label("เปลี่ยนรูป", "Change photo")}
               </button>
               <button
                 type="button"
                 onClick={() => setLinkMode((v) => !v)}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-3 text-[11px] font-medium ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-3 text-[12px] font-medium ${
                   linkMode ? "border-gold/50 bg-gold/15 text-white" : "border-white/10 bg-white/5 text-white/70"
                 }`}
               >
@@ -213,16 +213,16 @@ export function ProfileView() {
                 <button
                   type="button"
                   onClick={() => setAvatar("")}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[11px] text-white/50 hover:text-red-200"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[12px] text-white/50 hover:text-red-200"
                 >
                   <Trash2 className="h-3 w-3" /> {label("ลบ", "Remove")}
                 </button>
               )}
             </div>
             {linkMode && (
-              <Input className="mt-2 font-mono text-[11px]" value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="https://…" />
+              <Input className="mt-2 font-mono text-[12px]" value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="https://…" />
             )}
-            <p className="mt-2 text-[10px] text-white/35">{label("เลือกรูปแล้วจัดกรอบ / ซูมได้ก่อนบันทึก", "Pick a photo, then crop & zoom before saving")}</p>
+            <p className="mt-2 text-[11px] text-white/35">{label("เลือกรูปแล้วจัดกรอบ / ซูมได้ก่อนบันทึก", "Pick a photo, then crop & zoom before saving")}</p>
 
             <h1 className="mt-4 break-words font-display text-xl font-extrabold leading-snug sm:text-2xl">
               {displayName || profile.username}
@@ -239,7 +239,7 @@ export function ProfileView() {
               </span>
             </div>
             {memberSince && (
-              <div className="mt-2 text-[11px] text-white/35">
+              <div className="mt-2 text-[12px] text-white/35">
                 {label("สมาชิกตั้งแต่", "Member since")} {memberSince}
               </div>
             )}
@@ -291,13 +291,13 @@ export function ProfileView() {
               <Field label={label("เบอร์โทร (ไม่บังคับ)", "Phone (optional)")}>
                 <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="08x-xxx-xxxx" autoComplete="tel" />
               </Field>
-              <p className="mt-2 text-[11px] leading-relaxed text-white/35">
+              <p className="mt-2 text-[12px] leading-relaxed text-white/35">
                 {th
                   ? "ใช้เพื่อติดต่อเรื่องการจัดส่งการ์ดเท่านั้น — ไม่มีการโทรหาคุณเพื่อขอข้อมูลส่วนตัว"
                   : "Only used for card shipping matters — we will never call asking for personal data."}
               </p>
             </div>
-            <div className="mt-auto pt-4 text-[11px] text-white/35">
+            <div className="mt-auto pt-4 text-[12px] text-white/35">
               {th ? "ชื่อผู้ใช้ (@username) แก้ไขไม่ได้ — ใช้ระบุตัวตนตอนแจ้งโอนเงิน" : "Username is permanent — used to match transfers."}
             </div>
           </Card>

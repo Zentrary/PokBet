@@ -26,7 +26,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
         >
           <ArrowLeft className="h-4 w-4" /> {t("guide.back_to_guide")}
         </Link>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-gold">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[12px] font-bold uppercase tracking-widest text-gold">
           <BookOpen className="h-3.5 w-3.5" /> {t("guide.eyebrow")}
         </span>
       </div>
@@ -45,7 +45,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0d0f14] via-[#0d0f14]/35 to-transparent" />
           <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
-            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.28em] text-gold/90">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-gold/90">
               {t(`guide.chapter.${entry.chapter}`)}
             </div>
             <h1 className="mt-1.5 font-display text-3xl font-extrabold leading-tight text-white sm:text-5xl">
@@ -83,7 +83,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
                 {i + 1}
               </span>
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">
+                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/35">
                   {t("guide.step_label")} {i + 1}
                 </div>
                 <p className="mt-1 text-sm leading-6 text-white/80">{th ? thText : enText}</p>
@@ -153,7 +153,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
                 </div>
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold text-white">{item.title}</div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-gold/80">
+                  <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold text-gold/80">
                     {t("guide.read_guide")}
                     <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                   </div>

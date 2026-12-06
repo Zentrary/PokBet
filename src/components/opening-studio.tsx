@@ -555,7 +555,7 @@ export function OpeningStudio({
                   transition: sliderActive ? undefined : "width 300ms cubic-bezier(.2,.8,.2,1)",
                 }}
               />
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.2em] text-white/60">
                 <ChevronLeft className={cn("h-3.5 w-3.5", drag > 0.05 && "opacity-0")} />
                 {lang === "th" ? "ลากเพื่อฉีกซอง" : "Drag to tear"}
                 <ChevronRight className="h-3.5 w-3.5 animate-pulse" />
@@ -572,7 +572,7 @@ export function OpeningStudio({
               </div>
             </div>
 
-            <p className="mt-3 text-center text-[11px] text-white/35">
+            <p className="mt-3 text-center text-[12px] text-white/35">
               {demo
                 ? (lang === "th" ? "ลากเพื่อทดลองฉีกซอง · การ์ดไม่เข้าคลัง" : "Drag to try opening · cards are not awarded")
                 : (lang === "th" ? "ลากแถบไปทางขวาเพื่อฉีกซอง" : "Drag the slider right to tear the pack")}
@@ -628,7 +628,7 @@ export function OpeningStudio({
                 {lang === "th" ? zoom.tier_name_th : zoom.tier_name_en}
                 {zoom.mode === "real" && <> · {fmt(zoom.buyback_points)} {t("common.points")}</>}
               </div>
-              <div className="mt-3 inline-flex items-center rounded-[10px] bg-white/10 px-3 py-1 text-[10px] text-white/60">
+              <div className="mt-3 inline-flex items-center rounded-[10px] bg-white/10 px-3 py-1 text-[11px] text-white/60">
                 {lang === "th" ? "แตะพื้นที่ว่างเพื่อปิด" : "Tap anywhere to close"}
               </div>
             </div>
@@ -711,7 +711,7 @@ export function OpeningStudio({
                   />
                 </div>
               </div>
-              <div className="mt-1.5 text-[11px] tabular-nums text-white/35">
+              <div className="mt-1.5 text-[12px] tabular-nums text-white/35">
                 {art.done}/{art.total} {lang === "th" ? "ใบ" : "cards"}
               </div>
             </>
@@ -727,7 +727,7 @@ export function OpeningStudio({
                 {Math.min(cursor + 1, pulls.length)}
               </span>
               <span className="text-xs">/ {pulls.length}</span>
-              <span className="ml-1 text-[11px] text-white/35">{lang === "th" ? "ใบ" : "cards"}</span>
+              <span className="ml-1 text-[12px] text-white/35">{lang === "th" ? "ใบ" : "cards"}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5">
@@ -737,7 +737,7 @@ export function OpeningStudio({
                     type="button"
                     onClick={() => setSpeed(sp)}
                     className={cn(
-                      "h-7 rounded-md px-2 text-[11px] font-bold tabular-nums transition",
+                      "h-7 rounded-md px-2 text-[12px] font-bold tabular-nums transition",
                       speed === sp ? "bg-gold text-[#1a1405]" : "text-white/50",
                     )}
                   >
@@ -784,7 +784,7 @@ export function OpeningStudio({
           <div className="glass flex max-h-[min(calc(100dvh-5.5rem),44rem)] w-full flex-col overflow-hidden rounded-3xl">
             <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y touch-pinch-zoom rounded-t-3xl p-5 pb-3 sm:p-7 sm:pb-3">
             <div className="text-center">
-              <div className="text-[11px] uppercase tracking-[0.2em] text-white/40">{result.mode === "demo" ? (lang === "th" ? "สรุปการทดลองเปิดซอง" : "Demo opening summary") : t("open.summary")}</div>
+              <div className="text-[12px] uppercase tracking-[0.2em] text-white/40">{result.mode === "demo" ? (lang === "th" ? "สรุปการทดลองเปิดซอง" : "Demo opening summary") : t("open.summary")}</div>
               <div className="mt-1 font-display text-2xl font-extrabold">
                 {pulls.length} {lang === "th" ? "ใบ" : "cards"}
               </div>
@@ -797,7 +797,7 @@ export function OpeningStudio({
                   <span>
                     {lang === "th" ? "มูลค่าขายคืน" : "Buyback value"}: <span className="font-semibold text-gold">{fmt(netValue)} {t("common.points")}</span>
                     {feePercent > 0 && (
-                      <span className="ml-1 text-[11px] text-white/35">
+                      <span className="ml-1 text-[12px] text-white/35">
                         ({lang === "th" ? "หัก" : "after"} {feePercent}% {lang === "th" ? "ค่าธรรมเนียม" : "fee"} -{fmt(feeAmount)})
                       </span>
                     )}
@@ -808,7 +808,7 @@ export function OpeningStudio({
               )}
             </div>
 
-            <p className="mt-4 text-center text-[11px] text-white/35">
+            <p className="mt-4 text-center text-[12px] text-white/35">
               {lang === "th" ? "แตะการ์ดเพื่อดูแบบเต็มขนาด" : "Tap a card to view it full-size"}
             </p>
             <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -832,7 +832,7 @@ export function OpeningStudio({
                 >
                   <CardImage src={c.image_small || c.image_large} alt={c.name} loading={i < 12 ? "eager" : "lazy"} className="rounded-lg" />
                   {(c.tier === "secret" || c.tier === "illustration") && (
-                    <span className="pointer-events-none absolute right-1 top-1 rounded-[6px] bg-black/70 px-1.5 py-[1px] text-[9px] font-black text-gold">
+                    <span className="pointer-events-none absolute right-1 top-1 rounded-[6px] bg-black/70 px-1.5 py-[1px] text-[10px] font-black text-gold">
                       {c.tier === "secret" ? "SECRET" : "ILLUS"}
                     </span>
                   )}
@@ -886,7 +886,7 @@ export function OpeningStudio({
                     </Button>
                   </div>
                   {/* the one number that decides the next tap, kept in the rail */}
-                  <p className="mt-1.5 text-center text-[10px] tabular-nums text-white/35">
+                  <p className="mt-1.5 text-center text-[11px] tabular-nums text-white/35">
                     {lang === "th" ? "ขายคืนได้" : "Buyback"}: <span className="font-semibold text-gold">{fmt(netValue)}</span> {t("common.points")}
                     {feePercent > 0 && <> · {lang === "th" ? "หลังหัก" : "after"} {feePercent}%</>}
                   </p>

@@ -134,7 +134,7 @@ export default function AdminLotterySettings() {
           </span>
           <div>
             <h1 className="font-display text-xl font-extrabold">{th ? "หวย" : "Lottery"}</h1>
-            <p className="text-[11px] text-white/40">{th ? "รอบออกหวย — ราคา — รางวัล" : "Schedule — price — prizes"}</p>
+            <p className="text-[12px] text-white/40">{th ? "รอบออกหวย — ราคา — รางวัล" : "Schedule — price — prizes"}</p>
           </div>
         </div>
         <Link
@@ -187,7 +187,7 @@ export default function AdminLotterySettings() {
           return { ok: true };
         }}
         footer={
-          <div className="mt-6 grid gap-3 text-[11px] leading-relaxed text-white/45 sm:grid-cols-2">
+          <div className="mt-6 grid gap-3 text-[12px] leading-relaxed text-white/45 sm:grid-cols-2">
             <div className="flex gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
               <Clock className="h-4 w-4 shrink-0 text-gold/80" />
               <span>

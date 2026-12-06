@@ -114,7 +114,7 @@ export default function AdminHome() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="font-display text-2xl font-extrabold">{t("admin.dash")}</h1>
-          <p className="mt-0.5 text-[11px] text-white/35">{today}</p>
+          <p className="mt-0.5 text-[12px] text-white/35">{today}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {d.pending_slips > 0 && (
@@ -151,13 +151,13 @@ export default function AdminHome() {
               style={{ background: `radial-gradient(120% 85% at 100% 0%, ${kpi.glow}, transparent 62%)` }}
             />
             <div className="relative flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">{kpi.label}</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">{kpi.label}</span>
               <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${kpi.accent}`}>
                 <kpi.icon className="h-4 w-4" />
               </span>
             </div>
             <div className="relative mt-2 font-display text-[26px] font-black leading-none tabular-nums text-white">{kpi.value}</div>
-            <div className="relative mt-1.5 text-[10.5px] tabular-nums text-white/40">{kpi.sub}</div>
+            <div className="relative mt-1.5 text-[11px] tabular-nums text-white/40">{kpi.sub}</div>
           </Card>
         ))}
       </div>
@@ -167,7 +167,7 @@ export default function AdminHome() {
         <Card className="p-5">
           <div className="mb-3 flex items-center justify-between">
             <div className="font-display text-sm font-semibold">{th ? "แนวโน้ม 14 วัน" : "14-day trend"}</div>
-            <div className="flex items-center gap-3 text-[10px] text-white/40">
+            <div className="flex items-center gap-3 text-[11px] text-white/40">
               <span className="flex items-center gap-1">
                 <span className="h-2 w-2 rounded-sm bg-emerald-400" /> {th ? "เติมเงิน (บาท)" : "Top-up (THB)"}
               </span>
@@ -189,7 +189,7 @@ export default function AdminHome() {
                     style={{ height: `${Math.max(2, (Number(row.opens) * 10 / max) * 100)}%` }}
                   />
                 </div>
-                <span className="text-[8px] tabular-nums text-white/30">{String(row.day).slice(5)}</span>
+                <span className="text-[9px] tabular-nums text-white/30">{String(row.day).slice(5)}</span>
               </div>
             ))}
           </div>
@@ -197,7 +197,7 @@ export default function AdminHome() {
 
         <Card className="flex flex-col p-5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+            <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
               <Percent className="h-3.5 w-3.5" /> {t("admin.kpi.rtp")}
             </span>
             <span className={`font-display text-xl font-black tabular-nums ${rtp > 85 ? "text-red-400" : rtp > 65 ? "text-amber-300" : "text-emerald-300"}`}>
@@ -210,14 +210,14 @@ export default function AdminHome() {
               style={{ width: `${Math.min(100, rtp)}%` }}
             />
           </div>
-          <div className="mt-2 flex justify-between text-[10px] tabular-nums text-white/35">
+          <div className="mt-2 flex justify-between text-[11px] tabular-nums text-white/35">
             <span>{th ? "จ่ายคืน 30 วัน" : "paid · 30d"}</span>
             <span>
               {fmt(d.points_paid_30d)} / {fmt(d.points_spent_30d)}
             </span>
           </div>
 
-          <div className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-4 text-[11px]">
+          <div className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-4 text-[12px]">
             <div className="flex items-center justify-between">
               <span className="text-white/40">{th ? "ถอนรอโอน" : "Withdrawals pending"}</span>
               <span className="font-bold tabular-nums text-white/80">
@@ -256,7 +256,7 @@ export default function AdminHome() {
                 <op.icon className="h-4 w-4" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">{op.label}</span>
+                <span className="block truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40">{op.label}</span>
                 <span className="block font-display text-lg font-extrabold leading-tight tabular-nums text-white/90">{op.value}</span>
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-white/25 transition group-hover:translate-x-0.5 group-hover:text-white/70" />

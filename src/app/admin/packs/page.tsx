@@ -233,7 +233,7 @@ export default function AdminPacks() {
         <Card className="mt-4 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 text-[11px] uppercase tracking-wide text-white/35">
+              <thead className="border-b border-white/10 text-[12px] uppercase tracking-wide text-white/35">
                 <tr>
                   <th className="px-3 py-2">{lang === "th" ? "ซอง" : "Pack"}</th>
                   <th className="px-3 py-2">{lang === "th" ? "ราคา" : "Price"}</th>
@@ -259,7 +259,7 @@ export default function AdminPacks() {
                             {p.is_featured && <Star className="h-3 w-3 shrink-0 text-gold" />}
                             {lang === "th" ? p.name : p.name_en || p.name}
                           </div>
-                          <div className="truncate text-[11px] text-white/35">{p.set_name} · {p.slug}</div>
+                          <div className="truncate text-[12px] text-white/35">{p.set_name} · {p.slug}</div>
                         </div>
                       </div>
                     </td>
@@ -270,7 +270,7 @@ export default function AdminPacks() {
                       <select
                         value={p.status}
                         onChange={(e) => void setPackStatus(p, e.target.value)}
-                        className="rounded-lg border border-white/10 bg-black/40 px-2 py-1 text-[11px]"
+                        className="rounded-lg border border-white/10 bg-black/40 px-2 py-1 text-[12px]"
                       >
                         <option value="active">active</option>
                         <option value="paused">paused</option>
@@ -324,20 +324,20 @@ export default function AdminPacks() {
                     {p.is_featured && <Star className="h-3 w-3 shrink-0 text-gold" />}
                     <span className="truncate">{lang === "th" ? p.name : p.name_en || p.name}</span>
                   </div>
-                  <div className="truncate text-[11px] text-white/35">{p.set_name} · {p.slug}</div>
+                  <div className="truncate text-[12px] text-white/35">{p.set_name} · {p.slug}</div>
                 </div>
               </div>
               <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg border border-white/8 bg-black/25 px-2 py-1.5">
-                  <div className="text-[9px] uppercase tracking-wide text-white/40">{lang === "th" ? "ราคา" : "Price"}</div>
+                  <div className="text-[10px] uppercase tracking-wide text-white/40">{lang === "th" ? "ราคา" : "Price"}</div>
                   <div className="font-mono text-xs font-semibold text-gold">{fmt(p.price_points)}</div>
                 </div>
                 <div className="rounded-lg border border-white/8 bg-black/25 px-2 py-1.5">
-                  <div className="text-[9px] uppercase tracking-wide text-white/40">Cards</div>
+                  <div className="text-[10px] uppercase tracking-wide text-white/40">Cards</div>
                   <div className="font-mono text-xs text-white/70">{p.cards_per_pack}</div>
                 </div>
                 <div className="rounded-lg border border-white/8 bg-black/25 px-2 py-1.5">
-                  <div className="text-[9px] uppercase tracking-wide text-white/40">{lang === "th" ? "สต็อก" : "Stock"}</div>
+                  <div className="text-[10px] uppercase tracking-wide text-white/40">{lang === "th" ? "สต็อก" : "Stock"}</div>
                   <div className="font-mono text-xs text-white/70">{p.stock_sold ?? 0}/{p.stock_total ?? "∞"}</div>
                 </div>
               </div>
@@ -345,7 +345,7 @@ export default function AdminPacks() {
                 <select
                   value={p.status}
                   onChange={(e) => void setPackStatus(p, e.target.value)}
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2 py-2 text-[11px]"
+                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2 py-2 text-[12px]"
                 >
                   <option value="active">active</option>
                   <option value="paused">paused</option>
@@ -400,7 +400,7 @@ export default function AdminPacks() {
           </div>
           <div className="mt-4 rounded-xl border border-white/8 bg-white/[0.03] p-3">
             <div className="mb-1 text-xs text-white/50">{lang === "th" ? "หน้าซอง" : "Pack cover"}</div>
-            <p className="text-[11px] text-white/40">
+            <p className="text-[12px] text-white/40">
               {lang === "th"
                 ? "ทุกซองใช้ดีไซน์ฟอยล์ที่ระบบวาดให้อัตโนมัติจากโลโก้/ชื่อชุดการ์ด จึงไม่ต้องเลือกสไตล์หรืออัปโหลดรูปหน้าซองอีก"
                 : "Every pack uses the generated foil design built from its set logo/name — no cover style or upload needed."}

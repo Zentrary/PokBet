@@ -81,7 +81,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
         )}
         <div className="flex items-center gap-2">
           {!embedded && (
-            <span className="hidden rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-white/50 sm:inline">
+            <span className="hidden rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[12px] text-white/50 sm:inline">
               {th ? "เปิดขาย" : "On sale"} <span className="font-mono font-bold text-emerald-300">{liveCount}</span>
               {" / "}
               <span className="font-mono font-bold text-white/75">{boxes?.length ?? 0}</span>
@@ -138,14 +138,14 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
                   )}
                   <span
                     className={cn(
-                      "absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-[10px] font-bold backdrop-blur",
+                      "absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-[11px] font-bold backdrop-blur",
                       box.is_active ? "bg-emerald-500/20 text-emerald-200" : "bg-black/55 text-white/60",
                     )}
                   >
                     <span className={cn("h-1.5 w-1.5 rounded-[3px]", box.is_active ? "bg-emerald-400" : "bg-white/40")} />
                     {box.is_active ? (th ? "เปิดขาย" : "ON SALE") : th ? "ปิดขาย" : "OFF SALE"}
                   </span>
-                  <span className="absolute right-2.5 top-2.5 rounded-[10px] bg-black/55 px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums text-gold backdrop-blur">
+                  <span className="absolute right-2.5 top-2.5 rounded-[10px] bg-black/55 px-2.5 py-1 font-mono text-[12px] font-bold tabular-nums text-gold backdrop-blur">
                     {fmt(Number(box.price_points))} pts
                   </span>
                 </div>
@@ -157,7 +157,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
                       {/* Round 76: both names side by side, so a box missing one is obvious in the back office. */}
                       <h2 className="truncate font-display text-base font-extrabold text-white">{box.name_th || box.name}</h2>
                       {box.name_th && box.name_en && (
-                        <p className="truncate text-[11px] text-white/35">{box.name_en}</p>
+                        <p className="truncate text-[12px] text-white/35">{box.name_en}</p>
                       )}
                     </div>
                   </div>
@@ -170,7 +170,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
                       { k: "RTP", v: `${stats.rtp.toFixed(0)}%`, warn: stats.rtp > 100 },
                     ].map((cell) => (
                       <div key={cell.k} className="rounded-lg border border-white/[0.06] bg-black/30 px-1.5 py-1.5">
-                        <div className="text-[9px] uppercase tracking-wide text-white/35">{cell.k}</div>
+                        <div className="text-[10px] uppercase tracking-wide text-white/35">{cell.k}</div>
                         <div
                           className={cn(
                             "font-mono text-xs font-bold tabular-nums",
@@ -187,7 +187,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
                   {/* CHANGED (Round 70): the slug path and the "ready to sell" filler line were
                       noise on every card — only a real blocker (no items) still shows. */}
                   {!ready && (
-                    <p className="mt-2.5 flex items-center gap-1.5 text-[10px] leading-4 text-amber-300/80">
+                    <p className="mt-2.5 flex items-center gap-1.5 text-[11px] leading-4 text-amber-300/80">
                       <PackagePlus className="h-3 w-3" />
                       {th ? "ยังไม่มีไอเทม — เปิดขายไม่ได้" : "No items yet — cannot go on sale"}
                     </p>

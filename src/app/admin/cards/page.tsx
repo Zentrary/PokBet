@@ -180,7 +180,7 @@ export default function AdminCards() {
               setSort(e.target.value as typeof sort);
               setPage(1);
             }}
-            className="h-10 w-32 shrink-0 text-[11px] sm:hidden"
+            className="h-10 w-32 shrink-0 text-[12px] sm:hidden"
             aria-label={th ? "เรียงลำดับ" : "Sort"}
           >
             <option value="name">{th ? "เรียง: ชื่อ" : "Name"}</option>
@@ -189,7 +189,7 @@ export default function AdminCards() {
           </Select>
         </div>
         <Select
-          className="text-[11px] sm:text-sm"
+          className="text-[12px] sm:text-sm"
           value={seriesId}
           onChange={(e) => {
             setSeriesId(e.target.value);
@@ -203,7 +203,7 @@ export default function AdminCards() {
           ))}
         </Select>
         <Select
-          className="text-[11px] sm:text-sm"
+          className="text-[12px] sm:text-sm"
           value={setId}
           onChange={(e) => {
             setSetId(e.target.value);
@@ -216,7 +216,7 @@ export default function AdminCards() {
           ))}
         </Select>
         <Select
-          className="text-[11px] sm:text-sm"
+          className="text-[12px] sm:text-sm"
           value={tier}
           onChange={(e) => {
             setTier(e.target.value);
@@ -271,14 +271,14 @@ export default function AdminCards() {
               )}
               <div className="px-1 pt-1.5">
                 <div className="truncate text-xs font-medium text-white/85">{c.name}</div>
-                <div className="mt-0.5 flex items-center justify-between text-[10px]">
+                <div className="mt-0.5 flex items-center justify-between text-[11px]">
                   <span className="truncate text-white/40">{c.set_id} · {c.rarity_tier}</span>
                   <span className="flex shrink-0 items-center gap-0.5 text-gold"><Coins className="h-3 w-3" />{fmt(c.buyback_points ?? 0)}</span>
                 </div>
                 <div className="mt-1 flex items-center gap-1">
-                  {c.image_status === "missing" && <Badge className="border-red-400/30 bg-red-500/10 px-1.5 py-0 text-[9px] text-red-300">{th ? "พักไว้ · ไม่มีรูป" : "parked · no image"}</Badge>}
+                  {c.image_status === "missing" && <Badge className="border-red-400/30 bg-red-500/10 px-1.5 py-0 text-[10px] text-red-300">{th ? "พักไว้ · ไม่มีรูป" : "parked · no image"}</Badge>}
                   {c.is_chase && <Star className="h-3 w-3 text-gold" />}
-                  {c.buyback_override && <Badge className="border-violet-400/30 bg-violet-500/10 px-1.5 py-0 text-[9px] text-violet-200">{th ? "ตั้งเอง" : "override"}</Badge>}
+                  {c.buyback_override && <Badge className="border-violet-400/30 bg-violet-500/10 px-1.5 py-0 text-[10px] text-violet-200">{th ? "ตั้งเอง" : "override"}</Badge>}
                 </div>
               </div>
             </button>
@@ -306,7 +306,7 @@ export default function AdminCards() {
             )}
             <div className="min-w-0">
               <h3 className="font-display text-lg font-bold">{editing?.name}</h3>
-              <div className="mt-1 space-y-1 text-[11px] text-white/45">
+              <div className="mt-1 space-y-1 text-[12px] text-white/45">
                 <div>{editing?.set_id} · {editing?.local_id}</div>
                 <div className="flex items-center gap-1">{editing?.rarity} <ArrowRight className="h-3 w-3" /> <span className="text-violet-300">{editing?.rarity_tier}</span></div>
                 <div>{th ? "ราคาตลาด" : "Market"} ฿{fmt(editing?.market_price_thb ?? 0)}</div>
@@ -327,7 +327,7 @@ export default function AdminCards() {
               <span className="block text-sm font-semibold text-white/85">
                 {editing?.image_status === "missing" ? (th ? "การ์ดใบนี้พักอยู่" : "This card is parked") : (th ? "การ์ดใบนี้เปิดใช้งานอยู่" : "This card is live")}
               </span>
-              <span className="mt-0.5 block text-[11px] leading-4 text-white/40">
+              <span className="mt-0.5 block text-[12px] leading-4 text-white/40">
                 {editing?.image_status === "missing"
                   ? th ? "ไม่ดรอปจากซองและเกมสุ่ม (การ์ดยังอยู่ครบในเว็บ/คลัง) — กดเพื่อเปิดกลับ" : "Out of every pack/game draw (still in the catalog and vaults) — tap to restore"
                   : th ? "กดเพื่อพักการ์ด: หยุดดรอปจากซองทันที โดยไม่ลบการ์ดออกจากเว็บ" : "Tap to park it: stops dropping from packs at once, without deleting it"}

@@ -167,7 +167,7 @@ export function LeaderboardView() {
             { icon: Package, label: th ? "ซองที่เปิดไป" : "Packs opened", value: fmt(meta?.total_opens ?? 0) },
           ].map((s) => (
             <div key={s.label} className="rounded-xl border border-white/8 bg-black/30 px-3 py-2.5">
-              <div className="flex items-center justify-center gap-1.5 text-[10px] uppercase tracking-wider text-white/40">
+              <div className="flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-wider text-white/40">
                 <s.icon className="h-3 w-3" /> {s.label}
               </div>
               <div className="mt-0.5 font-display text-lg font-extrabold">{meta ? s.value : "—"}</div>
@@ -186,7 +186,7 @@ export function LeaderboardView() {
             <div className="truncate text-sm font-semibold">
               {th ? "อันดับของคุณ" : "Your rank"} · @{profile.username}
             </div>
-            <div className="text-[11px] text-white/45">
+            <div className="text-[12px] text-white/45">
               {me
                 ? `${fmt(me.vault_value)} ${th ? "พอยต์มูลค่าคลัง" : "vault value"} · ${fmt(me.cards)} ${th ? "ใบ" : "cards"} · ${fmt(me.secret_count)} secret+`
                 : th ? "ยังไม่มีข้อมูลจัดอันดับ" : "No ranking data yet"}
@@ -200,7 +200,7 @@ export function LeaderboardView() {
                   style={{ width: `${Math.max(3, Math.min(100, (1 - (me.rank - 1) / Math.max(1, meta!.players)) * 100))}%` }}
                 />
               </div>
-              <div className="mt-1 text-[10px] text-white/30">
+              <div className="mt-1 text-[11px] text-white/30">
                 {th ? `ไต่จาก ${fmt(meta!.players)} คน → อันดับ ${fmt(me.rank)}` : `Out of ${fmt(meta!.players)} collectors`}
               </div>
             </div>
@@ -232,7 +232,7 @@ export function LeaderboardView() {
           {th ? "รีเฟรช" : "Refresh"}
         </Button>
       </div>
-      <p className="mt-2 text-center text-[10px] text-white/30">
+      <p className="mt-2 text-center text-[11px] text-white/30">
         {updatedAt
           ? `${th ? "อัปเดตเมื่อ" : "Updated"} ${updatedAt.toLocaleTimeString(th ? "th-TH" : "en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
           : th ? "กำลังโหลดไทม์ไลน์ใหม่…" : "Loading…"}
@@ -279,21 +279,21 @@ export function LeaderboardView() {
                   </div>
                   <div className="mt-2 truncate font-display text-sm font-bold">
                     {r.display_name || r.username}
-                    {profile?.username === r.username && <span className="ml-1 text-[10px] text-gold">({th ? "คุณ" : "you"})</span>}
+                    {profile?.username === r.username && <span className="ml-1 text-[11px] text-gold">({th ? "คุณ" : "you"})</span>}
                   </div>
-                  <div className="truncate text-[10px] text-white/35">@{r.username}</div>
+                  <div className="truncate text-[11px] text-white/35">@{r.username}</div>
                   <div className="mt-2 font-display text-xl font-black text-gold">{metricLabel(r)}</div>
-                  <div className="mt-1 flex flex-wrap items-center justify-center gap-1 text-[9px] text-white/45">
-                    <Badge className="border-white/10 px-1.5 py-0 text-[9px]">{fmt(r.cards)} {th ? "ใบ" : "cards"}</Badge>
-                    <Badge className="border-white/10 px-1.5 py-0 text-[9px]">{fmt(r.opens)} {th ? "ซอง" : "packs"}</Badge>
-                    <Badge className="border-white/10 px-1.5 py-0 text-[9px]">{fmt(r.sets_touched)} {th ? "ชุด" : "sets"}</Badge>
+                  <div className="mt-1 flex flex-wrap items-center justify-center gap-1 text-[10px] text-white/45">
+                    <Badge className="border-white/10 px-1.5 py-0 text-[10px]">{fmt(r.cards)} {th ? "ใบ" : "cards"}</Badge>
+                    <Badge className="border-white/10 px-1.5 py-0 text-[10px]">{fmt(r.opens)} {th ? "ซอง" : "packs"}</Badge>
+                    <Badge className="border-white/10 px-1.5 py-0 text-[10px]">{fmt(r.sets_touched)} {th ? "ชุด" : "sets"}</Badge>
                   </div>
                   {r.best_card_image && (
                     <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/8 bg-black/35 p-1.5 text-left">
                       <CardImage src={r.best_card_image} alt={r.best_card_name ?? ""} className="w-8 shrink-0 rounded" />
                       <div className="min-w-0">
-                        <div className="truncate text-[10px] font-semibold text-white/70">{r.best_card_name}</div>
-                        <div className="text-[9px] text-white/35">{th ? "ใบแพงสุดในคลัง" : "top card"} · {fmt(r.best_card_value ?? 0)}</div>
+                        <div className="truncate text-[11px] font-semibold text-white/70">{r.best_card_name}</div>
+                        <div className="text-[10px] text-white/35">{th ? "ใบแพงสุดในคลัง" : "top card"} · {fmt(r.best_card_value ?? 0)}</div>
                       </div>
                     </div>
                   )}
@@ -316,10 +316,10 @@ export function LeaderboardView() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 truncate text-sm font-semibold">
                         {r.display_name || r.username}
-                        <span className="truncate text-[11px] font-normal text-white/30">@{r.username}</span>
-                        {isMe && <Badge className="border-gold/40 bg-gold/15 px-1.5 py-0 text-[9px] text-gold">{th ? "คุณ" : "you"}</Badge>}
+                        <span className="truncate text-[12px] font-normal text-white/30">@{r.username}</span>
+                        {isMe && <Badge className="border-gold/40 bg-gold/15 px-1.5 py-0 text-[10px] text-gold">{th ? "คุณ" : "you"}</Badge>}
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-white/40">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-white/40">
                         <span className="flex items-center gap-1"><Layers className="h-3 w-3" />{fmt(r.cards)}</span>
                         <span className="flex items-center gap-1"><Package className="h-3 w-3" />{fmt(r.opens)}</span>
                         {r.secret_count > 0 && <span className="flex items-center gap-1 text-gold"><Gem className="h-3 w-3" />{fmt(r.secret_count)}</span>}
@@ -336,7 +336,7 @@ export function LeaderboardView() {
                     )}
                     <div className="w-24 shrink-0 text-right">
                       <div className="font-display text-sm font-bold text-gold">{metricLabel(r)}</div>
-                      <div className="text-[10px] text-white/30">
+                      <div className="text-[11px] text-white/30">
                         {tab === "value" ? `${fmt(r.cards)} ${th ? "ใบ" : "cards"}` : `${fmt(r.vault_value)} ${th ? "พอยต์" : "pts"}`}
                       </div>
                     </div>
@@ -358,7 +358,7 @@ export function LeaderboardView() {
             </div>
           )}
 
-          <p className="mt-6 text-center text-[11px] text-white/30">
+          <p className="mt-6 text-center text-[12px] text-white/30">
             {th
               ? "อันดับคำนวณจากมูลค่าซื้อคืนของการ์ดที่ยังอยู่ในคลัง (ไม่นับการ์ดที่ขายหรือขอจัดส่งแล้ว) · แสดง 50 อันดับแรก"
               : "Ranking uses the buyback value of cards still in the vault (sold or shipped cards excluded) · top 50 shown"}

@@ -146,11 +146,11 @@ export default function AdminShipping() {
                   <div className="mt-1 text-xs text-white/45">
                     @{s.username} · {s.items?.length ?? 0} {lang === "th" ? "ใบ" : "cards"} · {lang === "th" ? "ค่าส่ง" : "fee"} {fmt(s.fee_points)} · {new Date(s.created_at).toLocaleDateString(lang === "th" ? "th-TH" : "en-GB")}
                   </div>
-                  <div className="mt-1 max-w-md text-[11px] text-white/35">
+                  <div className="mt-1 max-w-md text-[12px] text-white/35">
                     {s.address_snapshot?.recipient} · {s.address_snapshot?.phone} · {s.address_snapshot?.line1} {s.address_snapshot?.subdistrict} {s.address_snapshot?.district} {s.address_snapshot?.province} {s.address_snapshot?.postcode}
                   </div>
                   {s.tracking_no && (
-                    <div className="mt-1 flex items-center gap-1 text-[11px] text-emerald-300/80">
+                    <div className="mt-1 flex items-center gap-1 text-[12px] text-emerald-300/80">
                       <Truck className="h-3 w-3" /> {s.carrier} · {s.tracking_no}
                     </div>
                   )}
@@ -166,7 +166,7 @@ export default function AdminShipping() {
                           )}
                         </div>
                       ))}
-                      {s.items.length > 6 && <span className="self-center text-[10px] text-white/40">+{s.items.length - 6}</span>}
+                      {s.items.length > 6 && <span className="self-center text-[11px] text-white/40">+{s.items.length - 6}</span>}
                     </div>
                   )}
                   <Button

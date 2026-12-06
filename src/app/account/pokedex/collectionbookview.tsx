@@ -179,7 +179,7 @@ export function CollectionBookView() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">
+          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/35">
             <BookOpen className="h-3.5 w-3.5" /> {th ? "สมุดสะสม" : "Collection book"}
           </div>
           <h1 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
@@ -189,14 +189,14 @@ export function CollectionBookView() {
         <div className="flex gap-6 text-right">
           <div>
             <div className="font-display text-2xl font-extrabold text-gold">{fmt(totalOwnedCards)}</div>
-            <div className="text-[10px] uppercase tracking-wide text-white/35">{th ? "ใบทั้งหมด" : "Cards held"}</div>
+            <div className="text-[11px] uppercase tracking-wide text-white/35">{th ? "ใบทั้งหมด" : "Cards held"}</div>
           </div>
           <div>
             <div className="font-display text-2xl font-extrabold">
               {owned.size}
               <span className="text-sm font-semibold text-white/25"> / {fmt(speciesTotal)}</span>
             </div>
-            <div className="text-[10px] uppercase tracking-wide text-white/35">{th ? "ชนิดที่เคยได้" : "Species seen"}</div>
+            <div className="text-[11px] uppercase tracking-wide text-white/35">{th ? "ชนิดที่เคยได้" : "Species seen"}</div>
           </div>
         </div>
       </div>
@@ -406,13 +406,13 @@ export function CollectionBookView() {
                         }}
                       />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[10px] font-bold text-white/40">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[11px] font-bold text-white/40">
                         {s.set_name.slice(0, 2).toUpperCase()}
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold text-white/90">{s.set_name}</div>
-                      <div className="mt-0.5 truncate text-[11px] text-white/40">
+                      <div className="mt-0.5 truncate text-[12px] text-white/40">
                         {s.series_name}
                         {s.release_date ? ` · ${s.release_date.slice(0, 4)}` : ""}
                       </div>
@@ -421,12 +421,12 @@ export function CollectionBookView() {
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                             <div className="h-full rounded-full bg-emerald-400/80" style={{ width: `${pct}%` }} />
                           </div>
-                          <span className="shrink-0 text-[10px] font-semibold text-emerald-300/90">
+                          <span className="shrink-0 text-[11px] font-semibold text-emerald-300/90">
                             {own}/{s.species_count}
                           </span>
                         </div>
                       ) : (
-                        <div className="mt-1 text-[10px] text-white/35">
+                        <div className="mt-1 text-[11px] text-white/35">
                           {fmt(s.card_count)} {th ? "ใบ" : "cards"}
                         </div>
                       )}
@@ -450,20 +450,20 @@ function Tile({ name, sub, image, owned, lang }: { name: string; sub?: string; i
         {image ? (
           <img src={image} alt={name} loading="lazy" className="h-full w-full object-contain" />
         ) : (
-          <div className="flex h-full items-center justify-center px-2 text-center text-[10px] text-white/30">{name}</div>
+          <div className="flex h-full items-center justify-center px-2 text-center text-[11px] text-white/30">{name}</div>
         )}
       </div>
       <div className="flex items-center justify-between gap-1 border-t border-white/6 px-2 py-1.5">
         <span className="min-w-0">
-          <span className="block truncate text-[11px] font-medium text-white/80">{name}</span>
-          {sub && <span className="block truncate text-[9px] text-white/35">{sub}</span>}
+          <span className="block truncate text-[12px] font-medium text-white/80">{name}</span>
+          {sub && <span className="block truncate text-[10px] text-white/35">{sub}</span>}
         </span>
         {owned > 0 ? (
-          <span className="flex shrink-0 items-center gap-0.5 rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+          <span className="flex shrink-0 items-center gap-0.5 rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">
             <Check className="h-2.5 w-2.5" />×{owned}
           </span>
         ) : (
-          <span className="shrink-0 text-[9px] text-white/25">{th ? "ยังไม่เคยได้" : "not yet"}</span>
+          <span className="shrink-0 text-[10px] text-white/25">{th ? "ยังไม่เคยได้" : "not yet"}</span>
         )}
       </div>
     </div>

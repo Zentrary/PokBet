@@ -78,7 +78,7 @@ export function HelpView() {
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-semibold">{lang === "th" ? c.t[0] : c.t[1]}</div>
-                <div className="mt-0.5 text-[11px] text-white/40">{lang === "th" ? c.d[0] : c.d[1]}</div>
+                <div className="mt-0.5 text-[12px] text-white/40">{lang === "th" ? c.d[0] : c.d[1]}</div>
               </div>
             </div>
           </Card>

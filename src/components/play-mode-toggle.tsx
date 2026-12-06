@@ -21,7 +21,7 @@ export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { 
           demo anyway, so the guest toggle reads as one read-only demo pill instead. */}
       {guests ? (
         <div className="grid w-60 max-w-full grid-cols-1 gap-1 rounded-xl border border-amber-300/25 bg-amber-300/[0.07] p-1" role="tablist" aria-label={th ? "ประเภทการเล่น" : "Play type"}>
-          <div className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-gold text-[11px] font-bold text-[#1a1405] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]">
+          <div className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-gold text-[12px] font-bold text-[#1a1405] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]">
             <FlaskConical className="h-3.5 w-3.5" /> {th ? "โหมดเดโม่ (เข้าสู่ระบบเพื่อเล่นจริง)" : "Demo mode (sign in to play real)"}
           </div>
         </div>
@@ -40,7 +40,7 @@ export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { 
               sfx.click();
               setMode("real");
             }}
-            className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
+            className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[12px] font-bold transition ${
               !demo ? "bg-white text-ink shadow" : "text-white/50 hover:text-white/80"
             }`}
           >
@@ -55,7 +55,7 @@ export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { 
               sfx.click();
               setMode("demo");
             }}
-            className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
+            className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[12px] font-bold transition ${
               demo
                 ? "bg-gradient-to-r from-amber-400 to-gold text-[#1a1405] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]"
                 : "text-white/50 hover:text-white/80"
@@ -70,7 +70,7 @@ export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { 
       {demo && !hideBalance && (
         <div className="flex min-w-0 max-w-full items-center gap-2 max-[560px]:basis-full min-[560px]:flex-1">
           <span
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-amber-300/25 bg-amber-300/[0.07] px-2.5 py-1.5 text-[11px] tabular-nums text-amber-100/80 max-sm:gap-1 max-sm:px-1.5"
+            className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-amber-300/25 bg-amber-300/[0.07] px-2.5 py-1.5 text-[12px] tabular-nums text-amber-100/80 max-sm:gap-1 max-sm:px-1.5"
             title={`${th ? "ยอดเดโม่" : "Demo balance"}: ${fmt(balance)}`}
           >
             <Coins className="h-3.5 w-3.5 shrink-0 text-gold" />
@@ -85,7 +85,7 @@ export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { 
               sfx.click();
               refill();
             }}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-white/65 transition hover:bg-white/[0.08] hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[12px] font-semibold text-white/65 transition hover:bg-white/[0.08] hover:text-white"
           >
             <RotateCcw className="h-3 w-3" /> {th ? `เติม ${fmt(DEMO_START_BALANCE)}` : `Refill ${fmt(DEMO_START_BALANCE)}`}
           </button>

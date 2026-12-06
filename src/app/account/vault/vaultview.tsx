@@ -382,7 +382,7 @@ export function VaultView() {
                     <div className="pointer-events-none absolute inset-0 holo-shine opacity-25" />
                   )}
                   {it.status === "upgrade_consumed" && (
-                    <span className="absolute bottom-1 left-1 right-1 rounded-md bg-black/75 px-1 py-0.5 text-center text-[8px] font-semibold text-amber-100/80">{t("vault.upgrade_consumed")}</span>
+                    <span className="absolute bottom-1 left-1 right-1 rounded-md bg-black/75 px-1 py-0.5 text-center text-[9px] font-semibold text-amber-100/80">{t("vault.upgrade_consumed")}</span>
                   )}
                   {selectable && (
                     <span className="absolute right-1 top-1 text-white/70">
@@ -391,10 +391,10 @@ export function VaultView() {
                   )}
                 </div>
                 <div className="px-1 pt-1.5">
-                  <div className="truncate text-[11px] font-medium text-white/85">{it.card_name}</div>
+                  <div className="truncate text-[12px] font-medium text-white/85">{it.card_name}</div>
                   <div className="flex items-center justify-between">
-                    <span className="truncate text-[9px]" style={{ color: it.tier_color }}>{lang === "th" ? it.tier_name_th : it.tier_name_en}</span>
-                    <span className="text-[9px] text-gold/80">{fmt(it.buyback_points_snapshot)}</span>
+                    <span className="truncate text-[10px]" style={{ color: it.tier_color }}>{lang === "th" ? it.tier_name_th : it.tier_name_en}</span>
+                    <span className="text-[10px] text-gold/80">{fmt(it.buyback_points_snapshot)}</span>
                   </div>
                 </div>
               </button>
@@ -461,7 +461,7 @@ export function VaultView() {
               <span className="font-semibold text-gold">
                 {feePercent > 0 ? `+${fmt(selectedNet)}` : `+${fmt(selectedValue)}`} {t("common.points")}
                 {feePercent > 0 && (
-                  <span className="ml-1.5 text-[10px] font-normal text-white/35">
+                  <span className="ml-1.5 text-[11px] font-normal text-white/35">
                     ({lang === "th" ? "หัก" : "after"} {feePercent}% {lang === "th" ? "ค่าธรรมเนียม" : "fee"} -{fmt(selectedFee)})
                   </span>
                 )}
@@ -501,7 +501,7 @@ export function VaultView() {
                   </span>
                 </label>
               ))}
-              <button onClick={() => setAddressId("")} className="text-[11px] text-gold underline">
+              <button onClick={() => setAddressId("")} className="text-[12px] text-gold underline">
                 {lang === "th" ? "ใช้ที่อยู่ใหม่" : "Use a new address"}
               </button>
             </div>

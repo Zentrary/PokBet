@@ -407,7 +407,7 @@ export function TopupView() {
 
       <div className={method === "promptpay" ? "mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]" : "hidden"}>
         <Card className="p-5">
-          <div className="text-[11px] uppercase tracking-widest text-white/40">{t("topup.amount")}</div>
+          <div className="text-[12px] uppercase tracking-widest text-white/40">{t("topup.amount")}</div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {presets.map((p) => (
               <button
@@ -442,7 +442,7 @@ export function TopupView() {
           </Button>
 
           <div className="mt-6 border-t border-white/8 pt-4">
-            <div className="text-[11px] uppercase tracking-widest text-white/40">{lang === "th" ? "รายการล่าสุด" : "Recent top-ups"}</div>
+            <div className="text-[12px] uppercase tracking-widest text-white/40">{lang === "th" ? "รายการล่าสุด" : "Recent top-ups"}</div>
             <div className="mt-2 space-y-2">
               {list === null ? (
                 <Skeleton className="h-14 w-full" />
@@ -453,20 +453,20 @@ export function TopupView() {
                   <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/8 bg-black/20 px-3 py-2.5 text-xs">
                     <div>
                       <div className="font-semibold text-white/80">฿{fmt(row.amount_thb)}</div>
-                      <div className="text-[10px] text-white/35">{row.ref_code} · {fmtDateTime(row.created_at, lang === "th" ? "th-TH" : "en-GB")}</div>
+                      <div className="text-[11px] text-white/35">{row.ref_code} · {fmtDateTime(row.created_at, lang === "th" ? "th-TH" : "en-GB")}</div>
                     </div>
                     {row.status === "pending" && !row.slip_path ? (
                       <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           onClick={() => void resumeTopup(row)}
-                          className="shrink-0 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-500/25"
+                          className="shrink-0 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1.5 text-[12px] font-semibold text-amber-200 transition hover:bg-amber-500/25"
                         >
                           <ImagePlus className="mr-1 inline h-3 w-3" />
                           {lang === "th" ? "แนบสลิป" : "Attach slip"}
                         </button>
                         <button
                           onClick={() => void cancelTopup(row)}
-                          className="shrink-0 rounded-lg border border-red-400/40 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-red-300 transition hover:bg-red-500/20"
+                          className="shrink-0 rounded-lg border border-red-400/40 bg-red-500/10 px-2.5 py-1.5 text-[12px] font-semibold text-red-300 transition hover:bg-red-500/20"
                         >
                           <X className="mr-1 inline h-3 w-3" />
                           {lang === "th" ? "ยกเลิก" : "Cancel"}
@@ -535,7 +535,7 @@ export function TopupView() {
                 {lang === "th" ? `จะได้รับ ${fmt(active.points)} พอยต์` : `${fmt(active.points)} points`}
               </div>
 
-              <div className="mt-4 rounded-xl border border-white/8 bg-black/25 p-3 text-left text-[11px] text-white/50">
+              <div className="mt-4 rounded-xl border border-white/8 bg-black/25 p-3 text-left text-[12px] text-white/50">
                 <div className="flex items-center justify-between">
                   <span>{lang === "th" ? "พร้อมเพย์" : "PromptPay"}</span>
                   <button onClick={() => void copy(String(active.ref_code))} className="flex items-center gap-1 text-gold">
@@ -553,7 +553,7 @@ export function TopupView() {
                 </div>
               ) : (
                 <div className="mt-4">
-                  <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2.5 text-left text-[11px] leading-relaxed text-amber-200">
+                  <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2.5 text-left text-[12px] leading-relaxed text-amber-200">
                     <ImagePlus className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>{lang === "th" ? "ต้องอัปโหลดรูปสลิปหลังโอนเงินทุกครั้ง — แอดมินจะอนุมัติพอยต์ได้ก็ต่อเมื่อมีสลิปแนบเท่านั้น" : "Upload your transfer slip after paying — staff can only approve top-ups that have a slip attached."}</span>
                   </div>
@@ -573,7 +573,7 @@ export function TopupView() {
                   <Button className="mt-2 w-full" variant="danger" onClick={() => void cancelTopup(active)} loading={busy}>
                     <X className="h-4 w-4" /> {lang === "th" ? "ยกเลิกคำขอเติมเงินนี้" : "Cancel this top-up request"}
                   </Button>
-                  <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-white/35">
+                  <p className="mt-2 flex items-center justify-center gap-1 text-[12px] text-white/35">
                     <ImagePlus className="h-3 w-3" /> JPG / PNG / WEBP ≤ 5MB · {lang === "th" ? "ยกเลิกได้ตราบใดที่ยังไม่ได้แนบสลิป" : "cancel anytime before attaching a slip"}
                   </p>
                 </div>
@@ -584,7 +584,7 @@ export function TopupView() {
                   setQr(null);
                   void loadList();
                 }}
-                className="mt-3 flex items-center justify-center gap-1 text-[11px] text-white/40 hover:text-white"
+                className="mt-3 flex items-center justify-center gap-1 text-[12px] text-white/40 hover:text-white"
               >
                 <RefreshCw className="h-3 w-3" /> {lang === "th" ? "สร้างรายการใหม่" : "New top-up"}
               </button>
@@ -598,7 +598,7 @@ export function TopupView() {
           <Card className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="text-[11px] uppercase tracking-widest text-white/40">
+                <div className="text-[12px] uppercase tracking-widest text-white/40">
                   {lang === "th" ? "ลิงก์ซอง TrueMoney" : "TrueMoney gift voucher"}
                 </div>
                 <div className="mt-1 text-xs text-white/45">
@@ -625,7 +625,7 @@ export function TopupView() {
               maxLength={2048}
               className="mt-2 font-mono text-xs"
             />
-            <p className="mt-2 text-[11px] leading-relaxed text-white/35">
+            <p className="mt-2 text-[12px] leading-relaxed text-white/35">
               {lang === "th"
                 ? "รองรับลิงก์จาก gift.truemoney.com เท่านั้น โค้ดซองมีค่าเป็นเงินสด อย่าส่งให้บุคคลอื่น"
                 : "Only gift.truemoney.com links are accepted. A voucher is cash-equivalent; never share it."}
@@ -658,12 +658,12 @@ export function TopupView() {
 
             <div className="mt-6 border-t border-white/8 pt-4">
               <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-widest text-white/40">
+                <div className="text-[12px] uppercase tracking-widest text-white/40">
                   {lang === "th" ? "สถานะซองล่าสุด" : "Recent voucher claims"}
                 </div>
                 <button
                   onClick={() => void loadClaims()}
-                  className="flex items-center gap-1 text-[11px] text-white/40 hover:text-white"
+                  className="flex items-center gap-1 text-[12px] text-white/40 hover:text-white"
                 >
                   <RefreshCw className="h-3 w-3" /> {lang === "th" ? "รีเฟรช" : "Refresh"}
                 </button>
@@ -683,7 +683,7 @@ export function TopupView() {
                           <div className="font-semibold text-white/80">
                             {claim.amount_thb != null ? `฿${fmt(claim.amount_thb)}` : "TrueMoney Angpao"}
                           </div>
-                          <div className="text-[10px] text-white/35">
+                          <div className="text-[11px] text-white/35">
                             {fmtDateTime(claim.created_at, lang === "th" ? "th-TH" : "en-GB")}
                             {claim.provider_code ? ` · ${claim.provider_code}` : ""}
                           </div>
@@ -715,13 +715,13 @@ export function TopupView() {
                         </Badge>
                       </div>
                       {claim.status === "succeeded" && claim.points != null && (
-                        <div className="mt-1 text-[11px] text-emerald-300">
+                        <div className="mt-1 text-[12px] text-emerald-300">
                           +{fmt(claim.points)} {t("common.points")}
                         </div>
                       )}
                       {(claim.status === "failed" || claim.status === "unknown") &&
                         (claim.resolution_note || claim.provider_message) && (
-                          <div className="mt-1.5 text-[11px] leading-relaxed text-white/45">
+                          <div className="mt-1.5 text-[12px] leading-relaxed text-white/45">
                             {claim.resolution_note || claim.provider_message}
                           </div>
                         )}
@@ -759,7 +759,7 @@ export function TopupView() {
                   : "On success, points are credited immediately at 1 THB = 1 point."}
               </li>
             </ol>
-            <div className="mt-5 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-[11px] leading-relaxed text-amber-200">
+            <div className="mt-5 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-[12px] leading-relaxed text-amber-200">
               {lang === "th"
                 ? "การรับซองเป็นธุรกรรมจริงและยกเลิกไม่ได้ หากสถานะเป็น “รอตรวจสอบ” อย่ารีบส่งซองซ้ำ ให้แอดมินตรวจสอบยอดก่อน"
                 : "Redeeming is irreversible. If a claim says “Needs review”, do not resubmit it; staff must verify the outcome first."}

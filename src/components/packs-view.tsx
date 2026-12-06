@@ -138,7 +138,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
             </div>
             <div className="min-w-0">
               <div className="truncate font-display text-base font-bold tabular-nums sm:text-lg">{s.value}</div>
-              <div className="truncate text-[10px] text-white/40 sm:text-[11px]">{s.label}</div>
+              <div className="truncate text-[11px] text-white/40 sm:text-[12px]">{s.label}</div>
             </div>
           </Card>
         ))}
@@ -165,7 +165,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
             setPage(1);
           }}
           aria-label={lang === "th" ? "เรียงลำดับ" : "Sort"}
-          className="h-10 w-[7.5rem] shrink-0 appearance-none rounded-[10px] border border-white/10 bg-black/40 px-2.5 text-[11px] font-semibold text-[#f4ecda] outline-none transition focus:border-gold/70 sm:hidden"
+          className="h-10 w-[7.5rem] shrink-0 appearance-none rounded-[10px] border border-white/10 bg-black/40 px-2.5 text-[12px] font-semibold text-[#f4ecda] outline-none transition focus:border-gold/70 sm:hidden"
         >
           {sortOptions.map((o) => (
             <option key={o.key} value={o.key}>{lang === "th" ? o.th : o.en}</option>
@@ -186,7 +186,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
                 setPage(1);
               }}
               className={cn(
-                "rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition whitespace-nowrap",
+                "rounded-lg px-2.5 py-1.5 text-[12px] font-bold transition whitespace-nowrap",
                 sort === o.key
                   ? "bg-[#2a231b] text-[#f4ecda] "
                   : "text-white/45 hover:text-white",
@@ -224,7 +224,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
           {seriesList.map(([s, n]) => (
             <button key={s} type="button" onClick={() => { setSeries(s); setPage(1); }} className={chip(series === s)}>
               {s}
-              <span className={cn("ml-1.5 rounded-[6px] px-1.5 py-[1px] text-[9px] font-bold tabular-nums", series === s ? "bg-black/30 text-white/80" : "bg-white/10 text-white/40")}>
+              <span className={cn("ml-1.5 rounded-[6px] px-1.5 py-[1px] text-[10px] font-bold tabular-nums", series === s ? "bg-black/30 text-white/80" : "bg-white/10 text-white/40")}>
                 {n}
               </span>
             </button>

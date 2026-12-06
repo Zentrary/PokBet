@@ -373,7 +373,7 @@ export function HiloGame() {
                     <Icon className={cn("h-5 w-5", dir === "higher" ? "text-emerald-300" : "text-sky-300")} />
                     {label}
                   </span>
-                  <span className="mt-0.5 block font-mono text-[11px] tabular-nums text-white/50">
+                  <span className="mt-0.5 block font-mono text-[12px] tabular-nums text-white/50">
                     {info ? `×${info.step.toFixed(2)} · ${info.chance.toFixed(1)}%` : th ? "เป็นไปไม่ได้" : "impossible"}
                   </span>
                 </button>
@@ -398,7 +398,7 @@ export function HiloGame() {
               { label: th ? "ถอนตอนนี้ได้" : "Cash out", value: fmt(potential) },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
                 <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
               </div>
             ))}
@@ -424,7 +424,7 @@ export function HiloGame() {
                       : "One correct call to cash out"
                     : `${th ? "ถอน" : "Cash out"} ${fmt(potential)}`}
                 </Button>
-                <p className="text-center text-[11px] text-white/35">
+                <p className="text-center text-[12px] text-white/35">
                   {th ? `ตัวคูณสูงสุด ×${fmt(cap)} · เสมอไม่แพ้ ไพ่ใบนั้นเป็นใบปัจจุบันแทน` : `Cap ×${fmt(cap)} · ties push — the tied card becomes current`}
                 </p>
               </>

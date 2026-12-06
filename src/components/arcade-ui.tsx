@@ -207,7 +207,7 @@ export function MobilePlayBar({
             "min-w-0 flex-1",
             secondary && "max-[360px]:flex max-[360px]:flex-auto max-[360px]:basis-full max-[360px]:items-baseline max-[360px]:justify-between max-[360px]:gap-2",
           )}>
-            <div className="truncate text-[10px] font-medium uppercase tracking-wider text-white/55">{label}</div>
+            <div className="truncate text-[11px] font-medium uppercase tracking-wider text-white/55">{label}</div>
             <div className="truncate font-mono text-base font-black tabular-nums text-white max-[360px]:text-xs">{value}</div>
           </div>
           {secondary}
@@ -252,7 +252,7 @@ export function MobileBarButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "min-h-11 shrink-0 rounded-xl border px-3 text-[11px] font-bold transition disabled:opacity-40",
+        "min-h-11 shrink-0 rounded-xl border px-3 text-[12px] font-bold transition disabled:opacity-40",
         active
           ? "border-rose-300/60 bg-rose-500/20 text-rose-100"
           : "border-white/12 bg-white/[0.05] text-white/70 hover:bg-white/10 hover:text-white",
@@ -267,7 +267,7 @@ export function MobileBarButton({
 export function BalanceLine({ balance, demo, th }: { balance: number | null; demo: boolean; th: boolean }) {
   return (
     <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2">
-      <span className="flex items-center gap-1.5 text-[11px] font-medium text-white/45">
+      <span className="flex items-center gap-1.5 text-[12px] font-medium text-white/45">
         {demo ? <FlaskConical className="h-3.5 w-3.5 text-gold" /> : <Coins className="h-3.5 w-3.5 text-gold" />}
         {demo ? (th ? "ยอดทดลอง" : "Demo balance") : th ? "ยอดพอยต์" : "Balance"}
       </span>
@@ -333,7 +333,7 @@ export function ArcadeHistory({
   // the box reads as "waiting" instead of as a hole in the layout.
   return (
     <Card className="flex h-[13rem] w-full shrink-0 flex-col p-4">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40">
+      <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
         <History className="h-3.5 w-3.5" />
         {th ? "รอบล่าสุด" : "Recent rounds"}
       </div>

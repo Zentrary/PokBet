@@ -29,8 +29,8 @@ import { cn, fmt } from "@/lib/utils";
  * colour instead of every field label.
  */
 
-const LABEL = "text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40";
-const FIELD_HINT = "mt-1 text-[10px] leading-4 text-white/35";
+const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40";
+const FIELD_HINT = "mt-1 text-[11px] leading-4 text-white/35";
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -252,7 +252,7 @@ export function LootboxCreate() {
           onSlugTouched={() => setSlugTouched(true)}
         />
 
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 text-[11px] leading-5 text-white/50">
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 text-[12px] leading-5 text-white/50">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300/80" />
           {th
             ? "กล่องใหม่เริ่มแบบปิดขายเสมอ เปิดขายได้หลังใส่ไอเทมอย่างน้อย 1 ชิ้น"
@@ -560,7 +560,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
           </span>
           <div className="min-w-0">
             <h1 className="truncate font-display text-xl font-extrabold">{(th ? draft.name_th : draft.name) || draft.name || draft.name_th || (th ? "กล่องไม่มีชื่อ" : "Untitled box")}</h1>
-            <div className="mt-1 flex items-center gap-2 text-[11px] text-white/40">
+            <div className="mt-1 flex items-center gap-2 text-[12px] text-white/40">
               <span className={cn("inline-flex items-center gap-1.5 rounded-[10px] px-2 py-0.5 font-bold", draft.is_active ? "bg-emerald-500/15 text-emerald-300" : "bg-white/[0.06] text-white/55")}>
                 <span className={cn("h-1.5 w-1.5 rounded-[3px]", draft.is_active ? "bg-emerald-400" : "bg-white/40")} />
                 {draft.is_active ? (th ? "เปิดขาย" : "On sale") : th ? "ปิดขาย" : "Off sale"}
@@ -584,7 +584,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
         {/* box settings */}
         <Card className="p-4 lg:sticky lg:top-20">
           <h2 className="font-display text-sm font-extrabold">{th ? "ตั้งค่ากล่อง" : "Box settings"}</h2>
-          <p className="mt-0.5 text-[11px] leading-4 text-white/40">
+          <p className="mt-0.5 text-[12px] leading-4 text-white/40">
             {th ? "ชื่อ ราคา และภาพปกที่ผู้เล่นเห็นในหน้ากล่อง" : "The name, price and cover players see on the box."}
           </p>
 
@@ -623,7 +623,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
           >
             <span className="min-w-0">
               <span className="block text-xs font-bold text-white/85">{th ? "เปิดขายกล่องนี้" : "On sale"}</span>
-              <span className="mt-0.5 block text-[10px] leading-4 text-white/40">
+              <span className="mt-0.5 block text-[11px] leading-4 text-white/40">
                 {items.length === 0
                   ? th ? "ต้องมีไอเทมก่อน" : "Needs at least one item"
                   : th ? "ผู้เล่นเห็นและเปิดกล่องนี้ได้" : "Players can see and open this box"}
@@ -657,7 +657,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                 <h2 className="font-display text-sm font-extrabold">
                   {th ? "ไอเทมในกล่อง" : "Items"} <span className="text-white/30">({stats.count})</span>
                 </h2>
-                <p className="mt-0.5 text-[11px] leading-4 text-white/40">
+                <p className="mt-0.5 text-[12px] leading-4 text-white/40">
                   {th ? "โอกาสคำนวณสดจากน้ำหนัก · สีแสดงเฉพาะระดับความหายาก" : "Chances are computed live from the weights · colour marks the rarity only"}
                 </p>
               </div>
@@ -670,7 +670,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                   <span
                     key={cell.k}
                     className={cn(
-                      "rounded-lg border px-2 py-1 text-[10px] tabular-nums",
+                      "rounded-lg border px-2 py-1 text-[11px] tabular-nums",
                       cell.warn ? "border-red-400/30 bg-red-500/[0.08] text-red-300" : "border-white/[0.08] bg-white/[0.03] text-white/60",
                     )}
                   >
@@ -681,7 +681,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
             </div>
 
             {stats.rtp > 100 && (
-              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-red-400/25 bg-red-500/[0.06] px-2.5 py-2 text-[11px] leading-4 text-red-200/85">
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-red-400/25 bg-red-500/[0.06] px-2.5 py-2 text-[12px] leading-4 text-red-200/85">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 {th ? "RTP เกิน 100% — กล่องนี้จ่ายคืนมากกว่าราคาเปิด ผู้เล่นได้กำไรเฉลี่ย" : "RTP over 100% — this box pays back more than its price on average."}
               </p>
@@ -717,7 +717,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                             aria-label={th ? "ชื่อไอเทม" : "Item name"}
                           />
                           <span
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border px-2 py-1 text-[10px] font-bold"
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border px-2 py-1 text-[11px] font-bold"
                             style={{ color: rarity.color, borderColor: `${rarity.color}55`, background: `${rarity.color}14` }}
                           >
                             <span className="h-1.5 w-1.5 rounded-[3px]" style={{ background: rarity.color }} />
@@ -802,14 +802,14 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                           type="button"
                           onClick={() => void saveItem(item.id)}
                           disabled={saving || !dirtyItem(item.id)}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-violet px-3 py-2 text-[11px] font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-35 sm:flex-none"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-violet px-3 py-2 text-[12px] font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-35 sm:flex-none"
                         >
                           <Save className="h-3.5 w-3.5" /> {th ? "บันทึก" : "Save"}
                         </button>
                         <button
                           type="button"
                           onClick={() => void deleteItem(item)}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-400/25 px-2.5 py-2 text-[11px] font-semibold text-red-300/85 transition hover:bg-red-500/10 sm:flex-none"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-400/25 px-2.5 py-2 text-[12px] font-semibold text-red-300/85 transition hover:bg-red-500/10 sm:flex-none"
                         >
                           <Trash2 className="h-3.5 w-3.5" /> {th ? "ลบ" : "Delete"}
                         </button>
@@ -832,7 +832,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
             <h3 className="flex items-center gap-1.5 font-display text-sm font-extrabold">
               <Plus className="h-4 w-4 text-violet-300" /> {th ? "เพิ่มไอเทมใหม่" : "Add an item"}
             </h3>
-            <p className="mt-0.5 text-[11px] leading-4 text-white/40">
+            <p className="mt-0.5 text-[12px] leading-4 text-white/40">
               {th ? "ชื่อ น้ำหนัก และมูลค่าเป็นตัวกำหนดโอกาสกับยอดที่ผู้เล่นได้คืน" : "Name, weight and value decide the odds and the payout."}
             </p>
 

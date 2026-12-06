@@ -349,11 +349,11 @@ export function UpDownGame() {
                     {spot.type === "down" ? (th ? "ต่ำ" : "Down") : spot.type === "up" ? (th ? "สูง" : "Up") : th ? "เซเว่น" : "Seven"}
                   </span>
                   <span className="font-mono text-lg font-black text-white">{spot.range}</span>
-                  <span className="mt-0.5 font-mono text-[11px] font-bold text-gold">
+                  <span className="mt-0.5 font-mono text-[12px] font-bold text-gold">
                     {fmt(payouts[spot.type])}×
                   </span>
                   {amount > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 z-10 min-w-6 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1.5 py-0.5 text-center font-mono text-[10px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
+                    <span className="absolute -right-1.5 -top-1.5 z-10 min-w-6 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1.5 py-0.5 text-center font-mono text-[11px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
                       {fmt(amount)}
                     </span>
                   )}
@@ -361,7 +361,7 @@ export function UpDownGame() {
               );
             })}
           </div>
-          <p className="mt-3 text-center text-[11px] text-white/40">
+          <p className="mt-3 text-center text-[12px] text-white/40">
             {th ? "แตะเพื่อวางชิป · คลิกขวาเพื่อถอนชิปช่องนั้น" : "Tap to place a chip · right-click a spot to remove it"}
           </p>
         </div>
@@ -372,7 +372,7 @@ export function UpDownGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
 
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "ชิปที่เลือก" : "Selected chip"}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -403,7 +403,7 @@ export function UpDownGame() {
                 <span>{th ? "เดิมพันรวม" : "Total stake"}</span>
                 <span className="font-mono text-base font-black text-white">{fmt(total)}</span>
               </div>
-              <div className="mt-1 text-[10px] text-white/35">
+              <div className="mt-1 text-[11px] text-white/35">
                 {th
                   ? `ต่ำสุด ${fmt(minStake)} · สูงสุด ${fmt(maxStake)} · หน่วยละ ${stakeUnit}`
                   : `Min ${fmt(minStake)} · Max ${fmt(maxStake)} · ${stakeUnit}-point units`}
@@ -440,11 +440,11 @@ export function UpDownGame() {
               </Button>
             </div>
             {removeMode && (
-              <p className="text-center text-[11px] text-rose-200/80">
+              <p className="text-center text-[12px] text-rose-200/80">
                 {th ? "โหมดถอนชิป: แตะช่องเดิมเพื่อเอาชิปออก" : "Remove mode: tap a spot to take chips off"}
               </p>
             )}
-            <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[11px] text-white/60">
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[12px] text-white/60">
               <input
                 type="checkbox"
                 checked={keepBets}
@@ -456,10 +456,10 @@ export function UpDownGame() {
             </label>
 
             <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "อัตราจ่าย" : "Paytable"}
               </div>
-              <div className="space-y-1 text-[10px] text-white/55">
+              <div className="space-y-1 text-[11px] text-white/55">
                 <div className="flex justify-between gap-2"><span>{th ? "ต่ำ 2–6 · 15/36" : "Down 2–6 · 15/36"}</span><span className="font-mono text-white">{fmt(payouts.down)}×</span></div>
                 <div className="flex justify-between gap-2"><span>{th ? "เซเว่น 7 · 6/36" : "Seven 7 · 6/36"}</span><span className="font-mono text-white">{fmt(payouts.seven)}×</span></div>
                 <div className="flex justify-between gap-2"><span>{th ? "สูง 8–12 · 15/36" : "Up 8–12 · 15/36"}</span><span className="font-mono text-white">{fmt(payouts.up)}×</span></div>

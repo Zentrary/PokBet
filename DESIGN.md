@@ -29,6 +29,19 @@ flow หลักเพียงหนึ่งเดียว: **เลือ�
 
 ห้ามใช้ Inter / Roboto / Open Sans เป็นฟอนต์หลัก และห้ามใช้ฟอนต์เดียวทั้งเว็บ
 
+## ขนาดตัวอักษร (fluid)
+
+เว็บใช้ **fluid type ด้วย `clamp()`** (ไม่กระโดดเป็นขั้นตาม breakpoint) — นิยามไว้ใน `globals.css` และ DESIGN ล็อกไว้ดังนี้:
+
+| Class | ค่า | ใช้กับ |
+|---|---|---|
+| `.text-fluid-display` | `clamp(1.75rem, 1.1rem + 3.4vw, 3rem)` | h1 หน้าหวย |
+| `.text-fluid-h2` | `clamp(1.5rem, 1.2rem + 1.6vw, 2.375rem)` | h2 หน้าแรก/ฮับเกม |
+| `.text-fluid-caption` | `clamp(0.75rem, 0.73rem + 0.12vw, 0.8125rem)` | caption เล็กที่สุด |
+| ขั้นต่ำตัวอักษรทั่วไป | **12px** (`text-xs`) | ตัวอักษรเล็กสุดที่อนุญาต — ห้ามต่ำกว่านี้ |
+
+กฎ: ทุก `clamp()` ต้องผสม rem เสมอ (vw ล้วน zoom ไม่ได้ — WCAG) และ max ≤ 2.5×min
+
 ## สี (hex จริง)
 
 | Token | Hex | บทบาท |

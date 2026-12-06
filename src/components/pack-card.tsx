@@ -66,13 +66,13 @@ export function PackCard({ pack }: { pack: PackRow }) {
               <div className="truncate font-display text-sm font-semibold text-[#f4ecda]/90">
                 {lang === "th" ? pack.name : pack.name_en || pack.name}
               </div>
-              <div className="mt-0.5 truncate text-[11px] text-[#a79b84]">
+              <div className="mt-0.5 truncate text-[12px] text-[#a79b84]">
                 {pack.series_name || "—"} {pack.release_date ? `· ${pack.release_date.slice(0, 4)}` : ""}
               </div>
             </div>
             <div className="shrink-0 text-right">
               <div className="font-mono text-sm font-bold tabular-nums text-gold">{fmt(pack.price_points)}</div>
-              <div className="text-[10px] text-[#a79b84]/80">{t("common.points")}</div>
+              <div className="text-[11px] text-[#a79b84]/80">{t("common.points")}</div>
             </div>
           </div>
           <div className="mt-2 flex items-center gap-1.5">

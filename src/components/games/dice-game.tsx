@@ -157,7 +157,7 @@ export function DiceGame() {
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
+          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/40">
             <Dices className="h-4 w-4 text-gold" />
             {th ? "เลขที่ทอยได้" : "Your roll"}
           </div>
@@ -185,7 +185,7 @@ export function DiceGame() {
                 style={{ left: `calc(${shownRoll}% - 1px)` }}
               />
             )}
-            <div className="mt-2 flex justify-between font-mono text-[10px] text-white/35">
+            <div className="mt-2 flex justify-between font-mono text-[11px] text-white/35">
               <span>0</span>
               <span className="font-bold text-emerald-300">
                 {th ? "ต่ำกว่า" : "under"} {chance.toFixed(0)}
@@ -201,7 +201,7 @@ export function DiceGame() {
               { label: th ? "ชนะได้" : "Payout", value: fmt(Math.floor(points * mult)) },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
                 <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
               </div>
             ))}
@@ -214,7 +214,7 @@ export function DiceGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
             <div>
-              <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <span>{th ? "โอกาสชนะ" : "Win chance"}</span>
                 <span className="font-mono text-sm font-bold text-gold">{chance}%</span>
               </div>
@@ -236,7 +236,7 @@ export function DiceGame() {
                     disabled={busy}
                     onClick={() => setChance(c)}
                     className={cn(
-                      "flex-1 rounded-lg border py-1 font-mono text-[11px] font-bold transition",
+                      "flex-1 rounded-lg border py-1 font-mono text-[12px] font-bold transition",
                       chance === c
                         ? "border-gold/50 bg-gold/15 text-gold"
                         : "border-white/10 bg-white/[0.04] text-white/50 hover:bg-white/10 hover:text-white",

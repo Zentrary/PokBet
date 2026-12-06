@@ -30,7 +30,7 @@ export function GameGuideView() {
           <div className="absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-cyan-500/[0.07] blur-3xl" />
         </div>
         <div className="relative">
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-gold/85">
+          <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.28em] text-gold/85">
             <BookOpen className="h-3.5 w-3.5" /> {t("guide.eyebrow")}
           </div>
           <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight text-white sm:text-5xl">
@@ -94,7 +94,7 @@ export function GameGuideView() {
                             <h3 className="font-display text-xl font-semibold leading-tight text-white sm:text-2xl">
                               {entry.title}
                             </h3>
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/80 backdrop-blur-sm">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/80 backdrop-blur-sm">
                               {t("guide.read_guide")}
                               <ArrowRight className="h-3 w-3" />
                             </span>
@@ -107,7 +107,7 @@ export function GameGuideView() {
                         <ol className="mt-3 space-y-1.5">
                           {entry.steps.slice(0, 3).map(([thText, enText], i) => (
                             <li key={i} className="flex items-start gap-2 text-[13px] leading-5 text-white/50">
-                              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[10px] font-bold text-gold">
+                              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[11px] font-bold text-gold">
                                 {i + 1}
                               </span>
                               <span>{th ? thText : enText}</span>

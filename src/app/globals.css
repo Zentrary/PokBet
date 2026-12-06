@@ -693,3 +693,17 @@ h1, h2, h3, h4, .font-display {
 
 /* หมายเหตุ: ปุ่ม/ลิงก์เก่าที่ใช้คลาส bg-violet จะได้ทองจาก legacy alias ใน @theme
    ไม่ต้องมี override บังคับสีอีกต่อไป (ตัวที่ยังใช้ bg-gradient from-violet ให้แก้เป็น bg-gold ทีละหน้า) */
+
+/* ---- Fluid type scale — ตัวไหลตามจอ ไม่กระโดดตาม breakpoint (clamp + rem ตาม WCAG zoom) ---- */
+.text-fluid-display {
+  font-size: clamp(1.75rem, 1.1rem + 3.4vw, 3rem); /* ~28 → 48px */
+  line-height: 1.05;
+}
+.text-fluid-h2 {
+  font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.375rem); /* ~24 → 38px */
+  line-height: 1.12;
+}
+.text-fluid-caption {
+  font-size: clamp(0.75rem, 0.73rem + 0.12vw, 0.8125rem); /* ~12 → 13px */
+  line-height: 1.45;
+}

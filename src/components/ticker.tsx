@@ -77,15 +77,15 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
             />
             <div className="pointer-events-none absolute inset-0 holo-shine opacity-30" />
             <div
-              className="absolute left-1 top-1 rounded-[8px] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide"
+              className="absolute left-1 top-1 rounded-[8px] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide"
               style={{ background: `${h.tier_color}22`, color: h.tier_color, border: `1px solid ${h.tier_color}55` }}
             >
               {lang === "th" ? h.tier_name_th : h.tier_name_en}
             </div>
           </div>
           <div className="px-0.5 pt-1.5">
-            <div className="truncate text-[11px] font-semibold text-[#f4ecda]/90">{h.card_name}</div>
-            <div className="mt-0.5 flex items-center justify-between text-[9px] text-[#a79b84]">
+            <div className="truncate text-[12px] font-semibold text-[#f4ecda]/90">{h.card_name}</div>
+            <div className="mt-0.5 flex items-center justify-between text-[10px] text-[#a79b84]">
               <span className="truncate">{h.player_name || "Collector"}</span>
               <span className="flex items-center gap-0.5 font-mono tabular-nums text-gold/80">
                 <Flame className="h-2.5 w-2.5" /> {fmt(h.buyback_points ?? 0)}

@@ -128,7 +128,7 @@ function BetSpot({
     >
       <span className={labelClassName}>{label}</span>
       {amount > 0 && (
-        <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1 py-0.5 text-center font-mono text-[9px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
+        <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1 py-0.5 text-center font-mono text-[10px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
           {fmt(amount)}
         </span>
       )}
@@ -428,7 +428,7 @@ export function RouletteGame() {
         removeBet(key);
       }}
       className={cn(className, removeMode && "ring-1 ring-rose-400/45")}
-      labelClassName="text-[11px]"
+      labelClassName="text-[12px]"
     />
   );
 
@@ -471,7 +471,7 @@ export function RouletteGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
 
             <div>
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "ชิปที่เลือก" : "Selected chip"}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -502,7 +502,7 @@ export function RouletteGame() {
                 <span>{th ? "เดิมพันรวม" : "Total stake"}</span>
                 <span className="font-mono text-base font-black text-white">{fmt(total)}</span>
               </div>
-              <div className="mt-1 text-[10px] text-white/35">
+              <div className="mt-1 text-[11px] text-white/35">
                 {th ? `ต่ำสุด ${fmt(minStake)} · สูงสุด ${fmt(maxStake)}` : `Min ${fmt(minStake)} · Max ${fmt(maxStake)}`}
               </div>
             </div>
@@ -537,11 +537,11 @@ export function RouletteGame() {
               </Button>
             </div>
             {removeMode && (
-              <p className="text-center text-[11px] text-rose-200/80">
+              <p className="text-center text-[12px] text-rose-200/80">
                 {th ? "โหมดถอนชิป: แตะช่องเดิมเพื่อเอาชิปออก" : "Remove mode: tap a spot to take chips off"}
               </p>
             )}
-            <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[11px] text-white/60">
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[12px] text-white/60">
               <input
                 type="checkbox"
                 checked={keepBets}
@@ -553,10 +553,10 @@ export function RouletteGame() {
             </label>
 
             <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "ตารางการจ่าย" : "Paytable"}
               </div>
-              <div className="space-y-1 text-[11px] text-white/55">
+              <div className="space-y-1 text-[12px] text-white/55">
                 <div className="flex justify-between"><span>{th ? "เลขเดี่ยว" : "Straight up"}</span><span className="font-mono text-white">{payouts.straight - 1}:1</span></div>
                 <div className="flex justify-between"><span>{th ? "โหล / คอลัมน์" : "Dozen / column"}</span><span className="font-mono text-white">{payouts.dozen - 1}:1</span></div>
                 <div className="flex justify-between"><span>{th ? "แดง-ดำ / คู่-คี่ / 1–18 / 19–36" : "Even-money bets"}</span><span className="font-mono text-white">{payouts.even - 1}:1</span></div>
@@ -566,10 +566,10 @@ export function RouletteGame() {
 
           <Card className="p-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "วางเดิมพัน" : "Place bets"}
               </span>
-              <span className="text-[10px] text-white/30">{th ? "คลิกขวาลบชิป" : "Right-click removes"}</span>
+              <span className="text-[11px] text-white/30">{th ? "คลิกขวาลบชิป" : "Right-click removes"}</span>
             </div>
 
             <div className="grid grid-cols-3 gap-1.5">

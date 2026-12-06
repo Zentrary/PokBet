@@ -297,13 +297,13 @@ export function UpgradeDial({
           <div className="flex h-[118px] w-[118px] flex-col items-center justify-center rounded-full border border-white/[0.07] bg-[#0b0d14]/92 text-center backdrop-blur-sm">
             {landed !== null ? (
               <>
-                <span className={`text-[11px] font-bold uppercase tracking-wide ${landed ? "text-emerald-200" : "text-red-200"}`}>
+                <span className={`text-[12px] font-bold uppercase tracking-wide ${landed ? "text-emerald-200" : "text-red-200"}`}>
                   {resultLabel}
                 </span>
                 <span className={`font-display text-[1.45rem] font-extrabold leading-none tabular-nums ${landed ? "text-emerald-300" : "text-red-300"}`}>
                   {landed && landedMultiplier ? `x${landedMultiplier.toFixed(landedMultiplier >= 10 ? 0 : 2)}` : "✕"}
                 </span>
-                <span className="mt-1 text-[9px] font-semibold tabular-nums text-white/40">
+                <span className="mt-1 text-[10px] font-semibold tabular-nums text-white/40">
                   {pct}%{landedMultiplier ? ` · ${Math.round(pct)}% odds` : ""}
                 </span>
               </>
@@ -314,7 +314,7 @@ export function UpgradeDial({
                   {pct}
                   <span className="ml-0.5 text-sm font-bold text-white/40">%</span>
                 </span>
-                <span className="mt-1 max-w-[92px] text-[8.5px] font-medium uppercase leading-3 tracking-[0.08em] text-white/35">
+                <span className="mt-1 max-w-[92px] text-[10px] font-medium uppercase leading-3 tracking-[0.08em] text-white/35">
                   {value}
                 </span>
               </>

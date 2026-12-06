@@ -60,13 +60,13 @@ export default function AdminGames() {
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
-          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white/75 backdrop-blur">
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white/75 backdrop-blur">
             <Icon className="h-3 w-3" />
             {th ? game.label[0] : game.label[1]}
           </span>
           {isOn !== undefined && (
             <span
-              className={`absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-[10px] font-bold backdrop-blur ${
+              className={`absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-[11px] font-bold backdrop-blur ${
                 isOn ? "bg-emerald-500/20 text-emerald-200" : "bg-black/55 text-white/60"
               }`}
             >
@@ -156,7 +156,7 @@ export default function AdminGames() {
                   <p className="mt-1 text-xs text-white/35">{section.sub}</p>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[11px] font-medium text-white/25">{list.length}</span>
+                  <span className="text-[12px] font-medium text-white/25">{list.length}</span>
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.map(gameCard)}</div>

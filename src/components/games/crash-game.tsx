@@ -652,14 +652,14 @@ export function CrashGame() {
           </Link>
           <div className="min-w-0">
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">{th ? "แครช" : "Crash"}</h1>
-            <p className="hidden truncate text-[11px] text-white/55 sm:block">
+            <p className="hidden truncate text-[12px] text-white/55 sm:block">
               {th ? "ตัวคูณวิ่งขึ้นทุกวินาที — ถอนให้ทันก่อนแตก" : "The multiplier climbs every second — cash out in time"}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {effectiveBalance !== null && (
-            <span className="rounded-lg border border-white/10 bg-black/30 px-2.5 py-1 text-[11px] tabular-nums text-white/55">
+            <span className="rounded-lg border border-white/10 bg-black/30 px-2.5 py-1 text-[12px] tabular-nums text-white/55">
               {th ? "มี" : "have"} <span className="font-bold text-gold">{fmt(effectiveBalance)}</span>
             </span>
           )}
@@ -675,10 +675,10 @@ export function CrashGame() {
       {/* CHANGED (suggestion 3): unfinished-round banner — cash out before a new round forfeits it */}
       {stale && phase === "idle" && !demo && (
         <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] px-3 py-2.5">
-          <div className="text-[11px] leading-4 text-amber-100/85">
+          <div className="text-[12px] leading-4 text-amber-100/85">
             {th ? "มีรอบค้างอยู่" : "Unfinished round"} ×{Math.max(0, Math.pow(1 / (1 - stale.edge_percent / 100), stale.survives_to / 10) - 1).toFixed(2)}
             {" · "}{th ? "เดิมพัน" : "stake"} {fmt(stale.stake_value)}
-            <span className="block text-[10px] text-amber-200/60">
+            <span className="block text-[11px] text-amber-200/60">
               {th ? "เริ่มรอบใหม่จะทิ้งรอบนี้ — ถอนก่อนถ้ายังอยากได้" : "A new round forfeits this one — cash out first if you want it"}
             </span>
           </div>
@@ -704,7 +704,7 @@ export function CrashGame() {
               className="mb-0"
             />
             {phase === "cashed" && !demo && (
-              <p className="mt-2 text-[10px] leading-4 text-white/75">
+              <p className="mt-2 text-[11px] leading-4 text-white/75">
                 {th ? "ยอดนี้คือผลตัดสินจริงจากเซิร์ฟเวอร์ ตามเวลาที่คำขอถอนไปถึง" : "Settled by the server at the time the cash-out arrived"}
               </p>
             )}
@@ -712,7 +712,7 @@ export function CrashGame() {
               <div className="h-1 overflow-hidden rounded-full bg-white/10">
                 <div className={`reset-drain h-full ${phase === "busted" ? "bg-red-400/70" : "bg-emerald-400/70"}`} />
               </div>
-              <p className="mt-1.5 text-[10px] text-white/70">{th ? "เริ่มรอบใหม่ได้ในอีกครู่…" : "New round in a moment…"}</p>
+              <p className="mt-1.5 text-[11px] text-white/70">{th ? "เริ่มรอบใหม่ได้ในอีกครู่…" : "New round in a moment…"}</p>
             </div>
           </div>
         )}
@@ -773,7 +773,7 @@ export function CrashGame() {
                       }`}
                     />
                     <span
-                      className={`mt-1 text-[9px] font-bold tabular-nums ${
+                      className={`mt-1 text-[10px] font-bold tabular-nums ${
                         reached ? "text-white" : isNext ? "text-gold" : "text-white/35"
                       }`}
                     >
@@ -951,7 +951,7 @@ export function CrashGame() {
                 {gridDs.map((d) => (
                   <span
                     key={d}
-                    className={`absolute left-0 text-[9px] font-bold tabular-nums ${
+                    className={`absolute left-0 text-[10px] font-bold tabular-nums ${
                       shown >= d ? (phase === "busted" ? "text-red-300" : "text-cyan") : "text-white/35"
                     }`}
                     style={{ bottom: `${((60 - yOf(d)) / 60) * 100}%`, transform: "translateY(50%)" }}
@@ -963,7 +963,7 @@ export function CrashGame() {
                 {[0.25, 0.5, 0.75, 1].map((f) => (
                   <span
                     key={f}
-                    className="absolute text-[8px] tabular-nums text-white/40"
+                    className="absolute text-[9px] tabular-nums text-white/40"
                     style={{ left: `${f * 100}%`, bottom: -13, transform: "translateX(-50%)" }}
                   >
                     {(t0 + f * 26).toFixed(0)}s
@@ -998,7 +998,7 @@ export function CrashGame() {
                   ].map((cell) => (
                     <div key={cell.label} className="rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2">
                       <div className="font-display text-sm font-bold tabular-nums text-white/80">{cell.value}</div>
-                      <div className="text-[9px] uppercase tracking-wider text-white/55">{cell.label}</div>
+                      <div className="text-[10px] uppercase tracking-wider text-white/55">{cell.label}</div>
                     </div>
                   ))}
                 </div>
@@ -1034,26 +1034,26 @@ export function CrashGame() {
                       <div className="h-1 overflow-hidden rounded-full bg-white/10">
                         <div className="h-full bg-gradient-to-r from-cyan to-violet transition-all duration-500" style={{ width: `${progress}%` }} />
                       </div>
-                      <div className="mt-1.5 flex justify-between text-[9.5px] tabular-nums text-white/55">
+                      <div className="mt-1.5 flex justify-between text-[10.5px] tabular-nums text-white/55">
                         <span>{th ? "เวลา" : "time"} {elapsedSec}s</span>
                         <span>{th ? "ถัดไป" : "next"} ×{Math.max(0, nextMultiplier - 1).toFixed(2)}</span>
                       </div>
                     </div>
                     <div className="mt-4 w-full max-w-xs rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] px-3 py-2">
-                      <div className="text-[9px] uppercase tracking-wider text-emerald-200/50">
+                      <div className="text-[10px] uppercase tracking-wider text-emerald-200/50">
                         {th ? "ถอนตอนนี้ได้ (ประมาณการ)" : "cash out now (estimate)"}
                       </div>
                       <div className="font-display text-xl font-extrabold tabular-nums text-emerald-300">
                         ≈ {fmt(potential)}
                       </div>
-                      <div className="mt-0.5 text-[9px] leading-3 text-emerald-200/45">
+                      <div className="mt-0.5 text-[10px] leading-3 text-emerald-200/45">
                         {th
                           ? "ยอดจริงคิดจากเวลาที่เซิร์ฟเวอร์ได้รับคำขอ อาจต่างไม่เกิน 1%"
                           : "Final amount uses the server's clock at request time, within ~1%"}
                       </div>
                     </div>
                     {nextMilestone !== undefined && (
-                      <div className="mt-2 text-[10px] tabular-nums text-white/50">
+                      <div className="mt-2 text-[11px] tabular-nums text-white/50">
                         {th
                           ? `อีก ×${(nextMilestone - shown).toFixed(2)} ถึงเป้า ×${nextMilestone}`
                           : `×${(nextMilestone - shown).toFixed(2)} more to ×${nextMilestone}`}
@@ -1069,7 +1069,7 @@ export function CrashGame() {
               fused to the bottom of the stage instead of floating above it */}
           {(demo ? demoRounds : history).length > 0 && (
             <div className="relative flex items-center gap-2 border-t border-white/[0.07] bg-black/35 px-4 py-2">
-              <span className="flex shrink-0 items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/40">
+              <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
                 <span className="h-1.5 w-1.5 rounded-[3px] bg-cyan/70" />
                 {th ? "รอบก่อนหน้า" : "Previous"}
               </span>
@@ -1080,7 +1080,7 @@ export function CrashGame() {
                   return (
                     <span
                       key={`${row.created_at}-${i}`}
-                      className={`shrink-0 whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                      className={`shrink-0 whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
                         row.won
                           ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"
                           : "border-red-400/20 bg-red-400/[0.07] text-red-300/80"
@@ -1113,7 +1113,7 @@ export function CrashGame() {
                   type="button"
                   aria-pressed={panelTab === tab.id}
                   onClick={() => setPanelTab(tab.id)}
-                  className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
+                  className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[12px] font-bold transition ${
                     panelTab === tab.id
                       ? "bg-gradient-to-r from-cyan/25 to-violet/20 text-white ring-1 ring-cyan/40"
                       : "text-white/50 hover:text-white/80"
@@ -1122,7 +1122,7 @@ export function CrashGame() {
                   <tab.icon className="h-3 w-3" />
                   {tab.label}
                   {tab.id === "auto" && autoCashAt !== null && (
-                    <span className="rounded bg-emerald-400/20 px-1 text-[9px] font-bold tabular-nums text-emerald-300">
+                    <span className="rounded bg-emerald-400/20 px-1 text-[10px] font-bold tabular-nums text-emerald-300">
                       ×{autoCashAt.toFixed(2)}
                     </span>
                   )}
@@ -1152,7 +1152,7 @@ export function CrashGame() {
 
             {panelTab === "auto" ? (
               <div className="mt-3">
-                <div className="mb-1 flex items-center justify-between text-[10px]">
+                <div className="mb-1 flex items-center justify-between text-[11px]">
                   <span className="flex items-center gap-1 text-white/55">
                     <Info className="h-2.5 w-2.5" /> {th ? "ถอนอัตโนมัติที่" : "Auto cash-out at"}
                   </span>
@@ -1174,7 +1174,7 @@ export function CrashGame() {
                       disabled={busy || at > Number(config.crash_max_multiplier || 25) - 1}
                       aria-pressed={autoCashAt === at}
                       onClick={() => setAutoCashAt(autoCashAt === at ? null : at)}
-                      className={`h-8 rounded-lg border text-[10px] font-semibold tabular-nums transition disabled:opacity-30 ${
+                      className={`h-8 rounded-lg border text-[11px] font-semibold tabular-nums transition disabled:opacity-30 ${
                         autoCashAt === at
                           ? "border-emerald-400/60 bg-emerald-500/15 text-emerald-300"
                           : "border-white/10 bg-white/[0.03] text-white/55 hover:border-emerald-400/40 hover:text-emerald-300"
@@ -1185,7 +1185,7 @@ export function CrashGame() {
                   ))}
                 </div>
                 <div className="mt-1.5 flex items-center gap-1.5">
-                  <span className="shrink-0 text-[9px] text-white/45">{th ? "ตั้งเอง" : "Custom"}</span>
+                  <span className="shrink-0 text-[10px] text-white/45">{th ? "ตั้งเอง" : "Custom"}</span>
                   <input
                     type="number"
                     min={0}
@@ -1197,11 +1197,11 @@ export function CrashGame() {
                       const v = Number(e.target.value);
                       setAutoCashAt(Number.isFinite(v) && v > 0 ? v : null);
                     }}
-                    className="h-7 w-24 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-[11px] tabular-nums text-white/80 outline-none focus:border-emerald-400/40 disabled:opacity-40"
+                    className="h-7 w-24 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-[12px] tabular-nums text-white/80 outline-none focus:border-emerald-400/40 disabled:opacity-40"
                   />
-                  <span className="text-[9px] leading-3 text-white/40">{th ? "ตั้งระหว่างรอบวิ่งก็ได้ มีผลทันที" : "applies instantly, even mid-round"}</span>
+                  <span className="text-[10px] leading-3 text-white/40">{th ? "ตั้งระหว่างรอบวิ่งก็ได้ มีผลทันที" : "applies instantly, even mid-round"}</span>
                 </div>
-                <p className="mt-1 text-[9px] leading-3 text-white/55">
+                <p className="mt-1 text-[10px] leading-3 text-white/55">
                   {autoCashAt === null
                     ? th
                       ? "กดถอนเองเมื่อไหร่ก็ได้ — ใช้ปุ่มนี้ถ้าไม่ทัน"
@@ -1213,7 +1213,7 @@ export function CrashGame() {
               </div>
             ) : (
               autoCashAt !== null && (
-                <div className="mt-2.5 flex items-center justify-between rounded-lg border border-emerald-400/20 bg-emerald-400/[0.05] px-2.5 py-1.5 text-[10px]">
+                <div className="mt-2.5 flex items-center justify-between rounded-lg border border-emerald-400/20 bg-emerald-400/[0.05] px-2.5 py-1.5 text-[11px]">
                   <span className="text-emerald-200/70">
                     {th ? `ถอนอัตโนมัติที่ ×${autoCashAt.toFixed(2)}` : `Auto cash-out at ×${autoCashAt.toFixed(2)}`}
                   </span>
@@ -1228,7 +1228,7 @@ export function CrashGame() {
               )
             )}
             {(tooSmall || tooBig) && (
-              <p className="mt-1.5 text-[10px] text-amber-200/80">
+              <p className="mt-1.5 text-[11px] text-amber-200/80">
                 {tooSmall
                   ? th ? `ขั้นต่ำ ${config.min_points} พอยต์` : `Minimum ${config.min_points} points`
                   : th
@@ -1255,7 +1255,7 @@ export function CrashGame() {
               </Link>
             )}
             {!demo && profile && wallet !== null && wallet < config.min_points && (
-              <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-2 text-[10px] leading-4 text-amber-100/75">
+              <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-2 text-[11px] leading-4 text-amber-100/75">
                 {th ? "พอยต์ไม่พอ — ขายการ์ดในคลังเป็นพอยต์ได้" : "Not enough points — sell cards from your vault"}
                 <Link href="/account/vault" className="ml-1 font-semibold underline underline-offset-2">
                   {th ? "ไปขายการ์ด" : "Sell cards"}
@@ -1266,19 +1266,19 @@ export function CrashGame() {
 
           <Card className="p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
                 {th ? "รอบล่าสุด" : "Recent rounds"}
               </span>
-              <span className="text-[10px] text-white/55">{(demo ? demoRounds : history).length}</span>
+              <span className="text-[11px] text-white/55">{(demo ? demoRounds : history).length}</span>
             </div>
             {(demo ? demoRounds : history).length === 0 ? (
-              <p className="mt-3 text-center text-[11px] text-white/55">{th ? "ยังไม่มีประวัติ" : "No rounds yet"}</p>
+              <p className="mt-3 text-center text-[12px] text-white/55">{th ? "ยังไม่มีประวัติ" : "No rounds yet"}</p>
             ) : (
               <div className="scroll-slim mt-2 max-h-40 space-y-1 overflow-y-auto overscroll-contain pr-0.5">
                 {(demo ? demoRounds : history).map((row, index) => (
                   <div
                     key={`${row.created_at}-${index}`}
-                    className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[10px] tabular-nums"
+                    className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[11px] tabular-nums"
                   >
                     <span className="flex items-center gap-1.5">
                       <span className={`h-1.5 w-1.5 rounded-[3px] ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
@@ -1293,14 +1293,14 @@ export function CrashGame() {
             )}
           </Card>
 
-          <div className="flex items-start gap-1.5 rounded-lg border border-cyan/15 bg-cyan/[0.04] px-2.5 py-2 text-[10px] leading-4 text-cyan-100/60">
+          <div className="flex items-start gap-1.5 rounded-lg border border-cyan/15 bg-cyan/[0.04] px-2.5 py-2 text-[11px] leading-4 text-cyan-100/60">
             <Info className="mt-0.5 h-3 w-3 shrink-0" />
             {th
               ? `ตัวคูณวิ่งตามเวลาจริง (10 ขั้น/วินาที) · รอบมีโอกาส ${edge.toFixed(0)}% แตกทันทีตอนเริ่ม ส่วนที่เหลือโอกาสรอดถึงตัวคูณ M คือ ${100 - edge}/M — RTP รวม ${100 - edge}%`
               : `The multiplier runs on real time (10 steps/sec) · ${edge.toFixed(0)}% of rounds bust on entry; beyond that, survival to M is ${100 - edge}/M — total RTP ${100 - edge}%`}
           </div>
 
-          <p className="flex items-center gap-1.5 text-[10px] leading-4 text-white/55">
+          <p className="flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
             <ShieldQuestion className="h-3 w-3 shrink-0" />
             {th ? "เล่นได้เฉพาะผู้มีอายุ 18 ปีขึ้นไป" : "18+ only"}
           </p>

@@ -89,7 +89,7 @@ export default function HomeView({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flame opacity-70" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-flame" />
               </span>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#a79b84]">
+              <span className="font-mono text-[12px] font-medium uppercase tracking-[0.14em] text-[#a79b84]">
                 {t("home.badge")}
               </span>
             </div>
@@ -124,7 +124,7 @@ export default function HomeView({
             </div>
 
             <div
-              className="animate-up mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] text-[#a79b84]"
+              className="animate-up mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] text-[#a79b84]"
               style={{ animationDelay: "320ms" }}
             >
               <span className="flex items-center gap-1.5">
@@ -149,7 +149,7 @@ export default function HomeView({
             style={{ perspective: "1200px", animationDelay: "200ms" }}
           >
             {/* สติกเกอร์ซองแนะนำ — เอียงสวนกับซองให้ฟีลติดอัลบั้ม */}
-            <div className="absolute -left-4 top-8 z-20 -rotate-6 rounded-md bg-flame px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white shadow-[3px_3px_0_rgba(0,0,0,0.45)]">
+            <div className="absolute -left-4 top-8 z-20 -rotate-6 rounded-md bg-flame px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white shadow-[3px_3px_0_rgba(0,0,0,0.45)]">
               {lang === "th" ? "ซองแนะนำ" : "Featured"}
             </div>
             {/* official Mega Charizard X art peeking from behind the spotlight pack */}
@@ -179,7 +179,7 @@ export default function HomeView({
                 <div className="truncate text-xs font-semibold text-[#f4ecda]/85">
                   {spotlight ? (lang === "th" ? spotlight.name : spotlight.name_en || spotlight.name) : "—"}
                 </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#a79b84]">
+                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-[#a79b84]">
                   {spotlight
                     ? `${spotlight.cards_per_pack} ${lang === "th" ? "ใบ / ซอง" : "cards / pack"}${spotlight.series_name ? ` · ${spotlight.series_name}` : ""}`
                     : "—"}
@@ -190,7 +190,7 @@ export default function HomeView({
                 <span className="font-mono text-lg font-bold tabular-nums text-gold">
                   {spotlight ? fmt(spotlight.price_points) : "—"}
                 </span>
-                <span className="text-[10px] text-[#a79b84]">{t("common.points")}</span>
+                <span className="text-[11px] text-[#a79b84]">{t("common.points")}</span>
               </div>
             </div>
           </div>
@@ -206,7 +206,7 @@ export default function HomeView({
             { label: t("home.stats.cards"), value: fmt(stats.cards) },
           ].map((s, i) => (
             <div key={s.label} className={i === 0 ? "pr-4 sm:pr-6" : "px-4 sm:px-6"}>
-              <div className="whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#a79b84]">{s.label}</div>
+              <div className="whitespace-nowrap font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#a79b84]">{s.label}</div>
               <div className="mt-1.5 font-display text-[1.65rem] font-extrabold tabular-nums leading-none text-[#f4ecda] sm:text-4xl">
                 {s.value}
               </div>
@@ -221,7 +221,7 @@ export default function HomeView({
           <div>
             <div className="flex items-center gap-3">
               <h2 className="font-display text-2xl font-extrabold text-[#f4ecda] sm:text-3xl">{t("home.ticker")}</h2>
-              <span className="rounded border border-flame/50 bg-flame/10 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-flame">
+              <span className="rounded border border-flame/50 bg-flame/10 px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-widest text-flame">
                 LIVE
               </span>
             </div>
@@ -247,7 +247,7 @@ export default function HomeView({
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-extrabold text-[#f4ecda] sm:text-3xl">{t("home.featured")}</h2>
-            <p className="mt-1.5 font-mono text-[11px] uppercase tracking-wider text-[#a79b84]">
+            <p className="mt-1.5 font-mono text-[12px] uppercase tracking-wider text-[#a79b84]">
               {lang === "th" ? "ชุดล่าสุดก่อน · ซองปักหมุดขึ้นก่อนเสมอ" : "Newest sets first · pinned packs lead"}
             </p>
           </div>
@@ -265,7 +265,7 @@ export default function HomeView({
 
       {/* ---------- เปิดซองยังไง: แถวบัญชีเยื้องขั้นบันได แทน 3 การ์ดเท่ากัน ---------- */}
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
-        <div className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-gold">
+        <div className="font-mono text-[12px] font-medium uppercase tracking-[0.22em] text-gold">
           {lang === "th" ? "สามขั้น จบในคลังเดียว" : "Three steps, one vault"}
         </div>
         <h2 className="mt-2 font-display text-2xl font-extrabold text-[#f4ecda] sm:text-3xl">{t("home.how")}</h2>
@@ -298,10 +298,10 @@ export default function HomeView({
           <div className="dot-grid absolute inset-0 opacity-60" aria-hidden />
           <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
             <div>
-              <div className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-gold">
+              <div className="font-mono text-[12px] font-medium uppercase tracking-[0.22em] text-gold">
                 {lang === "th" ? "เริ่มจากซองแรก — ไม่ต้องผูกบัตร" : "Start with pack one — no card required"}
               </div>
-              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-[#f4ecda] sm:text-4xl">
+              <h2 className="text-fluid-h2 mt-3 font-display font-extrabold text-[#f4ecda]">
                 {lang === "th" ? "พร้อมเปิดซองแรกหรือยัง?" : "Ready for your first rip?"}
               </h2>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#a79b84]">
@@ -321,7 +321,7 @@ export default function HomeView({
                   </Button>
                 </Link>
               </div>
-              <div className="mt-5 font-mono text-[10px] uppercase tracking-wider text-[#a79b84]/80">
+              <div className="mt-5 font-mono text-[11px] uppercase tracking-wider text-[#a79b84]/80">
                 {lang === "th" ? "สมัครฟรี · เติม PromptPay · เล่นอย่างมีสติ 18+" : "Free to join · PromptPay top-up · 18+ play responsibly"}
               </div>
             </div>

@@ -280,7 +280,7 @@ export function VideoPokerGame() {
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-6 overflow-hidden px-3 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">
+          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/35">
             {phase === "dealt"
               ? th
                 ? "แตะไพ่เพื่อเก็บ · ไพ่ที่ไม่เก็บจะถูกเปลี่ยน"
@@ -320,7 +320,7 @@ export function VideoPokerGame() {
                       </button>
                       <span
                         className={cn(
-                          "flex h-6 min-w-[3rem] items-center justify-center rounded-[10px] border px-2 text-[9px] font-black uppercase tracking-wider transition",
+                          "flex h-6 min-w-[3rem] items-center justify-center rounded-[10px] border px-2 text-[10px] font-black uppercase tracking-wider transition",
                           held
                             ? "border-gold bg-gold/20 text-gold"
                             : "border-white/10 bg-black/30 text-white/35",
@@ -389,7 +389,7 @@ export function VideoPokerGame() {
                 <Button variant="gold" size="lg" onClick={draw} loading={busy}>
                   <RotateCcw className="h-4 w-4" /> {th ? "จั่วไพ่ที่เลือก" : "Draw cards"}
                 </Button>
-                <p className="text-center text-[11px] text-white/40">
+                <p className="text-center text-[12px] text-white/40">
                   {th
                     ? `เก็บ ${holds.filter(Boolean).length} ใบ · เปลี่ยน ${5 - holds.filter(Boolean).length} ใบ`
                     : `${holds.filter(Boolean).length} held · ${5 - holds.filter(Boolean).length} to draw`}
@@ -409,7 +409,7 @@ export function VideoPokerGame() {
             )}
 
             <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "ตารางจ่าย" : "Paytable"}
               </div>
               <div className="space-y-0.5">
@@ -417,7 +417,7 @@ export function VideoPokerGame() {
                   <div
                     key={key}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-md px-2 py-1 text-[10px] transition",
+                      "flex items-center justify-between gap-2 rounded-md px-2 py-1 text-[11px] transition",
                       resultKey === key && phase === "done"
                         ? "bg-gold/15 font-bold text-gold"
                         : "text-white/55",
@@ -428,7 +428,7 @@ export function VideoPokerGame() {
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[9px] leading-relaxed text-white/35">
+              <p className="mt-2 text-[10px] leading-relaxed text-white/35">
                 {th
                   ? "ตัวคูณคือยอดคืนรวมเดิมพัน · เก็บไพ่ได้ทุกใบหรือไม่เก็บเลยก็ได้"
                   : "Multipliers are total returns including stake · hold any number of cards, including none or all five."}

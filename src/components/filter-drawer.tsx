@@ -32,14 +32,14 @@ export function FilterDrawer({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[11px] font-semibold text-white/55 transition hover:bg-white/[0.03] hover:text-white/85"
+        className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[12px] font-semibold text-white/55 transition hover:bg-white/[0.03] hover:text-white/85"
       >
         <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-white/35" />
         <span className="min-w-0 flex-1 truncate">
           <span className="font-display text-xs font-bold text-white/70">{title[0]}</span>
         </span>
         {activeCount > 0 && (
-          <span className="shrink-0 rounded-[8px] bg-gold/20 px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-gold">
+          <span className="shrink-0 rounded-[8px] bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-gold">
             {activeCount}
           </span>
         )}

@@ -38,7 +38,7 @@ function TierChip({ hit, th }: { hit: Hit; th: boolean }) {
   const color = hit.tier_color ?? "#8B93A7";
   return (
     <span
-      className="inline-flex max-w-full items-center gap-1 truncate rounded-[10px] border px-2 py-[2px] text-[9px] font-black uppercase tracking-wider backdrop-blur"
+      className="inline-flex max-w-full items-center gap-1 truncate rounded-[10px] border px-2 py-[2px] text-[10px] font-black uppercase tracking-wider backdrop-blur"
       style={{ borderColor: `${color}66`, background: `${color}22`, color }}
     >
       <span className="h-1.5 w-1.5 shrink-0 rounded-[3px]" style={{ background: color }} />
@@ -155,11 +155,11 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-[10px] bg-emerald-400/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">
+                  <span className="rounded-[10px] bg-emerald-400/15 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300">
                     {th ? "ล่าสุด" : "Latest"}
                   </span>
                   <TierChip hit={latest} th={th} />
-                  <span className="text-[10px] text-white/35">{timeAgo(latest.created_at, th)}</span>
+                  <span className="text-[11px] text-white/35">{timeAgo(latest.created_at, th)}</span>
                 </div>
                 <div className="mt-1.5 truncate font-display text-xl font-extrabold sm:text-2xl">{latest.card_name}</div>
                 <div className="mt-1 truncate text-xs text-white/50">
@@ -183,7 +183,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
                 <CardImage src={h.image_small} alt={h.card_name} className="rounded-none" />
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-1 p-1.5">
                   <TierChip hit={h} th={th} />
-                  <span className="shrink-0 rounded-[10px] bg-black/65 px-1.5 py-[2px] text-[9px] font-semibold tabular-nums text-white/60 backdrop-blur">
+                  <span className="shrink-0 rounded-[10px] bg-black/65 px-1.5 py-[2px] text-[10px] font-semibold tabular-nums text-white/60 backdrop-blur">
                     {timeAgo(h.created_at, th)}
                   </span>
                 </div>
@@ -191,8 +191,8 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
                   className="pointer-events-none absolute inset-x-0 bottom-0 px-2 pb-1.5 pt-6"
                   style={{ background: "linear-gradient(0deg,rgba(0,0,0,0.92) 20%,rgba(0,0,0,0.5) 60%,transparent)" }}
                 >
-                  <div className="truncate text-[11px] font-semibold text-white">{h.card_name}</div>
-                  <div className="truncate text-[9px] text-white/45">
+                  <div className="truncate text-[12px] font-semibold text-white">{h.card_name}</div>
+                  <div className="truncate text-[10px] text-white/45">
                     @{h.player_name ?? "player"} · {h.pack_name ?? "—"}
                   </div>
                 </div>
@@ -200,7 +200,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
             ))}
           </div>
 
-          <p className="mt-4 text-center text-[11px] text-white/30">
+          <p className="mt-4 text-center text-[12px] text-white/30">
             {th ? "อัปเดตอัตโนมัติทุก 15 วินาที + ทันทีเมื่อมีการเปิดใหม่" : "Auto-refreshes every 15s + instantly on new pulls"}
           </p>
         </>

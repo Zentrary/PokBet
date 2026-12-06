@@ -95,7 +95,7 @@ export function ShippingView() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm font-semibold">
                   {lang === "th" ? "คำขอ" : "Request"} #{s.id.slice(0, 8)}
-                  <span className="ml-2 text-[11px] font-normal text-white/40">
+                  <span className="ml-2 text-[12px] font-normal text-white/40">
                     {new Date(s.created_at).toLocaleDateString(lang === "th" ? "th-TH" : "en-GB")}
                   </span>
                 </div>
@@ -109,7 +109,7 @@ export function ShippingView() {
                   const active = steps.indexOf(s.status) >= idx;
                   return (
                     <div key={st} className="flex flex-1 items-center gap-1">
-                      <div className={`flex h-6 w-6 items-center justify-center rounded-[6px] text-[10px] ${active ? "bg-gold text-[#1a1408]" : "bg-white/10 text-white/40"}`}>
+                      <div className={`flex h-6 w-6 items-center justify-center rounded-[6px] text-[11px] ${active ? "bg-gold text-[#1a1408]" : "bg-white/10 text-white/40"}`}>
                         {active ? <Check className="h-3 w-3" /> : idx + 1}
                       </div>
                       {idx < steps.length - 1 && <div className={`h-0.5 flex-1 ${active ? "bg-gold/60" : "bg-white/10"}`} />}
@@ -118,7 +118,7 @@ export function ShippingView() {
                 })}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-white/45">
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-white/45">
                 <Truck className="h-3.5 w-3.5" />
                 {s.carrier ? `${s.carrier} · ${s.tracking_no ?? "-"}` : lang === "th" ? "ยังไม่ระบุขนส่ง" : "Carrier pending"}
                 <span className="text-white/20">|</span>
@@ -137,7 +137,7 @@ export function ShippingView() {
                       )}
                     </div>
                   ))}
-                  {s.items.length > 10 && <div className="flex items-center px-2 text-[11px] text-white/40">+{s.items.length - 10}</div>}
+                  {s.items.length > 10 && <div className="flex items-center px-2 text-[12px] text-white/40">+{s.items.length - 10}</div>}
                 </div>
               )}
             </Card>

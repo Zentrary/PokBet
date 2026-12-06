@@ -175,7 +175,7 @@ function AquariumFishButton({
         />
       </span>
       <span
-        className="pointer-events-none absolute left-1/2 top-[-0.8rem] -translate-x-1/2 whitespace-nowrap rounded-[10px] border bg-[#061c26] px-2 py-1 font-mono text-[9px] font-bold leading-none text-white shadow-md sm:text-[10px]"
+        className="pointer-events-none absolute left-1/2 top-[-0.8rem] -translate-x-1/2 whitespace-nowrap rounded-[10px] border bg-[#061c26] px-2 py-1 font-mono text-[10px] font-bold leading-none text-white shadow-md sm:text-[11px]"
         style={{ borderColor: `${RARITY_COLOR[species.rarity]}99` }}
       >
         <span className="mr-1 inline-block h-1.5 w-1.5 rounded-[3px] align-middle" style={{ backgroundColor: RARITY_COLOR[species.rarity] }} />
@@ -478,7 +478,7 @@ export function FishingGame() {
               </span>
               <div>
                 <div className="text-xs font-bold text-cyan-50">{th ? "แตะปลาเพื่อยิง" : "Tap a fish to fire"}</div>
-                <div className="mt-0.5 text-[11px] text-cyan-100/80">
+                <div className="mt-0.5 text-[12px] text-cyan-100/80">
                   <span className="font-mono font-bold text-white">{fmt(stake)}</span> {th ? "พอยต์/นัด" : "points per shot"}
                 </div>
               </div>
@@ -486,7 +486,7 @@ export function FishingGame() {
             {banner ? (
               <ResultBanner compact className="w-auto max-w-[68%] min-[361px]:max-w-[60%] sm:max-w-[48%]" won={banner.won} text={banner.text} sub={banner.sub} />
             ) : (
-              <div className="max-w-[48%] shrink-0 text-right text-[10px] font-semibold text-cyan-100/70">{th ? "เลือกเป้าหมายในทะเล" : "Choose a target"}</div>
+              <div className="max-w-[48%] shrink-0 text-right text-[11px] font-semibold text-cyan-100/70">{th ? "เลือกเป้าหมายในทะเล" : "Choose a target"}</div>
             )}
           </div>
 
@@ -619,16 +619,16 @@ export function FishingGame() {
             />
 
             <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <div className="mb-2 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <span>{th ? "ปลาและอัตราจ่าย" : "Fish paytable"}</span>
-                <span className="font-mono text-[9px] text-white/30">RTP {rtpLabel}</span>
+                <span className="font-mono text-[10px] text-white/30">RTP {rtpLabel}</span>
               </div>
               <div className="space-y-0.5">
                 {[...effectiveSpecies].sort((a, b) => b.multiplier - a.multiplier).map((fish) => (
-                  <div key={fish.id} className="flex items-center gap-2 rounded-md px-1.5 py-1 text-[10px]">
+                  <div key={fish.id} className="flex items-center gap-2 rounded-md px-1.5 py-1 text-[11px]">
                     <span className="h-2 w-2 shrink-0 rounded-[3px]" style={{ background: RARITY_COLOR[fish.rarity], boxShadow: `0 0 8px ${RARITY_COLOR[fish.rarity]}88` }} />
                     <span className="min-w-0 flex-1 truncate text-white/70">{fishName(fish, th)}</span>
-                    <span className="hidden text-[9px] text-white/30 sm:inline">{fishRarityLabel(fish.rarity, th)}</span>
+                    <span className="hidden text-[10px] text-white/30 sm:inline">{fishRarityLabel(fish.rarity, th)}</span>
                     <span className="w-10 text-right font-mono text-white/45">{fish.chanceBp / 100}%</span>
                     <span className="min-w-9 shrink-0 text-right font-mono font-black" style={{ color: RARITY_COLOR[fish.rarity] }}>{fish.multiplier}×</span>
                   </div>
@@ -639,22 +639,22 @@ export function FishingGame() {
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)] gap-1.5 rounded-xl border border-white/[0.07] bg-black/25 p-2.5 text-center">
               <div>
                 <div className="font-mono text-sm font-black text-white">{session.shots}</div>
-                <div className="text-[9px] uppercase tracking-wide text-white/35">{th ? "นัด" : "Shots"}</div>
+                <div className="text-[10px] uppercase tracking-wide text-white/35">{th ? "นัด" : "Shots"}</div>
               </div>
               <div>
                 <div className="font-mono text-sm font-black text-cyan-200">{session.hits}</div>
-                <div className="text-[9px] uppercase tracking-wide text-white/35">{th ? "จับได้" : "Catches"}</div>
+                <div className="text-[10px] uppercase tracking-wide text-white/35">{th ? "จับได้" : "Catches"}</div>
               </div>
               <div>
                 <div className={cn("break-all font-mono text-sm font-black max-[360px]:text-xs", netSession >= 0 ? "text-emerald-300" : "text-red-300")}>
                   {netSession >= 0 ? "+" : "−"}{fmt(Math.abs(netSession))}
                 </div>
-                <div className="text-[9px] uppercase tracking-wide text-white/35">{th ? "สุทธิรอบนี้" : "Session net"}</div>
+                <div className="text-[10px] uppercase tracking-wide text-white/35">{th ? "สุทธิรอบนี้" : "Session net"}</div>
               </div>
             </div>
 
             {retryPending && !busy && (
-              <p className="text-center text-[11px] text-amber-300/85">
+              <p className="text-center text-[12px] text-amber-300/85">
                 {th ? "แตะปลาเพื่อยืนยันนัดเดิม ไม่มีการหักพอยต์ซ้ำ" : "Tap a fish to confirm the same shot — no double debit."}
               </p>
             )}
@@ -671,7 +671,7 @@ export function FishingGame() {
                 <RefreshCw className="h-3.5 w-3.5" /> {th ? "เติมพอยต์ทดลอง" : "Refill demo points"}
               </Button>
             )}
-            <div className="flex items-center justify-center gap-1.5 text-[9px] text-white/30">
+            <div className="flex items-center justify-center gap-1.5 text-[10px] text-white/30">
               <Waves className="h-3 w-3" />
               {th ? "ผลการจับทุกนัดตัดสินบนเซิร์ฟเวอร์" : "Every catch is decided server-side"}
             </div>

@@ -321,7 +321,7 @@ export function ChickenGame() {
           <ResultBanner className="landscape-phone-order-last" won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
+            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/40">
               <Bird className="h-4 w-4 text-gold" />
               {th ? "ถนน 20 ก้าว" : "20-step road"}
             </div>
@@ -336,7 +336,7 @@ export function ChickenGame() {
               <div className="flex min-w-max gap-1.5">
                 {/* start nest */}
                 <div className="flex w-14 shrink-0 flex-col gap-1.5">
-                  <div className="h-8 text-center font-mono text-[10px] leading-8 text-white/30">START</div>
+                  <div className="h-8 text-center font-mono text-[11px] leading-8 text-white/30">START</div>
                   <div
                     className={cn(
                       "flex flex-1 items-center justify-center rounded-xl border",
@@ -364,7 +364,7 @@ export function ChickenGame() {
                     <div key={c} className="flex w-[3.4rem] shrink-0 flex-col gap-1.5">
                       <div
                         className={cn(
-                          "rounded-md px-1 py-1 text-center font-mono text-[10px] tabular-nums leading-tight",
+                          "rounded-md px-1 py-1 text-center font-mono text-[11px] tabular-nums leading-tight",
                           isNext ? "bg-cyan-300/15 font-bold text-cyan-200" : "text-white/35",
                         )}
                       >
@@ -430,7 +430,7 @@ export function ChickenGame() {
               { label: th ? "ก้าวถัดไป" : "Next step", value: step < STEPS ? `×${multAt(step + 1, lanes).toFixed(2)}` : "—" },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
                 <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
               </div>
             ))}
@@ -457,7 +457,7 @@ export function ChickenGame() {
                   <HandCoins className="mr-1.5 h-4 w-4" />
                   {step < 1 ? (th ? "ก้าวแรกก่อนถึงถอนได้" : "One step to cash out") : `${th ? "ถอน" : "Cash out"} ${fmt(potential)}`}
                 </Button>
-                <p className="text-center text-[11px] text-white/35">
+                <p className="text-center text-[12px] text-white/35">
                   {th ? `ตัวคูณสูงสุด ×${fmt(cap)} · ครบ 20 ก้าวจ่ายเต็มทันที` : `Cap ×${fmt(cap)} · step 20 pays at once`}
                 </p>
               </>
@@ -465,7 +465,7 @@ export function ChickenGame() {
               <>
                 <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
                 <div>
-                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+                  <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                     {th ? "ความยาก" : "Difficulty"}
                   </div>
                   <Seg
@@ -480,7 +480,7 @@ export function ChickenGame() {
                       { value: "extreme", label: th ? "โหด" : "Extreme" },
                     ]}
                   />
-                  <p className="mt-1.5 text-[11px] text-white/35">
+                  <p className="mt-1.5 text-[12px] text-white/35">
                     {th
                       ? `แต่ละก้าวโต ×${multAt(1, LANES[difficulty]).toFixed(2)} · เลนอันตราย 1 จาก ${LANES[difficulty]}`
                       : `×${multAt(1, LANES[difficulty]).toFixed(2)} per step · 1 danger in ${LANES[difficulty]} lanes`}

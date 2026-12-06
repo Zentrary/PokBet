@@ -65,9 +65,9 @@ export function StakeAmountInput({
     <div style={{ "--acc": accent } as CSSProperties}>
       {label && (
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-white/55">{label}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-white/55">{label}</span>
           {max !== undefined && (
-            <span className="text-[10px] font-bold tracking-wide text-white/45">
+            <span className="text-[11px] font-bold tracking-wide text-white/45">
               MAX {fmt(Math.max(0, Math.floor(max)))}
             </span>
           )}
@@ -86,7 +86,7 @@ export function StakeAmountInput({
           onClick={() => set(minStake)}
           aria-label={th ? "เดิมพันต่ำสุด" : "Minimum stake"}
           className={`flex shrink-0 items-center justify-center border-r border-white/10 font-bold tracking-wide transition hover:bg-white/[0.06] hover:text-white disabled:opacity-40 ${
-            compact ? "px-3 text-[11px]" : "px-4 text-xs"
+            compact ? "px-3 text-[12px]" : "px-4 text-xs"
           } ${amount === minStake ? "bg-white/[0.08] text-white" : "text-white/65"}`}
         >
           MIN
@@ -129,7 +129,7 @@ export function StakeAmountInput({
             onClick={() => set(max)}
             aria-label={th ? "เดิมพันสูงสุด" : "Maximum stake"}
             className={`flex shrink-0 items-center justify-center border-l border-white/10 font-bold tracking-wide transition hover:bg-white/[0.06] hover:text-white disabled:opacity-40 ${
-              compact ? "px-3 text-[11px]" : "px-4 text-xs"
+              compact ? "px-3 text-[12px]" : "px-4 text-xs"
             } ${amount > 0 && amount === clampMax(max) ? "bg-white/[0.08] text-white" : "text-white/65"}`}
           >
             MAX
@@ -149,7 +149,7 @@ export function StakeAmountInput({
               disabled={disabled}
               onClick={() => (isZero ? onChange("") : nudge(n))}
               aria-label={th ? `ปุ่ม ${label}` : `Button ${label}`}
-              className={`h-8 rounded-lg border text-[11px] font-bold tabular-nums transition disabled:opacity-40 ${
+              className={`h-8 rounded-lg border text-[12px] font-bold tabular-nums transition disabled:opacity-40 ${
                 isZero
                   ? "border-white/10 bg-white/[0.04] text-white/55 hover:bg-white/[0.09] hover:text-white"
                   : n < 0

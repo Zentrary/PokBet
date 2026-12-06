@@ -23,7 +23,7 @@ export function ResultSummary({ result, className }: { result: ResultMessage | n
       <span className={cn("min-w-0 break-words text-xs font-bold leading-snug", result.won ? "text-emerald-100" : "text-red-100")}>
         {result.text}
       </span>
-      {result.sub && <span className="min-w-0 break-words text-[11px] font-semibold leading-snug text-white">{result.sub}</span>}
+      {result.sub && <span className="min-w-0 break-words text-[12px] font-semibold leading-snug text-white">{result.sub}</span>}
     </div>
   );
 }
