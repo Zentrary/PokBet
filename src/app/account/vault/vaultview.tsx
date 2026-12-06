@@ -422,7 +422,7 @@ export function VaultView() {
                     aria-current={n === safePage ? "page" : undefined}
                     className={`h-9 min-w-9 rounded-lg border px-2 text-sm font-semibold transition ${
                       n === safePage
-                        ? "border-gold/60 bg-gold/20 text-paper"
+                        ? "border-gold/60 bg-gold/20 text-white"
                         : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white"
                     }`}
                   >
@@ -449,7 +449,7 @@ export function VaultView() {
       )}
 
       {selected.size > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#14110de8] px-4 py-3 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0a0b10f2] px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3">
             <div className="text-sm">
               {progress ? (

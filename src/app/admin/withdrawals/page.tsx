@@ -354,19 +354,19 @@ export default function AdminWithdrawals() {
                   <div className="mt-2 space-y-1.5 text-sm">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-white/55">{viewing.bank_name}</span>
-                      <button onClick={() => void copy(viewing.bank_name, th ? "ชื่อธนาคาร" : "bank")} className="text-[10px] text-gold hover:underline">
+                      <button onClick={() => void copy(viewing.bank_name, th ? "ชื่อธนาคาร" : "bank")} className="text-[10px] text-violet-300 hover:underline">
                         <Copy className="mr-0.5 inline h-3 w-3" />{th ? "คัดลอก" : "copy"}
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-base font-bold">{viewing.account_no}</span>
-                      <button onClick={() => void copy(viewing.account_no, th ? "เลขบัญชี" : "account no")} className="text-[10px] text-gold hover:underline">
+                      <button onClick={() => void copy(viewing.account_no, th ? "เลขบัญชี" : "account no")} className="text-[10px] text-violet-300 hover:underline">
                         <Copy className="mr-0.5 inline h-3 w-3" />{th ? "คัดลอก" : "copy"}
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-white/75">{viewing.account_name}</span>
-                      <button onClick={() => void copy(viewing.account_name, th ? "ชื่อบัญชี" : "name")} className="text-[10px] text-gold hover:underline">
+                      <button onClick={() => void copy(viewing.account_name, th ? "ชื่อบัญชี" : "name")} className="text-[10px] text-violet-300 hover:underline">
                         <Copy className="mr-0.5 inline h-3 w-3" />{th ? "คัดลอก" : "copy"}
                       </button>
                     </div>

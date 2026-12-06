@@ -200,7 +200,7 @@ export function TopupView() {
       return;
     }
     const payload = promptPayPayload(data.promptpay_id, value);
-    const url = await QRCode.toDataURL(payload, { margin: 1, width: 480, color: { dark: "#1a1712", light: "#ffffff" } });
+    const url = await QRCode.toDataURL(payload, { margin: 1, width: 480, color: { dark: "#0b0d13", light: "#ffffff" } });
     setQr(url);
     setActive({
       id: data.topup_id,
@@ -354,7 +354,7 @@ export function TopupView() {
     setActive(row);
     if (payId) {
       const payload = promptPayPayload(payId, row.amount_thb);
-      const url = await QRCode.toDataURL(payload, { margin: 1, width: 480, color: { dark: "#1a1712", light: "#ffffff" } });
+      const url = await QRCode.toDataURL(payload, { margin: 1, width: 480, color: { dark: "#0b0d13", light: "#ffffff" } });
       setQr(url);
     } else {
       setQr(null);

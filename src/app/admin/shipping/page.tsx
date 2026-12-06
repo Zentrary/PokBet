@@ -139,7 +139,7 @@ export default function AdminShipping() {
                 <div>
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     #{s.id.slice(0, 8)}
-                    <Badge className={s.status === "requested" ? "border-amber-400/30 bg-amber-500/10 text-amber-300" : s.status === "shipped" || s.status === "delivered" ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300" : "border-olive/30 bg-olive/10 text-olive"}>
+                    <Badge className={s.status === "requested" ? "border-amber-400/30 bg-amber-500/10 text-amber-300" : s.status === "shipped" || s.status === "delivered" ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300" : "border-cyan/30 bg-cyan/10 text-cyan"}>
                       {s.status}
                     </Badge>
                   </div>

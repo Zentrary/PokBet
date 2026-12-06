@@ -209,7 +209,7 @@ function RatesInner() {
         <div className="relative w-full sm:w-80">
           <input
             type="text"
-            className="h-10 w-full rounded-lg border border-white/12 bg-white/5 px-3 pr-8 text-sm text-white placeholder:text-white/30 focus:border-gold/60 focus:outline-none"
+            className="h-10 w-full rounded-lg border border-white/12 bg-white/5 px-3 pr-8 text-sm text-white placeholder:text-white/30 focus:border-violet/60 focus:outline-none"
             placeholder={lang === "th" ? "ค้นหาซองที่ต้องการปรับ…" : "Search a pack…"}
             value={pickerValue}
             onChange={(e) => {
@@ -233,7 +233,7 @@ function RatesInner() {
                       setPackPickerOpen(false);
                     }}
                     className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition ${
-                      p.id === packId ? "bg-gold/20 text-paper" : "text-white/70 hover:bg-white/8 hover:text-white"
+                      p.id === packId ? "bg-violet/20 text-white" : "text-white/70 hover:bg-white/8 hover:text-white"
                     }`}
                   >
                     <span className="min-w-0 truncate">{lang === "th" ? p.name : p.name_en || p.name}</span>
@@ -297,7 +297,7 @@ function RatesInner() {
                     step={0.5}
                     value={Math.min(50, val)}
                     onChange={(e) => setWeights((w) => ({ ...w, [tr.code]: Number(e.target.value) }))}
-                    className="h-1.5 w-full accent-gold"
+                    className="h-1.5 w-full accent-violet"
                     style={{ accentColor: tr.color }}
                   />
                 </div>

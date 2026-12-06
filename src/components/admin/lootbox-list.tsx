@@ -89,7 +89,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
           )}
           <Link
             href="/admin/games/lootbox/new"
-            className="inline-flex items-center gap-1.5 rounded-[10px] bg-gold px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_28px_-12px_rgba(124,92,255,0.95)] transition hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-[10px] bg-violet px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_28px_-12px_rgba(124,92,255,0.95)] transition hover:brightness-110"
           >
             <PackagePlus className="h-4 w-4" /> {th ? "สร้างกล่องใหม่" : "New box"}
           </Link>
@@ -104,14 +104,14 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
         </div>
       ) : boxes.length === 0 ? (
         <Card className="mt-5 border-dashed p-8 text-center">
-          <Gem className="mx-auto h-8 w-8 text-gold/70" />
+          <Gem className="mx-auto h-8 w-8 text-violet-300/70" />
           <p className="mt-3 font-display text-base font-bold">{th ? "ยังไม่มีกล่องสุ่ม" : "No loot boxes yet"}</p>
           <p className="mt-1 text-sm text-white/45">
             {th ? "เริ่มจากสร้างกล่องแรก แล้วค่อยใส่ไอเทมและเปิดขาย" : "Create the first box, then stock it with items and put it on sale."}
           </p>
           <Link
             href="/admin/games/lootbox/new"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] bg-gold px-4 py-2.5 text-xs font-bold text-white transition hover:brightness-110"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] bg-violet px-4 py-2.5 text-xs font-bold text-white transition hover:brightness-110"
           >
             <PackagePlus className="h-4 w-4" /> {th ? "สร้างกล่องใหม่" : "New box"}
           </Link>
@@ -124,10 +124,10 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
             return (
               <div
                 key={box.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-ink/80 transition hover:border-gold/45 hover:bg-surface"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0d13]/80 transition hover:border-violet/45 hover:bg-[#0d1018]"
               >
                 <Link href={`/admin/games/lootbox/${box.id}`} className="block">
-                <div className="relative aspect-[16/9] overflow-hidden bg-surface2">
+                <div className="relative aspect-[16/9] overflow-hidden bg-[#191c21]">
                   {box.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={box.image_url} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />

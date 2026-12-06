@@ -142,7 +142,7 @@ export default function AdminCards() {
         setPage(1);
       }}
       className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-        quick === key ? "border-gold/50 bg-gold/20 text-paper" : "border-white/10 bg-white/5 text-white/50 hover:text-white/80"
+        quick === key ? "border-violet-400/50 bg-violet-500/20 text-white" : "border-white/10 bg-white/5 text-white/50 hover:text-white/80"
       }`}
     >
       {label}
@@ -262,7 +262,7 @@ export default function AdminCards() {
                 setEditing(c);
                 setValue(String(c.buyback_points ?? 0));
               }}
-              className={`group relative overflow-hidden rounded-xl border border-white/8 bg-black/30 p-1.5 text-left transition hover:border-gold/50 ${c.image_status === "missing" ? "opacity-60" : ""}`}
+              className={`group relative overflow-hidden rounded-xl border border-white/8 bg-black/30 p-1.5 text-left transition hover:border-violet-400/50 ${c.image_status === "missing" ? "opacity-60" : ""}`}
             >
               {c.image_small ? (
                 <img src={c.image_small} alt={c.name} className="aspect-[5/7] w-full rounded-lg object-contain" loading="lazy" />
@@ -278,7 +278,7 @@ export default function AdminCards() {
                 <div className="mt-1 flex items-center gap-1">
                   {c.image_status === "missing" && <Badge className="border-red-400/30 bg-red-500/10 px-1.5 py-0 text-[9px] text-red-300">{th ? "พักไว้ · ไม่มีรูป" : "parked · no image"}</Badge>}
                   {c.is_chase && <Star className="h-3 w-3 text-gold" />}
-                  {c.buyback_override && <Badge className="border-gold/30 bg-gold/10 px-1.5 py-0 text-[9px] text-gold">{th ? "ตั้งเอง" : "override"}</Badge>}
+                  {c.buyback_override && <Badge className="border-violet-400/30 bg-violet-500/10 px-1.5 py-0 text-[9px] text-violet-200">{th ? "ตั้งเอง" : "override"}</Badge>}
                 </div>
               </div>
             </button>
@@ -308,7 +308,7 @@ export default function AdminCards() {
               <h3 className="font-display text-lg font-bold">{editing?.name}</h3>
               <div className="mt-1 space-y-1 text-[11px] text-white/45">
                 <div>{editing?.set_id} · {editing?.local_id}</div>
-                <div className="flex items-center gap-1">{editing?.rarity} <ArrowRight className="h-3 w-3" /> <span className="text-gold">{editing?.rarity_tier}</span></div>
+                <div className="flex items-center gap-1">{editing?.rarity} <ArrowRight className="h-3 w-3" /> <span className="text-violet-300">{editing?.rarity_tier}</span></div>
                 <div>{th ? "ราคาตลาด" : "Market"} ฿{fmt(editing?.market_price_thb ?? 0)}</div>
               </div>
             </div>

@@ -392,7 +392,7 @@ export function SicBoGame() {
 
           <div className="mt-6 w-full max-w-2xl space-y-3">
             <div className="grid grid-cols-2 gap-2">
-              {spot("small", th ? "เล็ก 4–10" : "Small 4–10", `${payouts.smallBig - 1}:1`, "min-h-14 bg-olive/10")}
+              {spot("small", th ? "เล็ก 4–10" : "Small 4–10", `${payouts.smallBig - 1}:1`, "min-h-14 bg-sky-500/10")}
               {spot("big", th ? "ใหญ่ 11–17" : "Big 11–17", `${payouts.smallBig - 1}:1`, "min-h-14 bg-rose-500/10")}
             </div>
 

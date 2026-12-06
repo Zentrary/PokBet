@@ -78,7 +78,7 @@ export default function AdminHome() {
       label: t("admin.kpi.opens"),
       value: fmt(d.opens_today),
       sub: `${fmt(d.opens_total)} ${th ? "ซองทั้งหมด" : "all-time"}`,
-      accent: "border-gold/30 bg-gold/15 text-gold",
+      accent: "border-violet/30 bg-violet/15 text-violet-200",
       glow: "rgba(167, 139, 250, 0.22)",
     },
     {
@@ -94,7 +94,7 @@ export default function AdminHome() {
       label: t("admin.kpi.users"),
       value: fmt(d.members),
       sub: `${fmt(d.cards_in_vault)} ${th ? "การ์ดในคลัง" : "cards vaulted"}`,
-      accent: "border-olive/25 bg-olive/10 text-olive",
+      accent: "border-cyan/25 bg-cyan/10 text-cyan",
       glow: "rgba(34, 211, 238, 0.16)",
     },
   ];
@@ -126,14 +126,14 @@ export default function AdminHome() {
           )}
           {(w?.pending ?? 0) > 0 && (
             <Link href="/admin/withdrawals">
-              <Badge className="border-gold/30 bg-gold/15 text-gold">
+              <Badge className="border-violet/30 bg-violet/15 text-violet-200">
                 {w!.pending} {th ? "คำขอถอนรอโอน" : "withdrawals pending"}
               </Badge>
             </Link>
           )}
           {d.shipping_queue > 0 && (
             <Link href="/admin/shipping">
-              <Badge className="border-olive/30 bg-olive/10 text-olive">
+              <Badge className="border-cyan/30 bg-cyan/10 text-cyan">
                 {d.shipping_queue} {th ? "รอแพ็ก" : "to pack"}
               </Badge>
             </Link>
@@ -172,7 +172,7 @@ export default function AdminHome() {
                 <span className="h-2 w-2 rounded-sm bg-emerald-400" /> {th ? "เติมเงิน (บาท)" : "Top-up (THB)"}
               </span>
               <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-sm bg-gold" /> {th ? "ซองที่เปิด" : "Packs"}
+                <span className="h-2 w-2 rounded-sm bg-violet" /> {th ? "ซองที่เปิด" : "Packs"}
               </span>
             </div>
           </div>
@@ -185,7 +185,7 @@ export default function AdminHome() {
                     style={{ height: `${Math.max(2, (Number(row.topup) / max) * 100)}%` }}
                   />
                   <div
-                    className="w-1/2 rounded-t bg-gradient-to-t from-gold/60 to-[#f0c35c] transition group-hover:brightness-125"
+                    className="w-1/2 rounded-t bg-gradient-to-t from-violet/60 to-[#9d7bff] transition group-hover:brightness-125"
                     style={{ height: `${Math.max(2, (Number(row.opens) * 10 / max) * 100)}%` }}
                   />
                 </div>
