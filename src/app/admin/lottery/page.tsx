@@ -111,7 +111,7 @@ const LOTTERY_SECTIONS: SettingSection[] = [
 const LOTTERY_DEFAULTS: Record<string, string> = {
   lottery_enabled: "1",
   lottery_price: "80",
-  lottery_draws_per_day: "2",
+  lottery_draws_per_day: "4",
   lottery_close_minutes: "30",
   ...Object.fromEntries(PRIZE_DEFAULTS.map((v, i) => [`lottery_tier_${i + 1}`, String(v)])),
 };

@@ -121,7 +121,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "h-10 w-full rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-black/40 px-3 text-[13px] text-[#f4ecda] placeholder:text-[#a79b84]/70 outline-none transition focus:border-gold/70 focus:ring-2 focus:ring-gold/25 sm:h-11 sm:px-3.5 sm:text-sm",
+        "h-10 w-full rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-black/40 px-3 text-[13px] text-[#f4ecda] placeholder:text-[#a79b84]/70 outline-none transition focus:border-gold/70 focus:ring-2 focus:ring-gold/25 sm:h-11 sm:text-sm",
         className,
       )}
       {...props}
@@ -133,7 +133,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        "h-10 w-full appearance-none rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-black/40 px-3 text-[13px] text-[#f4ecda] outline-none transition focus:border-gold/70 sm:h-11 sm:px-3.5 sm:text-sm",
+        "h-10 w-full appearance-none rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-black/40 px-3 text-[13px] text-[#f4ecda] outline-none transition focus:border-gold/70 sm:h-11 sm:text-sm",
         className,
       )}
       {...props}
