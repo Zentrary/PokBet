@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { ArrowRight, ArrowUpRight, Coins, FlaskConical, Package, ShieldCheck, Truck, Zap } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -83,6 +83,23 @@ export default function HomeView({
 
   const spotlight = shelf[0] ?? packs?.[0] ?? null;
 
+  /* นาฬิกา BKK: เขียนข้อความลง DOM ตรง ๆ (ไม่ setState) — ไม่มี re-render ทุกวินาที */
+  const clockRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const tick = () => {
+      if (clockRef.current) {
+        clockRef.current.textContent = new Date().toLocaleTimeString("en-GB", {
+          timeZone: "Asia/Bangkok",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const onTilt = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - 0.5;
@@ -99,6 +116,12 @@ export default function HomeView({
         <div className="dot-grid absolute inset-0" aria-hidden />
         {/* วงแหวนจางด้านขวา — ให้ตำแหน่งซองมีที่ยืน ไม่ใช่ลอยกลางอากาศ */}
         <div className="absolute -right-20 top-10 hidden h-[26rem] w-[26rem] rounded-full border border-gold/15 lg:block" aria-hidden />
+        {/* เวลาร้าน (Bangkok) — นาฬิกาเดินจริง เขียนผ่าน DOM หลัง mount เพื่อไม่ให้ render ไม่บริสุทธิ์
+            และไม่ทำให้ HTML ฝั่งเซิร์ฟเวอร์/ไคลเอนต์ไม่ตรงกัน */}
+        <div className="absolute right-6 top-5 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted/70 xl:flex" aria-hidden>
+          <span className="h-1 w-1 rounded-full bg-olive-300" />
+          BKK <span ref={clockRef} suppressHydrationWarning />
+        </div>
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-9 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:pb-16 lg:pt-12">
           <div className="relative z-10 lg:col-span-7">
             <div className="animate-up flex flex-wrap items-center gap-2.5">
