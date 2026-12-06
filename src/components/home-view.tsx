@@ -309,6 +309,41 @@ export default function HomeView({
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
+          3.5 พรีวิว: "ซองพรุ่งนี้" — จองฟรี ไม่ใช้พอยต์ ใช้สร้างความคาดหวังแบบร้านค้า ไม่ใช่แจกของ
+         ───────────────────────────────────────────────────────────── */}
+      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+        <div className="relative overflow-hidden rounded-[20px] border border-[rgba(234,217,176,0.16)] bg-ink/60">
+          <div className="dot-grid absolute inset-0 opacity-40" aria-hidden />
+          <div className="relative flex flex-col gap-6 px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div className="flex items-start gap-4">
+              <div className="relative mt-0.5 h-20 w-[3.1rem] shrink-0 overflow-hidden rounded-[8px] border border-[rgba(234,217,176,0.22)] bg-surface">
+                {/* ซองปิดผนึก: ภาพฟอยล์จาง + แถบเทปสีทองคาดกลาง */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/foil-pack.jpg" alt="" className="h-full w-full object-cover opacity-70" loading="lazy" />
+                <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 bg-gold/80" aria-hidden />
+              </div>
+              <div className="min-w-0">
+                <div className="eyebrow">{th ? "ซองที่ยังไม่แกะ" : "Still sealed"}</div>
+                <h3 className="mt-1.5 font-display text-xl font-extrabold leading-snug text-paper">
+                  {th ? "ซองที่ยังไม่แกะ อยู่บนชั้นตลอด" : "The sealed ones stay on the shelf"}
+                </h3>
+                <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-muted">
+                  {th
+                    ? "ไม่มีคิว ไม่มีราคา early-bird — ซองทุกชุดบนชั้นเปิดขายในราคาเดียวกัน และทดลองเปิดฟรีก่อนได้ทุกใบ"
+                    : "No queue, no early-bird price. Every sealed pack on the shelf sells at the same price — and each one has a free demo first."}
+                </p>
+              </div>
+            </div>
+            <Link href="/packs" className="shrink-0">
+              <Button variant="outline" className="gap-2">
+                {th ? "ไปที่ชั้นวาง" : "Go to the shelf"} <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
           4. ชั้นวางซอง: กริดเท่ากันโดยตั้งใจ — หน้านี้ใช้เทียบราคา/จำนวนใบ
          ───────────────────────────────────────────────────────────── */}
       <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
