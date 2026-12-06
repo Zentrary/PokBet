@@ -24,7 +24,9 @@
     "test:pack-demo": "tsx --test tests/pack-demo.test.ts && node --test tests/body-scroll-lock.test.mjs",
     "test:pack-mobile": "node --test tests/pack-mobile.browser.test.mjs",
     "test:summary": "node --test tests/summary-rail.test.mjs",
-    "test:lottery": "node --experimental-strip-types --test tests/lottery.test.mjs && node --test tests/lottery-database.test.mjs"
+    "test:lottery": "node --experimental-strip-types --test tests/lottery.test.mjs && node --test tests/lottery-database.test.mjs",
+    "test:fantan-horse": "node --experimental-strip-types --test tests/fantan-horse-rules.test.mjs && node --test tests/fantan-horse-database.test.mjs",
+    "test:fantan-horse-browser": "node --test tests/fantan-horse.browser.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

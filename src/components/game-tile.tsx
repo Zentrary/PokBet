@@ -16,6 +16,8 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
   const th = lang === "th";
 
   const labels: Record<string, { tag: string; title: string; blurb: string }> = {
+    fantan: { tag: th ? "พอยต์ · ฟานถัน" : "POINTS · FAN TAN", title: "Fan Tan", blurb: th ? "ทายเศษลูกปัด 1–4" : "Predict the remaining beads." },
+    horseracing: { tag: th ? "พอยต์ · ม้าจำลอง" : "POINTS · SIMULATED RACE", title: th ? "แข่งม้าจำลอง" : "Simulated horse race", blurb: th ? "เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก" : "Pick the horse to finish first." },
     upgrade: { tag: t("games.upgrade.tag"), title: t("games.upgrade.title"), blurb: t("games.upgrade.sub") },
     tradeup: {
       tag: th ? "การ์ด + พอยต์ · แลกขั้น" : "CARDS + POINTS · TRADE-UP",
