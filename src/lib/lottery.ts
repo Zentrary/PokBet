@@ -1,7 +1,7 @@
 /**
  * TCGBet หวย (lottery) — Thai-style system, self-drawn.
  *
- * Draws run N times per day (draws_per_day, default 2). For a given Bangkok
+ * Draws run N times per day (draws_per_day, default 4). For a given Bangkok
  * date the draws happen evenly spaced through the day: slot 0 at 00:00, slot
  * 1 at (24/N)·1 hours after midnight, and so on (N=4 → 00:00, 06:00, 12:00, 18:00).
  * Draws are keyed `YYYY-MM-DD-d{i}` where i is the slot index. The purchase
@@ -23,7 +23,7 @@ export const BKK = "Asia/Bangkok";
 export const DEFAULT_CLOSE_MINUTES = 30;
 export const MIN_DRAWS_PER_DAY = 1;
 export const MAX_DRAWS_PER_DAY = 24;
-export const DEFAULT_DRAWS_PER_DAY = 2;
+export const DEFAULT_DRAWS_PER_DAY = 4;
 export const DEFAULT_TIER_PRIZES = [6000000, 200000, 80000, 40000, 20000, 2000, 2000];
 
 /** admin tier-prize ceiling — must cover the top tier (Thai 6,000,000). */
@@ -247,7 +247,7 @@ export function drawTimeLabel(key: string, lang: "th" | "en"): string {
     timeZone: BKK,
     hour: "2-digit",
     minute: "2-digit",
-    hour12: lang === "th",
+    hour12: false,
   }).format(d);
 }
 
