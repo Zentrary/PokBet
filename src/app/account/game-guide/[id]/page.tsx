@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = guideEntryById(id);
   if (!entry) return { title: "คู่มือเกม" };
   return {
-    title: `คู่มือเกม · ${entry.title}`,
+    title: `คู่มือเกม: ${entry.title}`,
     description: entry.summary[0],
     alternates: { canonical: `/account/game-guide/${entry.id}` },
     robots: { index: false, follow: false },

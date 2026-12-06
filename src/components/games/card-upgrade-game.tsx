@@ -14,7 +14,6 @@ import {
   LockKeyhole,
   Search,
   History,
-  Sparkles,
   RotateCcw,
   ShieldCheck,
   Target,
@@ -1276,7 +1275,6 @@ export function CardUpgradeGame() {
                 }
                 className="inline-flex items-center gap-1 rounded-md border border-cyan/30 bg-cyan/10 px-1.5 py-0.5 text-[10px] font-semibold text-cyan transition hover:border-cyan/60 hover:bg-cyan/15 disabled:opacity-30"
               >
-                <Sparkles className="h-2.5 w-2.5" />
                 {th ? "ใกล้สุด+1" : "Next up"}
               </button>
               <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white/55">{targets.length}</span>

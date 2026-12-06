@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ShieldQuestion, Sparkles, X, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldQuestion, X, Zap } from "lucide-react";
 import { CardImage } from "@/components/card-image";
 import { ResultBanner } from "@/components/result-banner";
 import { StakeBuilder, EMPTY_STAKE, ConfigWarning, type StakeValue } from "@/components/stake-builder";
@@ -381,7 +381,7 @@ export function TradeUpGame() {
                       className={`min-w-0 rounded-md border p-1 text-left transition disabled:opacity-35 ${on ? "border-violet/70 bg-violet/10 ring-1 ring-violet/40" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20"}`}
                     >
                       <span className="flex aspect-[2/3] items-center justify-center rounded bg-gradient-to-br from-violet/25 to-cyan/10">
-                        <Sparkles className="h-5 w-5" style={{ color: tierColor(card.tier) }} />
+                        <span className="h-6 w-6 rounded-full border" style={{ borderColor: tierColor(card.tier), background: `${tierColor(card.tier)}33` }} />
                       </span>
                       <span className="mt-1 block truncate text-[9px] text-white/75">{tierName(card.tier, th)} {card.number}</span>
                     </button>
@@ -577,7 +577,7 @@ export function TradeUpGame() {
                   />
                   <div className="absolute inset-[7px] rounded-full border border-violet/20" aria-hidden />
                   <div className="float-soft relative flex h-20 w-20 items-center justify-center rounded-2xl border border-violet/30 bg-[#12101f] shadow-[0_16px_36px_-14px_rgba(124,92,255,0.6)]">
-                    <Sparkles className="h-8 w-8 text-violet-200" />
+                    <Zap className="h-8 w-8 text-violet-200" aria-hidden />
                   </div>
                 </div>
                 <h2 className="mt-4 font-display text-lg font-bold text-white/85">

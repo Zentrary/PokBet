@@ -117,7 +117,7 @@ export function LotterySlip({
       {showResult && (
         <div className="pointer-events-none absolute right-3 top-9 rotate-[7deg]">
           <div className="rounded border-2 border-[#b91c1c]/80 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#b91c1c]/90">
-            {labels.won} · {prizeLabel ?? (th ? "รางวัล" : "Prize")}
+            {labels.won}: {prizeLabel ?? (th ? "รางวัล" : "Prize")}
           </div>
         </div>
       )}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { Hand, Plus, Sparkles } from "lucide-react";
+import { Hand, Plus } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { HandBadge, PlayingCard } from "@/components/playing-card";
 import { useAuth, useToast } from "@/components/providers";
@@ -447,7 +447,6 @@ export function PokDengGame() {
           </div>
 
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/30">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
             {th ? "9 แต้มสูงสุด · เสมอคืนเงิน" : "9 is highest · ties push"}
           </div>
 
