@@ -23,7 +23,8 @@
     "test:economy": "node --experimental-strip-types --test tests/casino-economy.test.mjs",
     "test:pack-demo": "tsx --test tests/pack-demo.test.ts && node --test tests/body-scroll-lock.test.mjs",
     "test:pack-mobile": "node --test tests/pack-mobile.browser.test.mjs",
-    "test:summary": "node --test tests/summary-rail.test.mjs"
+    "test:summary": "node --test tests/summary-rail.test.mjs",
+    "test:lottery": "node --experimental-strip-types --test tests/lottery.test.mjs && node --test tests/lottery-database.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -38,6 +39,7 @@
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
