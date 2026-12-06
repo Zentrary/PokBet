@@ -262,14 +262,14 @@ export default function HomeView({
               <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">BKK · 24/7</div>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 lg:flex-1 lg:pl-8">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4 lg:flex-1 lg:pl-8">
             {[
               { label: t("home.ledger.k1"), value: fmt(stats.packs), note: t("home.ledger.n1") },
               { label: t("home.ledger.k2"), value: fmt(stats.cards), note: t("home.ledger.n2") },
               { label: t("home.ledger.k3"), value: fmt(stats.sets), note: t("home.ledger.n3") },
               { label: t("home.ledger.k4"), value: "1999", note: t("home.ledger.n4") },
             ].map((s) => (
-              <div key={s.label} className="min-w-0 border-l border-[rgba(234,217,176,0.1)] pl-4 first:border-l-0 first:pl-0 lg:border-l">
+              <div key={s.label} className="min-w-0 lg:border-l lg:border-[rgba(234,217,176,0.1)] lg:pl-5 lg:first:border-l-0 lg:first:pl-0">
                 <div className="whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.13em] text-muted">
                   {s.label}
                 </div>
