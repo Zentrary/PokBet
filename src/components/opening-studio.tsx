@@ -549,7 +549,7 @@ export function OpeningStudio({
               )}
             >
               <div
-                className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold/75 via-[#ffd77a]/75 to-olive/75"
+                className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold/85 to-gold"
                 style={{
                   width: `calc(${drag} * (100% - 3.5rem) + 3.5rem)`,
                   transition: sliderActive ? undefined : "width 300ms cubic-bezier(.2,.8,.2,1)",

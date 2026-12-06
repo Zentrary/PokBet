@@ -99,7 +99,7 @@ export default function HomeView({
         <div className="dot-grid absolute inset-0" aria-hidden />
         {/* วงแหวนจางด้านขวา — ให้ตำแหน่งซองมีที่ยืน ไม่ใช่ลอยกลางอากาศ */}
         <div className="absolute -right-20 top-10 hidden h-[26rem] w-[26rem] rounded-full border border-gold/15 lg:block" aria-hidden />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:pb-20 lg:pt-14">
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-9 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:pb-16 lg:pt-12">
           <div className="relative z-10 lg:col-span-7">
             <div className="animate-up flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-[6px] border border-[rgba(234,217,176,0.18)] bg-ink/50 py-1.5 pl-2.5 pr-3">
@@ -114,7 +114,7 @@ export default function HomeView({
             </div>
 
             <h1
-              className="animate-up mt-6 font-display text-[2.9rem] font-extrabold leading-[0.94] tracking-[-0.02em] text-paper sm:text-[4.1rem] lg:text-[4.9rem]"
+              className="animate-up mt-6 font-display text-[2.75rem] font-extrabold leading-[0.95] tracking-[-0.02em] text-balance text-paper sm:text-[3.9rem] lg:text-[4.6rem]"
               style={{ animationDelay: "70ms" }}
             >
               {t("home.title1")}
@@ -123,13 +123,13 @@ export default function HomeView({
             </h1>
 
             <p
-              className="animate-up mt-6 max-w-[36rem] text-[15px] leading-[1.85] text-muted"
+              className="animate-up mt-5 max-w-[34rem] text-[14.5px] leading-[1.8] text-muted"
               style={{ animationDelay: "140ms" }}
             >
               {t("home.sub")}
             </p>
 
-            <div className="animate-up mt-8 flex flex-wrap items-center gap-3" style={{ animationDelay: "210ms" }}>
+            <div className="animate-up mt-7 flex flex-wrap items-center gap-3" style={{ animationDelay: "210ms" }}>
               <Link href="/packs">
                 <Button size="lg" className="gap-2">
                   {t("home.cta")} <ArrowRight className="h-4 w-4" />
@@ -144,7 +144,7 @@ export default function HomeView({
 
             {/* บรรทัดสัญญาณของร้าน — สามข้อนี้คือสัญญาที่ต้องจริง ไม่ใช่ฟีเจอร์ขาย */}
             <ul
-              className="animate-up mt-9 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-[rgba(234,217,176,0.12)] pt-4 font-mono text-[11px] text-muted"
+              className="animate-up mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-[rgba(234,217,176,0.12)] pt-4 font-mono text-[10.5px] tracking-[0.02em] text-muted"
               style={{ animationDelay: "280ms" }}
             >
               <li className="flex items-center gap-1.5">
