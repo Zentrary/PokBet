@@ -635,11 +635,11 @@ export const gameGuide: GuideEntry[] = [
       ["ยืนยันซื้อก่อนเวลาปิดรับซื้อ", "Confirm the purchase before the window closes"],
       ["รับรางวัลหลังหวยออก (เวลากรุงเทพ)", "Claim prizes after the draw (Bangkok time)"],
     ],
-    note: ["หวยออกหลายรอบต่อวัน ตามรอบที่ตั้งค่าไว้ · ปิดรับซื้อก่อนหวย 30 นาที", "Draws run several times a day, per the configured schedule · purchases close 30 minutes before."],
+    note: ["หวยออกหลายรอบต่อวัน ตามรอบที่ตั้งค่าไว้ — ปิดรับซื้อก่อนหวย 30 นาที", "Draws run several times a day, per the configured schedule — purchases close 30 minutes before."],
     details: [
       ["หวยในระบบนี้สุ่มเองโดยระบบ — จุดประสงค์เพื่อความสนุกและฝึกจากระบบ — ไม่ใช่หวยจริงและไม่มีเงินจริง", "This lottery draws itself — it is for fun, not a real lottery, and no cash is involved."],
       ["ออกหลายรอบต่อวัน — เช่น 4 รอบ = ออกทุก 6 ชั่วโมง — สลากแต่ละชุดไม่ซ้ำกันในแต่ละรอบ", "Draws run several times a day — e.g. 4 draws = every 6 hours — each digit set can only be bought once per draw."],
-      ["รางวัลแต่ละระดับ — ที่ 1: 6,000,000 · ที่ 2: 200,000 · ที่ 3: 80,000 · ที่ 4: 40,000 · ที่ 5: 20,000 · ที่ 6: 2,000 · ที่ 7: 2,000 จุด", "The prize tiers — 1: 6,000,000 · 2: 200,000 · 3: 80,000 · 4: 40,000 · 5: 20,000 · 6: 2,000 · 7: 2,000 points."],
+      ["รางวัลแต่ละระดับ: ที่ 1 6,000,000, ที่ 2 200,000, ที่ 3 80,000, ที่ 4 40,000, ที่ 5 20,000, ที่ 6 2,000, ที่ 7 2,000 จุด", "The prize tiers: 1 — 6,000,000, 2 — 200,000, 3 — 80,000, 4 — 40,000, 5 — 20,000, 6 — 2,000, 7 — 2,000 points."],
     ],
     tips: [
       ["ซื้อก่อนเวลาปิดรับซื้อ (30 นาทีก่อนหวยออก)", "Buy before the window closes (30 minutes before the draw)"],

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, ListChecks, Sparkles, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, ListChecks, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
 import { usePageTitle } from "@/components/page-title";
@@ -10,7 +10,7 @@ import { usePageTitle } from "@/components/page-title";
 export function GuideDetailView({ entry }: { entry: GuideEntry }) {
   const { t, lang } = useI18n();
   const th = lang === "th";
-  usePageTitle(th ? `คู่มือเกม · ${entry.title}` : `Game guide · ${entry.title}`);
+  usePageTitle(th ? `คู่มือเกม: ${entry.title}` : `Game guide: ${entry.title}`);
 
   const cover = entry.cover;
   const chapterEntries = gameGuide.filter((item) => item.chapter === entry.chapter && item.id !== entry.id).slice(0, 3);
@@ -46,7 +46,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0d0f14] via-[#0d0f14]/35 to-transparent" />
           <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.28em] text-gold/90">
-              <Sparkles className="h-3.5 w-3.5" /> {t(`guide.chapter.${entry.chapter}`)}
+              {t(`guide.chapter.${entry.chapter}`)}
             </div>
             <h1 className="mt-1.5 font-display text-3xl font-extrabold leading-tight text-white sm:text-5xl">
               {entry.title}
@@ -64,7 +64,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
           href={entry.href}
           className="inline-flex h-12 items-center gap-2 rounded-[10px] border border-gold/50 bg-gradient-to-b from-gold/30 to-gold/10 px-6 text-sm font-bold text-gold shadow-[0_10px_30px_-12px_rgba(224,168,46,0.55)] transition hover:from-gold/40 hover:to-gold/20"
         >
-          {t("guide.open_game")} · {entry.title}
+          {t("guide.open_game")}: {entry.title}
           <ArrowRight className="h-4 w-4" />
         </Link>
         <span className="text-xs text-white/40">{newsletterFocus}</span>
@@ -123,7 +123,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
               key={i}
               className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/25 p-3.5 text-sm leading-6 text-white/75"
             >
-              <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-gold/70" />
+              <Lightbulb className="mt-1 h-3.5 w-3.5 shrink-0 text-gold/70" />
               {th ? thText : enText}
             </li>
           ))}

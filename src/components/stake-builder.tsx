@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Coins, Layers, Search, Sparkles, X } from "lucide-react";
+import { Check, Coins, Layers, Search, X } from "lucide-react";
 import { CardImage } from "@/components/card-image";
 import { Button, Card, Input, Skeleton } from "@/components/ui";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -521,7 +521,7 @@ export function StakeBuilder({
 
         {value.cardValue > 0 && (
           <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-emerald-400/[0.07] px-2 py-1 text-[9.5px] leading-3 text-emerald-200/70">
-            <Sparkles className="h-2.5 w-2.5 shrink-0" />
+            <Check className="h-2.5 w-2.5 shrink-0" />
             {th
               ? `ใช้การ์ดได้โบนัส +${config.card_bonus_percent}% (${fmt(value.cardValueRaw)} → ${fmt(value.cardValue)})`
               : `Cards earn +${config.card_bonus_percent}% (${fmt(value.cardValueRaw)} → ${fmt(value.cardValue)})`}

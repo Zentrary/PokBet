@@ -10,10 +10,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Dices,
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Ticket,
   Trophy,
   Timer,
@@ -92,8 +92,9 @@ export function LotteryView() {
   const idemRef = useRef<string>(newIdem());
   const cellRefs = useRef<(HTMLInputElement | null)[]>([]);
   const drawnRef = useRef(false);
+  const attemptedRef = useRef(new Set<string>());
 
-  const [tab, setTab] = useState<"mine" | "draw">("mine");
+  const [tab, setTab] = useState<"draw" | "mine">("draw");
   const [slipPage, setSlipPage] = useState(0);
 
   const thText = (thText: string, enText: string) => (th ? thText : enText);
@@ -167,16 +168,17 @@ export function LotteryView() {
     void load();
   }, [load]);
 
-  /* countdown 1s tick; trigger any overdue draw lazily. Triggering is idempotent
-     and refuses to draw before due, so hammering is safe. */
+  /* Countdown tick. Triggers the earliest overdue draw lazily — but only once per key,
+     so a retry loop can never spam the RPC endpoints. */
   useEffect(() => {
     const id = setInterval(() => {
       const n = new Date();
       setNow(n);
       if (drawnRef.current) return;
-      const due = [history, current ? [current] : []]
-        .flat()
-        .filter((d) => d && d.status !== "drawn" && new Date(d.draws_at).getTime() <= n.getTime())
+      const rows = [current, ...history].filter((d): d is LotteryDraw => Boolean(d));
+      const due = rows
+        .filter((d) => d.status !== "drawn" && new Date(d.draws_at).getTime() <= n.getTime())
+        .sort((a, b) => new Date(a.draws_at).getTime() - new Date(b.draws_at).getTime())
         .map((d) => d.key);
       // a still-missing server-side row (ensure failed or is in flight) must not stop the
       // lazy draw: give the next-key fallback the same due check so the draw still fires.
@@ -184,23 +186,21 @@ export function LotteryView() {
         const t = drawTimeFor(key, config);
         if (t && t.getTime() <= n.getTime() && !due.includes(key)) due.push(key);
       }
-      if (!due.length) return;
+      // trigger one overdue draw at a time, and never the same key within 5s
+      const nextKeyToDraw = due.find((k) => !attemptedRef.current.has(k));
+      if (!nextKeyToDraw) return;
+      attemptedRef.current.add(nextKeyToDraw);
+      setTimeout(() => attemptedRef.current.delete(nextKeyToDraw), 5000);
       drawnRef.current = true;
-      void Promise.all(
-        due.map(async (k) => {
-          await supabase.rpc("tcg_lottery_ensure_draw", { p_key: k });
-          return supabase.rpc("tcg_lottery_trigger_draw", { p_key: k });
-        }),
-      )
-        .then((results) => {
-          const anyDrawn = results.some((r) => (r.data as LotteryDraw | null)?.status === "drawn");
-          if (anyDrawn) void loadDraws();
+      void (async () => {
+        try {
+          await supabase.rpc("tcg_lottery_ensure_draw", { p_key: nextKeyToDraw });
+          const { data } = await supabase.rpc("tcg_lottery_trigger_draw", { p_key: nextKeyToDraw });
+          if ((data as LotteryDraw | null)?.status === "drawn") void loadDraws();
+        } finally {
           drawnRef.current = false;
-        })
-        .catch(() => {
-          // a failed trigger (e.g. draw not due yet) must not lock the guard forever
-          drawnRef.current = false;
-        });
+        }
+      })();
     }, 1000);
     return () => clearInterval(id);
   }, [current, history, loadDraws, key, config]);
@@ -483,6 +483,24 @@ export function LotteryView() {
           <button
             type="button"
             role="tab"
+            aria-selected={tab === "draw"}
+            onClick={() => {
+              setTab("draw");
+              sfx.select();
+            }}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition",
+              tab === "draw"
+                ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
+                : "text-white/55 hover:bg-white/[0.06] hover:text-white",
+            )}
+          >
+            <ShoppingBag className="h-4 w-4" />
+            {thText("หวย", "Lottery")}
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === "mine"}
             onClick={() => {
               setTab("mine");
@@ -507,24 +525,6 @@ export function LotteryView() {
                 {tickets.length}
               </span>
             )}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "draw"}
-            onClick={() => {
-              setTab("draw");
-              sfx.select();
-            }}
-            className={cn(
-              "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition",
-              tab === "draw"
-                ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
-                : "text-white/55 hover:bg-white/[0.06] hover:text-white",
-            )}
-          >
-            <ShoppingBag className="h-4 w-4" />
-            {thText("หวย", "Lottery")}
           </button>
         </div>
       </div>
@@ -576,8 +576,8 @@ export function LotteryView() {
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-white/60">
                   {primaryDraw
                     ? thText(
-                        `ออกเวลา ${drawTimeLabel(primaryDraw.key, "th")} เวลาไทย · ${drawDateLabel(primaryDraw.key, "th")} · รับรางวัลเมื่อหวยออก`,
-                        `Draws at ${drawTimeLabel(primaryDraw.key, "en")} Bangkok · ${drawDateLabel(primaryDraw.key, "en")} · prizes claim after the draw`,
+                        `${drawDateLabel(primaryDraw.key, "th")} เวลา ${drawTimeLabel(primaryDraw.key, "th")} เวลาไทย — รับรางวัลหลังออกหวย`,
+                        `Draws on ${drawDateLabel(primaryDraw.key, "en")} at ${drawTimeLabel(primaryDraw.key, "en")} Bangkok — prizes claim after the draw`,
                       )
                     : thText("สลากจะถูกหวยออกโดยอัตโนมัติ", "Slips are drawn automatically")}
                 </p>
@@ -620,7 +620,7 @@ export function LotteryView() {
                   </span>
                   {primaryDrawn ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                      <Sparkles className="h-3 w-3" /> {t("lottery.drawn")}
+                      <CheckCircle2 className="h-3 w-3" /> {t("lottery.drawn")}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gold">
@@ -657,8 +657,8 @@ export function LotteryView() {
           <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-[#f4ecda]">{t("lottery.prizes")}</h2>
           <span className="text-[10px] font-semibold text-white/40">
             {thText(
-              `รับรางวัลเมื่อหวยออก · ปิดรับซื้อก่อนหวย ${config.closeMinutes} นาที`,
-              `Prizes pay when the draw completes · purchases close ${config.closeMinutes} minutes before`,
+              `รับรางวัลเมื่อหวยออก — ปิดรับซื้อ ${config.closeMinutes} นาทีก่อนหวยออก`,
+              `Prizes pay when the draw completes — purchases close ${config.closeMinutes} minutes before`,
             )}
           </span>
         </div>
@@ -666,7 +666,6 @@ export function LotteryView() {
           {/* tier 1 — hero prize card */}
           <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-b from-[#2c2110] via-[#241b0e] to-[#17130a] p-5 text-center shadow-[4px_4px_0_rgba(0,0,0,0.35)]">
             <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gold/15 blur-xl" />
-            <Sparkles className="h-5 w-5 text-gold" />
             <div className="mt-2 text-[10px] font-black uppercase tracking-[0.26em] text-gold/80">
               {tierCards[0] ? (th ? tierCards[0].label : tierCards[0].labelEn) : ""}
             </div>
@@ -685,7 +684,7 @@ export function LotteryView() {
                 className="rounded-xl border border-emerald-400/25 bg-emerald-500/[0.08] p-3 text-center"
               >
                 <div className="text-[8px] font-black uppercase tracking-[0.14em] text-emerald-200/70">
-                  {thText(`ที่ ${i + 2}`, `Tier ${i + 2}`)} · {th ? dz.label : dz.labelEn}
+                  {thText(`ที่ ${i + 2}`, `Tier ${i + 2}`)} — {th ? dz.label : dz.labelEn}
                 </div>
                 <div className="mt-1 font-display text-base font-extrabold tabular-nums leading-none text-emerald-100 sm:text-lg">
                   {fmt(dz.prize)}
@@ -723,7 +722,7 @@ export function LotteryView() {
                       )}
                     >
                       <div className="flex items-center gap-1.5 text-xs font-bold">
-                        <Sparkles className="h-3.5 w-3.5" />
+                        <Dices className="h-3.5 w-3.5" />
                         {t("lottery.pick_system")}
                       </div>
                       <div className="mt-1 text-[10px] font-normal leading-relaxed text-white/45">{t("lottery.system_note")}</div>
@@ -767,7 +766,7 @@ export function LotteryView() {
                             pattern="[0-9]*"
                             maxLength={1}
                             aria-label={`${t("lottery.enter_digits")} ${i + 1}`}
-                            placeholder="·"
+                            placeholder="?"
                             className={cn(
                               "h-14 w-full rounded-[10px] border-2 bg-black/40 text-center font-mono text-2xl font-black text-[#f4ecda] outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25 sm:h-16 sm:text-3xl",
                               d ? "border-gold/60" : "border-white/15",
@@ -810,7 +809,7 @@ export function LotteryView() {
                   </div>
 
                   <p className="mt-2 text-[11px] leading-relaxed text-white/45">
-                    {t("lottery.one_slip")} · {thText(`ปิดรับซื้อก่อนหวย ${config.closeMinutes} นาที`, `Purchases close ${config.closeMinutes} minutes before`)}
+                    {t("lottery.one_slip")} — {thText(`ปิดรับซื้อ ${config.closeMinutes} นาทีก่อนหวยออก`, `Purchases close ${config.closeMinutes} minutes before`)}
                   </p>
 
                   {profile ? (
@@ -824,7 +823,7 @@ export function LotteryView() {
                         className="mt-4 h-14 w-full text-base font-bold"
                       >
                         <Ticket className="h-4 w-4" />
-                        {t("lottery.buy_slip")} · {fmt(price)} {t("common.points")}
+                        {t("lottery.buy_slip")} {fmt(price)} {t("common.points")}
                       </Button>
                       {lastBuy && (
                         <p className="mt-2 text-center text-xs text-emerald-300/90">
@@ -882,7 +881,7 @@ export function LotteryView() {
                   <li key={d.key} className="flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-black/30 px-3 py-2">
                     <div className="min-w-0">
                       <div className="truncate text-[11px] text-white/65">
-                        {drawDateLabel(d.key, th ? "th" : "en")} · {drawTimeLabel(d.key, th ? "th" : "en")}
+                        {drawDateLabel(d.key, th ? "th" : "en")}, {drawTimeLabel(d.key, th ? "th" : "en")}
                       </div>
                       <div className="mt-0.5 font-mono text-[10px] text-white/35">{d.key}</div>
                     </div>
@@ -915,14 +914,14 @@ export function LotteryView() {
                 <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.results")}</h2>
                 {lastDrawn ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                    <Sparkles className="h-3 w-3" /> {t("lottery.drawn")}
+                    <CheckCircle2 className="h-3 w-3" /> {t("lottery.drawn")}
                   </span>
                 ) : null}
               </div>
               {lastDrawn ? (
                 <>
                   <div className="mt-3 text-center text-[11px] uppercase tracking-widest text-white/45">
-                    {drawDateLabel(lastDrawn.key, th ? "th" : "en")} · {drawTimeLabel(lastDrawn.key, th ? "th" : "en")}
+                    {drawDateLabel(lastDrawn.key, th ? "th" : "en")}, {drawTimeLabel(lastDrawn.key, th ? "th" : "en")}
                   </div>
                   <div className="mt-3 flex justify-center">
                     <div className="w-full max-w-[230px]">
@@ -942,7 +941,7 @@ export function LotteryView() {
                       <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-3 text-center">
                         <Trophy className="mx-auto h-5 w-5 text-emerald-300" />
                         <div className="mt-1 text-xs font-semibold text-emerald-200">
-                          {t("lottery.you_won")} · {winLabel(myWinForDrawn(lastDrawn)?.wins?.tier)} — {fmt(myWinForDrawn(lastDrawn)?.payout_points ?? 0)} pts
+                          {t("lottery.you_won")}: {winLabel(myWinForDrawn(lastDrawn)?.wins?.tier)} — {fmt(myWinForDrawn(lastDrawn)?.payout_points ?? 0)} pts
                         </div>
                       </div>
                     ) : (

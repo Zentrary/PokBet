@@ -134,7 +134,7 @@ export default function AdminLotterySettings() {
           </span>
           <div>
             <h1 className="font-display text-xl font-extrabold">{th ? "หวย" : "Lottery"}</h1>
-            <p className="text-[11px] text-white/40">{th ? "รอบออกหวย · ราคา · รางวัล" : "Schedule · price · prizes"}</p>
+            <p className="text-[11px] text-white/40">{th ? "รอบออกหวย — ราคา — รางวัล" : "Schedule — price — prizes"}</p>
           </div>
         </div>
         <Link

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ListChecks, Lightbulb, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, ListChecks, Lightbulb } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
 
@@ -41,7 +41,6 @@ export function GameGuideView() {
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1.5 text-xs font-semibold text-gold">
-              <Sparkles className="h-3.5 w-3.5" />
               {gameGuide.length} {t("guide.games_count")}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-white/70">

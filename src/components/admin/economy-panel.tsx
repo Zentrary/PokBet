@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, Coins, FlaskConical, Gauge, RefreshCw, Sparkles, TrendingDown, Wand2 } from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Coins, FlaskConical, Gauge, RefreshCw, TrendingDown, Wand2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/providers";
 import { useConfirm } from "@/components/confirm";
@@ -314,7 +314,7 @@ export function AdminEconomyPanel() {
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button variant="gold" className="whitespace-nowrap" onClick={() => void tune()} loading={busy === "tune"} disabled={busy !== ""}>
-              <Sparkles className="h-4 w-4" /> {th ? "ใช้การตั้งค่านี้" : "Apply setting"}
+              {th ? "ใช้การตั้งค่านี้" : "Apply setting"}
             </Button>
             <Button variant="ghost" className="whitespace-nowrap" onClick={() => void repriceCards()} loading={busy === "cards"} disabled={busy !== ""}>
               <Coins className="h-4 w-4" /> {th ? "ตั้งราคาการ์ดใหม่" : "Re-price cards"}

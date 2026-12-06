@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Crosshair, Sparkles, Waves } from "lucide-react";
+import { Crosshair, RefreshCw, Waves } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -668,7 +668,7 @@ export function FishingGame() {
             )}
             {demo && (
               <Button variant="ghost" size="sm" onClick={() => demoWallet.refill()}>
-                <Sparkles className="h-3.5 w-3.5" /> {th ? "เติมพอยต์ทดลอง" : "Refill demo points"}
+                <RefreshCw className="h-3.5 w-3.5" /> {th ? "เติมพอยต์ทดลอง" : "Refill demo points"}
               </Button>
             )}
             <div className="flex items-center justify-center gap-1.5 text-[9px] text-white/30">

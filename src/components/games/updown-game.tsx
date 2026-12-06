@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { ArrowDown, ArrowUp, Dices, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Dices, Crown, Trash2, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { DiceFace } from "@/components/dice-face";
 import { useAuth, useToast } from "@/components/providers";
@@ -52,7 +52,7 @@ const SPOTS: { type: UpDownBetType; icon: typeof ArrowDown; range: string; class
   },
   {
     type: "seven",
-    icon: Sparkles,
+    icon: Crown,
     range: "7",
     className: "border-gold/40 bg-gold/10 hover:border-gold",
     ring: "ring-gold",
