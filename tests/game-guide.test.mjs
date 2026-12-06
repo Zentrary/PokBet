@@ -17,7 +17,12 @@ test("the player handbook includes every catalogue game and its matching route",
 test("every handbook entry has short Thai and English instructions", () => {
   for (const entry of gameGuide) {
     assert.ok(entry.summary[0].length > 0 && entry.summary[1].length > 0, `${entry.id}: summary`);
-    assert.ok(entry.steps[0].length > 0 && entry.steps[1].length > 0, `${entry.id}: steps`);
+    assert.ok(entry.steps.length >= 2, `${entry.id}: needs at least two steps`);
+    for (const [thText, enText] of entry.steps) {
+      assert.ok(thText.length > 0 && enText.length > 0, `${entry.id}: every step needs Thai and English`);
+    }
     assert.ok(entry.note[0].length > 0 && entry.note[1].length > 0, `${entry.id}: note`);
+    assert.ok(entry.details.length >= 1, `${entry.id}: needs a details section`);
+    assert.ok(entry.tips.length >= 1, `${entry.id}: needs tips`);
   }
 });

@@ -33,12 +33,13 @@ import {
   configFromSettings,
   drawDateLabel,
   drawTimeLabel,
-  drawTimeFor,
   formatCountdown,
   prizeTiers,
   relativeDayLabel,
   slotText,
-  upcomingDrawKeys,
+  bkkDate,
+  drawTimeFor,
+  nextDrawKey,
   validDigits,
   windowState,
   type LotteryConfig,
@@ -54,10 +55,10 @@ import { cn } from "@/lib/utils";
  *
  * Self-drawn slips at Bangkok noon and midnight (configurable by admin). This page owns:
  * the draw-zone hero (the next draw's slip silhouette — six "?" cells — flips to the real
- * result the moment the draw fires), the upcoming-draw zones (dates 2–5), the purchase
+ * result the moment the draw fires), the purchase
  * form, the drawn-result panel with the "stake back" claim, the player's own slips and
- * the draw history. Draws themselves are produced lazily here (and by the lottery-draw
- * edge function) when the due time passes.
+ * the draw history. Draws themselves are produced lazily here (via ensure + trigger)
+ * when the due time passes.
  */
 
 function newIdem(): string {
@@ -84,6 +85,7 @@ export function LotteryView() {
   const [now, setNow] = useState<Date>(() => new Date());
   const [loading, setLoading] = useState(true);
   const [reloading, setReloading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [buyPending, setBuyPending] = useState(false);
   const [claimPending, setClaimPending] = useState(false);
   const [tplDigits, setTplDigits] = useState<string[]>(["", "", "", "", "", ""]);
@@ -117,7 +119,7 @@ export function LotteryView() {
     setKey(k);
 
     const [ensureRes, historyRes] = await Promise.all([
-      k ? supabase.rpc("tcg_lottery_ensure_draw", { p_key: k }) : { data: null },
+      k ? supabase.rpc("tcg_lottery_ensure_draw", { p_key: k }) : Promise.resolve({ data: null, error: null }),
       supabase
         .from("tcg_lottery_draws")
         .select("key,draw_date,slot,draws_at,numbers,status,created_at,updated_at")
@@ -125,7 +127,14 @@ export function LotteryView() {
         .limit(6),
     ]);
 
-    if ((ensureRes.data as LotteryDraw | null)?.key) setCurrent(ensureRes.data as LotteryDraw);
+    const row = (ensureRes.data as LotteryDraw | null) ?? null;
+    if (row?.key) setCurrent(row);
+    const failed = Boolean(ensureRes.error) || Boolean(historyRes.error);
+    if (failed) {
+      setLoadError(th ? "โหลดรอบหวยไม่สำเร็จ" : "Could not load the draw");
+    } else {
+      setLoadError(null);
+    }
 
     const hist = (historyRes.data as LotteryDraw[] | null) ?? [];
     setHistory(hist);
@@ -135,7 +144,7 @@ export function LotteryView() {
       setConfig(configFromSettings(cfg.data as Record<string, unknown>));
     }
     setReloading(false);
-  }, []);
+  }, [th]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -164,16 +173,32 @@ export function LotteryView() {
         .flat()
         .filter((d) => d && d.status !== "drawn" && new Date(d.draws_at).getTime() <= n.getTime())
         .map((d) => d.key);
+      // a still-missing server-side row (ensure failed or is in flight) must not stop the
+      // lazy draw: give the next-key fallback the same due check so the draw still fires.
+      if (!current && key) {
+        const t = drawTimeFor(key, config);
+        if (t && t.getTime() <= n.getTime() && !due.includes(key)) due.push(key);
+      }
       if (!due.length) return;
       drawnRef.current = true;
-      void Promise.all(due.map((k) => supabase.rpc("tcg_lottery_trigger_draw", { p_key: k }))).then((results) => {
-        const anyDrawn = results.some((r) => (r.data as LotteryDraw | null)?.status === "drawn");
-        if (anyDrawn) void loadDraws();
-        drawnRef.current = false;
-      });
+      void Promise.all(
+        due.map(async (k) => {
+          await supabase.rpc("tcg_lottery_ensure_draw", { p_key: k });
+          return supabase.rpc("tcg_lottery_trigger_draw", { p_key: k });
+        }),
+      )
+        .then((results) => {
+          const anyDrawn = results.some((r) => (r.data as LotteryDraw | null)?.status === "drawn");
+          if (anyDrawn) void loadDraws();
+          drawnRef.current = false;
+        })
+        .catch(() => {
+          // a failed trigger (e.g. draw not due yet) must not lock the guard forever
+          drawnRef.current = false;
+        });
     }, 1000);
     return () => clearInterval(id);
-  }, [current, history, loadDraws]);
+  }, [current, history, loadDraws, key, config]);
 
   /* auto-refresh as the draw approaches */
   useEffect(() => {
@@ -185,9 +210,37 @@ export function LotteryView() {
 
   /* ---------- derived content ---------- */
 
-  const currentKey = current?.key ?? key;
-  const currentState: WindowState | null = current ? windowState(current, now, config) : null;
-  const secLeft = current ? countdownOf(current, now) : 0;
+  /*
+   * The draw row is normally created server-side by tcg_lottery_ensure_draw when this page
+   * loads. If that call fails or is still in flight we still know the next key (from the
+   * `tcg_lottery_next_key` RPC — falling back to the same computation locally — plus the
+   * configured draw time), so derive the draw locally. Letting the buy button depend on the
+   * server round-trip used to leave it disabled forever, with no reason shown.
+   */
+  const effectiveKey = key || nextDrawKey(now, config);
+
+  const fallbackDraw = useMemo<LotteryDraw | null>(() => {
+    if (!effectiveKey) return null;
+    const drawsAt = drawTimeFor(effectiveKey, config);
+    if (!drawsAt) return null;
+    const slot = effectiveKey.endsWith("-midnight") ? "midnight" : "noon";
+    return {
+      key: effectiveKey,
+      draw_date: bkkDate(drawsAt),
+      slot,
+      draws_at: drawsAt.toISOString(),
+      numbers: null,
+      status: "open",
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    } as LotteryDraw;
+  }, [effectiveKey, config, now]);
+
+  const currentEffective = current ?? fallbackDraw;
+
+  const currentKey = currentEffective?.key ?? effectiveKey;
+  const currentState: WindowState | null = currentEffective ? windowState(currentEffective, now, config) : null;
+  const secLeft = currentEffective ? countdownOf(currentEffective, now) : 0;
 
   const lastDrawn = useMemo(() => {
     const drawn = history.filter((d) => d.status === "drawn" && d.numbers);
@@ -216,7 +269,7 @@ export function LotteryView() {
     return thText("รางวัล", "Prize");
   };
 
-  const primaryDraw = lastDrawn ?? current;
+  const primaryDraw = lastDrawn ?? currentEffective;
   const primaryDrawn = Boolean(primaryDraw?.status === "drawn" && primaryDraw?.numbers);
   const primaryState = primaryDraw ? windowState(primaryDraw, now, config) : null;
   const primarySecLeft = primaryDraw ? countdownOf(primaryDraw, now) : 0;
@@ -232,7 +285,7 @@ export function LotteryView() {
   const canBuy =
     Boolean(profile) &&
     enabled &&
-    current &&
+    currentEffective &&
     !currentDrawn &&
     windowNow !== null &&
     windowNow !== "closed" &&
@@ -243,25 +296,20 @@ export function LotteryView() {
     !buyPending &&
     !loading;
 
-  /* upcoming draws (the "second / third / fourth / fifth" zones) */
-  const upcomingKeys = useMemo(() => {
-    const fromKey = primaryDraw?.key ?? currentKey;
-    if (!fromKey) return [] as string[];
-    return upcomingDrawKeys(fromKey, 4);
-  }, [primaryDraw?.key, currentKey]);
-
-  const upcoming = useMemo(
-    () =>
-      upcomingKeys.map((k) => {
-        const drawnRow = history.find((d) => d.key === k && d.status === "drawn" && d.numbers) ?? null;
-        const drawsAt = drawTimeFor(k, config);
-        return { key: k, drawn: drawnRow, drawsAt };
-      }),
-    [upcomingKeys, history, config],
-  );
-
-  const nextUpcomingDrawTime = upcoming.find((u) => !u.drawn)?.drawsAt ?? null;
-  const upcomingCountdown = nextUpcomingDrawTime ? Math.max(0, Math.floor((nextUpcomingDrawTime.getTime() - now.getTime()) / 1000)) : 0;
+  /* why the buy is blocked right now — shown so the disabled button is never a mystery */
+  const buyBlockReason: { tone: "warn" | "info" | "error"; text: string } | null = (() => {
+    if (!profile || buyPending) return null;
+    if (loading) return { tone: "info", text: thText("กำลังโหลด…", "Loading…") };
+    if (!enabled) return { tone: "error", text: t("lottery.disabled") };
+    if (!currentEffective) return { tone: "info", text: thText("กำลังโหลดรอบถัดไป…", "Loading the next draw…") };
+    if (currentDrawn) return { tone: "error", text: t("lottery.draw_closed_err") };
+    if (windowNow === "closed" || windowNow === "drawn") return { tone: "error", text: t("lottery.draw_closed_err") };
+    if (windowNow === "closing") return { tone: "warn", text: t("lottery.window_closed_err") };
+    if (!pickSystem && !ownPickReady) return { tone: "warn", text: t("lottery.empty_digits") };
+    if (wallet !== null && (wallet ?? 0) < price)
+      return { tone: "error", text: thText(`พอยต์ไม่พอ — มี ${fmt(wallet ?? 0)} พอยต์ ต้องการ ${fmt(price)}`, `Not enough points — you have ${fmt(wallet ?? 0)}, need ${fmt(price)}`) };
+    return null;
+  })();
 
   /* ---------- actions ---------- */
 
@@ -276,16 +324,20 @@ export function LotteryView() {
     if (m.includes("IDEMPOTENCY_REQUIRED")) return thText("เกิดข้อผิดพลาด ลองใหม่", "Please try again");
     if (m.includes("AUTH_REQUIRED")) return thText("กรุณาเข้าสู่ระบบก่อน", "Please sign in first");
     if (m.includes("DRAW_NOT_FOUND")) return thText("ไม่พบรอบหวย", "Draw not found");
+    if (m.includes("GAME_DISABLED")) return thText("ระบบหวยปิดชั่วคราว", "Lottery is paused");
+    if (m.includes("DAILY_LIMIT_REACHED")) return thText("ถึงเพดานการซื้อต่อวันแล้ว", "Daily purchase limit reached");
+    if (m.includes("AGE_RESTRICTED")) return thText("บัญชีนี้ยังเล่นไม่ได้ — กรุณาให้ผู้ดูแลตรวจสอบอายุในโปรไฟล์", "This account cannot play yet — ask the admin to check your age in the profile");
+    if (m.includes("ACCOUNT_INACTIVE")) return thText("บัญชีของคุณยังเล่นไม่ได้ กรุณาติดต่อผู้ดูแล", "Your account cannot play — contact the admin");
     return arcadeError(error, th);
   };
 
   const doBuy = async () => {
-    if (!canBuy || !current) return;
+    if (!canBuy || !currentEffective) return;
     setBuyPending(true);
     setLastBuy(null);
     const idem = idemRef.current;
     const { data, error } = await supabase.rpc("tcg_lottery_buy", {
-      p_key: current.key,
+      p_key: currentEffective.key,
       p_digits: pickSystem ? null : digits,
       p_idem: idem,
     });
@@ -401,18 +453,20 @@ export function LotteryView() {
 
   const prizeStripRow = (dz: PrizeTier, size: "big" | "md" | "sm") => {
     const sizes = {
-      big: { wrap: "col-span-2 row-span-1", prize: "text-2xl sm:text-4xl", label: "text-[10px]" },
-      md: { wrap: "", prize: "text-lg sm:text-xl", label: "text-[9px]" },
+      big: { wrap: "col-span-2 row-span-1", prize: "text-3xl sm:text-4xl", label: "text-[10px]" },
+      md: { wrap: "", prize: "text-xl sm:text-2xl", label: "text-[10px]" },
       sm: { wrap: "", prize: "text-sm sm:text-base", label: "text-[8.5px]" },
     }[size];
+    const tierNum = Number(dz.tier);
+    const mainTier = tierNum >= 2 && tierNum <= 5;
     return (
       <div
         key={dz.tier}
         className={cn(
           "rounded-2xl border p-3 text-center sm:p-4",
-          dz.tier === "1"
+          tierNum === 1
             ? "border-gold/60 bg-gradient-to-b from-gold/25 via-gold/10 to-black/40 shadow-[0_12px_36px_-16px_rgba(224,168,46,0.6)]"
-            : dz.tier === "2" || dz.tier === "3"
+            : mainTier
               ? "border-emerald-400/35 bg-emerald-500/[0.09]"
               : "border-white/10 bg-black/35",
           sizes.wrap,
@@ -421,7 +475,7 @@ export function LotteryView() {
         <div className={cn("font-black uppercase tracking-[0.18em] text-gold/80", sizes.label)}>
           {th ? dz.label : dz.labelEn}
         </div>
-        <div className={cn("mt-1.5 font-display font-black tabular-nums leading-none", sizes.prize, dz.tier === "1" ? "text-gold" : dz.tier === "2" || dz.tier === "3" ? "text-emerald-200" : "text-gold/90")}>
+        <div className={cn("mt-1.5 font-display font-black tabular-nums leading-none", sizes.prize, tierNum === 1 ? "text-gold" : mainTier ? "text-emerald-200" : "text-gold/90")}>
           {fmt(dz.prize)}
         </div>
         <div className="mt-1.5 text-[9px] text-white/40">{th ? dz.desc : dz.descEn}</div>
@@ -455,12 +509,29 @@ export function LotteryView() {
               `Draws run every ${config.noonTime} and ${config.midnightTime}, Bangkok time · close ${config.closeMinutes} minutes before · prizes claim after the draw`,
             )}
           </p>
-          {enabled && current && !currentDrawn && currentState !== "closed" && (
+          {enabled && currentEffective && !currentDrawn && currentState !== "closed" && (
             <span className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-lg border border-gold/30 bg-black/40 px-2.5 py-1 text-[10px] font-bold tabular-nums text-gold sm:inline-flex">
               <Clock className="h-3 w-3" /> {formatCountdown(secLeft)}
             </span>
           )}
         </div>
+        {/* transient load failure — the buy button still works off the locally-known draw */}
+        {loadError && (
+          <div className="mt-2 flex items-center justify-center gap-2 rounded-[12px] border border-red-400/25 bg-red-500/10 px-3 py-1.5 text-[11px] text-red-200">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            {loadError}
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                void load();
+              }}
+              className="ml-1 inline-flex items-center gap-1 rounded-md border border-red-300/30 bg-red-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-100 transition hover:bg-red-400/20"
+            >
+              <RefreshCw className="h-3 w-3" /> {thText("ลองใหม่", "Retry")}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ===== 2. hero — the prize zone + the slip silhouette ===== */}
@@ -549,11 +620,10 @@ export function LotteryView() {
               {prizeStripRow(tiers[2], "md")}
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
-              {tiers.slice(3, 7).map((dz, i) => (
-                <div key={dz.tier} className={cn("sm:col-span-1", i === 1 || i === 3 ? "sm:translate-y-2" : "")}>
-                  {prizeStripRowInner(dz, th)}
-                </div>
-              ))}
+              {prizeStripRow(tiers[3], "md")}
+              {prizeStripRow(tiers[4], "md")}
+              {prizeStripRowInner(tiers[5], th)}
+              {prizeStripRowInner(tiers[6], th)}
             </div>
             <p className="mt-2 text-center text-[10px] text-white/35">
               {thText(
@@ -592,34 +662,6 @@ export function LotteryView() {
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-gold/70" /> {t("lottery.rule4")}
         </span>
-      </div>
-
-      {/* ===== 3. upcoming draws — dates 2/3/4/5 ===== */}
-      <div className="mt-3">
-        <div className="flex items-center justify-between gap-2 px-1">
-          <h2 className="text-[11px] font-black uppercase tracking-[0.22em] text-gold/70">{t("lottery.zone_next")}</h2>
-          <span className="text-[10px] tabular-nums text-white/40">
-            {upcoming.length > 0 && nextUpcomingDrawTime ? formatCountdown(upcomingCountdown) : ""}
-          </span>
-        </div>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {upcoming.map((u) => (
-            <NextDrawZone
-              key={u.key}
-              keyName={u.key}
-              drawsAt={u.drawsAt}
-              drawn={u.drawn}
-              now={now}
-              th={th}
-              tiers={tiers}
-            />
-          ))}
-          {upcoming.length === 0 && (
-            <div className="rounded-xl border border-dashed border-white/10 bg-black/20 px-4 py-6 text-center text-[11px] text-white/35">
-              {thText("กำลังโหลดรอบถัดไป", "Loading upcoming draws")}
-            </div>
-          )}
-        </div>
       </div>
 
       {/* ===== 4. scroll cue ===== */}
@@ -726,9 +768,9 @@ export function LotteryView() {
               <div className="w-full max-w-[240px]">
                 <LotterySlip
                   digits={slipPreviewDigits}
-                  key={current?.key ?? "preview"}
-                  slot={current?.slot ?? "noon"}
-                  status={current?.status === "drawn" ? "drawn" : "active"}
+                  key={currentEffective?.key ?? "preview"}
+                  slot={currentEffective?.slot ?? "noon"}
+                  status={currentEffective?.status === "drawn" ? "drawn" : "active"}
                   price={price}
                   small
                 />
@@ -777,16 +819,17 @@ export function LotteryView() {
               </Link>
             )}
 
-            {/* disabled reason line */}
-            {profile && !enabled ? null : profile && current && currentState === "closing" ? (
-              <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-amber-300">
-                <AlertTriangle className="h-3.5 w-3.5" /> {t("lottery.window_closed_err")}
+            {/* disabled reason line — always explains why the button is blocked */}
+            {buyBlockReason && (
+              <p
+                className={cn(
+                  "mt-2 flex items-center justify-center gap-1.5 text-xs",
+                  buyBlockReason.tone === "warn" ? "text-amber-300" : buyBlockReason.tone === "error" ? "text-red-300" : "text-white/40",
+                )}
+              >
+                <AlertTriangle className="h-3.5 w-3.5" /> {buyBlockReason.text}
               </p>
-            ) : profile && current && (currentState === "closed" || currentState === "drawn") ? (
-              <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-red-300">
-                <AlertTriangle className="h-3.5 w-3.5" /> {t("lottery.draw_closed_err")}
-              </p>
-            ) : null}
+            )}
           </Card>
 
           {/* right column: latest result & claim */}
@@ -938,29 +981,6 @@ export function LotteryView() {
         </Card>
       )}
 
-      {/* ===== rules ===== */}
-      <Card className="mt-4 p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-gold" />
-          <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.rules_title")}</h2>
-        </div>
-        <ol className="mt-3 grid gap-2 text-xs leading-relaxed text-white/65 sm:grid-cols-2">
-          {[
-            thText(`หวยออกทุก ${config.noonTime} และ ${config.midnightTime} เวลาไทย`, `Draws run every ${config.noonTime} and ${config.midnightTime}, Bangkok time`),
-            thText(`ปิดรับซื้อก่อนหวย ${config.closeMinutes} นาที`, `Purchases close ${config.closeMinutes} minutes before the draw`),
-            t("lottery.rule3"),
-            t("lottery.rule4"),
-          ].map((line, i) => (
-            <li key={i} className="flex gap-2 rounded-lg border border-white/8 bg-black/25 p-2.5">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold/15 font-mono text-[10px] font-bold text-gold">{i + 1}</span>
-              {line}
-            </li>
-          ))}
-        </ol>
-        <p className="mt-3 rounded-lg border border-red-400/25 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-200/85">
-          {t("lottery.disclaimer")}
-        </p>
-      </Card>
     </div>
   );
 }
@@ -982,101 +1002,6 @@ function StateBadge({ state, enabled, now, draw, th }: { state: WindowState | nu
   };
   const [cls, text] = map[state ?? "closed"];
   return <span className={cn(base, cls)}>{text}</span>;
-}
-
-function NextDrawZone({
-  keyName,
-  drawsAt,
-  drawn,
-  now,
-  th,
-  tiers,
-}: {
-  keyName: string;
-  drawsAt: Date | null;
-  drawn: LotteryDraw | null;
-  now: Date;
-  th: boolean;
-  tiers: PrizeTier[];
-}) {
-  const rel = relativeDayLabel(keyName, th ? "th" : "en", now);
-  const label = drawDateLabel(keyName, th ? "th" : "en");
-  const slot = keyName.endsWith("-noon") ? "noon" : "midnight";
-  const secLeft = drawsAt ? Math.max(0, Math.floor((drawsAt.getTime() - now.getTime()) / 1000)) : 0;
-  const isDrawn = drawn && drawn.status === "drawn" && drawn.numbers;
-  return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-[16px] border p-3 transition",
-        isDrawn
-          ? "border-emerald-400/25 bg-emerald-500/[0.07]"
-          : "border-white/10 bg-black/25",
-      )}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="rounded-full border border-gold/35 bg-gold/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-gold/95">
-              {rel}
-            </span>
-            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white/55">
-              {slotText(slot, th ? "th" : "en")}
-            </span>
-          </div>
-          <div className="mt-1 truncate text-[11px] text-white/65">{label}</div>
-        </div>
-        <div className="text-right font-mono text-[13px] font-black tabular-nums">
-          {isDrawn ? (
-            <span className="inline-flex items-center gap-1 text-emerald-300">
-              <CheckCircle2 className="h-3.5 w-3.5" /> {th ? "ออกแล้ว" : "Drawn"}
-            </span>
-          ) : (
-            <span className="text-gold/90">{formatCountdown(secLeft)}</span>
-          )}
-        </div>
-      </div>
-      <div className="mt-2 flex justify-center gap-1">
-        {(isDrawn && drawn?.numbers ? drawn.numbers : ["?", "?", "?", "?", "?", "?"]).map((n, i) => (
-          <span
-            key={i}
-            className={cn(
-              "flex h-8 w-6 items-center justify-center rounded-md font-mono text-sm font-bold",
-              isDrawn ? "bg-emerald-300/15 text-emerald-200" : "bg-white/[0.05] text-white/40",
-            )}
-          >
-            {n}
-          </span>
-        ))}
-      </div>
-      {/* this draw's prize strip — วันพรุ่งนี้/วันมะรืน/... */}
-      <div className="mt-2 grid grid-cols-3 gap-1.5">
-        {tiers.slice(0, 3).map((dz) => (
-          <div
-            key={dz.tier}
-            className={cn(
-              "rounded-[10px] border px-1.5 py-1 text-center",
-              dz.tier === "1"
-                ? "border-gold/40 bg-gold/10"
-                : "border-white/10 bg-black/35",
-            )}
-          >
-            <div className="truncate text-[8px] font-black uppercase tracking-[0.12em] text-gold/70">
-              {th ? dz.label : dz.labelEn}
-            </div>
-            <div className={cn("font-display text-[11px] font-extrabold tabular-nums sm:text-xs", dz.tier === "1" ? "text-gold" : "text-white/75")}>
-              {fmt(dz.prize)}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-1.5 flex items-center justify-between gap-2">
-        <span className="text-[9px] text-white/35">
-          {th ? "เวลาออก" : "Due at"} {drawTimeLabel(keyName, th ? "th" : "en")}
-        </span>
-        {isDrawn && <span className="text-[9px] font-bold uppercase tracking-widest text-emerald-300/80">{th ? "ครบแล้ว" : "Complete"}</span>}
-      </div>
-    </div>
-  );
 }
 
 function prizeStripRowInner(dz: PrizeTier, th: boolean) {
