@@ -14,8 +14,8 @@ export type GameEntry = {
   image: string;
   /** background-position, so a wide banner crop keeps the cover's subject in frame */
   focus: string;
-  /** hover shadow tint — brand gold, olive, or a single rose accent */
-  accent: "gold" | "olive" | "pink";
+  /** banner accent, used for the play button glow and the status dot */
+  accent: "violet" | "gold" | "cyan" | "pink";
   /** what the round is staked with — drives the hub's shelves */
   category: "cards" | "points" | "boxes";
 };
@@ -26,7 +26,7 @@ export const games: GameEntry[] = [
     href: "/games/upgrade",
     image: "/games/upgrade.webp",
     focus: "center 45%",
-    accent: "gold",
+    accent: "violet",
     category: "cards",
   },
   {
@@ -42,7 +42,7 @@ export const games: GameEntry[] = [
     href: "/games/casebreak",
     image: "/games/casebreak.webp",
     focus: "center 50%",
-    accent: "olive",
+    accent: "cyan",
     category: "cards",
   },
   {
@@ -50,7 +50,7 @@ export const games: GameEntry[] = [
     href: "/games/crash",
     image: "/games/crash.webp",
     focus: "center 55%",
-    accent: "olive",
+    accent: "cyan",
     category: "points",
   },
   {
@@ -63,8 +63,8 @@ export const games: GameEntry[] = [
   },
   // CHANGED (Round 52): the arcade pack — ten points-only games modelled on the
   // BC.Game / Stake originals and the CSGO500 classics shelf.
-  { id: "plinko", href: "/games/plinko", image: "/games/plinko.jpg", focus: "center 50%", accent: "olive", category: "points" },
-  { id: "limbo", href: "/games/limbo", image: "/games/limbo.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "plinko", href: "/games/plinko", image: "/games/plinko.jpg", focus: "center 50%", accent: "cyan", category: "points" },
+  { id: "limbo", href: "/games/limbo", image: "/games/limbo.jpg", focus: "center 50%", accent: "violet", category: "points" },
   { id: "dice", href: "/games/dice", image: "/games/dice.jpg", focus: "center 50%", accent: "gold", category: "points" },
   { id: "wheel", href: "/games/wheel", image: "/games/wheel.jpg", focus: "center 50%", accent: "pink", category: "points" },
   // CHANGED: casino pack, first cabinet — European single-zero roulette.
@@ -72,21 +72,21 @@ export const games: GameEntry[] = [
   // CHANGED: casino pack, second cabinet — three-dice Sic Bo.
   { id: "sicbo", href: "/games/sicbo", image: "/games/sicbo.jpg", focus: "center 50%", accent: "pink", category: "points" },
   // CHANGED: casino pack, third cabinet — two-dice 7 Up 7 Down.
-  { id: "updown", href: "/games/updown", image: "/games/updown.jpg", focus: "center 50%", accent: "olive", category: "points" },
+  { id: "updown", href: "/games/updown", image: "/games/updown.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   // CHANGED: casino pack, fourth cabinet — Pok Deng.
-  { id: "pokdeng", href: "/games/pokdeng", image: "/games/pokdeng.jpg", focus: "center 50%", accent: "olive", category: "points" },
+  { id: "pokdeng", href: "/games/pokdeng", image: "/games/pokdeng.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   // CHANGED: casino pack, fifth cabinet — Video Poker.
-  { id: "videopoker", href: "/games/videopoker", image: "/games/videopoker.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "videopoker", href: "/games/videopoker", image: "/games/videopoker.jpg", focus: "center 50%", accent: "violet", category: "points" },
   // CHANGED: casino pack, sixth cabinet — Bingo 75.
   { id: "bingo", href: "/games/bingo", image: "/games/bingo.jpg", focus: "center 50%", accent: "gold", category: "points" },
   // CHANGED: casino pack, seventh cabinet — fish-shooting arcade.
-  { id: "fishing", href: "/games/fishing", image: "/games/fishing.jpg", focus: "center 50%", accent: "olive", category: "points" },
+  { id: "fishing", href: "/games/fishing", image: "/games/fishing.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   { id: "keno", href: "/games/keno", image: "/games/keno.jpg", focus: "center 50%", accent: "gold", category: "points" },
-  { id: "hilo", href: "/games/hilo", image: "/games/hilo.jpg", focus: "center 50%", accent: "gold", category: "points" },
-  { id: "tower", href: "/games/tower", image: "/games/tower.jpg", focus: "center 50%", accent: "olive", category: "points" },
+  { id: "hilo", href: "/games/hilo", image: "/games/hilo.jpg", focus: "center 50%", accent: "violet", category: "points" },
+  { id: "tower", href: "/games/tower", image: "/games/tower.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   { id: "blackjack", href: "/games/blackjack", image: "/games/blackjack.jpg", focus: "center 50%", accent: "gold", category: "points" },
   { id: "coinflip", href: "/games/coinflip", image: "/games/coinflip.jpg", focus: "center 50%", accent: "pink", category: "points" },
-  { id: "chicken", href: "/games/chicken", image: "/games/chicken.jpg", focus: "center 50%", accent: "olive", category: "points" },
+  { id: "chicken", href: "/games/chicken", image: "/games/chicken.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   // CHANGED (Round 64): Baccarat joins the points shelf. Loot boxes are NOT in
   // this static catalogue at all: every box is its own game with its own page
   // (/games/lootbox/<slug>), so the hub renders the boxes shelf live from

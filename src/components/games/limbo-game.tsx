@@ -173,12 +173,12 @@ export function LimboGame() {
               background:
                 outcome === false
                   ? "radial-gradient(circle at 50% 60%, #ef44441c, transparent 60%)"
-                  : "radial-gradient(circle at 50% 60%, #e0a82e1a, transparent 60%)",
+                  : "radial-gradient(circle at 50% 60%, #7c5cff1a, transparent 60%)",
             }}
           />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
-            <Gauge className="h-4 w-4 text-gold" />
+            <Gauge className="h-4 w-4 text-violet" />
             {th ? "ตัวคูณที่ออก" : "Result multiplier"}
           </div>
           <div
@@ -186,7 +186,7 @@ export function LimboGame() {
               "mt-3 font-display text-7xl font-black tabular-nums leading-none transition-colors sm:text-8xl",
               outcome === null ? (passedTarget && climbing ? "text-emerald-300" : "text-white") : outcome ? "text-emerald-300" : "text-red-400",
             )}
-            style={{ textShadow: outcome ? undefined : "0 0 60px #e0a82e55" }}
+            style={{ textShadow: outcome ? undefined : "0 0 60px #7c5cff55" }}
           >
             ×{fmtMult(display)}
           </div>
@@ -219,7 +219,7 @@ export function LimboGame() {
                 onChange={(e) => setTargetText(e.target.value.replace(/[^0-9.]/g, ""))}
                 inputMode="decimal"
                 disabled={busy}
-                className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 font-mono text-lg font-bold tabular-nums text-white outline-none transition focus:border-gold/60"
+                className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 font-mono text-lg font-bold tabular-nums text-white outline-none transition focus:border-violet/60"
                 placeholder="2.00"
               />
               {!targetValid && targetText !== "" && (

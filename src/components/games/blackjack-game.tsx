@@ -77,10 +77,10 @@ function CardBack() {
   return (
     <div className="flex h-full w-full items-center justify-center rounded-lg border border-gold/40 bg-[radial-gradient(circle_at_50%_38%,#3b2a63,#1c1436_70%)]">
       <svg viewBox="0 0 100 100" className="h-[62%] w-[62%] drop-shadow-[0_2px_8px_rgba(245,194,75,0.35)]">
-        <circle cx="50" cy="50" r="40" fill="#171310" stroke="#f5c24b" strokeWidth="2.5" />
+        <circle cx="50" cy="50" r="40" fill="#171225" stroke="#f5c24b" strokeWidth="2.5" />
         <path d="M10 50a40 40 0 0 1 80 0z" fill="#d8404a" />
-        <rect x="10" y="46.5" width="80" height="7" fill="#171310" />
-        <circle cx="50" cy="50" r="12" fill="#171310" stroke="#f5c24b" strokeWidth="2" />
+        <rect x="10" y="46.5" width="80" height="7" fill="#171225" />
+        <circle cx="50" cy="50" r="12" fill="#171225" stroke="#f5c24b" strokeWidth="2" />
         <circle cx="50" cy="50" r="6.5" fill="#f4f1ea" />
         <path d="M22 22l2.5 5 5 2.5-5 2.5L22 37l-2.5-5-5-2.5 5-2.5z" fill="#f5c24b" opacity="0.9" />
         <path d="M76 68l1.8 3.6 3.6 1.8-3.6 1.8L76 79l-1.8-3.8-3.6-1.8 3.6-1.8z" fill="#f5c24b" opacity="0.7" />
@@ -92,15 +92,15 @@ function CardBack() {
 function CardFace({ code }: { code: number }) {
   const red = Math.floor(code / 13) === 1 || Math.floor(code / 13) === 2;
   return (
-    <div className="flex h-full w-full flex-col justify-between rounded-lg border border-white/50 bg-gradient-to-br from-[#f4ecda] to-[#d8ccb2] p-1.5 text-[#2a231b] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)]">
-      <div className={cn("font-display text-base font-black leading-none sm:text-lg", red ? "text-red-500" : "text-[#2a231b]")}>
+    <div className="flex h-full w-full flex-col justify-between rounded-lg border border-white/50 bg-gradient-to-br from-[#fdfcf8] to-[#dcd7ea] p-1.5 text-[#241f3a] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)]">
+      <div className={cn("font-display text-base font-black leading-none sm:text-lg", red ? "text-red-500" : "text-[#241f3a]")}>
         {RANKS[code % 13]}
         <div className="text-[11px] leading-tight">{SUITS[Math.floor(code / 13)]}</div>
       </div>
       <div className={cn("self-center text-2xl sm:text-3xl", red ? "text-red-400" : "text-[#3a3358]")}>
         {SUITS[Math.floor(code / 13)]}
       </div>
-      <div className="flex justify-between font-mono text-[8px] font-bold text-[#2a231b]/45">
+      <div className="flex justify-between font-mono text-[8px] font-bold text-[#241f3a]/45">
         <span>POKÉBET</span>
         <span>{RANKS[code % 13]}</span>
       </div>
@@ -630,7 +630,7 @@ export function BlackjackGame() {
                 </span>
               )}
               {hand?.doubled && (
-                <span className="ml-1.5 rounded-md bg-gold/25 px-1.5 py-0.5 font-mono text-[11px] font-bold text-gold">
+                <span className="ml-1.5 rounded-md bg-violet/25 px-1.5 py-0.5 font-mono text-[11px] font-bold text-violet-200">
                   {th ? "ดับเบิล" : "Doubled"} · {fmt(stakeTotal)}
                 </span>
               )}

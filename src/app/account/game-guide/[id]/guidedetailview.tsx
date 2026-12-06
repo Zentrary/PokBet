@@ -32,7 +32,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       </div>
 
       {/* hero */}
-      <header className="relative mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#171310]">
+      <header className="relative mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0d0f14]">
         <div className="relative aspect-[16/8] sm:aspect-[16/6]">
           <Image
             src={cover.image}
@@ -43,7 +43,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
             style={{ objectPosition: cover.focus }}
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#171310] via-[#171310]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0d0f14] via-[#0d0f14]/35 to-transparent" />
           <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.28em] text-gold/90">
               {t(`guide.chapter.${entry.chapter}`)}
@@ -71,7 +71,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       </div>
 
       {/* steps */}
-      <section className="mt-8 rounded-2xl border border-white/10 bg-[#1e1a16] p-5 sm:p-6">
+      <section className="mt-8 rounded-2xl border border-white/10 bg-[#101218] p-5 sm:p-6">
         <div className="flex items-center gap-2">
           <ListChecks className="h-5 w-5 text-gold/80" />
           <h2 className="font-display text-lg font-bold text-white sm:text-xl">{t("guide.steps_title")}</h2>
@@ -112,7 +112,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       </section>
 
       {/* tips */}
-      <section className="mt-8 rounded-2xl border border-white/10 bg-[#1e1a16] p-5 sm:p-6">
+      <section className="mt-8 rounded-2xl border border-white/10 bg-[#101218] p-5 sm:p-6">
         <div className="flex items-center gap-2">
           <Lightbulb className="h-5 w-5 text-gold/80" />
           <h2 className="font-display text-lg font-bold text-white sm:text-xl">{t("guide.tips_title")}</h2>
@@ -139,9 +139,9 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
               <Link
                 key={item.id}
                 href={`/account/game-guide/${item.id}`}
-                className="group flex items-center gap-3 rounded-xl border border-white/10 bg-[#1e1a16] p-3 transition-colors hover:border-white/25"
+                className="group flex items-center gap-3 rounded-xl border border-white/10 bg-[#101218] p-3 transition-colors hover:border-white/25"
               >
-                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#14110d]">
+                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#090b10]">
                   <Image
                     src={item.cover.image}
                     alt=""

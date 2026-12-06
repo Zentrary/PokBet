@@ -365,12 +365,12 @@ export function HiloGame() {
                   className={cn(
                     "rounded-2xl border px-3 py-3 text-left transition",
                     info
-                      ? "border-white/[0.12] bg-white/[0.05] hover:border-gold/60 hover:bg-gold/15"
+                      ? "border-white/[0.12] bg-white/[0.05] hover:border-violet/60 hover:bg-violet/15"
                       : "cursor-not-allowed border-white/[0.06] bg-white/[0.02] opacity-40",
                   )}
                 >
                   <span className="flex items-center gap-1.5 font-display text-base font-extrabold text-white">
-                    <Icon className={cn("h-5 w-5", dir === "higher" ? "text-emerald-300" : "text-olive")} />
+                    <Icon className={cn("h-5 w-5", dir === "higher" ? "text-emerald-300" : "text-sky-300")} />
                     {label}
                   </span>
                   <span className="mt-0.5 block font-mono text-[11px] tabular-nums text-white/50">

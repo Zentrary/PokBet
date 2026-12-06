@@ -692,7 +692,7 @@ export function CrashGame() {
         {/* ── the climb ─────────────────────────────────────────────────── */}
         <div className="flex min-w-0 flex-col gap-3">
         {(phase === "busted" || (phase === "cashed" && cashed)) && (
-          <div className="order-2 rounded-xl border border-white/10 bg-[#171310] px-4 py-3 text-center lg:order-1">
+          <div className="order-2 rounded-xl border border-white/10 bg-[#0d1118] px-4 py-3 text-center lg:order-1">
             <ResultBanner
               won={phase === "cashed"}
               text={phase === "busted"
@@ -725,7 +725,7 @@ export function CrashGame() {
               background:
                 phase === "busted"
                   ? "radial-gradient(circle at 50% 70%, #ef444433, transparent 65%)"
-                  : "radial-gradient(circle at 50% 70%, #9fb89422, transparent 65%)",
+                  : "radial-gradient(circle at 50% 70%, #22d3ee22, transparent 65%)",
             }}
           />
 
@@ -733,7 +733,7 @@ export function CrashGame() {
           {phase === "idle" && (
             <div className="pointer-events-none absolute inset-x-4 bottom-24 top-20 opacity-40" aria-hidden>
               <svg className="h-full w-full" viewBox="0 0 100 60" preserveAspectRatio="none">
-                <path d={ghost.path} fill="none" stroke="#9fb894" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+                <path d={ghost.path} fill="none" stroke="#22d3ee" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
                 <circle cx="100" cy={ghost.endY} r="1.8" fill="#67e8f9" />
               </svg>
             </div>
@@ -748,7 +748,7 @@ export function CrashGame() {
                 className={`absolute left-0 top-[5px] h-[3px] rounded-full transition-all duration-200 ${
                   phase === "busted"
                     ? "bg-gradient-to-r from-red-500/70 to-red-400/40"
-                    : "bg-gradient-to-r from-olive via-gold to-gold"
+                    : "bg-gradient-to-r from-cyan via-violet to-gold"
                 }`}
                 style={{ width: `${phase === "idle" ? 0 : ladderPct(shown)}%` }}
               />
@@ -766,10 +766,10 @@ export function CrashGame() {
                         reached
                           ? phase === "busted"
                             ? "border-red-300 bg-red-400 shadow-[0_0_10px_#ef4444]"
-                            : "border-olive-200 bg-olive shadow-[0_0_10px_#9fb894]"
+                            : "border-cyan-200 bg-cyan shadow-[0_0_10px_#22d3ee]"
                           : isNext
                             ? "border-gold/80 bg-gold/30 shadow-[0_0_8px_#f5c24b88]"
-                            : "border-white/25 bg-[#171310]"
+                            : "border-white/25 bg-[#0d1118]"
                       }`}
                     />
                     <span
@@ -803,7 +803,7 @@ export function CrashGame() {
               .join(" ");
             const head = visible[visible.length - 1];
             const gridDs = [1, 2, 3, 5, 10, 20].filter((d) => d < dMax);
-            const hot = phase === "busted" ? "#ef4444" : "#9fb894";
+            const hot = phase === "busted" ? "#ef4444" : "#22d3ee";
             return (
               <div className="pointer-events-none absolute inset-x-4 bottom-28 top-6">
                 <svg className="h-full w-full" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden>
@@ -814,7 +814,7 @@ export function CrashGame() {
                     </linearGradient>
                     <linearGradient id="crash-stroke" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%" stopColor={hot} />
-                      <stop offset="100%" stopColor={phase === "busted" ? "#fca5a5" : "#ffd77a"} />
+                      <stop offset="100%" stopColor={phase === "busted" ? "#fca5a5" : "#a78bfa"} />
                     </linearGradient>
                   </defs>
                   {gridDs.map((d) => (
@@ -918,9 +918,9 @@ export function CrashGame() {
                             )}
                             <svg viewBox="0 0 48 48" className="relative h-11 w-11 drop-shadow-[0_4px_10px_rgba(124,92,255,0.45)]">
                               <path d="M24 2 C31 9 34 17 34 27 L14 27 C14 17 17 9 24 2 Z" fill="#f4f1ea" />
-                              <path d="M24 2 C28 6 31 11 32.5 17 L15.5 17 C17 11 20 6 24 2 Z" fill="#e0a82e" />
-                              <circle cx="24" cy="21" r="4.6" fill="#171310" />
-                              <circle cx="24" cy="21" r="3.2" fill="#9fb894" />
+                              <path d="M24 2 C28 6 31 11 32.5 17 L15.5 17 C17 11 20 6 24 2 Z" fill="#7c5cff" />
+                              <circle cx="24" cy="21" r="4.6" fill="#171225" />
+                              <circle cx="24" cy="21" r="3.2" fill="#22d3ee" />
                               <path d="M14 24 C9 28 6 34 6 40 L14 36 Z" fill="#d8404a" />
                               <path d="M34 24 C39 28 42 34 42 40 L34 36 Z" fill="#d8404a" />
                               <rect x="17" y="33" width="14" height="4" rx="2" fill="#f5c24b" />
@@ -952,7 +952,7 @@ export function CrashGame() {
                   <span
                     key={d}
                     className={`absolute left-0 text-[9px] font-bold tabular-nums ${
-                      shown >= d ? (phase === "busted" ? "text-red-300" : "text-olive") : "text-white/35"
+                      shown >= d ? (phase === "busted" ? "text-red-300" : "text-cyan") : "text-white/35"
                     }`}
                     style={{ bottom: `${((60 - yOf(d)) / 60) * 100}%`, transform: "translateY(50%)" }}
                   >
@@ -977,9 +977,9 @@ export function CrashGame() {
             {phase === "idle" && (
               <>
                 <div className="relative">
-                  <div className="absolute inset-0 rounded-full bg-olive/20 blur-2xl" />
-                  <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-olive/25 bg-[#171310]">
-                    <TrendingUp className="h-9 w-9 text-olive/80" />
+                  <div className="absolute inset-0 rounded-full bg-cyan/20 blur-2xl" />
+                  <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-cyan/25 bg-[#0d1118]">
+                    <TrendingUp className="h-9 w-9 text-cyan/80" />
                   </div>
                 </div>
                 <h2 className="mt-5 font-display text-lg font-bold text-white/85">
@@ -1016,8 +1016,8 @@ export function CrashGame() {
                         : shown >= 5
                           ? "text-gold"
                           : shown >= 2
-                            ? "text-gold"
-                            : "text-olive"
+                            ? "text-violet-300"
+                            : "text-cyan"
                   } ${phase === "busted" ? "crash-bust" : ""} ${phase === "running" ? "crash-live rounded-2xl px-4" : ""}`}
                   style={
                     phase === "running"
@@ -1032,7 +1032,7 @@ export function CrashGame() {
                   <>
                     <div className="mt-4 w-full max-w-xs">
                       <div className="h-1 overflow-hidden rounded-full bg-white/10">
-                        <div className="h-full bg-gradient-to-r from-olive to-gold transition-all duration-500" style={{ width: `${progress}%` }} />
+                        <div className="h-full bg-gradient-to-r from-cyan to-violet transition-all duration-500" style={{ width: `${progress}%` }} />
                       </div>
                       <div className="mt-1.5 flex justify-between text-[9.5px] tabular-nums text-white/55">
                         <span>{th ? "เวลา" : "time"} {elapsedSec}s</span>
@@ -1070,7 +1070,7 @@ export function CrashGame() {
           {(demo ? demoRounds : history).length > 0 && (
             <div className="relative flex items-center gap-2 border-t border-white/[0.07] bg-black/35 px-4 py-2">
               <span className="flex shrink-0 items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/40">
-                <span className="h-1.5 w-1.5 rounded-[3px] bg-olive/70" />
+                <span className="h-1.5 w-1.5 rounded-[3px] bg-cyan/70" />
                 {th ? "รอบก่อนหน้า" : "Previous"}
               </span>
               <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto">
@@ -1115,7 +1115,7 @@ export function CrashGame() {
                   onClick={() => setPanelTab(tab.id)}
                   className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition ${
                     panelTab === tab.id
-                      ? "bg-gradient-to-r from-olive/25 to-gold/20 text-white ring-1 ring-olive/40"
+                      ? "bg-gradient-to-r from-cyan/25 to-violet/20 text-white ring-1 ring-cyan/40"
                       : "text-white/50 hover:text-white/80"
                   }`}
                 >
@@ -1140,7 +1140,7 @@ export function CrashGame() {
                 onChange={setPointsText}
                 disabled={phase === "running" || busy}
                 th={th}
-                accent="#9fb894"
+                accent="#22d3ee"
                 min={config.min_points}
                 max={Math.min(maxStake, effectiveBalance ?? maxStake)}
                 // CHANGED (item 4): Crash had no way to clear the stake — every other game
@@ -1293,7 +1293,7 @@ export function CrashGame() {
             )}
           </Card>
 
-          <div className="flex items-start gap-1.5 rounded-lg border border-olive/15 bg-olive/[0.04] px-2.5 py-2 text-[10px] leading-4 text-[#e3dcc4]/60">
+          <div className="flex items-start gap-1.5 rounded-lg border border-cyan/15 bg-cyan/[0.04] px-2.5 py-2 text-[10px] leading-4 text-cyan-100/60">
             <Info className="mt-0.5 h-3 w-3 shrink-0" />
             {th
               ? `ตัวคูณวิ่งตามเวลาจริง (10 ขั้น/วินาที) · รอบมีโอกาส ${edge.toFixed(0)}% แตกทันทีตอนเริ่ม ส่วนที่เหลือโอกาสรอดถึงตัวคูณ M คือ ${100 - edge}/M — RTP รวม ${100 - edge}%`

@@ -239,7 +239,7 @@ export function CollectionBookView() {
                 onClick={() => setCardSort(o.key)}
                 className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   cardSort === o.key
-                    ? "border-gold/60 bg-gold/20 text-paper"
+                    ? "border-gold/60 bg-gold/20 text-white"
                     : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white"
                 }`}
               >
@@ -351,7 +351,7 @@ export function CollectionBookView() {
                 onClick={() => setSetSort(o.key)}
                 className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   setSort === o.key
-                    ? "border-gold/60 bg-gold/20 text-paper"
+                    ? "border-gold/60 bg-gold/20 text-white"
                     : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white"
                 }`}
               >

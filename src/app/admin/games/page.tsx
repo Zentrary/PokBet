@@ -50,7 +50,7 @@ export default function AdminGames() {
     const image = cover?.image ?? game.image ?? "/games/lootbox.jpg";
     return (
       <Card key={game.id} className="group relative overflow-hidden p-0 transition hover:border-white/25">
-        <div className="relative aspect-[16/9] overflow-hidden bg-surface2">
+        <div className="relative aspect-[16/9] overflow-hidden bg-[#191c21]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={image}

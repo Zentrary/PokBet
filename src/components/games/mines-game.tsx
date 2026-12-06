@@ -540,7 +540,7 @@ export function MinesGame() {
                   </div>
                 )}
                 {resumed && phase === "playing" && (
-                  <div className="text-olive/80">{th ? "รอบที่เล่นค้างอยู่ — เล่นต่อได้เลย" : "Unfinished round — pick up where you left off"}</div>
+                  <div className="text-cyan/80">{th ? "รอบที่เล่นค้างอยู่ — เล่นต่อได้เลย" : "Unfinished round — pick up where you left off"}</div>
                 )}
               </div>
             </div>
@@ -551,7 +551,7 @@ export function MinesGame() {
                   key={i}
                   className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
                     i < picks.length
-                      ? "bg-gradient-to-r from-emerald-400 to-olive shadow-[0_0_6px_rgba(52,211,153,0.55)]"
+                      ? "bg-gradient-to-r from-emerald-400 to-cyan shadow-[0_0_6px_rgba(52,211,153,0.55)]"
                       : "bg-white/10"
                   }`}
                 />
@@ -585,8 +585,8 @@ export function MinesGame() {
                               : revealed
                                 ? "border-white/[0.06] bg-white/[0.02] opacity-50"
                                 : phase === "playing"
-                                  ? "border-white/12 bg-gradient-to-br from-gold/25 via-white/[0.04] to-olive/15 hover:-translate-y-0.5 hover:border-pink-300/60 hover:from-gold/35 hover:to-olive/25 hover:shadow-[0_14px_28px_-12px_rgba(244,114,182,0.5)] active:scale-95"
-                                  : "border-white/[0.08] bg-gradient-to-br from-gold/15 to-olive/10 opacity-60"
+                                  ? "border-white/12 bg-gradient-to-br from-violet/25 via-white/[0.04] to-cyan/15 hover:-translate-y-0.5 hover:border-pink-300/60 hover:from-violet/35 hover:to-cyan/25 hover:shadow-[0_14px_28px_-12px_rgba(244,114,182,0.5)] active:scale-95"
+                                  : "border-white/[0.08] bg-gradient-to-br from-violet/15 to-cyan/10 opacity-60"
                       }`}
                     >
                       {isPicked ? (

@@ -54,7 +54,7 @@ const LANES: Record<Difficulty, number> = { easy: 6, normal: 5, medium: 4, hard:
 function RoastedChickenToken() {
   return (
     <span className="relative inline-flex" aria-hidden>
-      <span className="relative block h-10 w-10 overflow-hidden rounded-full border-2 border-red-400/80 bg-ink shadow-[0_0_18px_-2px_rgba(248,113,113,0.7)]">
+      <span className="relative block h-10 w-10 overflow-hidden rounded-full border-2 border-red-400/80 bg-[#0b0e14] shadow-[0_0_18px_-2px_rgba(248,113,113,0.7)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny static game asset */}
         <img src="/games/chicken-roasted.png" alt="" draggable={false} className="h-full w-full scale-[1.35] object-cover" />
       </span>
@@ -74,7 +74,7 @@ function ChickenToken({ stepKey, large }: { stepKey: number; large?: boolean }) 
     <span key={stepKey} className="chicken-hop relative inline-flex" aria-hidden>
       <span
         className={cn(
-          "chicken-idle relative block overflow-hidden rounded-full border-2 border-gold/80 bg-ink shadow-[0_0_18px_-2px_rgba(245,194,75,0.65)]",
+          "chicken-idle relative block overflow-hidden rounded-full border-2 border-gold/80 bg-[#0b0e14] shadow-[0_0_18px_-2px_rgba(245,194,75,0.65)]",
           large ? "h-14 w-14" : "h-10 w-10",
         )}
       >
@@ -365,7 +365,7 @@ export function ChickenGame() {
                       <div
                         className={cn(
                           "rounded-md px-1 py-1 text-center font-mono text-[10px] tabular-nums leading-tight",
-                          isNext ? "bg-olive-300/15 font-bold text-olive-200" : "text-white/35",
+                          isNext ? "bg-cyan-300/15 font-bold text-cyan-200" : "text-white/35",
                         )}
                       >
                         <div>{c + 1}</div>
@@ -398,7 +398,7 @@ export function ChickenGame() {
                               : chosen
                                 ? "border-emerald-300/40 bg-emerald-400/[0.13] text-emerald-300"
                                 : isNext
-                                  ? "border-white/[0.14] bg-white/[0.05] text-white/70 hover:border-olive-300/60 hover:bg-olive-300/15 hover:text-white cursor-pointer"
+                                  ? "border-white/[0.14] bg-white/[0.05] text-white/70 hover:border-cyan-300/60 hover:bg-cyan-300/15 hover:text-white cursor-pointer"
                                   : "border-white/[0.05] bg-white/[0.02] text-white/25";
                         return isNext ? (
                           <button

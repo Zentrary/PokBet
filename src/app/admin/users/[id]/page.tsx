@@ -196,7 +196,7 @@ export default function AdminUserDetailPage() {
               key={tab.key}
               type="button"
               onClick={() => { setKind(tab.key); setLimit(STEP); }}
-              className={`h-9 w-full whitespace-nowrap rounded-[10px] border px-3 text-xs font-semibold transition ${kind === tab.key ? "border-gold/50 bg-gold/15 text-white" : "border-white/10 bg-black/25 text-white/50 hover:border-white/25"}`}
+              className={`h-9 w-full whitespace-nowrap rounded-[10px] border px-3 text-xs font-semibold transition ${kind === tab.key ? "border-violet-400/50 bg-violet-500/15 text-white" : "border-white/10 bg-black/25 text-white/50 hover:border-white/25"}`}
             >
               {tab.label}
             </button>

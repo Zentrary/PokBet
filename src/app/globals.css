@@ -3,23 +3,19 @@
 @theme {
   /* Design system ล็อกไว้ใน DESIGN.md — ดำอุ่นแบบอัลบั้มการ์ดตอนกลางคืน ไม่ใช่ดำสนิทเย็น */
   --color-ink: #14110d;
-  --color-ink-deep: #0e0c09;
   --color-surface: #1e1a16;
   --color-surface2: #2a231b;
-  --color-overline: #17130f;
   --color-line: #3a3226;
   /* เส้นขอบอุ่นบาง ๆ ที่ใช้กับ avatar และรางปุ่มลอย — เงาของขอบกระดาษ ไม่ใช่เทาเย็น */
   --color-hairline: rgba(234, 217, 176, 0.14);
   --color-muted: #a79b84;
   --color-gold: #e0a82e;
-  --color-gold-hot: #edbb4a;
   --color-flame: #ff4a2d;
   --color-paper: #f4ecda;
-  /* เขียวมะกอกหม่น — สีเน้นที่สอง ใช้กับสถานะ "โอเค/กำลังขึ้น" และโซนความปลอดภัย
-     (เขียวสดหรือฟ้าสดจะพาเว็บกลับไปทาง SaaS ทันที) */
-  --color-olive: #7d9b76;
-  --color-olive-200: #c3d0c0;
-  --color-olive-300: #a5bd9e;
+  /* legacy alias ระหว่างย้ายระบบ: หน้าเก่าที่เรียก bg-violet/text-cyan จะได้ทอง/เขียวหม่นแทนม่วง-ฟ้าเดิม
+     โค้ดใหม่ห้ามใช้ชื่อ violet/cyan ให้ใช้ gold/flame แทน (ดู DESIGN.md) */
+  --color-violet: #d99a26;
+  --color-cyan: #7d9b76;
   --font-display: "Bricolage Grotesque", "Kanit", "IBM Plex Sans Thai", system-ui, sans-serif;
   --font-body: "IBM Plex Sans Thai", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "IBM Plex Sans Thai", monospace;
@@ -209,9 +205,9 @@ h1, h2, h3, h4, .font-display {
 
 /* Slim themed scrollbar for bounded inner scrollers (e.g. recent-rounds lists
    that must scroll in place instead of stretching the page). */
-.scroll-slim { scrollbar-width: thin; scrollbar-color: rgba(234, 217, 176, 0.16) transparent; }
+.scroll-slim { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.16) transparent; }
 .scroll-slim::-webkit-scrollbar { width: 5px; height: 5px; }
-.scroll-slim::-webkit-scrollbar-thumb { background: rgba(234, 217, 176, 0.16); border-radius: 999px; }
+.scroll-slim::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
 .scroll-slim::-webkit-scrollbar-track { background: transparent; }
 
 @keyframes float-up {
@@ -380,7 +376,7 @@ h1, h2, h3, h4, .font-display {
 .fx-ultra { --fx-grad: linear-gradient(135deg, #f0c35c, #ff4a2d, #e0a82e); }
 .fx-ultra::before { animation: fx-pulse 2.6s ease-in-out infinite; }
 
-.fx-illustration { --fx-grad: conic-gradient(from 0deg, #f87171, #fbbf24, #34d399, #9fb894, #ffd77a, #f472b6, #f87171); }
+.fx-illustration { --fx-grad: conic-gradient(from 0deg, #f87171, #fbbf24, #34d399, #22d3ee, #a78bfa, #f472b6, #f87171); }
 .fx-illustration::before { animation: fx-rainbow 6s linear infinite; }
 .fx-illustration::after {
   content: "";
@@ -695,6 +691,5 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
-/* หมายเหตุ: alias violet/cyan เดิมถูกลบออกจาก @theme แล้ว — ทั้งโปรเจกต์ใช้ชื่อจริง
-   (gold / olive) หรือ token (ink / surface / surface2 / paper / muted / line) เท่านั้น
-   ถ้าเจอคลาสชื่อเก่าใน diff ใหม่ ให้ถือเป็น bug ไม่ใช่ legacy ที่ยอมรับได้ */
+/* หมายเหตุ: ปุ่ม/ลิงก์เก่าที่ใช้คลาส bg-violet จะได้ทองจาก legacy alias ใน @theme
+   ไม่ต้องมี override บังคับสีอีกต่อไป (ตัวที่ยังใช้ bg-gradient from-violet ให้แก้เป็น bg-gold ทีละหน้า) */

@@ -300,7 +300,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                 type="button"
                 aria-pressed={!demo}
                 onClick={() => setMode("real")}
-                className={cn("flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition", !demo ? "bg-paper text-ink" : "text-white/55 hover:text-white")}
+                className={cn("flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition", !demo ? "bg-white text-ink" : "text-white/55 hover:text-white")}
               >
                 <ShoppingCart className="h-4 w-4" /> {lang === "th" ? "เปิดจริง" : "Real opening"}
               </button>
@@ -569,7 +569,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                     type="button"
                     onClick={(event) => { poolFocus.current = event.currentTarget; setSelectedCard(c); }}
                     aria-label={lang === "th" ? `ดูการ์ด ${c.name}` : `View ${c.name}`}
-                    className="min-w-0 cursor-zoom-in rounded-lg border border-white/8 bg-black/20 p-1 text-left transition hover:border-gold/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    className="min-w-0 cursor-zoom-in rounded-lg border border-white/8 bg-black/20 p-1 text-left transition hover:border-violet-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                   >
                     <CardImage src={c.image_small || c.image_large} alt={c.name} loading={i < 16 ? "eager" : "lazy"} className="rounded" />
                     <div className="truncate pt-1 text-[10px] text-white/60">{c.name}</div>

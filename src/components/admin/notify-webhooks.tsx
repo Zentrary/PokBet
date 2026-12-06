@@ -115,7 +115,7 @@ export function DiscordWebhooks() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-            <Webhook className="h-4 w-4 text-gold" /> {th ? "การแจ้งเตือน Discord" : "Discord notifications"}
+            <Webhook className="h-4 w-4 text-violet-300" /> {th ? "การแจ้งเตือน Discord" : "Discord notifications"}
           </h2>
           <p className="mt-1 text-xs text-white/40">
             {th
@@ -153,7 +153,7 @@ export function DiscordWebhooks() {
               <div className="truncate font-mono text-[10px] text-white/30">{h.url.slice(0, 48)}…</div>
               <div className="mt-1 flex flex-wrap gap-1">
                 {h.events.map((ev) => (
-                  <Badge key={ev} className="border-gold/25 bg-gold/10 text-[9px] text-gold">
+                  <Badge key={ev} className="border-violet-400/25 bg-violet-500/10 text-[9px] text-violet-200">
                     {NOTIFY_EVENTS.find((e) => e.key === ev)?.label[th ? 0 : 1] ?? ev}
                   </Badge>
                 ))}
@@ -200,7 +200,7 @@ export function DiscordWebhooks() {
                         key={ev.key}
                         type="button"
                         onClick={() => toggleEvent(ev.key)}
-                        className={`flex items-center justify-between rounded-[10px] border px-3 py-2 text-left text-xs transition ${on ? "border-gold/50 bg-gold/15 text-white" : "border-white/10 bg-black/25 text-white/50 hover:border-white/25"}`}
+                        className={`flex items-center justify-between rounded-[10px] border px-3 py-2 text-left text-xs transition ${on ? "border-violet-400/50 bg-violet-500/15 text-white" : "border-white/10 bg-black/25 text-white/50 hover:border-white/25"}`}
                       >
                         {ev.label[th ? 0 : 1]}
                         <span className={`h-2 w-2 rounded-[3px] ${on ? "bg-emerald-400" : "bg-white/20"}`} />

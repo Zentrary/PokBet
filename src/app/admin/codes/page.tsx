@@ -243,7 +243,7 @@ export default function AdminCodesPage() {
             type="button"
             onClick={() => setShowInactive((v) => !v)}
             className={`flex-1 whitespace-nowrap rounded-lg border px-3 py-2 text-center text-xs font-semibold transition sm:flex-none ${
-              showInactive ? "border-white/10 bg-white/5 text-white/55" : "border-gold/60 bg-gold/20 text-paper"
+              showInactive ? "border-white/10 bg-white/5 text-white/55" : "border-violet-400/60 bg-violet-500/20 text-white"
             }`}
           >
             {showInactive ? (th ? "แสดง: ทั้งหมด (รวมปิดใช้งาน)" : "Showing all (incl. off)") : th ? "แสดง: เฉพาะที่เปิดใช้งาน" : "Showing active only"}

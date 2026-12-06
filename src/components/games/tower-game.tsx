@@ -275,7 +275,7 @@ export function TowerGame() {
 
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
-              <Castle className="h-4 w-4 text-olive-300" />
+              <Castle className="h-4 w-4 text-cyan-300" />
               {th ? "หอคอย 9 ชั้น" : "9-floor tower"}
             </div>
             <div className="font-mono text-xs tabular-nums text-white/50">
@@ -295,14 +295,14 @@ export function TowerGame() {
                     className={cn(
                       "flex items-center gap-2 rounded-xl border px-2 py-1.5 transition",
                       isCurrent
-                        ? "border-olive-300/40 bg-olive-300/[0.07] shadow-[0_0_24px_-8px_#9fb89488]"
+                        ? "border-cyan-300/40 bg-cyan-300/[0.07] shadow-[0_0_24px_-8px_#22d3ee88]"
                         : cleared
                           ? "border-emerald-300/15 bg-emerald-400/[0.04]"
                           : "border-white/[0.05] bg-white/[0.02]",
                     )}
                   >
                     <div className="w-12 shrink-0 text-right">
-                      <div className={cn("font-mono text-[11px] font-bold tabular-nums", isCurrent ? "text-olive-200" : "text-white/40")}>
+                      <div className={cn("font-mono text-[11px] font-bold tabular-nums", isCurrent ? "text-cyan-200" : "text-white/40")}>
                         ×{multAt(f + 1, tiles).toFixed(2)}
                       </div>
                     </div>
@@ -326,7 +326,7 @@ export function TowerGame() {
                                   : picked
                                     ? "border-emerald-300/50 bg-emerald-400/20 text-emerald-200"
                                     : isCurrent
-                                      ? "border-white/[0.14] bg-white/[0.05] text-white/70 hover:border-olive-300/60 hover:bg-olive-300/15 hover:text-white"
+                                      ? "border-white/[0.14] bg-white/[0.05] text-white/70 hover:border-cyan-300/60 hover:bg-cyan-300/15 hover:text-white"
                                       : "border-white/[0.06] bg-white/[0.02] text-white/25",
                               !isCurrent && "cursor-default",
                             )}
@@ -373,7 +373,7 @@ export function TowerGame() {
                 <div className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-sm text-white/60">
                   {th ? "เดิมพันรอบนี้" : "This round"}: <span className="font-mono font-bold text-white">{fmt(stake)}</span>
                   <span className="text-white/30"> · </span>
-                  {th ? "ชั้น" : "floor"} <span className="font-mono font-bold text-olive-300">{floor}/{FLOORS}</span>
+                  {th ? "ชั้น" : "floor"} <span className="font-mono font-bold text-cyan-300">{floor}/{FLOORS}</span>
                 </div>
                 <Button onClick={cashout} disabled={busy || floor < 1} className="w-full">
                   <HandCoins className="mr-1.5 h-4 w-4" />

@@ -19,7 +19,7 @@ export function StakeAmountInput({
   onChange,
   disabled = false,
   th,
-  accent = "#9fb894",
+  accent = "#22d3ee",
   max,
   min,
   presets = [100, 500, 1000, 5000],

@@ -94,17 +94,17 @@ function PlayCardView({ card, index }: { card: BCard; index: number }) {
       // On phones the three cards fan with a slight overlap — full-size cards
       // would spill out of the hand zone (owner screenshot, Round 64 fix).
       className={cn(
-        "bacc-deal relative flex h-[5.4rem] w-[3.15rem] shrink-0 flex-col justify-between overflow-hidden rounded-lg bg-gradient-to-br from-paper to-[#e7ddc6] p-1 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.7)] sm:h-32 sm:w-[4.6rem] sm:p-2",
+        "bacc-deal relative flex h-[5.4rem] w-[3.15rem] shrink-0 flex-col justify-between overflow-hidden rounded-lg bg-gradient-to-br from-white to-slate-200 p-1 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.7)] sm:h-32 sm:w-[4.6rem] sm:p-2",
         index > 0 && "-ml-[1.15rem] sm:ml-0",
       )}
       style={{ animationDelay: `${index * 90}ms`, zIndex: index + 1 }}
     >
-      <div className={cn("font-display text-xs font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-[#2a231b]")}>
+      <div className={cn("font-display text-xs font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-slate-900")}>
         {rankLabel(card.rank)}
         <div className="text-[10px] sm:text-sm">{SUITS[card.suit]}</div>
       </div>
-      <div className={cn("self-center text-xl sm:text-[1.7rem]", red ? "text-red-500/90" : "text-[#3a3226]")}>{SUITS[card.suit]}</div>
-      <div className={cn("rotate-180 self-end font-display text-xs font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-[#2a231b]")}>
+      <div className={cn("self-center text-xl sm:text-[1.7rem]", red ? "text-red-500/90" : "text-slate-800/90")}>{SUITS[card.suit]}</div>
+      <div className={cn("rotate-180 self-end font-display text-xs font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-slate-900")}>
         {rankLabel(card.rank)}
         <div className="text-[10px] sm:text-sm">{SUITS[card.suit]}</div>
       </div>
@@ -135,7 +135,7 @@ function HandZone({
         "flex min-w-0 flex-1 flex-col items-center rounded-2xl border px-1.5 py-4 transition-all duration-500 sm:px-4",
         winner
           ? tone === "blue"
-            ? "border-olive/50 bg-olive/[0.10] shadow-[0_0_40px_-8px_rgba(56,189,248,0.55)]"
+            ? "border-sky-300/50 bg-sky-400/[0.10] shadow-[0_0_40px_-8px_rgba(56,189,248,0.55)]"
             : "border-rose-300/50 bg-rose-400/[0.10] shadow-[0_0_40px_-8px_rgba(251,113,133,0.55)]"
           : "border-white/[0.07] bg-black/25",
       )}
@@ -144,7 +144,7 @@ function HandZone({
         <span
           className={cn(
             "rounded-md px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-[0.14em]",
-            tone === "blue" ? "bg-olive/20 text-olive" : "bg-rose-500/20 text-rose-200",
+            tone === "blue" ? "bg-sky-500/20 text-sky-200" : "bg-rose-500/20 text-rose-200",
           )}
         >
           {label}
