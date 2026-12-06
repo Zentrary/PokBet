@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button, Card, Input, Skeleton } from "@/components/ui";
 import { uploadSiteImage } from "@/components/image-upload";
 import { AvatarCropModal } from "@/components/avatar-crop";
+import { Avatar, BLANK_AVATAR } from "@/components/avatar";
 import { fmt } from "@/lib/utils";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -62,6 +63,9 @@ export function ProfileView() {
       });
   }, [profile]);
 
+  /** true only when the member uploaded/pasted a photo of their own */
+  const hasOwnPhoto = Boolean(avatar.trim()) && avatar !== BLANK_AVATAR;
+
   useDeferredEffect(() => setAvatarBroken(false), [avatar]);
 
   if (!loading && !profile)
@@ -109,7 +113,9 @@ export function ProfileView() {
     const { error } = await supabase
       .from("tcg_profiles")
       .update({
-        avatar_url: avatar || null,
+        // an empty value means "no photo of my own" — store the designed blank plate,
+        // never NULL, so every page has one avatar path to render
+        avatar_url: avatar.trim() && avatar !== BLANK_AVATAR ? avatar.trim() : BLANK_AVATAR,
         display_name: displayName.trim() || profile.username,
         first_name: firstName.trim() || null,
         last_name: lastName.trim() || null,
@@ -157,14 +163,17 @@ export function ProfileView() {
           <div className="relative bg-surface2 px-5 pb-5 pt-7 text-center">
             <div className="relative mx-auto h-28 w-28">
               <div className="h-28 w-28 overflow-hidden rounded-full border-2 border-white/15 bg-black/40 shadow-[0_18px_50px_-20px_rgba(124,92,255,0.8)]">
-                {avatar && !avatarBroken ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatar} alt="" className="h-full w-full object-cover" onError={() => setAvatarBroken(true)} />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center font-display text-3xl font-black text-white/25">
-                    {(displayName || profile.username).slice(0, 1).toUpperCase()}
-                  </div>
-                )}
+                {/* a stored blank plate is not a photo — show the same frame through the
+                    Avatar component so a broken URL can never leave a hole */}
+                <Avatar
+                  src={hasOwnPhoto && !avatarBroken ? avatar : null}
+                  name={displayName || profile.username}
+                  size={112}
+                  shape="circle"
+                  ring={false}
+                  className="h-full w-full"
+                  onError={() => setAvatarBroken(true)}
+                />
               </div>
               <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-[10px] border border-white/15 bg-[#14161d] text-gold shadow-lg">
                 <ImagePlus className="h-4 w-4" />
@@ -200,7 +209,7 @@ export function ProfileView() {
               >
                 <Link2 className="h-3 w-3" /> {label("วางลิงก์", "Paste link")}
               </button>
-              {avatar && (
+              {hasOwnPhoto && (
                 <button
                   type="button"
                   onClick={() => setAvatar("")}

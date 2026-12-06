@@ -8,6 +8,8 @@
   --color-surface2: #2a231b;
   --color-overline: #17130f;
   --color-line: #3a3226;
+  /* เส้นขอบอุ่นบาง ๆ ที่ใช้กับ avatar และรางปุ่มลอย — เงาของขอบกระดาษ ไม่ใช่เทาเย็น */
+  --color-hairline: rgba(234, 217, 176, 0.14);
   --color-muted: #a79b84;
   --color-gold: #e0a82e;
   --color-gold-hot: #edbb4a;

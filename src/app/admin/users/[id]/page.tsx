@@ -15,6 +15,7 @@ import { usePageTitle } from "@/components/page-title";
 import { fmt } from "@/lib/utils";
 import Link from "next/link";
 import { Badge, Card, Stat } from "@/components/ui";
+import { Avatar } from "@/components/avatar";
 import { ArrowLeft } from "lucide-react";
 
 type Jsonb = Record<string, unknown>;
@@ -128,6 +129,9 @@ export default function AdminUserDetailPage() {
       </Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-2.5">
+        {/* the member's own photo (or the designed blank plate) — an admin deciding
+            a withdrawal should see the same identity the player does */}
+        <Avatar src={typeof p.avatar_url === "string" ? p.avatar_url : null} name={String(p.display_name || p.username || "")} size={40} />
         <h1 className="font-display text-2xl font-extrabold">@{String(p.username ?? "")}</h1>
         <Badge className="border-gold/30 bg-gold/10 text-gold">{String(p.role ?? "customer")}</Badge>
         <Badge className={p.status === "active" ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300" : "border-red-400/30 bg-red-500/10 text-red-300"}>

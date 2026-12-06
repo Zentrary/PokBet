@@ -11,6 +11,7 @@ import { setSoundEnabled, sfx, unlockAudio } from "@/lib/sound";
 import { useSoundEnabled } from "@/lib/use-sound-enabled";
 import { fmt } from "@/lib/utils";
 import { Button, setBodyScrollRestoreY, useBodyScrollLock } from "@/components/ui";
+import { Avatar } from "@/components/avatar";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
@@ -209,20 +210,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className="flex items-center gap-2 rounded-lg px-1.5 py-1 transition hover:bg-white/5"
                     aria-label="profile menu"
                   >
-                    {profile.avatar_url ? (
-                      <img
-                        src={profile.avatar_url}
-                        alt=""
-                        className="h-8 w-8 rounded-full border border-white/15 object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                    ) : (
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e0a82e] text-sm font-bold text-black">
-                        {(profile.display_name || profile.username).charAt(0).toUpperCase()}
-                      </span>
-                    )}
+                    <Avatar src={profile.avatar_url} name={profile.display_name || profile.username} size={32} />
                     <span className="max-w-24 truncate text-sm text-white/70">{profile.display_name || profile.username}</span>
                   </button>
                   {menuOpen && (
@@ -350,14 +338,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {profile && (
                   <div className="mt-1 rounded-xl border border-white/8 bg-white/[0.03] p-2">
                     <div className="flex items-center gap-2.5 px-2 pb-2 pt-1">
-                      {profile.avatar_url ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img src={profile.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full border border-white/15 object-cover" />
-                      ) : (
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e0a82e] text-sm font-bold text-black">
-                          {(profile.display_name || profile.username).charAt(0).toUpperCase()}
-                        </span>
-                      )}
+                      <Avatar src={profile.avatar_url} name={profile.display_name || profile.username} size={36} />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-semibold">{profile.display_name || profile.username}</div>
                         <div className="mt-1 flex items-center gap-1.5">

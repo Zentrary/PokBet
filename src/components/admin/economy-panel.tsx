@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, Coins, FlaskConical, Gauge, RefreshCw, TrendingDown, Wand2 } from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, Coins, FlaskConical, Gauge, RefreshCw, TrendingDown, Wand2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/providers";
 import { useConfirm } from "@/components/confirm";
@@ -26,6 +26,13 @@ type Report = {
   min_payout_pct: number;
   max_payout_pct: number;
   over_target: number;
+  over_90: number;
+  over_packs: { name: string; payout_pct: number; price: number }[];
+  over_90_names: string[];
+  median_payout_pct: number;
+  target_pct: number;
+  cards: number;
+  cards_overridden: number;
   cheapest: number;
   priciest: number;
   avg_price: number;
@@ -178,23 +185,47 @@ export function AdminEconomyPanel() {
   };
 
   const repriceCards = async () => {
+    const cards = report?.cards ?? 0;
+    const kept = report?.cards_overridden ?? 0;
     const ok = await confirm({
       title: th ? "คำนวณราคาการ์ดใหม่ทั้งชุด?" : "Re-price every card?",
       body: th
-        ? "การ์ดทั้ง 23,912 ใบจะถูกตั้งราคาตามเส้นโค้งมาตรฐาน (การ์ดที่แอดมินตั้งราคาเองจะไม่ถูกแตะ) ราคาซองจะยังไม่เปลี่ยนจนกว่าจะกดปุ่มเศรษฐศาสตร์"
-        : "All 23,912 cards are re-priced on the standard curve (cards you priced by hand are skipped). Pack prices stay as they are until you apply the economy setting.",
+        ? `การ์ด ${fmt(cards)} ใบจะถูกตั้งราคาตามเส้นโค้งมาตรฐาน · ใบที่คุณตั้งราคาเอง ${fmt(kept)} ใบจะไม่ถูกแตะ · ราคาซองยังไม่เปลี่ยนจนกว่าจะกด "ใช้การตั้งค่านี้"`
+        : `All ${fmt(cards)} cards are re-priced on the standard curve · the ${fmt(kept)} you priced by hand are skipped · pack prices stay put until you apply the economy setting.`,
       confirmText: th ? "คำนวณราคาใหม่" : "Re-price cards",
       tone: "danger",
     });
     if (!ok) return;
     setBusy("cards");
-    const { error } = await supabase.rpc("tcg_reprice_cards", { p_seed: 20261130 });
+    // The function returns { cards, avg_before, avg_after }; a missing function or a
+    // non-admin caller fails here and the real reason is shown instead of "done".
+    const { data, error } = await supabase.rpc("tcg_reprice_cards", { p_seed: 20261130 });
     setBusy("");
     if (error) {
-      push(error.message.replace(/_/g, " "), "error");
+      push(
+        th
+          ? `ตั้งราคาการ์ดไม่สำเร็จ: ${error.message}`
+          : `Re-price failed: ${error.message}`,
+        "error",
+      );
       return;
     }
-    push(th ? "ตั้งราคาการ์ดใหม่แล้ว" : "Cards re-priced", "success");
+    const res = data as { cards?: number; avg_before?: number; avg_after?: number } | null;
+    const before = res?.avg_before ?? 0;
+    const after = res?.avg_after ?? 0;
+    // The curve is deterministic: if nothing had drifted, before === after. Say so
+    // plainly instead of printing "147.1 → 147.1", which reads like a broken button.
+    const changed = Math.abs(after - before) >= 0.05;
+    push(
+      th
+        ? changed
+          ? `ตั้งราคาการ์ดใหม่แล้ว ${fmt(res?.cards ?? cards)} ใบ · ราคารับซื้อเฉลี่ย ${fmt(before)} → ${fmt(after)} พอยต์`
+          : `การ์ดทั้ง ${fmt(res?.cards ?? cards)} ใบอยู่ในเส้นโค้งล่าสุดแล้ว — ไม่มีอะไรเปลี่ยน (ใบที่ตั้งราคาเอง ${fmt(kept)} ใบยังคงเดิม)`
+        : changed
+          ? `Re-priced ${fmt(res?.cards ?? cards)} cards · average buyback ${fmt(before)} → ${fmt(after)} pts`
+          : `All ${fmt(res?.cards ?? cards)} cards already match the latest curve — nothing changed (your ${fmt(kept)} hand-priced cards stay put)`,
+      "success",
+    );
     await load();
   };
 
@@ -207,9 +238,14 @@ export function AdminEconomyPanel() {
   const healthy = payout <= targetNow + 8;
   const feePercent = num(report.buyback_fee_percent?.percent, 0);
   const upgradeOn = ["1", "true", "on"].includes(String(report.upgrade_enabled ?? "").toLowerCase());
+  const over90 = num(report.over_90, 0);
+  /* packs above the target band (>target+5) — the same definition over_target uses */
+  const aboveTarget = report.over_packs ?? [];
+  const worstPct = num(report.max_payout_pct, 0);
 
   return (
     <Card className="p-4">
+      {/* ── header: one sentence the operator can act on ─────────────────── */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold">
@@ -217,7 +253,7 @@ export function AdminEconomyPanel() {
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-white/85">
-              {th ? "เศรษฐศาสตร์ร้าน · ความได้เปรียบของบ้าน" : "Store economy · house edge"}
+              {th ? "ภาพรวมกำไรของร้าน" : "House economics"}
               <Badge
                 className={
                   healthy
@@ -225,9 +261,14 @@ export function AdminEconomyPanel() {
                     : "border-red-400/30 bg-red-500/10 text-red-300"
                 }
               >
-                {th ? "จ่ายคืนเฉลี่ย" : "Avg payout"} {payout.toFixed(1)}%
+                {th ? "จ่ายคืนจริง" : "Pays back"} {payout.toFixed(1)}%
               </Badge>
             </div>
+            <p className="mt-0.5 text-[11px] leading-4 text-white/40">
+              {th
+                ? `เป้าที่ตั้งไว้ ${targetNow}% · กำไรของร้านโดยเฉลี่ย ${edge.toFixed(1)}% ต่อซอง`
+                : `Target ${targetNow}% · the house keeps ${edge.toFixed(1)}% per pack on average`}
+            </p>
           </div>
         </div>
         <Button variant="ghost" onClick={() => void load()} loading={loading}>
@@ -235,17 +276,18 @@ export function AdminEconomyPanel() {
         </Button>
       </div>
 
+      {/* ── four numbers, each with its own reference point ─────────────── */}
       <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Stat
-          label={th ? "ส่วนต่างของบ้าน (ซอง)" : "House edge (packs)"}
-          value={`${edge.toFixed(1)}%`}
-          hint={th ? `เป้า ${targetNow}% · จ่ายคืน ${payout.toFixed(1)}%` : `Target ${targetNow}% · pays ${payout.toFixed(1)}%`}
+          label={th ? "เรตจ่ายเฉลี่ย (ซอง)" : "Average payout (packs)"}
+          value={`${payout.toFixed(1)}%`}
+          hint={th ? `เป้า ${targetNow}% · ค่ามัธยฐาน ${num(report.median_payout_pct, payout).toFixed(1)}%` : `Target ${targetNow}% · median ${num(report.median_payout_pct, payout).toFixed(1)}%`}
           accent={healthy ? "text-emerald-400" : "text-red-400"}
         />
         <Stat
-          label={th ? "ช่วงราคาซอง" : "Pack price range"}
+          label={th ? "ราคาซอง" : "Pack prices"}
           value={`${fmt(report.cheapest)}–${fmt(report.priciest)}`}
-          hint={th ? `เฉลี่ย ${fmt(Math.round(num(report.avg_price, 0)))} · ${report.active_packs} ซองเปิดขาย` : `Avg ${fmt(Math.round(num(report.avg_price, 0)))} · ${report.active_packs} live`}
+          hint={th ? `เฉลี่ย ${fmt(Math.round(num(report.avg_price, 0)))} พอยต์ · เปิดขาย ${report.active_packs} ซอง` : `Avg ${fmt(Math.round(num(report.avg_price, 0)))} pts · ${report.active_packs} live`}
         />
         <Stat
           label={th ? "การ์ดมูลค่าสูงสุด" : "Top card value"}
@@ -256,19 +298,103 @@ export function AdminEconomyPanel() {
         <Stat
           label={th ? "ตีบวกการ์ด" : "Card upgrade"}
           value={upgradeOn ? `${num(report.upgrade_max_chance, 0)}%` : th ? "ปิด" : "Off"}
-          hint={th ? `ตัวปรับ ${num(report.upgrade_difficulty, 100)}% · เพดานโอกาส` : `Difficulty ${num(report.upgrade_difficulty, 100)}% · odds cap`}
+          hint={th ? `เพดานโอกาส · ตัวปรับ ${num(report.upgrade_difficulty, 100)}%` : `Odds cap · difficulty ${num(report.upgrade_difficulty, 100)}%`}
           accent={upgradeOn ? "text-olive" : "text-white/40"}
         />
       </div>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        {/* ── 1. drop rate / RTP table — hot packs belong *here*, not in a card
+               of their own three inches away from the numbers they explain ─── */}
+        <div className="rounded-xl border border-white/8 bg-black/25 p-3 lg:col-span-2">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45">
+              <TrendingDown className="h-3.5 w-3.5" />
+              {th ? "เรตจ่ายรายซอง" : "Payout per pack"}
+            </div>
+            <span className="text-[10px] text-white/30">
+              {th ? `ทั้งหมด ${report.packs} ซอง · สูงสุด ${worstPct.toFixed(0)}%` : `${report.packs} packs · highest ${worstPct.toFixed(0)}%`}
+            </span>
+          </div>
+
+          <div className="grid gap-x-6 gap-y-0.5 sm:grid-cols-2">
+            {report.hot_packs.slice(0, 8).map((pack) => {
+              const over = pack.payout_pct > targetNow + 5;
+              const critical = pack.payout_pct > 90;
+              return (
+                <div key={`${pack.name}-${pack.price}`} className="flex items-center gap-2 text-[11px]">
+                  <span className="min-w-0 flex-1 truncate text-white/60">{pack.name}</span>
+                  <span className="shrink-0 font-mono text-white/30">{fmt(pack.price)}</span>
+                  <span
+                    className={`flex w-16 shrink-0 items-center justify-end gap-0.5 font-mono ${
+                      critical ? "text-red-400" : over ? "text-amber-300" : "text-emerald-300"
+                    }`}
+                  >
+                    {over ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                    {pack.payout_pct.toFixed(0)}%
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-2 flex flex-wrap gap-3 border-t border-white/5 pt-2 text-[10px] text-white/30">
+            <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> {th ? "อยู่ในเป้า" : "on target"}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-amber-300" /> {th ? `เกินเป้า ${targetNow + 5}%` : `above ${targetNow + 5}%`}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-red-400" /> {th ? "เกิน 90% (ควรแก้)" : "over 90% (fix)"}</span>
+          </div>
+
+          {/* the warning used to say "14 packs over 90% — press apply to re-price",
+              which pointed at a button that only re-prices *packs*, and the real
+              culprits are the card prices those packs draw from. Name them and
+              give the one action that fixes the cause. */}
+          {over90 > 0 ? (
+            <div className="mt-2 rounded-lg border border-amber-400/20 bg-amber-500/[0.06] p-2.5 text-[11px] leading-5 text-amber-100/85">
+              <div className="flex items-start gap-1.5">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <div className="min-w-0">
+                  <p className="font-semibold text-amber-200">
+                    {th
+                      ? `${over90} ซองจ่ายคืนเกิน 90% ของราคา — ควรแก้ก่อนเปิดแคมเปญ`
+                      : `${over90} packs pay back more than 90% — fix before the next campaign`}
+                  </p>
+                  <p className="mt-0.5 text-amber-100/60">
+                    {th
+                      ? `ราคาซองพวกนี้ยังค้างจากรอบก่อน — กด "ใช้การตั้งค่านี้" ด้านล่าง ระบบจะคำนวณราคาซองใหม่ทั้ง ${report.packs} ซองจากราคาการ์ดปัจจุบัน (ทดสอบแล้วได้เรต ${targetNow}% ทุกซอง) ไม่ต้องตั้งราคาการ์ดใหม่ก่อน ยกเว้นเพิ่งแก้ราคาการ์ดเอง`
+                      : `These pack prices are stale. Press "Apply setting" below: every one of the ${report.packs} packs is re-priced off current card values (tested to land on ${targetNow}%). You only need to re-price cards first if you just changed card prices.`}
+                  </p>
+                  {report.over_90_names?.length > 0 && (
+                    <p className="mt-1 truncate font-mono text-[10px] text-amber-200/45">
+                      {report.over_90_names.slice(0, 5).join(" · ")}
+                      {over90 > 5 ? ` · +${over90 - 5}` : ""}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : aboveTarget.length > 0 ? (
+            <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-white/8 bg-white/[0.02] p-2 text-[10px] leading-4 text-white/45">
+              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-300/70" />
+              {th
+                ? `${aboveTarget.length} ซองจ่ายคืนเกินเป้าเล็กน้อย (${targetNow + 5}%) — ยังไม่จำเป็นต้องแก้ แต่ถ้าจะจัดแคมเปญให้กด "ใช้การตั้งค่านี้" อีกรอบ`
+                : `${aboveTarget.length} packs sit a little above target (${targetNow + 5}%). Nothing urgent — apply the setting again before a campaign.`}
+            </div>
+          ) : (
+            <div className="mt-2 flex items-center gap-1.5 rounded-lg border border-emerald-400/15 bg-emerald-500/[0.05] p-2 text-[10px] text-emerald-200/70">
+              <CheckCircle2 className="h-3 w-3" />
+              {th ? `ทุกซองอยู่ในเป้า (±${5}% ของ ${targetNow}%)` : `Every pack is inside the target band (±5% of ${targetNow}%)`}
+            </div>
+          )}
+        </div>
+
+        {/* ── 2. one control panel: pack target + upgrade odds + the two actions ── */}
         <div className="rounded-xl border border-white/8 bg-black/25 p-3">
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45">
-            <Wand2 className="h-3.5 w-3.5" /> {th ? "ปรับทั้งระบบในครั้งเดียว" : "Tune the whole economy"}
+            <Wand2 className="h-3.5 w-3.5" /> {th ? "ปรับเศรษฐศาสตร์ทั้งระบบ" : "Tune the economy"}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="mb-1 block text-[10px] text-white/40">{th ? "ซองจ่ายคืน (%)" : "Pack payout (%)"}</span>
+              <span className="mb-1 block text-[10px] text-white/40">{th ? "เรตจ่ายซอง (%)" : "Pack payout (%)"}</span>
               <input
                 type="number"
                 min={40}
@@ -301,7 +427,7 @@ export function AdminEconomyPanel() {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[10px] text-white/40">{th ? "RTP / ตัวปรับความยาก (%)" : "RTP / difficulty (%)"}</span>
+              <span className="mb-1 block text-[10px] text-white/40">{th ? "RTP ของการตีบวก (%)" : "Upgrade RTP (%)"}</span>
               <input
                 type="number"
                 min={25}
@@ -322,15 +448,21 @@ export function AdminEconomyPanel() {
           </div>
           <p className="mt-2 text-[10px] leading-4 text-white/30">
             {th
-              ? `กำไรของบ้านในแต่ละรอบ = ราคาซอง − มูลค่าที่จ่ายจริง (${edge.toFixed(0)}%) แล้วหักค่าธรรมเนียมขายคืน ${feePercent}% อีกชั้น`
-              : `House keeps price − payout (${edge.toFixed(0)}%) per pack, then the ${feePercent}% resale fee applies again on the way out.`}
+              ? `ตั้งราคาการ์ด = เขียนราคาฐาน/ราคารับซื้อของการ์ดตามเส้นโค้ง และยังไม่แตะราคาซอง · ใช้การตั้งค่านี้ = เอาราคาการ์ดปัจจุบันมาคิดราคาซองใหม่ให้ได้เรต ${targetNow}% และบันทึกกติกาตีบวก`
+              : `Re-price cards rewrites card buyback prices from the curve and leaves pack prices alone. Apply setting then prices every pack off those card values to hit ${targetNow}% and saves the upgrade odds.`}
+          </p>
+          <p className="mt-1 text-[10px] leading-4 text-white/25">
+            {th
+              ? `ค่าธรรมเนียมขายคืน ${feePercent}% ถูกหักอีกชั้นตอนผู้เล่นขายการ์ดคืน`
+              : `The ${feePercent}% resale fee is charged again when a player sells cards back.`}
           </p>
         </div>
 
+        {/* ── 3. upgrade simulation stays, beside the odds it tests ─────── */}
         <div className="rounded-xl border border-white/8 bg-black/25 p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45">
-              <FlaskConical className="h-3.5 w-3.5" /> {th ? "ทดสอบเกมตีบวก" : "Upgrade play test"}
+              <FlaskConical className="h-3.5 w-3.5" /> {th ? "ทดลองตีบวก" : "Upgrade play test"}
             </div>
             <div className="flex items-center gap-1">
               <input
@@ -364,7 +496,7 @@ export function AdminEconomyPanel() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-white/30">{th ? "เจ้ามือ" : "Edge"}</div>
+                  <div className="text-[9px] uppercase tracking-wider text-white/30">{th ? "ร้านได้" : "House"}</div>
                   <div className="font-mono text-[12px] font-bold text-gold">{sim.edge_pct}%</div>
                 </div>
               </div>
@@ -385,48 +517,16 @@ export function AdminEconomyPanel() {
               </div>
               <p className="mt-2 text-[10px] leading-4 text-white/30">
                 {th
-                  ? `ผลจำลอง ${sim.runs} รอบ · ทฤษฎี RTP ${sim.theoretical_rtp_pct}% · แถวซ้าย = ราคาที่ระบบให้โอกาส แถวขวา = อัตราชนะจริง`
-                  : `${sim.runs} simulated rounds · theoretical RTP ${sim.theoretical_rtp_pct}% · left = odds the game grants, right = measured win rate.`}
+                  ? `ผลจำลอง ${sim.runs} รอบ · ทฤษฎี RTP ${sim.theoretical_rtp_pct}% · เลขซ้าย = โอกาสที่ระบบให้ เลขขวา = อัตราชนะจริง`
+                  : `${sim.runs} rounds · theoretical RTP ${sim.theoretical_rtp_pct}% · left = odds granted, right = measured win rate.`}
               </p>
             </>
           ) : (
             <p className="text-[10px] leading-4 text-white/30">
               {th
-                ? "จำลองด้วยคณิตศาสตร์เดียวกับที่ระบบจ่ายจริง ดูว่าแต่ละขั้นตัวคูณชนะกี่เปอร์เซ็นต์ และเจ้ามือเหลือเท่าไร ก่อนบันทึกค่าใหม่"
-                : "Runs the same maths the game pays with: win rate per multiplier tier and the house's real take, before you save anything."}
+                ? "จำลองด้วยสูตรเดียวกับที่เกมจ่ายจริง ดูอัตราชนะของแต่ละขั้นตัวคูณก่อนบันทึกค่าใหม่"
+                : "Runs the same maths the game pays with: win rate per multiplier tier before you save."}
             </p>
-          )}
-        </div>
-
-        <div className="rounded-xl border border-white/8 bg-black/25 p-3 lg:col-span-2">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/45">
-              <TrendingDown className="h-3.5 w-3.5" /> {th ? "ซองที่จ่ายคืนสูงสุด" : "Highest-paying packs"}
-            </div>
-            <span className="text-[10px] text-white/30">{report.packs} {th ? "ซอง" : "packs"}</span>
-          </div>
-          <div className="space-y-1">
-            {report.hot_packs.slice(0, 6).map((pack) => {
-              const over = pack.payout_pct > 90;
-              return (
-                <div key={`${pack.name}-${pack.price}`} className="flex items-center gap-2 text-[11px]">
-                  <span className="min-w-0 flex-1 truncate text-white/60">{pack.name}</span>
-                  <span className="shrink-0 font-mono text-white/35">{fmt(pack.price)}</span>
-                  <span className={`flex w-16 shrink-0 items-center justify-end gap-0.5 font-mono ${over ? "text-red-400" : "text-emerald-300"}`}>
-                    {over ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                    {pack.payout_pct.toFixed(0)}%
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          {report.over_target > 0 && (
-            <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-400/20 bg-amber-500/[0.06] p-2 text-[10px] leading-4 text-amber-200/80">
-              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-              {th
-                ? `มี ${report.over_target} ซองที่จ่ายคืนเกิน 90% — แนะนำกด "ใช้การตั้งค่านี้" เพื่อคำนวณราคาใหม่`
-                : `${report.over_target} pack(s) pay back over 90% — apply the economy setting to re-price them.`}
-            </div>
           )}
         </div>
       </div>

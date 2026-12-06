@@ -7,12 +7,14 @@ import { useToast } from "@/components/providers";
 import { useConfirm } from "@/components/confirm";
 import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Input, Modal, Select, Skeleton } from "@/components/ui";
+import { Avatar } from "@/components/avatar";
 import { fmt } from "@/lib/utils";
 
 type User = {
   id: string;
   username: string;
   display_name: string | null;
+  avatar_url: string | null;
   role: string;
   status: string;
   created_at: string;
@@ -54,7 +56,7 @@ export default function AdminUsers() {
   const load = useCallback(async () => {
     let query = supabase
       .from("tcg_profiles")
-      .select("id,username,display_name,role,status,created_at")
+      .select("id,username,display_name,avatar_url,role,status,created_at")
       .order("created_at", { ascending: false })
       .limit(200);
     if (role !== "all") query = query.eq("role", role);
@@ -225,9 +227,7 @@ export default function AdminUsers() {
                   <tr key={u.id} className="border-b border-white/5 hover:bg-white/[0.02]">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gold/20 text-[11px] font-bold text-gold">
-                          {u.username.slice(0, 2).toUpperCase()}
-                        </div>
+                        <Avatar src={u.avatar_url} name={u.display_name || u.username} size={32} />
                         <div>
                           <div className="flex items-center gap-1.5 font-medium text-white/85">
                             {u.username}
@@ -273,9 +273,7 @@ export default function AdminUsers() {
           {rows.map((u) => (
             <Card key={u.id} className="p-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/20 text-[11px] font-bold text-gold">
-                  {u.username.slice(0, 2).toUpperCase()}
-                </div>
+                <Avatar src={u.avatar_url} name={u.display_name || u.username} size={36} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-sm font-medium text-white/85">
                     <span className="truncate">{u.username}</span>

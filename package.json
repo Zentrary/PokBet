@@ -22,7 +22,8 @@
     "test:guide": "node --experimental-strip-types --test tests/game-guide.test.mjs",
     "test:economy": "node --experimental-strip-types --test tests/casino-economy.test.mjs",
     "test:pack-demo": "tsx --test tests/pack-demo.test.ts && node --test tests/body-scroll-lock.test.mjs",
-    "test:pack-mobile": "node --test tests/pack-mobile.browser.test.mjs"
+    "test:pack-mobile": "node --test tests/pack-mobile.browser.test.mjs",
+    "test:summary": "node --test tests/summary-rail.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
