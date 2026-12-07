@@ -56,10 +56,9 @@ export function LimboGame() {
   const target = Math.max(0, Math.floor((Number(targetText) || 0) * 100) / 100);
   const maxStake = Number(config.limbo_max_stake || 20000);
   const maxTarget = Number(config.limbo_max_target || 10000);
-  const edge = Number(config.limbo_edge_percent || 3);
+  const edge = Number(config.limbo_edge_percent ?? 3);
   const balance = demo ? demoWallet.balance : wallet;
   const targetValid = target >= 1.01 && target <= maxTarget;
-  const chance = targetValid ? Math.min(99.99, (100 - edge) / target) : 0;
   const canPlay =
     config.limbo_enabled &&
     !configLoading &&
@@ -190,10 +189,9 @@ export function LimboGame() {
           >
             ×{fmtMult(display)}
           </div>
-          <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-2 text-center">
+          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-2 text-center">
             {[
               { label: th ? "เป้าของคุณ" : "Target", value: `×${fmtMult(target)}` },
-              { label: th ? "โอกาสชนะ" : "Win chance", value: `${chance.toFixed(2)}%` },
               { label: th ? "ชนะได้" : "Payout", value: fmt(Math.floor(points * target)) },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">

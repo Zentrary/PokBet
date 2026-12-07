@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bomb, Gem, Info, ShieldQuestion } from "lucide-react";
+import { ArrowLeft, Bomb, Gem, ShieldQuestion } from "lucide-react";
 import { ResultBanner, BalanceLine } from "@/components/arcade-ui";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -237,7 +237,7 @@ export function MinesGame() {
       setMinesCount(minesChoice);
       setPicks([]);
       setMultiplier(1);
-      setNextMultiplier(minesMultiplier(TILES, minesChoice, 1, Number(config.mines_edge_percent || 3), config.mines_max_multiplier));
+      setNextMultiplier(minesMultiplier(TILES, minesChoice, 1, Number(config.mines_edge_percent ?? 3), config.mines_max_multiplier));
       setPositions(null);
       setHitTile(null);
       setPayout(0);
@@ -290,7 +290,7 @@ export function MinesGame() {
     if (phase !== "playing" || !roundId || picking !== null || picks.includes(tile)) return;
     // CHANGED (Round 50): demo pick resolves against the locally drawn positions
     if (demo) {
-      const edgeNow = Number(config.mines_edge_percent || 3);
+      const edgeNow = Number(config.mines_edge_percent ?? 3);
       if (demoMinesRef.current.includes(tile)) {
         setPositions([...demoMinesRef.current]);
         setHitTile(tile);
@@ -633,7 +633,7 @@ export function MinesGame() {
                     <div className="flex gap-1.5 overflow-x-auto pb-1">
                       {Array.from({ length: count }).map((_, i) => {
                         const k = lPicks + i + 1;
-                        const m = minesMultiplier(TILES, lMines, k, Number(config.mines_edge_percent || 3), config.mines_max_multiplier);
+                        const m = minesMultiplier(TILES, lMines, k, Number(config.mines_edge_percent ?? 3), config.mines_max_multiplier);
                         const first = i === 0 && phase === "playing";
                         return (
                           <div
@@ -821,12 +821,7 @@ export function MinesGame() {
             )}
           </Card>
 
-          <div className="flex items-start gap-1.5 rounded-lg border border-pink-300/15 bg-pink-400/[0.04] px-2.5 py-2 text-[11px] leading-4 text-pink-100/60">
-            <Info className="mt-0.5 h-3 w-3 shrink-0" />
-            {th
-              ? `ตัวคูณคิดจากโอกาสเปิดรอดจริงของทุกช่อง หักค่าธรรมเนียม ${Number(config.mines_edge_percent || 3)}% (RTP ${100 - Number(config.mines_edge_percent || 3)}%) · ตำแหน่งระเบิดถูกตรึงที่เซิร์ฟเวอร์ตั้งแต่เริ่มรอบและเปิดเผยหลังจบรอบเท่านั้น`
-              : `Multipliers come from the true survival odds of every tile, minus a ${Number(config.mines_edge_percent || 3)}% fee (RTP ${100 - Number(config.mines_edge_percent || 3)}%). Mine positions are committed on the server at round start and revealed only after the round ends.`}
-          </div>
+          <Link href="/account/game-guide/mines" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและรายละเอียดเกม" : "Rules and game details"}</Link>
 
           <p className="flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
             <ShieldQuestion className="h-3 w-3 shrink-0" />

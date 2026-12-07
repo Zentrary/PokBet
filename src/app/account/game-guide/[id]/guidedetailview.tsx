@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
 import { KENO_TABLES } from "@/lib/arcade-tables";
 import { FISH_SPECIES, fishName } from "@/lib/fishing";
+import { useGameConfig } from "@/lib/use-game-config";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { usePageTitle } from "@/components/page-title";
 
@@ -41,6 +42,13 @@ function KenoPayouts({ th }: { th: boolean }) {
 function FishPayouts({ th }: { th: boolean }) {
  const {config: c, loading, usingDefaults} = useCasinoConfig();
  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "ปลาและอัตราจ่ายปัจจุบัน" : "Current fish payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดอัตราปัจจุบัน กรุณาลองใหม่ก่อนเล่น" : "Rates unavailable; retry before playing."}</p> : <div className="mt-3 space-y-2">{FISH_SPECIES.map(fish => <div key={fish.id} className="flex justify-between gap-3"><span>{fishName(fish, th)}</span><span>{c.fish_species[fish.id].chance_bp / 100}% · ×{c.fish_species[fish.id].multiplier}</span></div>)}</div>}<p className="mt-3 text-xs text-white/50">{th ? "ตัวคูณคือยอดคืนรวมทุนเมื่อจับได้ การตั้งค่าอาจเปลี่ยนได้" : "Multiplier is the total return when caught. Settings may change."}</p></section>;
+}
+
+function ArcadeRates({game, th}: {game:string; th:boolean}) {
+ const {config: c, loading, usingDefaults} = useGameConfig();
+ const edge = game === "mines" ? c.mines_edge_percent : game === "crash" ? c.crash_edge_percent : game === "dice" ? c.dice_edge_percent : game === "limbo" ? c.limbo_edge_percent : c.casebreak_edge_percent;
+ const explanation = game === "crash" ? (th ? `โอกาสแตกทันที ${edge}% และโอกาสไปถึงตัวคูณ M คือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Immediate bust chance is ${edge}%; chance to reach multiplier M is (100 − ${edge}) / M percent.`) : game === "limbo" ? (th ? `โอกาสถึงเป้า M โดยประมาณคือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Approximate chance to reach target M is (100 − ${edge}) / M percent.`) : game === "dice" ? (th ? `เลือกโอกาสสำเร็จและตัวคูณจะคำนวณจากค่าธรรมเนียม ${edge}%` : `Choose the win chance; the multiplier accounts for a ${edge}% edge.`) : game === "mines" ? (th ? `ตัวคูณคำนวณจากโอกาสรอดและค่าธรรมเนียม ${edge}%` : `Multipliers are based on survival odds and a ${edge}% edge.`) : (th ? `มูลค่าที่คาดหวังคำนวณจากมูลค่ากองหลังหัก ${edge}%` : `Expected value is based on case value after a ${edge}% edge.`);
+ return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสและอัตราจ่าย" : "Odds and payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดการตั้งค่าปัจจุบัน กรุณาลองใหม่" : "Current settings unavailable; please retry."}</p> : <><p className="mt-2">{explanation}</p><p className="mt-2">{th ? `RTP ทฤษฎี ${100-edge}% ก่อนปัดเศษและข้อจำกัดของเกม` : `Theoretical RTP ${100-edge}% before rounding and game limits.`}</p></>}</section>;
 }
 
 export function GuideDetailView({ entry }: { entry: GuideEntry }) {
@@ -148,6 +156,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       </section>
 
 
+      {["mines", "crash", "dice", "limbo", "casebreak"].includes(entry.id) && <ArcadeRates game={entry.id} th={th} />}
       {entry.id === "keno" && <KenoPayouts th={th} />}
       {entry.id === "fishing" && <FishPayouts th={th} />}
       {entry.id === "pokdeng" && <PokDengPayouts th={th} />}

@@ -49,7 +49,7 @@ export function DiceGame() {
 
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.dice_max_stake || 20000);
-  const edge = Number(config.dice_edge_percent || 3);
+  const edge = Number(config.dice_edge_percent ?? 3);
   const mult = Math.round((100 / chance) * (1 - edge / 100) * 10000) / 10000;
   const balance = demo ? demoWallet.balance : wallet;
   const canPlay =
@@ -194,9 +194,8 @@ export function DiceGame() {
             </div>
           </div>
 
-          <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-2 text-center">
+          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-2 text-center">
             {[
-              { label: th ? "โอกาสชนะ" : "Win chance", value: `${chance}%` },
               { label: th ? "ตัวคูณ" : "Multiplier", value: `×${mult.toFixed(2)}` },
               { label: th ? "ชนะได้" : "Payout", value: fmt(Math.floor(points * mult)) },
             ].map((s) => (

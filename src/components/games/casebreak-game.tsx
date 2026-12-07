@@ -82,7 +82,7 @@ export function CaseBreakGame() {
 
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
-  const edge = Number(config.casebreak_edge_percent || 12);
+  const edge = Number(config.casebreak_edge_percent ?? 12);
   const expected = Math.max(1, Math.floor((stake.stakeValue * (100 - edge)) / 100));
   const canPlay =
     Boolean(profile) &&
@@ -182,7 +182,6 @@ export function CaseBreakGame() {
         : `${stake.cards} cards + ${fmt(stake.points)} points (${fmt(stake.stakeValue)} total) become one card`,
       details: [
         { label: th ? "มูลค่าที่คาดหวัง" : "Expected value", from: `${fmt(expected)}`, to: "" },
-        { label: th ? "RTP" : "RTP", from: `${(100 - edge).toFixed(0)}%`, to: "" },
       ],
       confirmText: th ? "ทุบกอง" : "Break the case",
       tone: "danger",
@@ -375,13 +374,12 @@ export function CaseBreakGame() {
               </h2>
               <p className="mt-1.5 max-w-sm text-xs leading-5 text-white/55">
                 {th
-                  ? "ยิ่งกองมีมูลค่าสูง การ์ดที่ออกมาก็ยิ่งมีค่า ระบบจ่ายคืนตาม RTP ที่ตั้งไว้"
-                  : "The bigger the case, the bigger the card. Payout follows the configured RTP."}
+                  ? "ใส่การ์ดเพื่อเริ่มเปิดกล่อง"
+                  : "Add cards to start opening the case."}
               </p>
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+              <div className="mt-5 grid grid-cols-2 gap-2 text-center">
                 {[
                   { label: th ? "การ์ดเข้า" : "cards in", value: `${stake.cards}` },
-                  { label: "RTP", value: `${(100 - edge).toFixed(0)}%` },
                   { label: th ? "การ์ดออก" : "cards out", value: "1" },
                 ].map((cell) => (
                   <div key={cell.label} className="rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2">
@@ -390,24 +388,7 @@ export function CaseBreakGame() {
                   </div>
                 ))}
               </div>
-              {/* CHANGED (Round 49): expected-return meter — stake in, expected value out */}
-              <div className="mt-5 w-full max-w-sm">
-                <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-white/45">
-                  <span>{th ? "มูลค่ากอง" : "Case value"} {fmt(stake.stakeValue)}</span>
-                  <span className="text-cyan">
-                    {th ? "คาดหวัง" : "Expected"} {fmt(expected)}
-                  </span>
-                </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-cyan to-gold transition-all duration-500"
-                    style={{ width: `${Math.max(3, 100 - edge)}%` }}
-                  />
-                </div>
-                <p className="mt-1 text-center text-[10px] text-white/40">
-                  {th ? `ระบบจ่ายคืนเฉลี่ย ${100 - edge}% ของมูลค่ากอง` : `Pays back ${100 - edge}% of the case value on average`}
-                </p>
-              </div>
+              <Link href="/account/game-guide/casebreak" className="mt-4 text-xs text-gold underline underline-offset-4">{th ? "กติกาและรายละเอียดเกม" : "Rules and game details"}</Link>
             </div>
           )}
 

@@ -123,6 +123,7 @@ export function LotteryView() {
   const [showExpired, setShowExpired] = useState(false);
   const [ticketSearch, setTicketSearch] = useState("");
   const [winners, setWinners] = useState<WinnerRow[]>([]);
+  const [winnersError, setWinnersError] = useState(false);
 
   const thText = (thText: string, enText: string) => (th ? thText : enText);
   const drawInstant = (drawKey: string) =>
@@ -168,7 +169,8 @@ export function LotteryView() {
 
   const loadWinners = useCallback(async () => {
     const { data, error } = await supabase.rpc("tcg_lottery_recent_winners", { p_limit: 12 });
-    if (!error && Array.isArray(data)) setWinners(data as WinnerRow[]);
+    if (error || !Array.isArray(data)) setWinnersError(true);
+    else { setWinners(data as WinnerRow[]); setWinnersError(false); }
   }, []);
 
   const loadDraws = useCallback(async () => {
@@ -1356,13 +1358,13 @@ export function LotteryView() {
               <div className="flex gap-2 sm:ml-auto">
                 <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-black tabular-nums leading-none text-gold">{winners.length}</div>
-                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("ผู้ถูกรางวัล", "Winners")}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รายการล่าสุด", "Recent entries")}</div>
                 </div>
                 <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-black tabular-nums leading-none text-gold">
                     {fmt(winners.reduce((sum, w) => sum + (w.payout || 0), 0))}
                   </div>
-                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("พอยต์ที่จ่าย", "Points paid")}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รวมรายการที่แสดง", "Shown entries total")}</div>
                 </div>
               </div>
             </div>
@@ -1383,6 +1385,7 @@ export function LotteryView() {
                 {thText("รีเฟรช", "Refresh")}
               </button>
             </div>
+            {winnersError && <div role="alert" className="mx-4 mt-4 rounded-xl border border-amber-300/25 bg-amber-400/10 p-3 text-sm text-amber-100">{thText("โหลดผู้ชนะไม่สำเร็จ รายการอาจไม่เป็นปัจจุบัน กรุณารีเฟรช", "Could not load winners. The list may be outdated; please refresh.")}</div>}
             {winners.length > 0 ? (
               <ol className="divide-y divide-white/5">
                 {winners.map((w, i) => {
@@ -1456,13 +1459,10 @@ export function LotteryView() {
                   <Trophy className="h-8 w-8 text-gold/80" />
                 </div>
                 <h3 className="font-display text-lg font-extrabold text-[#f4ecda]">
-                  {thText("ยังไม่มีผู้โชคดี", "No winners yet")}
+                  {winnersError ? thText("ยังโหลดรายการไม่ได้", "Winners unavailable") : thText("ยังไม่มีผู้โชคดี", "No winners yet")}
                 </h3>
                 <p className="max-w-xs text-xs leading-relaxed text-white/45">
-                  {thText(
-                    "รางวัลจะประกาศที่นี่ทันทีที่หวยออก — รอบถัดไปอาจเป็นคุณ",
-                    "Winners are announced here the moment the draw runs — the next one could be you",
-                  )}
+                  {winnersError ? thText("กรุณารีเฟรชเพื่อโหลดรายการอีกครั้ง", "Please refresh to try again.") : thText("รางวัลจะประกาศที่นี่เมื่อหวยออก", "Winners are announced here after each draw.")}
                 </p>
                 <button
                   type="button"
