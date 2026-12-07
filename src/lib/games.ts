@@ -95,15 +95,5 @@ export const games: GameEntry[] = [
   { id: "baccarat", href: "/games/baccarat", image: "/games/baccarat.jpg", focus: "center 50%", accent: "gold", category: "points" },
   { id: "fantan", href: "/games/fantan", image: "/games/fantan-v2.jpg", focus: "center 50%", accent: "gold", category: "points" },
   { id: "horseracing", href: "/games/horseracing", image: "/games/horseracing-v2.jpg", focus: "center 50%", accent: "cyan", category: "points" },
-  // CHANGED: second wave of casino cabinets — four instant boards and four crash ladders, each
-  // with a 16:9 cover in public/games/ framed on the right like the rest of the shelf.
-  { id: "craps", href: "/games/craps", image: "/games/craps.jpg", focus: "center 55%", accent: "gold", category: "points" },
-  { id: "crazytime", href: "/games/crazytime", image: "/games/crazytime.jpg", focus: "center 45%", accent: "pink", category: "points" },
-  { id: "bigsix", href: "/games/bigsix", image: "/games/bigsix.jpg", focus: "center 50%", accent: "gold", category: "points" },
-  { id: "slots", href: "/games/slots", image: "/games/slots.jpg", focus: "center 55%", accent: "violet", category: "points" },
-  { id: "jetx", href: "/games/jetx", image: "/games/jetx.jpg", focus: "center 50%", accent: "cyan", category: "points" },
-  { id: "pump", href: "/games/pump", image: "/games/pump.jpg", focus: "center 50%", accent: "pink", category: "points" },
-  { id: "spaceman", href: "/games/spaceman", image: "/games/spaceman.jpg", focus: "center 45%", accent: "violet", category: "points" },
-  { id: "goal", href: "/games/goal", image: "/games/goal.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   // CHANGED: Dragon Slot and Fruit Reels were removed at the owner's request.
 ];

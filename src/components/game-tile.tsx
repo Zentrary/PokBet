@@ -156,47 +156,6 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
       title: th ? "ไก่ข้ามถนน" : "Chicken road",
       blurb: th ? "พาไก่ข้ามทีละก้าว หลบเลนอันตราย ถอนก่อนพลาด" : "Walk the chicken step by step — cash out before the bad lane.",
     },
-    // CHANGED: second wave — four instant boards and four crash ladders.
-    craps: {
-      tag: th ? "คาสิโน · ลูกเต๋า 2 ลูก" : "CASINO · TWO DICE",
-      title: th ? "คราปส์" : "Craps",
-      blurb: th ? "ผ่านหรือไม่ผ่าน ทอยจนกว่าจะได้แต้มหรือเจ็ด · ชนะจ่าย ×2" : "Pass or don't pass · wins pay ×2.",
-    },
-    crazytime: {
-      tag: th ? "คาสิโน · วงล้อโบนัส" : "CASINO · BONUS WHEEL",
-      title: th ? "เครซี่ ไทม์" : "Crazy Time",
-      blurb: th ? "วงล้อ 54 ช่อง กับ 4 รอบโบนัส · ตัวคูณสูงสุด ×200" : "A 54-stop wheel with four bonus rounds · multipliers up to ×200.",
-    },
-    bigsix: {
-      tag: th ? "คาสิโน · วงล้อเงิน" : "CASINO · MONEY WHEEL",
-      title: th ? "บิ๊กซิกซ์" : "Big Six",
-      blurb: th ? "เดาหน้าที่เข็มจะหยุด · 1:1 ถึง 40:1" : "Call the segment the pointer stops on · 1:1 to 40:1.",
-    },
-    slots: {
-      tag: th ? "คาสิโน · สล็อต 5 วงรีล" : "CASINO · FIVE-REEL SLOTS",
-      title: th ? "สล็อต" : "Slots",
-      blurb: th ? "20 เส้นจ่าย เรียง 3–5 ตัว · สัญลักษณ์ท็อปจ่าย ×5,280" : "Twenty paylines, three to five of a kind · the top symbol pays ×5,280.",
-    },
-    jetx: {
-      tag: th ? "พอยต์ · ตัวคูณพุ่ง" : "POINTS · HIGH-FLYER",
-      title: th ? "เจ็ทเอ็กซ์" : "JetX",
-      blurb: th ? "ตัวคูณไต่ขึ้นทุกจังหวะ ถอนก่อนเครื่องบินหายไป" : "The multiplier climbs every tick — cash out before the jet is gone.",
-    },
-    pump: {
-      tag: th ? "พอยต์ · สูบลูกโป่ง" : "POINTS · INFLATE",
-      title: th ? "พัมพ์" : "Pump",
-      blurb: th ? "ลูกโป่งโตขึ้นพร้อมตัวคูณถึง ×100 ถอนก่อนแตก" : "The balloon inflates up to ×100 — cash out before it pops.",
-    },
-    spaceman: {
-      tag: th ? "พอยต์ · ลอยสู่อวกาศ" : "POINTS · GRAVITY",
-      title: th ? "สเปซแมน" : "Spaceman",
-      blurb: th ? "นักบินอวกาศลอยสูงขึ้นพร้อมตัวคูณ ถอนก่อนระเบิด" : "Cash out before the astronaut blows up.",
-    },
-    goal: {
-      tag: th ? "พอยต์ · ไต่ลูกบอล" : "POINTS · THE CLIMB",
-      title: th ? "โกล" : "Goal",
-      blurb: th ? "ลูกบอลไต่ขึ้นทีละจังหวะ ถอนก่อนเกมจบ" : "The ball climbs step by step — cash out before the whistle.",
-    },
   };
   const label = labels[game.id] ?? {
     tag: th ? "เกม" : "GAME",
