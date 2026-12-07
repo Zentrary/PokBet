@@ -44,7 +44,7 @@ export function NewCasinoGame({ game }: { game: Game }) {
   const { profile } = useAuth(); const { demo } = usePlayMode();
   const demoWallet = useDemoWallet(); const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const [choice, setChoice] = useState(1); const [stakeText, setStakeText] = useState("100");
-  const [confirmed, setConfirmed] = useState(false); const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [cfg, setCfg] = useState<Config | null>(null); const [cfgError, setCfgError] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null); const [pendingLoaded, setPendingLoaded] = useState(false);
   const [animationId, setAnimationId] = useState(0);
@@ -90,7 +90,10 @@ export function NewCasinoGame({ game }: { game: Game }) {
     const timer = window.setInterval(() => {
       step += 1;
       setTick(step);
-      if (!reduced && game === "fantan" && step >= 10) sfx.spinTick();
+      if (!reduced && !document.hidden) {
+        if (game === "fantan" && step >= 10) sfx.spinTick();
+        if (game === "horse" && step % 3 === 0 && step < end) sfx.horseHoof();
+      }
       if (step >= end) {
         window.clearInterval(timer);
         setOutcome(scene); setRevealing(false);
@@ -102,13 +105,14 @@ export function NewCasinoGame({ game }: { game: Game }) {
   }, [game, revealing, scene, setWallet, reloadHistory]);
 
   function beginReveal(result: Outcome) {
+    if (game === "horse") sfx.horseStart(); else sfx.spinStart();
     setOutcome(null); setScene(result); setTick(0); setAnimationId(v => v + 1); setRevealing(true);
   }
 
   async function play() {
     if (lock.current || busy || revealing || !pendingLoaded) return;
     if (pending && (demo || !profile || pending.user !== profile.id)) return;
-    if (!pending && (!validStake || stake < min || stake > max || balance === null || stake > balance || (!demo && (!profile || !enabled || !confirmed)))) return;
+    if (!pending && (!validStake || stake < min || stake > max || balance === null || stake > balance || (!demo && (!profile || !enabled)))) return;
     lock.current = true; setBusy(true); setError(""); sfx.bet();
     try {
       if (demo) {
@@ -123,7 +127,7 @@ export function NewCasinoGame({ game }: { game: Game }) {
       // Persist before sending. If storage fails, do not risk an unrecoverable debit.
       try { localStorage.setItem(storageKey(profile.id, name), JSON.stringify(request)); } catch { setError(th ? "บันทึกรายการเพื่อกู้คืนไม่ได้ จึงยังไม่ส่งเดิมพัน" : "Could not save recovery data; bet was not sent."); return; }
       setPending(request);
-      const { data, error: rpcError } = await supabase.rpc("tcg_new_games_play", { p_game: name, p_choice: request.choice, p_stake: request.stake, p_idem: request.idem, p_legal_confirmed: true });
+      const { data, error: rpcError } = await supabase.rpc("tcg_new_games_play", { p_game: name, p_choice: request.choice, p_stake: request.stake, p_idem: request.idem, p_legal_confirmed: false });
       if (rpcError || !data) {
         // Network failures can occur after commit. Keep the exact request for retry.
         // Only known business rejections are safe to discard; uncertain failures retain the key.
@@ -139,8 +143,8 @@ export function NewCasinoGame({ game }: { game: Game }) {
       setError(th ? "ยังยืนยันผลไม่ได้ หากมีรายการค้างให้กดตรวจสอบอีกครั้ง" : "Could not confirm result. Retry any pending request.");
     } finally { setBusy(false); lock.current = false; }
   }
-  const canPlay = pending ? !demo && !!profile && pending.user === profile.id : validStake && stake >= min && stake <= max && balance !== null && stake <= balance && (demo || Boolean(profile && enabled && confirmed));
-  const title = game === "fantan" ? "Fan Tan · ฟานถัน" : th ? "แข่งม้าจำลอง" : "Simulated horse racing";
+  const canPlay = pending ? !demo && !!profile && pending.user === profile.id : validStake && stake >= min && stake <= max && balance !== null && stake <= balance && (demo || Boolean(profile && enabled));
+  const title = game === "fantan" ? (th ? "ฟานถัน" : "Fan Tan") : th ? "แข่งม้าจำลอง" : "Simulated horse racing";
   return <ArcadeLayout title={title} sub="" playModeDisabled={busy || revealing || !!pending} stage={
     <div className="relative min-h-[430px] overflow-hidden bg-[#091b16] px-4 py-6 sm:px-8 sm:py-9">
       <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url(/games/${game === "fantan" ? "fantan-v2" : "horseracing-v2"}.jpg)` }} />
@@ -176,8 +180,7 @@ export function NewCasinoGame({ game }: { game: Game }) {
     </div>
   } panel={<Card className="p-5"><p className="text-xs font-bold uppercase tracking-widest text-gold/70">{demo ? "DEMO MODE" : "POINTS WALLET"}</p><div className="mt-2"><BalanceLine balance={revealing || busy ? null : balance} demo={demo} th={th} /></div><div className="mt-5"><StakeAmountInput value={stakeText} onChange={setStakeText} min={min} max={max} th={th} disabled={busy || revealing || !!pending} label={th ? "จำนวนเดิมพัน" : "Stake amount"} /></div>
     <p className="mt-2 text-xs leading-relaxed text-white/50">{th ? `ขั้นต่ำ ${fmt(min)} · สูงสุด ${fmt(max)} พอยต์` : `Minimum ${fmt(min)} · maximum ${fmt(max)} points`}</p>
-    <div className="mt-4 rounded-xl border border-white/10 bg-black/25 p-3 text-sm"><div className="flex justify-between"><span className="text-white/60">{th ? "โอกาสชนะ" : "Win chance"}</span><b>{game === "fantan" ? "25%" : "1 / 6"}</b></div><div className="mt-2 flex justify-between"><span className="text-white/60">{th ? "จ่ายรวมทุน" : "Total return"}</span><b className="text-gold">×{multiplier}</b></div><p className="mt-3 text-xs leading-relaxed text-white/45">{th ? "RTP ทฤษฎี 95% ก่อนปัดเศษ · ปัดรางวัลลงเป็นพอยต์เต็ม ทำให้ RTP จริงต่ำลงได้" : "Theoretical RTP 95% before rounding. Returns round down to whole points, reducing effective RTP."}</p></div>
-    {!demo && !pending && <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-white/70"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} className="mt-0.5" />{th ? "ฉันยืนยันว่าอ่านและยอมรับกติกาและเงื่อนไขของเว็บไซต์" : "I confirm that I have read and accept the rules and site terms."}</label>}
+    <div className="mt-4 rounded-xl border border-white/10 bg-black/25 p-3 text-sm"><div className="flex justify-between"><span className="text-white/60">{th ? "โอกาสชนะ" : "Win chance"}</span><b>{game === "fantan" ? "25%" : "1 / 6"}</b></div><div className="mt-2 flex justify-between"><span className="text-white/60">{th ? "จ่ายรวมทุน" : "Total return"}</span><b className="text-gold">×{multiplier}</b></div><div className="mt-2 flex justify-between gap-2"><span className="text-white/60">{th ? "รับคืนหากชนะ" : "Return if won"}</span><b className="text-gold">{validStake ? fmt(totalReturn(stake, true, game === "fantan" ? 38 : 57)) : "—"} pts</b></div><p className="mt-3 text-xs leading-relaxed text-white/45">{th ? "RTP ทฤษฎี 95% ก่อนปัดเศษ · ปัดรางวัลลงเป็นพอยต์เต็ม ทำให้ RTP จริงต่ำลงได้" : "Theoretical RTP 95% before rounding. Returns round down to whole points, reducing effective RTP."}</p></div>
     {!demo && !enabled && !pending && <p className="mt-3 text-xs text-amber-200">{cfgError ? (th ? "โหลดการตั้งค่าไม่สำเร็จ เดิมพันจริงปิดอยู่" : "Configuration unavailable; real play is disabled.") : (th ? "เกมเงินจริงยังไม่เปิดให้บริการ" : "Real play is not yet available.")}</p>}
     {pending && <p role="alert" className="mt-3 text-xs text-amber-200">{th ? `มีรายการค้าง: ตัวเลือก ${pending.choice}, ${fmt(pending.stake)} พอยต์ โปรดใช้โหมดเล่นจริงเพื่อตรวจสอบรายการเดิม` : `Pending: choice ${pending.choice}, ${fmt(pending.stake)} points. Switch to real mode to retry the same request.`}</p>}
     {error && <p role="alert" className="mt-3 text-xs text-red-300">{error}</p>}
