@@ -328,10 +328,12 @@ export function NewGamesCrash({ game }: { game: CrashGameId }) {
       const round = local.current;
       if (!round) return;
       const next = round.step + 1;
+      // The server reports the last rung the round *survived*, not the one that killed it, so
+      // the bust banner reads the same multiplier in demo and real play.
       if (next >= round.deathStep) {
         round.alive = false;
-        setMultiplier(crashMultiplier(next, round.edge));
-        finishDemo(round.stake, 0, crashMultiplier(next, round.edge));
+        setMultiplier(crashMultiplier(round.step, round.edge));
+        finishDemo(round.stake, 0, crashMultiplier(round.step, round.edge));
         return;
       }
       round.step = next;
