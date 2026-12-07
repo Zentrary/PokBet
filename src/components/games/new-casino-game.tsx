@@ -24,6 +24,25 @@ type Pending = { user: string; game: string; choice: number; stake: number; idem
 const horseColors = ["#f26a60", "#5fc6d5", "#c19aff", "#f7c560", "#9acf80", "#ed8ab3"];
 const storageKey = (user: string, game: string) => `pokbet-pending-v2:${user}:${game}`;
 
+// Do not discard the recovery key or animate an unverified response. In particular,
+// a malformed ranking could otherwise depict a different winner from the settlement.
+function verifiedOutcome(value: unknown, game: Game, request: Pending): Outcome | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const result = row.result, payout = row.payout_points, stake = row.stake_value;
+  if (row.ok !== true || row.game !== request.game || row.choice !== request.choice || stake !== request.stake ||
+      !Number.isSafeInteger(result) || !Number.isSafeInteger(payout) || typeof result !== "number" || typeof payout !== "number" ||
+      result < 1 || result > (game === "fantan" ? 4 : 6) || payout !== totalReturn(request.stake, result === request.choice, game === "fantan" ? 38 : 57) ||
+      (row.balance !== undefined && (typeof row.balance !== "number" || !Number.isSafeInteger(row.balance) || row.balance < 0))) return null;
+  if (game === "fantan") {
+    if (typeof row.beads !== "number" || !Number.isSafeInteger(row.beads) || row.beads < 36 || row.beads > 99 || fanTanOutcome(row.beads) !== result) return null;
+    return { result, payout_points: payout, stake_value: request.stake, beads: row.beads, balance: row.balance as number | undefined };
+  }
+  if (!Array.isArray(row.ranking) || row.ranking.length !== 6 || row.ranking.some(n => !Number.isInteger(n) || n < 1 || n > 6) ||
+      new Set(row.ranking).size !== 6 || row.ranking[0] !== result) return null;
+  return { result, payout_points: payout, stake_value: request.stake, ranking: row.ranking as number[], balance: row.balance as number | undefined };
+}
+
 // Uniform demo-only draw; the actual wallet uses server cryptographic randomness.
 function demoRandom(max: number) {
   const a = new Uint32Array(1), cutoff = 4294967296 - (4294967296 % max);
@@ -138,7 +157,12 @@ export function NewCasinoGame({ game }: { game: Game }) {
         } else setError(th ? "ยังยืนยันผลไม่ได้ กรุณากดตรวจสอบรายการเดิมอีกครั้ง" : "Result not confirmed. Retry the same request.");
         return;
       }
-      const result = data as Outcome; beginReveal(result);
+      const result = verifiedOutcome(data, game, request);
+      if (!result) {
+        setError(th ? "ข้อมูลผลรอบไม่ครบหรือไม่สอดคล้อง กรุณากดตรวจสอบรายการเดิมอีกครั้ง" : "The round result is incomplete or inconsistent. Retry the same request.");
+        return;
+      }
+      beginReveal(result);
       localStorage.removeItem(storageKey(profile.id, name)); setPending(null);
     } catch {
       setError(th ? "ยังยืนยันผลไม่ได้ หากมีรายการค้างให้กดตรวจสอบอีกครั้ง" : "Could not confirm result. Retry any pending request.");
