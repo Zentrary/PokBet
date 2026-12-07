@@ -54,6 +54,7 @@ import {
   type WindowState,
 } from "@/lib/lottery";
 import { cn } from "@/lib/utils";
+import { secureRoundId } from "@/lib/fantan-horse-retry";
 
 /**
  * หวย — the app's Thai lottery.
@@ -69,8 +70,17 @@ import { cn } from "@/lib/utils";
  * list, but rows are kept for audit) and "ผู้ชนะ" (public winners feed).
  */
 
-function newIdem(): string {
-  return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+type PendingLotteryBuy = { user: string; draw: string; digits: string[] | null; idem: string };
+const pendingKey = (user: string) => `pokbet-lottery-pending:${user}`;
+
+function readPendingBuy(user: string): PendingLotteryBuy | null {
+  const raw = localStorage.getItem(pendingKey(user));
+  if (!raw) return null;
+  const p = JSON.parse(raw) as PendingLotteryBuy;
+  if (p.user !== user || typeof p.draw !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}-d[0-9]{1,2}$/.test(p.draw) ||
+      typeof p.idem !== "string" || p.idem.length < 8 || p.idem.length > 128 ||
+      (p.digits !== null && (!Array.isArray(p.digits) || !validDigits(p.digits)))) throw new Error("Invalid pending purchase");
+  return p;
 }
 
 type WinnerRow = {
@@ -114,7 +124,13 @@ export function LotteryView() {
   const [tplDigits, setTplDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [pickSystem, setPickSystem] = useState(true);
   const [lastBuy, setLastBuy] = useState<{ ticket: LotteryTicket; wasReplayed: boolean } | null>(null);
-  const idemRef = useRef<string>(newIdem());
+  const [recovery, setRecovery] = useState<{ user: string; pending: PendingLotteryBuy | null; error: boolean } | null>(null);
+  const buyLock = useRef(false);
+  useDeferredEffect(() => {
+    if (!profile?.id) { setRecovery(null); return; }
+    try { setRecovery({ user: profile.id, pending: readPendingBuy(profile.id), error: false }); }
+    catch { setRecovery({ user: profile.id, pending: null, error: true }); }
+  }, [profile?.id]);
   const cellRefs = useRef<(HTMLInputElement | null)[]>([]);
   const drawnRef = useRef(false);
   const attemptedRef = useRef(new Set<string>());
@@ -416,8 +432,10 @@ export function LotteryView() {
   const currentDrawn = currentEffective?.status === "drawn" && Boolean(currentEffective?.numbers);
 
   const windowNow = currentState;
-  const canBuy =
-    Boolean(profile) &&
+  const recoveryReady = !!profile && recovery?.user === profile.id && !recovery.error;
+  const pendingBuy = recoveryReady ? recovery.pending : null;
+  const canBuy = recoveryReady && !buyPending && (pendingBuy !== null || Boolean(
+    profile &&
     enabled &&
     !loadError &&
     current?.key === effectiveKey &&
@@ -430,11 +448,13 @@ export function LotteryView() {
     (pickSystem || ownPickReady) &&
     (wallet === null || (wallet ?? 0) >= price) &&
     !buyPending &&
-    !loading;
+    !loading));
 
   /* why the buy is blocked right now — shown so the disabled button is never a mystery */
   const buyBlockReason: { tone: "warn" | "info" | "error"; text: string } | null = (() => {
     if (!profile || buyPending) return null;
+    if (!recoveryReady) return { tone: "error", text: thText("ตรวจสอบข้อมูลกู้คืนไม่ได้ กรุณาตรวจสอบพื้นที่จัดเก็บหรือขอความช่วยเหลือ", "Recovery data is unavailable. Check browser storage or contact support.") };
+    if (pendingBuy) return { tone: "warn", text: thText(`มีรายการซื้อที่ยังไม่ยืนยัน งวด ${pendingBuy.draw} กรุณาตรวจสอบรายการเดิมก่อนซื้อใหม่`, `Purchase for ${pendingBuy.draw} is unconfirmed. Retry the same request before buying again.`) };
     if (loading) return { tone: "info", text: thText("กำลังโหลด…", "Loading…") };
     if (loadError || current?.key !== effectiveKey) return { tone: "error", text: thText("ตรวจสอบรอบจากเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่", "Unable to verify the draw; please retry") };
     if (!enabled) return { tone: "error", text: t("lottery.disabled") };
@@ -469,42 +489,55 @@ export function LotteryView() {
   };
 
   const doBuy = async () => {
-    if (!canBuy || !currentEffective) return;
+    if (!canBuy || !profile || buyLock.current || (!pendingBuy && !currentEffective)) return;
+    buyLock.current = true;
     setBuyPending(true);
     setLastBuy(null);
-    const idem = idemRef.current;
-    const { data, error } = await supabase.rpc("tcg_lottery_buy", {
-      p_key: currentEffective.key,
-      p_digits: pickSystem ? null : digits,
-      p_idem: idem,
-    });
-    setBuyPending(false);
-    if (error) {
-      push(buyError(error, th), "error");
-      sfx.error();
-      return;
-    }
-    idemRef.current = newIdem();
-    const payload = data as { ok?: boolean; replayed?: boolean; ticket?: LotteryTicket };
-    if (payload?.ok && payload.ticket) {
-      sfx.coin();
-      setLastBuy({ ticket: payload.ticket, wasReplayed: Boolean(payload.replayed) });
-      if (payload.replayed) {
-        push(th ? "เลขชุดนี้คุณซื้อไว้แล้ว" : "You already hold this slip", "info");
-      } else {
-        push(th ? "ซื้อสลากสำเร็จ" : "Slip bought", "success");
+    const user = profile.id;
+    try {
+      // Preserve the exact request before sending; a lost response may hide a committed debit.
+      // Re-read storage to avoid overwriting a pending request from another tab.
+      const stored = readPendingBuy(user);
+      const request = stored ?? pendingBuy ?? { user, draw: currentEffective!.key, digits: pickSystem ? null : [...digits], idem: secureRoundId() };
+      localStorage.setItem(pendingKey(user), JSON.stringify(request));
+      setRecovery({ user, pending: request, error: false });
+      const { data, error } = await supabase.rpc("tcg_lottery_buy", {
+        p_key: request.draw, p_digits: request.digits, p_idem: request.idem,
+      });
+      // A definitive business rejection on a freshly-created key cannot hide an
+      // earlier commit. For retries, even a closed/disabled response is ambiguous.
+      const rejections = new Set(["LOTTERY_DISABLED", "LOTTERY_WINDOW_CLOSED", "LOTTERY_CLOSED", "INSUFFICIENT_POINTS", "INVALID_DIGITS", "IDEMPOTENCY_REQUIRED", "AUTH_REQUIRED", "DRAW_NOT_FOUND", "GAME_DISABLED", "DAILY_LIMIT_REACHED", "AGE_RESTRICTED", "ACCOUNT_INACTIVE"]);
+      if (error && !stored && !pendingBuy && ["22023", "42501", "42901", "P0001"].includes(error.code ?? "") && rejections.has(error.message)) {
+        if (readPendingBuy(user)?.idem === request.idem) localStorage.removeItem(pendingKey(user));
+        setRecovery({ user, pending: readPendingBuy(user), error: false });
+        push(buyError(error, th), "error"); sfx.error(); return;
       }
-      const { data: wallets } = await supabase
-        .from("tcg_wallets")
-        .select("balance_points")
-        .eq("user_id", profile?.id ?? "")
-        .maybeSingle();
+      const payload = data as { ok?: boolean; replayed?: boolean; ticket?: LotteryTicket } | null;
+      const ticket = payload?.ticket;
+      if (error || !payload?.ok || !ticket || ticket.user_id !== user || ticket.draw_key !== request.draw ||
+          !Array.isArray(ticket.numbers) || !validDigits(ticket.numbers) ||
+          (request.digits !== null && request.digits.some((d, i) => d !== ticket.numbers[i]))) {
+        push(th ? "ยังยืนยันรายการซื้อไม่ได้ กรุณาตรวจสอบรายการเดิม หรือติดต่อผู้ดูแล" : "Purchase not confirmed. Retry the same request or contact support.", "error");
+        sfx.error();
+        return;
+      }
+      // Remove only the same request, never a different one written by another tab.
+      if (readPendingBuy(user)?.idem === request.idem) localStorage.removeItem(pendingKey(user));
+      setRecovery({ user, pending: readPendingBuy(user), error: false });
+      sfx.coin();
+      setLastBuy({ ticket, wasReplayed: Boolean(payload.replayed) });
+      push(payload.replayed ? (th ? "ตรวจสอบรายการเดิมสำเร็จ" : "Previous purchase confirmed") : (th ? "ซื้อสลากสำเร็จ" : "Slip bought"), "success");
+      const { data: wallets } = await supabase.from("tcg_wallets").select("balance_points").eq("user_id", user).maybeSingle();
       const b = (wallets as { balance_points?: number } | null)?.balance_points;
       if (typeof b === "number") setWallet(b);
       await loadTickets();
       await loadDraws();
-    } else {
-      push(buyError(null, th), "error");
+    } catch {
+      push(th ? "ตรวจสอบหรือบันทึกรายการไม่ได้ กรุณาลองใหม่หรือติดต่อผู้ดูแล" : "Could not save or verify the purchase. Retry or contact support.", "error");
+      sfx.error();
+    } finally {
+      setBuyPending(false);
+      buyLock.current = false;
     }
   };
 
@@ -572,7 +605,6 @@ export function LotteryView() {
 
   const resetForm = () => {
     setTplDigits(["", "", "", "", "", ""]);
-    idemRef.current = newIdem();
     setLastBuy(null);
     setTimeout(() => cellRefs.current[0]?.focus(), 50);
   };
@@ -946,7 +978,7 @@ export function LotteryView() {
                         className="mt-4 hidden h-14 w-full text-base font-bold lg:inline-flex"
                       >
                         <Ticket className="h-4 w-4" />
-                        {t("lottery.buy_slip")} {fmt(price)} {t("common.points")}
+                        {pendingBuy ? thText("ตรวจสอบรายการเดิม", "Retry pending purchase") : <>{t("lottery.buy_slip")} {fmt(price)} {t("common.points")}</>}
                       </Button>
                       {lastBuy && (
                         <p className="mt-2 text-center text-xs text-emerald-300/90">
@@ -1478,7 +1510,7 @@ export function LotteryView() {
               onClick={() => void doBuy()}
               className="h-12 flex-1 text-sm font-bold"
             >
-              <Ticket className="h-4 w-4" /> {t("lottery.buy_slip")}
+              <Ticket className="h-4 w-4" /> {pendingBuy ? thText("ตรวจสอบรายการเดิม", "Retry pending purchase") : t("lottery.buy_slip")}
             </Button>
           </div>
         </div>
