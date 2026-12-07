@@ -155,7 +155,7 @@ export function LeaderboardView() {
         <h1 className="mt-2 font-display text-3xl font-black tracking-tight">{th ? "กระดานผู้นำ" : "Leaderboard"}</h1>
         <p className="mx-auto mt-1.5 max-w-md text-xs text-white/45">
           {th
-            ? "จัดอันดับนักสะสมจากมูลค่าคลังการ์ด เรียลไทม์จากทุกซองที่เปิดบนระบบ"
+            ? "จัดอันดับจากมูลค่าคลังการ์ด แบบเรียลไทม์"
             : "Ranked by vault value, live from every pack opened on the platform."}
         </p>
 
@@ -360,8 +360,8 @@ export function LeaderboardView() {
 
           <p className="mt-6 text-center text-[12px] text-white/30">
             {th
-              ? "อันดับคำนวณจากมูลค่าซื้อคืนของการ์ดที่ยังอยู่ในคลัง (ไม่นับการ์ดที่ขายหรือขอจัดส่งแล้ว) · แสดง 50 อันดับแรก"
-              : "Ranking uses the buyback value of cards still in the vault (sold or shipped cards excluded) · top 50 shown"}
+              ? "คิดจากมูลค่าซื้อคืนของการ์ดในคลัง · 50 อันดับแรก"
+              : "Ranked by buyback value of vault cards · top 50"}
           </p>
         </>
       )}

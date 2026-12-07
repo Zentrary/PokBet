@@ -345,7 +345,7 @@ export function ArcadeHistory({
       <div className="scroll-slim mt-3 flex min-h-0 flex-1 flex-col divide-y divide-white/[0.05] overflow-y-auto overscroll-contain pr-1">
         {rows.length === 0 && (
           <p className="m-auto py-4 text-center text-xs leading-5 text-white/30">
-            {th ? "ยังไม่มีรอบที่เล่น — ประวัติจะขึ้นที่นี่หลังเล่นรอบแรก" : "No rounds yet — your history lands here after the first round."}
+            {th ? "ยังไม่มีประวัติ" : "No rounds yet"}
           </p>
         )}
         {rows.slice(0, 8).map((row, i) => {

@@ -554,7 +554,7 @@ export function NewGamesInstant({ game }: { game: InstantGameId }) {
                 <p className="mt-1 text-sm text-white/55">{result.sub}</p>
               </div>
             ) : (
-              <p className="pt-4 text-sm text-white/40">{th ? "เลือกเดิมพันแล้วเริ่มเล่นเพื่อดูผล" : "Place a bet and play to see the result."}</p>
+              <p className="pt-4 text-sm text-white/40">{th ? "เลือกเดิมพันแล้วเริ่มเล่น" : "Place a bet and play to see the result."}</p>
             )}
           </div>
         </div>
@@ -627,7 +627,7 @@ export function NewGamesInstant({ game }: { game: InstantGameId }) {
             )}
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
               </p>
             ) : (
               <Button size="lg" className="w-full" onClick={() => void play()} disabled={!canPlay} loading={busy || spinning}>
@@ -641,7 +641,7 @@ export function NewGamesInstant({ game }: { game: InstantGameId }) {
             )}
             {pending && (
               <p role="alert" className="text-xs text-amber-200">
-                {th ? "มีรายการค้าง กรุณาใช้โหมดเล่นจริงเพื่อตรวจสอบรายการเดิม" : "A round is pending — switch to real mode to retry the same request."}
+                {th ? "มีรายการค้าง — สลับไปโหมดเล่นจริง" : "A round is pending — switch to real mode to retry the same request."}
               </p>
             )}
             {error && <p role="alert" className="text-xs text-red-300">{error}</p>}

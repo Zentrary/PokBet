@@ -284,7 +284,7 @@ export function NewGamesCrash({ game }: { game: CrashGameId }) {
     const good = won > 0;
     setBanner({
       won: good,
-      text: good ? (th ? `ถอนที่ ${formatMultiplier(atMultiplier)}` : `Cashed out at ${formatMultiplier(atMultiplier)}`) : th ? "แตกก่อนถอน" : "Busted before cash-out",
+      text: good ? (th ? `ถอนที่ ${formatMultiplier(atMultiplier)}` : `Cashed out at ${formatMultiplier(atMultiplier)}`) : th ? "แตก" : "Busted",
       sub: good ? `+${fmt(won - stakeValue)} ${th ? "พอยต์" : "pts"}` : `-${fmt(stakeValue)} ${th ? "พอยต์" : "pts"}`,
     });
     recordDemo(stakeValue, won, `×${atMultiplier.toFixed(2)}`);
@@ -302,7 +302,7 @@ export function NewGamesCrash({ game }: { game: CrashGameId }) {
     if (typeof ("balance" in reply ? reply.balance : undefined) === "number") setWallet(Number((reply as CashReply).balance));
     setBanner({
       won: !busted,
-      text: busted ? (th ? "แตกก่อนถอน" : "Busted before cash-out") : th ? `ถอนที่ ${formatMultiplier(Number(reply.multiplier))}` : `Cashed out at ${formatMultiplier(Number(reply.multiplier))}`,
+      text: busted ? (th ? "แตก" : "Busted") : th ? `ถอนที่ ${formatMultiplier(Number(reply.multiplier))}` : `Cashed out at ${formatMultiplier(Number(reply.multiplier))}`,
       sub: busted ? `-${fmt(stakeValue)} ${th ? "พอยต์" : "pts"}` : `+${fmt(Math.max(0, won - stakeValue))} ${th ? "พอยต์" : "pts"}`,
     });
     if (busted) sfx.boom();
@@ -397,7 +397,7 @@ export function NewGamesCrash({ game }: { game: CrashGameId }) {
       setPhase("settled");
       setBanner({
         won: reply.status === "cashed",
-        text: reply.status === "cashed" ? (th ? "รอบนี้ถอนแล้ว" : "This round is already cashed out") : th ? "รอบนี้แตกแล้ว" : "This round already busted",
+        text: reply.status === "cashed" ? (th ? "ถอนแล้ว" : "Cashed") : th ? "แตกแล้ว" : "Busted",
       });
       store(null);
       setBusy(false);
@@ -498,7 +498,7 @@ export function NewGamesCrash({ game }: { game: CrashGameId }) {
     }
     // No cash to take (never survived, or already settled): let a fresh start close it server-side.
     store(null);
-    setBanner({ won: false, text: th ? "ปิดรอบค้างแล้ว" : "Pending round closed" });
+    setBanner({ won: false, text: th ? "ปิดรอบค้าง" : "Round closed" });
     void reloadHistory();
     setBusy(false);
   };
@@ -561,7 +561,7 @@ export function NewGamesCrash({ game }: { game: CrashGameId }) {
                 {th ? "ถอนได้" : "Cash out"} {fmt(payout)} {th ? "พอยต์" : "pts"}
               </span>
             ) : (
-              <span>{th ? "กดเริ่มรอบแล้วไต่ตัวคูณ ถอนก่อนแตก" : "Start a round, climb the ladder, cash out before it breaks"}</span>
+              <span>{th ? "ไต่ตัวคูณ · ถอนก่อนแตก" : "Start a round, climb the ladder, cash out before it breaks"}</span>
             )}
           </div>
         </div>
@@ -590,7 +590,7 @@ export function NewGamesCrash({ game }: { game: CrashGameId }) {
             )}
             {!demo && !profile && (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
               </p>
             )}
             {!demo && !enabled && !pending && (
@@ -601,7 +601,7 @@ export function NewGamesCrash({ game }: { game: CrashGameId }) {
             {pending && (
               <div className="flex flex-col gap-2 rounded-xl border border-amber-300/25 bg-amber-300/[0.06] p-3">
                 <p role="alert" className="text-xs leading-5 text-amber-100">
-                  {th ? "มีรอบค้างจากครั้งก่อน — กดเพื่อปิดรอบ ไม่ปล่อยให้ค้าง" : "A round from your last visit is still open — close it so it does not hang."}
+                  {th ? "มีรอบค้าง — กดเพื่อปิดรอบ" : "A round from your last visit is still open — close it so it does not hang."}
                 </p>
                 <Button size="sm" variant="gold" onClick={() => void resumePending()} disabled={busy} loading={busy}>
                   {th ? "ปิดรอบค้าง" : "Finish pending round"}

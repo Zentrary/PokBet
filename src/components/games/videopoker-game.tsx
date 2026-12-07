@@ -275,7 +275,7 @@ export function VideoPokerGame() {
   return (
     <ArcadeLayout
       title={th ? "วิดีโอโป๊กเกอร์" : "Video Poker"}
-      sub={th ? "แจ็กพอตขึ้นไป · เลือกไพ่ที่ต้องการเก็บ แล้วจั่วใหม่ 1 ครั้ง" : "Jacks or Better · hold any cards, draw once"}
+      sub={th ? "เลือกไพ่เก็บ · จั่วใหม่ 1 ครั้ง" : "Jacks or Better · hold any cards, draw once"}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-6 overflow-hidden px-3 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

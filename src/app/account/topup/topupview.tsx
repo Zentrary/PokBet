@@ -146,7 +146,7 @@ export function TopupView() {
       body:
         lang === "th"
           ? "ใช้เมื่อยังไม่ได้โอนเงินเท่านั้น — รายการจะหายจากคิวตรวจของแอดมินทันที"
-          : "Only cancel if you have NOT transferred the money — the request leaves the staff queue immediately.",
+          : "Cancel only if you have not paid — it leaves the queue at once.",
       details: [{ label: row.ref_code, from: `฿${fmt(row.amount_thb)}`, to: lang === "th" ? "ยกเลิก" : "cancelled" }],
       confirmText: lang === "th" ? "ยกเลิกคำขอ" : "Cancel request",
       tone: "danger",
@@ -301,7 +301,7 @@ export function TopupView() {
         message:
           lang === "th"
             ? "การเชื่อมต่อขาดหายก่อนทราบผล กรุณาตรวจสอบสถานะซองก่อนลองใหม่"
-            : "The connection dropped before the result arrived. Check the claim status before retrying.",
+            : "Connection dropped — check the claim status before retrying.",
       });
       void loadClaims();
     } finally {
@@ -555,7 +555,7 @@ export function TopupView() {
                 <div className="mt-4">
                   <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2.5 text-left text-[12px] leading-relaxed text-amber-200">
                     <ImagePlus className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                    <span>{lang === "th" ? "ต้องอัปโหลดรูปสลิปหลังโอนเงินทุกครั้ง — แอดมินจะอนุมัติพอยต์ได้ก็ต่อเมื่อมีสลิปแนบเท่านั้น" : "Upload your transfer slip after paying — staff can only approve top-ups that have a slip attached."}</span>
+                    <span>{lang === "th" ? "ต้องอัปโหลดรูปสลิปหลังโอนเงินทุกครั้ง — แอดมินจะอนุมัติพอยต์ได้ก็ต่อเมื่อมีสลิปแนบเท่านั้น" : "Upload the slip after paying — no slip, no approval."}</span>
                   </div>
                   <input
                     ref={fileRef}
@@ -628,7 +628,7 @@ export function TopupView() {
             <p className="mt-2 text-[12px] leading-relaxed text-white/35">
               {lang === "th"
                 ? "รองรับลิงก์จาก gift.truemoney.com เท่านั้น โค้ดซองมีค่าเป็นเงินสด อย่าส่งให้บุคคลอื่น"
-                : "Only gift.truemoney.com links are accepted. A voucher is cash-equivalent; never share it."}
+                : "Only gift.truemoney.com links. A voucher is cash — don't share it."}
             </p>
 
             {claimResult && (
@@ -750,7 +750,7 @@ export function TopupView() {
                 <span className="mr-2 font-bold text-gold">2.</span>
                 {lang === "th"
                   ? "วางลิงก์ด้านซ้ายแล้วกดยืนยัน ระบบจะตรวจสอบยอดจริงกับ TrueMoney"
-                  : "Paste the link and confirm. The actual amount is verified with TrueMoney."}
+                  : "Paste the link — the amount is checked with TrueMoney."}
               </li>
               <li>
                 <span className="mr-2 font-bold text-gold">3.</span>
@@ -762,7 +762,7 @@ export function TopupView() {
             <div className="mt-5 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-[12px] leading-relaxed text-amber-200">
               {lang === "th"
                 ? "การรับซองเป็นธุรกรรมจริงและยกเลิกไม่ได้ หากสถานะเป็น “รอตรวจสอบ” อย่ารีบส่งซองซ้ำ ให้แอดมินตรวจสอบยอดก่อน"
-                : "Redeeming is irreversible. If a claim says “Needs review”, do not resubmit it; staff must verify the outcome first."}
+                : "Redeeming is permanent. If it says “Needs review”, don't resubmit — staff verify first."}
             </div>
           </Card>
         </div>

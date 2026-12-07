@@ -251,8 +251,8 @@ export function TradeUpGame() {
       const m = error.message;
       if (m.includes("AGE_RESTRICTED")) push(th ? "ต้องยืนยันอายุ 18+ ก่อนเล่น" : "Confirm you are 18+ first", "error");
       else if (m.includes("LEGAL_CONFIRMATION_REQUIRED")) push(th ? "ต้องยืนยันเงื่อนไขก่อนเล่น" : "Legal confirmation required", "error");
-      else if (m.includes("MIXED_TIERS")) push(th ? "ต้องเลือกการ์ดระดับเดียวกันทั้งหมด" : "All cards must be the same tier", "error");
-      else if (m.includes("TOP_TIER")) push(th ? "ระดับสูงสุดแลกต่อไม่ได้แล้ว" : "The top tier cannot be traded up", "error");
+      else if (m.includes("MIXED_TIERS")) push(th ? "ต้องเลือกการ์ดระดับเดียวกันทั้งหมด" : "Cards must be the same tier", "error");
+      else if (m.includes("TOP_TIER")) push(th ? "ระดับสูงสุดแลกต่อไม่ได้แล้ว" : "Top tier cannot be upgraded", "error");
       // CHANGED (item 3): over-tier stake — explain the cap instead of a generic failure
       else if (m.includes("STAKE_ABOVE_TIER")) push(
         th
@@ -260,7 +260,7 @@ export function TradeUpGame() {
           : `Stake exceeds the target tier's best card (max ${fmt(tierCap)}) — use fewer cards`,
         "error",
       );
-      else if (m.includes("CARDS_UNAVAILABLE")) push(th ? "การ์ดที่เลือกไม่พร้อมแล้ว — รีเฟรชคลัง" : "Those cards are no longer available — refresh your vault", "error");
+      else if (m.includes("CARDS_UNAVAILABLE")) push(th ? "การ์ดที่เลือกไม่พร้อมแล้ว — รีเฟรชคลัง" : "Those cards are gone — refresh", "error");
       else if (m.includes("DAILY_LIMIT_REACHED")) push(th ? "ถึงเพดานรอบต่อวันแล้ว" : "Daily round limit reached", "error");
       else if (m.includes("GAME_DISABLED")) push(th ? "เกมปิดชั่วคราว" : "Game is disabled", "error");
       else push(th ? "เริ่มรอบไม่สำเร็จ กรุณาลองใหม่" : "The round could not start", "error");
@@ -316,8 +316,8 @@ export function TradeUpGame() {
   }));
   const resultMessage = result && (phase === "revealing" || phase === "done") ? {
     won: result.won,
-    text: result.won ? (th ? "อัปเกรดสำเร็จ" : "Trade-up successful") : (th ? "อัปเกรดไม่สำเร็จ" : "Trade-up unsuccessful"),
-    sub: result.won ? undefined : (th ? "การ์ดที่ส่งถูกใช้ไปในรอบนี้" : "Submitted cards were used this round"),
+    text: result.won ? (th ? "สำเร็จ" : "Done") : (th ? "ไม่สำเร็จ" : "Failed"),
+    sub: result.won ? undefined : (th ? "การ์ดที่ส่งถูกใช้ไปในรอบนี้" : "Cards were used this round"),
   } : null;
 
   return (
@@ -423,7 +423,7 @@ export function TradeUpGame() {
                 <Zap className="h-4 w-4" /> {th ? "แลกขั้น (เดโม่)" : "Trade up (demo)"}
               </Button>
               <p className="mt-2 text-[10.5px] leading-4 text-amber-200/60">
-                {th ? "โหมดเดโม่: การ์ดและรางวัลเป็นตัวอย่าง ไม่ใช้หรือเพิ่มการ์ดในคลังจริง" : "Demo: cards and prizes are samples; nothing is taken from or added to your vault."}
+                {th ? "เดโม่ · ไม่กระทบคลังจริง" : "Demo: cards and prizes are samples; nothing is taken from or added to your vault."}
               </p>
             </>
           ) : (

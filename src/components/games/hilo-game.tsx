@@ -137,7 +137,7 @@ export function HiloGame() {
       sfx.lose();
       setBanner({
         won: false,
-        text: th ? "ผิด! ไพ่สวนทาง" : "Wrong call!",
+        text: th ? "ทายผิด" : "Wrong call!",
         sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"} · ${streak} ${th ? "ครั้งติด" : "streak"}`,
       });
       if (!demo) void reloadHistory();
@@ -242,7 +242,7 @@ export function HiloGame() {
           setProgress(nextProgress);
           setStatus("cashed");
           sfx.cashout();
-          setBanner({ won: true, text: `${th ? "ครบ 25 ครั้ง!" : "25 streak!"} ×${newMult.toFixed(2)}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
+          setBanner({ won: true, text: `${th ? "ครบ 25 ครั้ง" : "25 streak!"} ×${newMult.toFixed(2)}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
           setDemoRounds((r) =>
             [
               {
@@ -322,7 +322,7 @@ export function HiloGame() {
   return (
     <ArcadeLayout
       title={th ? "ไพ่สูง–ต่ำ" : "Hi-Lo"}
-      sub={th ? "ทายว่าไพ่ใบต่อไปจะสูงหรือต่ำกว่า — นับเฉพาะแต้ม ไม่สนดอก แต้มเท่ากันไม่แพ้ (ใบนั้นเป็นใบปัจจุบันแทน) ถูกต่อเนื่องตัวคูณพุ่ง ถอนได้ทุกเมื่อ" : "Call the next card higher or lower — rank only, suits never count; an equal rank pushes and becomes the current card. Chain multipliers, cash out anytime"}
+      sub={th ? "ทายสูง/ต่ำ · แต้มเท่าไม่แพ้ · ถอนได้ทุกเมื่อ" : "Call the next card higher or lower — rank only, suits never count; an equal rank pushes and becomes the current card. Chain multipliers, cash out anytime"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-8">
           <style>{`@keyframes hilo-deal { from { opacity: 0; transform: rotateY(70deg) translateY(10px); } to { opacity: 1; transform: none; } } @media (prefers-reduced-motion: reduce) { .hilo-card-deal { animation: none !important; } }`}</style>
@@ -342,7 +342,7 @@ export function HiloGame() {
             </div>
           ) : (
             <div className="flex h-44 w-32 items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.03] text-center text-xs text-white/35 sm:h-52 sm:w-40">
-              {th ? "ยังไม่มีไพ่\nเริ่มรอบเพื่อจั่ว" : "No card yet — start a round"}
+              {th ? "ยังไม่มีไพ่" : "No card yet — start a round"}
             </div>
           )}
 
@@ -433,7 +433,7 @@ export function HiloGame() {
                 <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
                 {!demo && !profile ? (
                   <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                    {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                    {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
                   </p>
                 ) : (
                   <Button onClick={start} disabled={!canStart} className="w-full">

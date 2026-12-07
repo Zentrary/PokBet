@@ -293,12 +293,12 @@ export function ProfileView() {
               </Field>
               <p className="mt-2 text-[12px] leading-relaxed text-white/35">
                 {th
-                  ? "ใช้เพื่อติดต่อเรื่องการจัดส่งการ์ดเท่านั้น — ไม่มีการโทรหาคุณเพื่อขอข้อมูลส่วนตัว"
-                  : "Only used for card shipping matters — we will never call asking for personal data."}
+                  ? "ใช้ติดต่อเรื่องจัดส่งการ์ดเท่านั้น"
+                  : "Only used for card shipping."}
               </p>
             </div>
             <div className="mt-auto pt-4 text-[12px] text-white/35">
-              {th ? "ชื่อผู้ใช้ (@username) แก้ไขไม่ได้ — ใช้ระบุตัวตนตอนแจ้งโอนเงิน" : "Username is permanent — used to match transfers."}
+              {th ? "ชื่อผู้ใช้ (@username) แก้ไขไม่ได้" : "Username is permanent — used to match transfers."}
             </div>
           </Card>
 

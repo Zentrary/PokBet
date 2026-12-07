@@ -271,7 +271,7 @@ export function CaseBreakGame() {
               {th ? "ทุบกองการ์ด" : "Case break"}
             </h1>
             <p className="hidden truncate text-[12px] text-white/55 sm:block">
-              {th ? "รวมการ์ดทั้งกอง เปิดออกมาเป็นการ์ดใบเดียว" : "Pile your cards in, one card comes out"}
+              {th ? "รวมทั้งกอง เป็นใบเดียว" : "Pile your cards in, one card comes out"}
             </p>
           </div>
         </div>
@@ -291,7 +291,7 @@ export function CaseBreakGame() {
               <BalanceLine balance={demoBalance} demo th={th} />
               <div className="mt-2">
               <StakeAmountInput
-                label={th ? "มูลค่ากองเดโม่ (พอยต์จำลอง)" : "Demo case value (pretend points)"}
+                label={th ? "มูลค่ากอง (เดโม่)" : "Demo case value (pretend points)"}
                 value={demoText}
                 onChange={setDemoText}
                 disabled={busy || phase !== "idle"}
@@ -306,7 +306,7 @@ export function CaseBreakGame() {
                 <Box className="h-4 w-4" /> {th ? "ทุบกอง (เดโม่)" : "Break the case (demo)"}
               </Button>
               <p className="mt-2 text-[10.5px] leading-4 text-amber-200/60">
-                {th ? "โหมดเดโม่: ใช้พอยต์จำลองแทนการ์ดจริง การ์ดที่เปิดได้เป็นตัวอย่าง ไม่เข้าคลัง" : "Demo: pretend points stand in for cards; the prize card is a sample and is not granted."}
+                {th ? "เดโม่ · การ์ดไม่เข้าคลัง" : "Demo: pretend points stand in for cards; the prize card is a sample and is not granted."}
               </p>
             </>
           ) : (

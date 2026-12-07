@@ -144,7 +144,7 @@ export function HistoryView() {
           </Link>
           <h1 className="mt-1 font-display text-2xl font-extrabold">{th ? "ประวัติพอยต์" : "Point history"}</h1>
           <p className="mt-1 text-xs text-white/40">
-            {th ? "ทุกรายการที่กระเป๋าของคุณเคยเคลื่อนไหว ย้อนดูได้ไม่จำกัด" : "Every movement of your wallet, page back as far as you like."}
+            {th ? "ทุกความเคลื่อนไหวของกระเป๋า ย้อนดูได้ไม่จำกัด" : "Every movement of your wallet, page back as far as you like."}
           </p>
         </div>
         <Badge className="border-gold/25 bg-gold/10 text-gold"><Coins className="h-3 w-3" /> {fmt(balance)}</Badge>

@@ -370,7 +370,7 @@ export function CollectionBookView() {
             <Card className="mt-8 p-12 text-center text-sm text-white/45">
               {tab === "mine"
                 ? th
-                  ? "สมุดยังว่างอยู่ — เปิดซองแล้วการ์ดที่ได้จะถูกบันทึกที่นี่อัตโนมัติ"
+                  ? "สมุดยังว่าง — เปิดซองแล้วการ์ดจะเข้าที่นี่"
                   : "Your notebook is empty — pulls are recorded here automatically."
                 : th
                   ? "ไม่พบชุดที่ค้นหา"

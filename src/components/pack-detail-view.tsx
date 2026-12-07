@@ -319,7 +319,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
             <div className="mt-4 rounded-xl border border-gold/25 bg-gold/[0.07] px-4 py-3 text-xs leading-relaxed text-amber-100/85">
               {lang === "th"
                 ? "โหมดทดลองฟรี ไม่ต้องสมัครสมาชิก ไม่ใช้พอยต์ และการ์ดที่เห็นจะไม่เข้าคลังหรือได้รับเป็นรางวัล"
-                : "Free demo — no account or points needed. Cards shown are for practice only and are not awarded or added to your vault."}
+                : "Free demo — no points needed. Demo cards aren't added to your vault."}
             </div>
           ) : (
             <div className="mt-6 flex flex-wrap items-end gap-4">
@@ -505,7 +505,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
               {demo
                 ? (lang === "th"
                     ? "การทดลองสุ่มบนอุปกรณ์จากการ์ดในพูล ไม่บันทึกหรือใช้ Pity จริง ผลอาจต่างจากการเปิดจริง"
-                    : "The demo samples this pool on your device. It does not use or change real pity history, and results may differ from a real opening.")
+                    : "The demo runs on your device. Results may differ from a real opening..")
                 : (lang === "th"
                     ? "เปอร์เซ็นต์คือโอกาสต่อ 1 ช่องการ์ด (แต่ละซองมี " + pack.cards_per_pack + " ช่อง) คำนวณบนเซิร์ฟเวอร์และบันทึก seed ทุกครั้งเพื่อตรวจสอบย้อนหลัง"
                     : `Percentages are per card slot (${pack.cards_per_pack} slots per pack), computed server-side with a stored seed for auditing.`)}

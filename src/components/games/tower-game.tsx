@@ -126,7 +126,7 @@ export function TowerGame() {
       sfx.cashout();
       setBanner({
         won: true,
-        text: v.progress.floor >= FLOORS ? (th ? "พิชิตหอคอย!" : "Tower cleared!") : `${th ? "ปีนถึงชั้น" : "Floor"} ${v.progress.floor}`,
+        text: v.progress.floor >= FLOORS ? (th ? "ถึงยอด!" : "Cleared!") : `${th ? "ชั้น" : "Floor"} ${v.progress.floor}`,
         sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${Number(v.progress.multiplier).toFixed(2)}`,
       });
       if (!demo) void reloadHistory();
@@ -216,7 +216,7 @@ export function TowerGame() {
           setRevealedMines([...demoMines.current]);
           setStatus("cashed");
           sfx.cashout();
-          setBanner({ won: true, text: th ? "พิชิตหอคอย!" : "Tower cleared!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${nm.toFixed(2)}` });
+          setBanner({ won: true, text: th ? "ถึงยอด!" : "Cleared!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${nm.toFixed(2)}` });
           pushDemoRound(true, payout, stake, nf, nm);
         } else {
           setProgress(np);
@@ -249,7 +249,7 @@ export function TowerGame() {
       setStatus("cashed");
       setBusy(false);
       sfx.cashout();
-      setBanner({ won: true, text: `${th ? "ปีนถึงชั้น" : "Floor"} ${floor}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${mult.toFixed(2)}` });
+      setBanner({ won: true, text: `${th ? "ชั้น" : "Floor"} ${floor}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${mult.toFixed(2)}` });
       pushDemoRound(payout > stake, payout, stake, floor, mult);
       return;
     }
@@ -268,7 +268,7 @@ export function TowerGame() {
   return (
     <ArcadeLayout
       title={th ? "หอคอยยิม" : "Gym Tower"}
-      sub={th ? "ปีน 9 ชั้น เลี่ยงระเบิดชั้นละลูก ยิ่งสูงยิ่งจ่ายหนัก ถอนได้ทุกชั้น" : "Climb 9 floors, dodge one mine per floor — cash out on any floor"}
+      sub={th ? "ปีน 9 ชั้น · ถอนได้ทุกชั้น" : "Climb 9 floors, dodge one mine per floor — cash out on any floor"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -411,7 +411,7 @@ export function TowerGame() {
                 </div>
                 {!demo && !profile ? (
                   <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                    {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                    {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
                   </p>
                 ) : (
                   <Button onClick={start} disabled={!canStart} className="w-full">

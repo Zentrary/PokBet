@@ -153,7 +153,7 @@ export function DiceGame() {
   return (
     <ArcadeLayout
       title={th ? "ไดซ์" : "Dice"}
-      sub={th ? "ตั้งเส้นเป้าหมาย ทอยให้ต่ำกว่าเส้นถึงจะได้เงิน" : "Set the target line — roll under it to win"}
+      sub={th ? "ทอยให้ต่ำกว่าเส้นเป้าหมาย" : "Set the target line — roll under it to win"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -248,7 +248,7 @@ export function DiceGame() {
             </div>
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
               </p>
             ) : (
               <Button onClick={play} disabled={!canPlay} className="w-full">

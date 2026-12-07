@@ -653,7 +653,7 @@ export function CrashGame() {
           <div className="min-w-0">
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">{th ? "แครช" : "Crash"}</h1>
             <p className="hidden truncate text-[12px] text-white/55 sm:block">
-              {th ? "ตัวคูณวิ่งขึ้นทุกวินาที — ถอนให้ทันก่อนแตก" : "The multiplier climbs every second — cash out in time"}
+              {th ? "ถอนให้ทันก่อนแตก" : "The multiplier climbs every second — cash out in time"}
             </p>
           </div>
         </div>
@@ -679,7 +679,7 @@ export function CrashGame() {
             {th ? "มีรอบค้างอยู่" : "Unfinished round"} ×{Math.max(0, Math.pow(1 / (1 - stale.edge_percent / 100), stale.survives_to / 10) - 1).toFixed(2)}
             {" · "}{th ? "เดิมพัน" : "stake"} {fmt(stale.stake_value)}
             <span className="block text-[11px] text-amber-200/60">
-              {th ? "เริ่มรอบใหม่จะทิ้งรอบนี้ — ถอนก่อนถ้ายังอยากได้" : "A new round forfeits this one — cash out first if you want it"}
+              {th ? "เริ่มรอบใหม่จะทิ้งรอบนี้" : "A new round forfeits this one — cash out first if you want it"}
             </span>
           </div>
           <Button variant="gold" size="sm" loading={staleBusy} onClick={() => void cashStale()}>
@@ -705,7 +705,7 @@ export function CrashGame() {
             />
             {phase === "cashed" && !demo && (
               <p className="mt-2 text-[11px] leading-4 text-white/75">
-                {th ? "ยอดนี้คือผลตัดสินจริงจากเซิร์ฟเวอร์ ตามเวลาที่คำขอถอนไปถึง" : "Settled by the server at the time the cash-out arrived"}
+                {th ? "ตัดสินจากเซิร์ฟเวอร์ตามเวลาที่ถอน" : "Settled by the server at the time the cash-out arrived"}
               </p>
             )}
             <div className="mx-auto mt-3 w-44">
@@ -1199,7 +1199,7 @@ export function CrashGame() {
                     }}
                     className="h-7 w-24 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-[12px] tabular-nums text-white/80 outline-none focus:border-emerald-400/40 disabled:opacity-40"
                   />
-                  <span className="text-[10px] leading-3 text-white/40">{th ? "ตั้งระหว่างรอบวิ่งก็ได้ มีผลทันที" : "applies instantly, even mid-round"}</span>
+                  <span className="text-[10px] leading-3 text-white/40">{th ? "ปรับได้ระหว่างรอบ" : "applies instantly, even mid-round"}</span>
                 </div>
                 <p className="mt-1 text-[10px] leading-3 text-white/55">
                   {autoCashAt === null
@@ -1256,7 +1256,7 @@ export function CrashGame() {
             )}
             {!demo && profile && wallet !== null && wallet < config.min_points && (
               <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-2 text-[11px] leading-4 text-amber-100/75">
-                {th ? "พอยต์ไม่พอ — ขายการ์ดในคลังเป็นพอยต์ได้" : "Not enough points — sell cards from your vault"}
+                {th ? "พอยต์ไม่พอ — ขายการ์ดในคลังได้" : "Not enough points — sell cards from your vault"}
                 <Link href="/account/vault" className="ml-1 font-semibold underline underline-offset-2">
                   {th ? "ไปขายการ์ด" : "Sell cards"}
                 </Link>

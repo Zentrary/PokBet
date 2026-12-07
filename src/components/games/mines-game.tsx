@@ -440,7 +440,7 @@ export function MinesGame() {
   const ended = phase === "busted" || phase === "cashed";
   const resultMessage = ended ? {
     won: phase === "cashed",
-    text: phase === "busted" ? (th ? "โดนระเบิด!" : "Boom — mine!") : `${th ? "ถอนสำเร็จ" : "Cashed out"} +${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
+    text: phase === "busted" ? (th ? "โดนระเบิด!" : "Mine!") : `${th ? "ถอนสำเร็จ" : "Cashed out"} +${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
     sub: phase === "busted"
       ? `${th ? "เสียเดิมพัน" : "Stake lost"} ${fmt(stake)} ${th ? "พอยต์" : "pts"}${picks.length > 0 ? ` · ${th ? "เปิดรอดมา" : "Survived"} ${picks.length} ${th ? "ช่อง" : "tiles"}` : ""}`
       : `${fmt(stake)} × ${multiplier.toFixed(2)} · ${th ? "เปิด" : "Revealed"} ${picks.length}/${safeTotal}`,
@@ -465,7 +465,7 @@ export function MinesGame() {
               {th ? "กับระเบิดการ์ด" : "Card mines"}
             </h1>
             <p className="hidden truncate text-[12px] text-white/55 sm:block">
-              {th ? "เปิดการ์ดทีละใบ หลบระเบิด ถอนให้ทันก่อนพลาด" : "Reveal cards one by one, dodge the mines, cash out in time"}
+              {th ? "เปิดการ์ดหลบระเบิด · ถอนได้ทุกเมื่อ" : "Reveal cards, dodge the mines, cash out any time"}
             </p>
           </div>
         </div>
@@ -540,7 +540,7 @@ export function MinesGame() {
                   </div>
                 )}
                 {resumed && phase === "playing" && (
-                  <div className="text-cyan/80">{th ? "รอบที่เล่นค้างอยู่ — เล่นต่อได้เลย" : "Unfinished round — pick up where you left off"}</div>
+                  <div className="text-cyan/80">{th ? "มีรอบค้าง — เล่นต่อได้" : "Unfinished round — continue"}</div>
                 )}
               </div>
             </div>
@@ -659,7 +659,7 @@ export function MinesGame() {
 
             {phase === "idle" && (
               <p className="mt-3 text-center text-[12px] text-white/55">
-                {th ? "วางเดิมพัน เลือกจำนวนระเบิด แล้วกดเริ่มรอบ" : "Set your stake, pick a mine count, and start the round"}
+                {th ? "เลือกเดิมพันและจำนวนระเบิด" : "Pick a stake and mine count"}
               </p>
             )}
             {ended && (
@@ -731,7 +731,7 @@ export function MinesGame() {
               <p className="mt-1 text-[10px] leading-3 text-white/55">
                 {th
                   ? "ระเบิดเยอะ = ตัวคูณโตเร็ว แต่พลาดง่าย"
-                  : "More mines = faster multiplier, easier to bust"}
+                  : "More mines, bigger multiplier, easier to bust"}
               </p>
             </div>
 
@@ -778,7 +778,7 @@ export function MinesGame() {
             )}
             {!demo && profile && wallet !== null && wallet < config.min_points && (
               <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-2 text-[11px] leading-4 text-amber-100/75">
-                {th ? "พอยต์ไม่พอ — ขายการ์ดในคลังเป็นพอยต์ได้" : "Not enough points — sell cards from your vault"}
+                {th ? "พอยต์ไม่พอ — ขายการ์ดในคลังได้" : "Not enough points — sell cards from your vault"}
                 <Link href="/account/vault" className="ml-1 font-semibold underline underline-offset-2">
                   {th ? "ไปขายการ์ด" : "Sell cards"}
                 </Link>

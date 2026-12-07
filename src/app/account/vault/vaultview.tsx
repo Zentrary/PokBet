@@ -231,7 +231,7 @@ export function VaultView() {
       body:
         lang === "th"
           ? "การ์ดทุกใบที่ยังอยู่ในคลังจะถูกขายเป็นพอยต์ทันที และย้อนกลับไม่ได้"
-          : "Every card still in your vault is converted to points immediately. This cannot be undone.",
+          : "Every vault card turns into points at once. This can't be undone.",
       details: [
         { label: lang === "th" ? "จำนวนการ์ด" : "Cards", from: `${fmt(cards)}`, to: lang === "th" ? "ใบ" : "cards" },
         { label: lang === "th" ? "มูลค่ารวม" : "Gross value", from: "—", to: `${fmt(value)}` },
