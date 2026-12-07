@@ -153,6 +153,8 @@ export type HistoryGame =
   | "hilo" | "tower" | "blackjack" | "chicken" | "baccarat" | "lootbox"
   // CHANGED: casino pack — roulette, Sic Bo, 7 Up 7 Down, Pok Deng, Video Poker, Bingo and Fish Hunter are live.
   | "roulette" | "sicbo" | "updown" | "pokdeng" | "videopoker" | "bingo" | "fish" | "fantan_v2" | "horseracing_v2"
+  // 2026-12-08: the ten Stake-style originals plus the 5x5 mines board.
+  | "drill" | "moles" | "dragontower" | "snakes" | "slide" | "darts" | "bars" | "packs" | "rps" | "tome"
   ;
 
 export function useRoundHistory(game: HistoryGame, profileId: string | null) {

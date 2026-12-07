@@ -30,6 +30,17 @@ const GAME_SLUGS = [
   "bingo",
   "fishing",
   // CHANGED: both slot cabinets were removed at the owner's request.
+  // 2026-12-08: the ten Stake-style originals.
+  "drill",
+  "moles",
+  "dragontower",
+  "snakes",
+  "slide",
+  "darts",
+  "bars",
+  "packs",
+  "rps",
+  "tome",
 ];
 
 /**
