@@ -153,7 +153,7 @@ export function DiceGame() {
   return (
     <ArcadeLayout
       title={th ? "ไดซ์" : "Dice"}
-      sub={th ? "เลื่อนเลือกโอกาสชนะ ทอยให้ต่ำกว่าเส้นถึงจะได้เงิน" : "Slide your win chance — roll under the line to win"}
+      sub={th ? "ตั้งเส้นเป้าหมาย ทอยให้ต่ำกว่าเส้นถึงจะได้เงิน" : "Set the target line — roll under it to win"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -194,9 +194,8 @@ export function DiceGame() {
             </div>
           </div>
 
-          <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-2 text-center">
+          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-2 text-center">
             {[
-              { label: th ? "โอกาสชนะ" : "Win chance", value: `${chance}%` },
               { label: th ? "ตัวคูณ" : "Multiplier", value: `×${mult.toFixed(2)}` },
               { label: th ? "ชนะได้" : "Payout", value: fmt(Math.floor(points * mult)) },
             ].map((s) => (
@@ -215,7 +214,7 @@ export function DiceGame() {
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                <span>{th ? "โอกาสชนะ" : "Win chance"}</span>
+                <span>{th ? "เส้นเป้าหมาย" : "Target line"}</span>
                 <span className="font-mono text-sm font-bold text-gold">{chance}%</span>
               </div>
               <input

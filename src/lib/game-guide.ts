@@ -46,6 +46,8 @@ const COVERS = {
   coinflip: { image: "/games/coinflip.jpg", focus: "center 50%" },
   chicken: { image: "/games/chicken.jpg", focus: "center 50%" },
   baccarat: { image: "/games/baccarat.jpg", focus: "center 50%" },
+  fantan: { image: "/games/fantan-v2.jpg", focus: "center 50%" },
+  horseracing: { image: "/games/horseracing-v2.jpg", focus: "center 50%" },
   lootbox: { image: "/games/lootbox.jpg", focus: "center 50%" },
   lottery: { image: "/games/lottery.jpg", focus: "center 50%" },
 } as const;
@@ -61,7 +63,7 @@ export const gameGuide: GuideEntry[] = [
     steps: [
       ["เข้าหน้าเกม Card Upgrade", "Open the Card Upgrade page"],
       ["เลือกการ์ดต้นทางจากปลอกคอลเลกชันของคุณ", "Pick the source card from your collection"],
-      ["เลือกระดับเป้าหมาย และดูโอกาสที่แสดงบนหน้าจอ", "Pick the target tier and check the chance shown"],
+      ["เลือกระดับเป้าหมาย แล้วตรวจอัตราสำเร็จและมูลค่าที่คาดหวังในคู่มือนี้", "Pick the target tier, then check the success rate and expected value in this guide"],
       ["ตรวจความเสี่ยงและยืนยันการเสี่ยง", "Review the risk and confirm the attempt"],
       ["อย่ากลับก่อนผลรอบเสร็จ", "Do not leave before the round resolves"],
     ],
@@ -69,10 +71,10 @@ export const gameGuide: GuideEntry[] = [
     details: [
       ["Card Upgrade ดีไซน์ให้ผู้เล่นเสี่ยงการ์ดเดิมที่เป็นของตน แลกกับการ์ดที่มีศักยภาพสูงขึ้น ผลลัพธ์เป็นไปตามโอกาสที่ถูกกำหนดไว้สำหรับแต่ละระดับ", "Card Upgrade lets you risk a card you already own in exchange for a card of higher potential. The outcome follows the chance set for each tier."],
       ["คำถามสำคัญอยู่ที่การเลือกการ์ดต้นทางและระดับเป้าหมาย การ์ดที่ถูกใช้ไปจะไม่ถูกคืนกลับถ้าล้มเหลว ควรเลือกการ์ดราคาต่ำ หรือระดับเป้าหมายที่โอกาสเข้าเป้าดีกว่า", "The key is which source card and target tier you pick. The source card is not returned if you fail — start with low-value cards or tiers with better odds."],
-      ["โอกาสที่แสดงบนหน้าจอดังนั้นถือเป็นครูที่จำเป็นต้องใช้ประกอบการตัดสินใจ วิธีที่ดีที่สุดคือไม่มารับผลลัพธ์ที่ไม่แน่ใจ และดูรายการคงเหลือในปลอกก่อนเสี่ยง", "The displayed chance is the one number that matters — never proceed on a feeling. Review your collection and its remaining cards before risking anything."],
+      ["อัตราสำเร็จขึ้นกับสัดส่วนมูลค่าที่ส่งเข้าต่อมูลค่าเป้าหมาย — ยิ่งส่งใกล้เป้ายิ่งมีโอกาสสำเร็จสูงขึ้น ตรวจสัดส่วนนี้ในคู่มือนี้ก่อนเสี่ยง", "The success rate follows the ratio of value submitted to target value — the closer your submission, the better the odds. Check that ratio in this guide before risking anything."],
     ],
     tips: [
-      ["ตรวจโอกาสที่แสดงก่อนยืนยันเสมอ", "Always check the chance before confirming"],
+      ["ตรวจอัตราสำเร็จก่อนยืนยันเสมอ", "Always check the success rate before confirming"],
       ["เริ่มจากการ์ดต่ำหรือระดับเป้าหมายที่ใกล้ที่สุด", "Start with low-value cards or the nearest target tier"],
       ["ห้ามเสี่ยงการ์ดสำคัญที่ใช้เก็บ — เผื่อไว้สำหรับเกมอื่นเผื่อไว้", "Never risk a card you want to keep for another game"],
     ],
@@ -142,6 +144,7 @@ export const gameGuide: GuideEntry[] = [
       ["Crash เป็นเกมเดิมพันบนตัวคูณ — กราฟเพิ่มขึ้นต่อเนื่อง คุณสามารถถอนได้ก่อนที่รอบจะจบ", "Crash is a multiplier-stake game — the graph climbs and you can cash out before the round ends."],
       ["ถอนเร็วเพื่อความปลอดภัยหรือถอนช้าเพื่อความเสี่ยงสูงขึ้น — ตัวคูณที่ถอนกำหนดผลตอบแทน", "Cash out early for safety or late for a bigger risk — the multiplier at cash-out determines the return."],
       ["ไม่มีวิธีทำนายรอบจบ ควรตั้งเป้าก่อนเริ่มและยึดกับเป้าที่ตั้งไว้เสมอ", "There is no way to predict when a round ends — set a target beforehand and stick to it."],
+      ["อัตราจ่าย: ถอนที่ตัวคูณ ×N รับ N เท่าของเดิมพัน (ทดเป็นกำไรสุทธิ N−1 เท่า) — แตกก่อนถอนเสียเดิมพันทั้งหมด", "Payouts: cash out at ×N and you receive N times your stake (a net N−1) — bust before cashing out and the stake is gone."],
     ],
     tips: [
       ["กำหนดเป้าตัวคูณก่อนเริ่มรอบ", "Set a target multiplier before the round"],
@@ -168,6 +171,7 @@ export const gameGuide: GuideEntry[] = [
       ["Mines ดีไซน์ให้ผู้เล่นเลือกจำนวนระเบิด วางเดิมพัน เปิดช่องทีละช่อง ทุกช่องปลอดภัยเพิ่มตัวคูณ", "Mines lets you choose the mine count, stake, and reveal tiles one by one — every safe tile raises the multiplier."],
       ["ถอนได้เสมอหลังช่องปลอดภัย — แต่ไม่รู้ว่าช่องต่อไปคือระเบิดหรือปลอดภัย", "You can cash out after any safe tile — but you never know whether the next is a mine."],
       ["ช่องเปิดมากขึ้น = ช่องปลอดภัยเท่าที่คุณรู้มีโอกาสสมบูรณ์ลดลง — ผู้เล่นระดับเริ่มต้นมักไต่ทีละขั้น", "The more you reveal, the fewer safe tiles remain — beginners usually take one step at a time."],
+      ["อัตราจ่าย: ตัวคูณโตขึ้นตามจำนวนช่องปลอดภัยที่เปิด และสูงขึ้นอีกตามจำนวนระเบิดที่เลือก — เปิดช่องแรกโดนระเบิดคือเสียเดิมพันทันที", "Payouts: the multiplier grows with every safe tile you reveal and rises further with more mines — hitting a mine on the first tile loses the stake instantly."],
     ],
     tips: [
       ["เริ่มจากระเบิดไม่เกิน 3–5", "Start with at most 3–5 mines"],
@@ -194,8 +198,8 @@ export const gameGuide: GuideEntry[] = [
       ["ความเสี่ยงที่เลือกกำหนดรูปแบบช่องที่บอลข้าม — ตั้งความเสี่ยงให้สอดคล้องกับงบของคุณ", "The risk level you choose shapes the payout layout — set it to match your budget."],
     ],
     tips: [
-      ["ตรวจช่องที่บอลมีโอกาสตก — ไม่ใช่ทุกช่องเท่ากัน", "Check the slots the ball can actually land in"],
-      ["ไม่ตั้งเป้าก่อนตกลง — ปล่อยตามโอกาส", "Do not fix a target before the ball drops"],
+      ["ทุกช่องปลายทางมีโอกาสไม่เท่ากัน — ช่องกลางถี่กว่าช่องข้าง", "The landing slots are not equally likely — the middle fills up more than the edges"],
+      ["ไม่ตั้งเป้าก่อนตกลง — ปล่อยตามโชค", "Do not fix a target before the ball drops"],
     ],
   },
   {
@@ -214,7 +218,8 @@ export const gameGuide: GuideEntry[] = [
     note: ["ตัวคูณเป้าหมายสูงขึ้นหมายถึงโอกาสเข้าเป้าลดลง", "Higher targets are harder to hit."],
     details: [
       ["Limbo ดีไซน์ให้ผู้เล่นเลือกตัวคูณเป้าหมาย — ระบบสุ่มตัวคูณให้อยู่ในช่วงที่กำหนด", "Limbo lets you choose a target multiplier — the system draws a multiplier in the set range."],
-      ["การตั้งตัวคูณเป้าหมายสูงหมายถึงโอกาสเข้าเป้าต่ำ — ตรวจโอกาสที่แสดงก่อนเริ่ม", "A higher target means a lower chance of hitting — check the displayed odds before playing."],
+      ["การตั้งตัวคูณเป้าหมายสูงหมายถึงโอกาสเข้าเป้าต่ำ — ตรวจอัตราจ่ายในคู่มือนี้ก่อนเริ่ม", "A higher target means a lower chance of hitting — check the payouts in this guide before playing."],
+      ["อัตราจ่าย: เลือกเป้า ×2 ถ้าสำเร็จรับ ×2 ของเดิมพัน เป้าสูงขึ้นตัวคูณสูงขึ้นตามสัดส่วน แต่ไม่ถึงเป้าถือเสียเดิมพัน", "Payouts: pick a ×2 target and a hit returns ×2 the stake — higher targets pay proportionally more, and missing loses the stake."],
     ],
     tips: [
       ["ตั้งเป้าให้สอดคล้องกับความเสี่ยงที่ใจจะรับ", "Set targets in line with your risk appetite"],
@@ -234,10 +239,11 @@ export const gameGuide: GuideEntry[] = [
       ["ทอยลูกเต๋า", "Roll the dice"],
       ["ถ้าผลอยู่เหนือ/ต่ำในพื้นที่ที่เลือก — คุณชนะ", "If the roll lands in the chosen area — you win"],
     ],
-    note: ["ตรวจโอกาสและผลตอบแทนที่แสดงก่อนเริ่ม", "Review the displayed chance and return before playing."],
+    note: ["ตรวจอัตราจ่ายในคู่มือนี้ก่อนเริ่ม", "Check the payouts in this guide before playing."],
     details: [
       ["Dice ดีไซน์ให้ผู้เล่นเลือกเส้นหรือจุดเป้าที่ต้องการ — ผลสุ่มตามระยะของเส้น", "Dice lets you choose a line or target — the outcome is random over that distance."],
-      ["โอกาสขึ้นกับระยะเส้น — ตรวจโอกาสที่แสดงในหน้าจอเสมอก่อนเริ่ม", "Chance depends on the line distance — always check the displayed chance."],
+      ["โอกาสขึ้นกับระยะเส้น — เส้นต่ำความเสี่ยงน้อยแต่ตัวคูณต่ำ เส้นสูงตัวคูณสูงแต่เสี่ยงมาก", "Chance depends on the line distance — a low line is safer with a smaller multiplier, a high line pays more but risks more."],
+      ["อัตราจ่าย: ตัวคูณคิดจากเส้นเป้าหมายที่คุณเลือก — ยิ่งเส้นสูงตัวคูณยิ่งสูง และเล่นนอกเส้นถือเสียเดิมพันทั้งหมด", "Payouts: the multiplier follows the target line you set — the higher the line, the bigger the multiplier, and missing the line loses the whole stake."],
     ],
     tips: [
       ["เลือกเส้นที่เข้าใจ", "Choose a line you understand"],
@@ -284,7 +290,8 @@ export const gameGuide: GuideEntry[] = [
     note: ["เลือก Keep bets หากต้องการใช้กระดานเดิมในรอบถัดไป", "Enable Keep bets to reuse the board next round."],
     details: [
       ["Roulette ดีไซน์ให้ผู้เล่นวางชิปบนหมายเลขหรือกลุ่มเดิมพัน — รอวงล้อ", "Roulette lets you place chips on numbers or bet groups — and wait for the wheel."],
-      ["ผลลัพธ์สุ่มตามวงล้อ — ประเภทเดิมพันที่เลือกกำหนดโอกาสรับ — ตรวจรายละเอียดก่อน", "Outcomes are random per the wheel — the type of bet you place sets the chance of hitting — check the details before."],
+      ["ผลลัพธ์สุ่มตามวงล้อ — ประเภทเดิมพันที่เลือกกำหนดโอกาสรับ — ตรวจอัตราจ่ายในคู่มือนี้ก่อน", "Outcomes are random per the wheel — the type of bet you place sets the chance of hitting — check the payouts in this guide first."],
+      ["อัตราจ่าย: แทงเลขเดียว (straight) ×36 · ตัว/คอลัมน์ (dozen/column) ×3 · คู่/คี่ แดง/ดำ ขนาด เล็ก/ใหญ่ ×2", "Payouts: straight number ×36 · dozen/column ×3 · even-money bets (red/black, even/odd, high/low) ×2"],
       ["รับความเสี่ยงตามจำนวนชิปที่วาง — เริ่มด้วยจำนวนต่ำ", "Manage the risk by the number of chips you place — start low."],
     ],
     tips: [
@@ -308,7 +315,8 @@ export const gameGuide: GuideEntry[] = [
     note: ["เลือก Keep bets เพื่อคงรายการเดิมพันหลังจบรอบ", "Enable Keep bets to retain wagers after a round."],
     details: [
       ["Sic Bo ใช้ลูกเต๋าสามลูก — ผู้เล่นวางเดิมพันตามรูปแบบต่าง ๆ", "Sic Bo uses three dice — players place bets on different patterns."],
-      ["รูปแบบเดิมพันมีหลายประเภท (ผลรวม, สมุด, Small, Big) แล้วแต่โอกาส — ตรวจโอกาสก่อนวางเดิมพัน", "Bet patterns cover totals, combinations, and small/big — check the chances before placing."],
+      ["รูปแบบเดิมพันมีหลายประเภท (ผลรวม, สมุด, Small, Big) แล้วแต่โอกาส — ตรวจอัตราจ่ายในคู่มือนี้ก่อนวางเดิมพัน", "Bet patterns cover totals, combinations, and small/big — check the payouts in this guide before placing."],
+      ["อัตราจ่าย: เล็ก/ใหญ่ ×1 · ผลรวม 4 และ 17 ×60 · ผลรวม 5 และ 16 ×30 · ผลรวม 6 และ 15 ×17 · ผลรวม 7 และ 14 ×11 · ผลรวม 8 และ 13 ×8 · ผลรวม 9–12 ×5 · ตองใดก็ได้ ×30 · ตองเฉพาะ ×180 · คู่เหมือน ×10 · คอมโบ ×5 · เลขเดี่ยว 1/2/3 ลูก ×1/×2/×3", "Payouts: small/big ×1 · totals 4 and 17 ×60 · 5 and 16 ×30 · 6 and 15 ×17 · 7 and 14 ×11 · 8 and 13 ×8 · 9–12 ×5 · any triple ×30 · specific triple ×180 · double ×10 · combo ×5 · single digit hitting 1/2/3 times ×1/×2/×3"],
     ],
     tips: [
       ["เริ่มด้วยรูปแบบเดิมพันที่ง่าย", "Start with simple bet patterns"],
@@ -331,7 +339,8 @@ export const gameGuide: GuideEntry[] = [
     note: ["เลือก Keep bets หากต้องการคงเดิมพันเดิม", "Enable Keep bets to retain the same wagers."],
     details: [
       ["7 Up–7 Down ดีไซน์ให้ผู้เล่นเลือกผลที่คาด แล้วทอยลูกเต๋าสองลูก", "7 Up–7 Down lets you pick the outcome you expect, then roll two dice."],
-      ["โอกาสแต่ละผลไม่เท่ากัน — ค่า 'เท่ากับ 7' มีโอกาสต่างกัน — ตรวจโอกาสที่แสดงก่อน", "Outcomes are not equally likely — the 'exactly 7' slot has its own chance — check the displayed chance."],
+      ["โอกาสแต่ละผลไม่เท่ากัน — ค่า 'เท่ากับ 7' มีโอกาสต่างกัน — ตรวจอัตราจ่ายในคู่มือนี้ก่อน", "Outcomes are not equally likely — the 'exactly 7' slot has its own chance — check the payouts in this guide first."],
+      ["อัตราจ่าย: ต่ำ (2–6) ×2.3 · เจ็ด (7) ×5.7 · สูง (8–12) ×2.3", "Payouts: down (2–6) ×2.3 · seven (7) ×5.7 · up (8–12) ×2.3"],
     ],
     tips: [
       ["เลือกผลที่เข้าใจโอกาส", "Choose the outcome whose chance you understand"],
@@ -356,6 +365,7 @@ export const gameGuide: GuideEntry[] = [
       ["Pok Deng ดีไซน์ให้ผู้เล่นเทียบแต้มกับดีลเลอร์ และเลือกจั่วไพ่เพิ่มหรือหยุด", "Pok Deng lets you compare your hand with the dealer and draw or stand."],
       ["แต้มไพ่พิสูจน์โดยหลักหน่วย — ผู้เล่นต้องให้แต้มใกล้ 9 โดยไม่เกิน", "Hand totals follow a simple unit scheme — you want the closest to 9 without going over."],
       ["ไม่สามารถหักแต้มเกิน — แต้มเกิน 9 เท่ากับเสียรอบ", "Over 9 means losing the round."],
+      ["อัตราจ่าย: ชนะธรรมดาจ่ายกำไรตามที่ร้านตั้งค่า (ค่าเริ่มต้น 60% ของเดิมพัน) · ป๊อก 8/9, คู่, เด้ง ×2 · สเตรท, ฟลัช, ไพ่รูป 3 ใบ ×3 · สเตรทฟลัช ×8 · ตอง ×15", "Payouts: a normal win pays the shop-configured profit (default 60% of the stake) · pok 8/9, pair and deng ×2 · straight, flush and three pictures ×3 · straight flush ×8 · three of a kind ×15"],
     ],
     tips: [
       ["รักษาแต้มใกล้ 9", "Keep your hand close to 9"],
@@ -380,7 +390,8 @@ export const gameGuide: GuideEntry[] = [
     note: ["ตรวจตารางจ่ายก่อนเล่นเพื่อดูมือที่ได้รับรางวัล", "Review the paytable to see which hands pay."],
     details: [
       ["Video Poker ดีไซน์ให้ผู้เล่นเลือกเก็บไพ่ที่ชนะและจั่วแทนใบที่ไม่ใช่", "Video Poker lets you hold the cards that win and draw replacements."],
-      ["ผลพิสูจน์โดยการจ่ายตามมือที่เลือก — ตรวจตารางจ่ายก่อนเริ่ม", "Winnings follow the hand you select — check the paytable before playing."],
+      ["ผลพิสูจน์โดยการจ่ายตามมือที่เลือก — ตรวจตารางจ่ายในคู่มือนี้ก่อนเริ่ม", "Winnings follow the hand you select — check the paytable in this guide before playing."],
+      ["อัตราจ่าย: แจ็คส์หรือสูงกว่า ×1 · สองคู่ ×2 · สามใบ ×3 · สเตรท ×4 · ฟลัช ×5 · โฮล์เฮาส์ ×7 · โฟร์คาร์ด ×25 · สเตรทฟลัช ×50 · รอยัลฟลัช ×250", "Payouts: jacks or better ×1 · two pair ×2 · three of a kind ×3 · straight ×4 · flush ×5 · full house ×7 · four of a kind ×25 · straight flush ×50 · royal flush ×250"],
     ],
     tips: [
       ["ตรวจตารางก่อนเล่น", "Check the paytable before playing"],
@@ -405,6 +416,7 @@ export const gameGuide: GuideEntry[] = [
     details: [
       ["Bingo ดีไซน์ให้ผู้เล่นวางการ์ดแล้วรอให้ระบบเลือกหมายเลขและตรวจเส้น", "Bingo lets you place cards and wait for the system to call numbers and check lines."],
       ["คุมความเสี่ยงด้วยจำนวนการ์ด — เพิ่มการ์ดเพื่อเพิ่มเส้นชนะ ลดโอกาสเสีย แต่เพิ่มต้นทุนเดิมพัน", "Manage risk with the card count — more cards means more winning lines but also more stake."],
+      ["อัตราจ่าย: ยิ่งเส้นแรกเสร็จเร็วยิ่งจ่ายหนัก — 20 ลูก ×17, 25 ลูก ×5, 30 ลูก ×2, 35 ลูก ×1, 40 ลูก ×0.5 ของเดิมพันต่อใบ", "Payouts: the faster the first line completes, the bigger the prize — 20 balls ×17, 25 ×5, 30 ×2, 35 ×1, 40 ×0.5 of the stake per card"],
     ],
     tips: [
       ["เลือกจำนวนการ์ดที่สอดคล้องกับงบ", "Choose a card count that fits your budget"],
@@ -422,15 +434,16 @@ export const gameGuide: GuideEntry[] = [
     steps: [
       ["ตั้งเดิมพันต่อการยิง", "Set the stake per shot"],
       ["แตะปลาเป้าหมาย", "Tap the target fish"],
-      ["รอผลจับ — เก็บแจกตามโอกาส", "Wait for the catch — the payout follows the odds"],
+      ["รอผลจับ — เก็บแจกตามชนิดปลา", "Wait for the catch — the payout follows the species"],
     ],
-    note: ["ผลจับเป็นไปตามโอกาสของปลาแต่ละชนิดที่แสดง", "Catch results follow the displayed odds for each species."],
+    note: ["ผลจับเป็นไปตามชนิดปลาที่เป้าหมาย", "Catch results follow the species you target."],
     details: [
       ["Fish Hunter ดีไซน์ให้ผู้เล่นวางเดิมพันต่อการยิงแล้วเลือกปลาเป้าหมาย", "Fish Hunter lets you stake per shot and pick a fish target."],
-      ["ผลของแต่ละชนิดแสดงแผนภูมิโอกาสไว้หน้าเกม — เลือกปลาตามโอกาสที่รับได้", "The catch odds for each species are shown on the page — pick the fish whose odds you accept."],
+      ["อัตราจ่าย: ปลาซาร์ดีน ×2 · ปลาการ์ตูน ×3 · ปลาปักเป้า ×5 · เต่าทะเล ×8 · ปลากระเบน ×12 · ฉลาม ×25 · วาฬทอง ×50 · พญามังกรน้ำ ×100", "Payouts: sardine ×2 · clownfish ×3 · pufferfish ×5 · sea turtle ×8 · stingray ×12 · shark ×25 · golden whale ×50 · sea dragon ×100"],
+      ["ยิงปลายากขึ้นตามชั้นความหายาก — ปลาชั้นสูงจ่ายหนักกว่าแต่จับได้ยากกว่า", "Harder species sit in higher rarities — the bigger the payout, the harder the catch."],
     ],
     tips: [
-      ["ดูโอกาสของแต่ละชนิดก่อนยิง", "Check the chance of each species before firing"],
+      ["ดูอัตราจ่ายของแต่ละชนิดก่อนยิง", "Check the payout of each species before firing"],
       ["ตั้งเดิมพันเล็ก ๆ — ไม่เร่ง", "Stake small and do not rush"],
     ],
   },
@@ -451,6 +464,7 @@ export const gameGuide: GuideEntry[] = [
     details: [
       ["Keno ดีไซน์ให้ผู้เล่นเลือกหมายเลข แล้วระบบสุ่มหมายเลข — คืนตามจำนวนที่ตรง", "Keno lets you pick numbers and the system draws — it pays per matches."],
       ["หมายเลขเพิ่ม = ต้นทุนเพิ่ม — ตารางจ่ายกำหนดผลตอบแทนตามจำนวนที่ตรง", "More numbers = higher stake — the paytable sets the payout per matches."],
+      ["อัตราจ่าย: คิดจากจำนวนหมายเลขที่เลือกและจำนวนหมายเลขที่ตรง — ยิ่งตรงเยอะยิ่งจ่ายหนัก และเลือกมากเกินจะตรงยากขึ้น", "Payouts: based on how many numbers you picked and how many match — more matches pay more, but picking more numbers is harder to match."],
     ],
     tips: [
       ["เริ่มด้วยหมายเลขต่ำ ๆ", "Start with a low number of picks"],
@@ -597,6 +611,50 @@ export const gameGuide: GuideEntry[] = [
       ["ตรวจค่าเดิมพัน", "Check the stake"],
       ["เริ่มจาก Player หรือ Banker", "Start with Player or Banker"],
       ["Tie ค่าจ่ายต่ำ", "Tie pays lower"],
+    ],
+  },
+  {
+    id: "fantan",
+    title: "Fan Tan",
+    href: "/games/fantan",
+    chapter: "points",
+    cover: COVERS.fantan,
+    summary: ["ทายเศษลูกปัดที่เหลือหลังแบ่งครั้งละ 4 เม็ด", "Predict the beads left over after removing groups of four."],
+    steps: [
+      ["เลือกเศษ 1–4 และจำนวนเดิมพัน", "Pick a remainder 1–4 and your stake"],
+      ["ยืนยันเดิมพัน", "Confirm the bet"],
+      ["ดูการนับลูกปัดและรับผล", "Watch the count and see the result"],
+    ],
+    note: ["ผลคือเศษลูกปัดที่เหลือจริงจากการแบ่งครั้งละ 4", "The result is the true remainder after removing groups of four."],
+    details: [
+      ["ฟานถันใช้ลูกปัดจำนวนหนึ่ง แบ่งออกครั้งละ 4 เม็ด เศษที่เหลือคือผล 1–4", "Fan Tan uses a pile of beads removed four at a time; the leftover 1–4 is the result."],
+      ["จำนวนลูกปัดทั้งกองถูกสุ่มขึ้นใหม่ทุกรอบ — ไม่มีรูปแบบที่ทำนายได้", "The pile size is random each round — there is no pattern to read."],
+    ],
+    tips: [
+      ["ทายเศษใดก็ได้ 1–4", "Any remainder 1–4 is a valid pick"],
+      ["ตรวจเดิมพันก่อนยืนยัน", "Check the stake before confirming"],
+    ],
+  },
+  {
+    id: "horseracing",
+    title: "Horse Racing",
+    href: "/games/horseracing",
+    chapter: "points",
+    cover: COVERS.horseracing,
+    summary: ["เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก", "Pick the horse that will cross the finish line first."],
+    steps: [
+      ["เลือกม้า 1–6 และจำนวนเดิมพัน", "Pick a horse 1–6 and your stake"],
+      ["ยืนยันเดิมพัน", "Confirm the bet"],
+      ["ดูการแข่งขันและรับผล", "Watch the race and see the finish order"],
+    ],
+    note: ["ผู้ชนะคือม้าที่เข้าเส้นชัยก่อนใคร ตามอันดับจริงของรอบนั้น", "The winner is the horse that finishes first, per that round's true order."],
+    details: [
+      ["ระบบสุ่มอันดับม้าทั้ง 6 ตัวในแต่ละรอบ — ม้าแต่ละตัวมีโอกาสเท่ากัน", "The system shuffles all six horses each round — every horse has an equal chance."],
+      ["อันดับที่ 2–6 ใช้เพื่อแสดงลำดับเท่านั้น ผลเดิมพันขึ้นกับอันดับแรก", "Places 2–6 only show the finish order; the bet depends on first place."],
+    ],
+    tips: [
+      ["เลือกม้าตัวใดก็ได้ 1–6", "Any horse 1–6 can be picked"],
+      ["ตรวจเดิมพันก่อนยืนยัน", "Check the stake before confirming"],
     ],
   },
   {

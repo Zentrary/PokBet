@@ -375,6 +375,9 @@ export function LotteryView() {
 
   const lastDrawnTickets = lastDrawn ? tickets.filter((tk) => tk.draw_key === lastDrawn.key) : [];
   const lastDrawnPayout = lastDrawnTickets.reduce((sum, tk) => sum + (tk.payout_points ?? 0), 0);
+  const topWin = winners.length
+    ? winners.reduce<WinnerRow>((best, w) => ((w.payout || 0) > (best.payout || 0) ? w : best), winners[0])
+    : null;
   const lastResultSummary = (() => {
     if (!lastDrawn) return "";
     if (ticketError) return thText("ไม่สามารถยืนยันประวัติสลากได้ กรุณาลองใหม่", "Unable to verify your slips; please retry");
@@ -841,7 +844,7 @@ export function LotteryView() {
           </span>
         </div>
         <p className="mt-2 text-xs leading-relaxed text-white/55">{thText("หวยเว็บออกผลเอง ไม่ใช่สลากรัฐบาล · เลข 4/6 และ 5/6 นับเลขตรงตำแหน่ง และจ่ายเพียงรางวัลแรกที่ตรงตามลำดับตาราง", "This is a site-generated lottery, not a government lottery. Four/five matches are positional; only the first applicable tier is paid.")}</p>
-        {!currentEffective?.prize_tiers && <p className="mt-2 text-xs leading-relaxed text-amber-200/80">{thText("ตารางนี้เป็นค่าปัจจุบัน อัตราจ่ายอาจเปลี่ยนก่อนออกผล โปรดตรวจเงื่อนไขก่อนซื้อ", "These are current prize values and may change before settlement. Check the terms before buying.")}</p>}
+        {!currentEffective?.prize_tiers && <p className="mt-2 text-xs leading-relaxed text-amber-200/80">{thText("ตารางนี้เป็นค่าปัจจุบัน รางวัลอาจเปลี่ยนก่อนออกผล โปรดตรวจเงื่อนไขก่อนซื้อ", "These are current prize values and may change before settlement. Check the terms before buying.")}</p>}
         <div className="mt-3 grid gap-3 md:grid-cols-[1.05fr_1.5fr]">
           {/* tier 1 — hero prize card */}
           <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-b from-[#2c2110] via-[#241b0e] to-[#17130a] p-5 text-center shadow-[4px_4px_0_rgba(0,0,0,0.35)]">
@@ -1118,6 +1121,31 @@ export function LotteryView() {
 
       {tab === "mine" && (
         <div className="mt-4 flex flex-col gap-4">
+          {/* summary strip — what is riding on the upcoming draws at a glance */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-2xl border border-gold/20 bg-[#1a1512] px-3 py-3 text-center">
+              <div className="font-display text-xl font-black tabular-nums leading-none text-gold">{pendingCount}</div>
+              <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                {thText("สลากรอผล", "Pending slips")}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-[#1a1512] px-3 py-3 text-center">
+              <div className="font-display text-xl font-black tabular-nums leading-none text-white/85">
+                {fmt(pendingTickets.reduce((sum, tk) => sum + (tk.price_points ?? 0), 0))}
+              </div>
+              <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                {thText("พอยต์ที่ลง", "Points staked")}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-[#1a1512] px-3 py-3 text-center">
+              <div className={`font-display text-xl font-black tabular-nums leading-none ${lastDrawnPayout > 0 ? "text-emerald-300" : "text-white/35"}`}>
+                {lastDrawnPayout > 0 ? `+${fmt(lastDrawnPayout)}` : "—"}
+              </div>
+              <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                {thText("รางวัลล่าสุด", "Latest prize")}
+              </div>
+            </div>
+          </div>
           <div className="rounded-2xl border border-white/10 bg-[#1a1512] p-4">
             <label htmlFor="lottery-ticket-search" className="text-sm font-bold text-[#f4ecda]">{thText("ค้นหาสลากของฉัน", "Search my slips")}</label>
             <div className="relative mt-2">
@@ -1179,10 +1207,6 @@ export function LotteryView() {
                           th={th}
                           dateLabel={drawDateLabel(tk.draw_key, th ? "th" : "en")}
                         />
-                        <div className="mt-1.5 flex items-center justify-between px-1">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-gold/80">{t("lottery.hold")}</span>
-                          <span className="text-[11px] tabular-nums text-white/35">{fmt(tk.price_points)} pts</span>
-                        </div>
                       </li>
                     ))}
                   </ul>
@@ -1291,8 +1315,8 @@ export function LotteryView() {
               <div className="border-t border-white/8 px-4 pb-4 pt-3 sm:px-5">
                 <p className="text-[10px] leading-snug text-white/35">
                   {thText(
-                    "สลากที่หมดรอบแล้ว มูลค่า 0 — เก็บไว้เป็นประวัติเท่านั้น รางวัลถูกจ่ายอัตโนมัติในวันออกหวยแล้ว",
-                    "These slips expired with their round — kept for history only; winnings were paid automatically at draw time",
+                    "สลากที่หมดรอบแล้ว มูลค่า 0 — ระบบจะลบสลากที่ไม่ถูกรางวัลทิ้งอัตโนมัติหลัง 30 วัน รางวัลถูกจ่ายอัตโนมัติในวันออกหวยแล้ว",
+                    "These slips expired with their round — non-winning slips are purged automatically after 30 days; winnings were paid automatically at draw time",
                   )}
                 </p>
                 {expiredGroups.length === 0 ? (
@@ -1378,13 +1402,49 @@ export function LotteryView() {
                 </div>
                 <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-black tabular-nums leading-none text-gold">
-                    {fmt(winners.reduce((sum, w) => sum + (w.payout || 0), 0))}
+                    {fmt(winners.length ? winners.reduce((sum, w) => sum + (w.payout || 0), 0) / winners.length : 0)}
                   </div>
-                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("พอยต์ที่จ่าย", "Points paid")}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัลเฉลี่ย", "Average prize")}</div>
+                </div>
+                <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
+                  <div className="font-display text-xl font-black tabular-nums leading-none text-gold">
+                    {fmt(winners.length ? Math.max(...winners.map((w) => w.payout || 0)) : 0)}
+                  </div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัลใหญ่สุด", "Biggest prize")}</div>
                 </div>
               </div>
             </div>
           </section>
+
+          {/* top win spotlight — the single biggest payout in the feed */}
+          {topWin && (
+            <section className="relative overflow-hidden rounded-[24px] border border-gold/35 bg-gradient-to-r from-[#2a2010] via-[#1c1710] to-[#16120c] p-4 sm:p-5">
+              <div aria-hidden className="grain pointer-events-none absolute inset-0" />
+              <div className="relative flex items-center gap-3 sm:gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gold/45 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_28px_-12px_rgba(224,168,46,0.6)]">
+                  <Trophy className="h-5 w-5 text-gold" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-black uppercase tracking-[0.26em] text-gold/75">
+                    {thText("รางวัลสูงสุดล่าสุด", "Latest top prize")}
+                  </div>
+                  <div className="mt-0.5 truncate font-display text-lg font-black text-[#f4ecda]">
+                    {topWin.display_name || topWin.username}
+                  </div>
+                  <div className="mt-0.5 text-[11px] font-medium text-white/40">
+                    {drawDateLabel(topWin.draw_key, th ? "th" : "en")} · {drawTimeLabel(topWin.draw_key, th ? "th" : "en")}
+                    {th && " น."}
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <div className="font-display text-xl font-black tabular-nums leading-none text-gold sm:text-2xl">
+                    +{fmt(topWin.payout)}
+                  </div>
+                  <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-white/35">{t("common.points")}</div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* the winners feed */}
           <section className="overflow-hidden rounded-[24px] border border-gold/20 bg-[#1a1512]">

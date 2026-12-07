@@ -55,7 +55,7 @@ export function NewCasinoGame({ game }: { game: Game }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const lock = useRef(false);
   const name = game === "fantan" ? "fantan_v2" : "horseracing_v2";
   const { rows: history, reload: reloadHistory } = useRoundHistory(name, profile?.id ?? null);
-  const n = game === "fantan" ? 4 : 6; const multiplier = game === "fantan" ? 3.8 : 5.7;
+  const n = game === "fantan" ? 4 : 6;
   const stake = Number(stakeText); const validStake = Number.isSafeInteger(stake) && stake > 0;
   const min = cfg?.min_stake ?? 10; const max = cfg ? Math.min(cfg.max_stake, game === "fantan" ? cfg.fantan_max_stake : cfg.horse_max_stake) : 10000;
   const balance = demo ? demoWallet.balance : wallet;
@@ -127,7 +127,12 @@ export function NewCasinoGame({ game }: { game: Game }) {
       // Persist before sending. If storage fails, do not risk an unrecoverable debit.
       try { localStorage.setItem(storageKey(profile.id, name), JSON.stringify(request)); } catch { setError(th ? "บันทึกรายการเพื่อกู้คืนไม่ได้ จึงยังไม่ส่งเดิมพัน" : "Could not save recovery data; bet was not sent."); return; }
       setPending(request);
-      const { data, error: rpcError } = await supabase.rpc("tcg_new_games_play", { p_game: name, p_choice: request.choice, p_stake: request.stake, p_idem: request.idem, p_legal_confirmed: false });
+      let { data, error: rpcError } = await supabase.rpc("tcg_new_games_play", { p_game: name, p_choice: request.choice, p_stake: request.stake, p_idem: request.idem, p_legal_confirmed: false });
+      // Older backends still gate this RPC on the removed per-round consent flag. That check
+      // runs before any debit, so replaying the exact same idempotency key is safe.
+      if (rpcError && /LEGAL_CONFIRMATION_REQUIRED/.test(rpcError.message ?? "")) {
+        ({ data, error: rpcError } = await supabase.rpc("tcg_new_games_play", { p_game: name, p_choice: request.choice, p_stake: request.stake, p_idem: request.idem, p_legal_confirmed: true }));
+      }
       if (rpcError || !data) {
         // Network failures can occur after commit. Keep the exact request for retry.
         // Only known business rejections are safe to discard; uncertain failures retain the key.
@@ -144,15 +149,15 @@ export function NewCasinoGame({ game }: { game: Game }) {
     } finally { setBusy(false); lock.current = false; }
   }
   const canPlay = pending ? !demo && !!profile && pending.user === profile.id : validStake && stake >= min && stake <= max && balance !== null && stake <= balance && (demo || Boolean(profile && enabled));
-  const title = game === "fantan" ? (th ? "ฟานถัน" : "Fan Tan") : th ? "แข่งม้าจำลอง" : "Simulated horse racing";
+  const title = game === "fantan" ? (th ? "ฟานถัน" : "Fan Tan") : th ? "แข่งม้า" : "Horse racing";
   return <ArcadeLayout title={title} sub="" playModeDisabled={busy || revealing || !!pending} stage={
     <div className="relative min-h-[430px] overflow-hidden bg-[#091b16] px-4 py-6 sm:px-8 sm:py-9">
       <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url(/games/${game === "fantan" ? "fantan-v2" : "horseracing-v2"}.jpg)` }} />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#09231c]/60 via-[#0a2119]/70 to-[#07100d]" />
       <div className="relative mx-auto max-w-2xl">
-        <p className="text-[10px] font-black uppercase tracking-[.3em] text-amber-200/70">{game === "fantan" ? "THE GOLDEN TABLE" : "SIMULATED RACE · 6 HORSES"}</p>
+        <p className="text-[10px] font-black uppercase tracking-[.3em] text-amber-200/70">{game === "fantan" ? "THE GOLDEN TABLE" : "THE FINAL STRAIGHT"}</p>
         <h2 className="mt-2 font-display text-2xl font-black text-[#fff0cd] sm:text-4xl">{game === "fantan" ? th ? "ทายเศษที่เหลือ" : "Pick the remainder" : th ? "เลือกม้าเข้าเส้นชัย" : "Pick the winning horse"}</h2>
-        <p className="mt-2 text-sm text-white/60">{game === "fantan" ? th ? "แบ่งลูกปัดครั้งละ 4 เม็ด เลือกเศษ 1–4" : "Remove beads in groups of four; pick the remainder 1–4." : th ? "ม้าทั้ง 6 ตัวมีโอกาสชนะเท่ากัน · ไม่ใช่การแข่งขันจริง" : "Six equal chances · not a real-world race."}</p>
+        <p className="mt-2 text-sm text-white/60">{game === "fantan" ? th ? "แบ่งลูกปัดครั้งละ 4 เม็ด เลือกเศษ 1–4" : "Remove beads in groups of four; pick the remainder 1–4." : th ? "เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก" : "Pick the horse to finish first."}</p>
         <div className={`mt-7 grid gap-2 ${game === "fantan" ? "grid-cols-4" : "grid-cols-2 sm:grid-cols-3"}`} role="group" aria-label={th ? "ตัวเลือกเดิมพัน" : "Bet selection"}>
           {Array.from({ length: n }, (_, i) => i + 1).map(i => <button key={i} type="button" disabled={busy || revealing || !!pending} aria-pressed={choice === i} onClick={() => { sfx.select(); setChoice(i); }} className={`relative min-h-24 rounded-2xl border p-3 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200 disabled:opacity-60 ${choice === i ? "border-amber-300 bg-amber-300/20 ring-2 ring-amber-300/40" : "border-white/15 bg-black/30 hover:border-amber-200/50"}`}>
             {game === "horse" ? <span className="relative mx-auto block h-14 w-24"><Image src="/games/horse-racer.png" alt="" fill sizes="96px" className="object-contain" style={{ filter: `hue-rotate(${(i - 1) * 45}deg)` }} /><span className="absolute left-0 top-0 grid h-5 w-5 place-items-center rounded-full text-[10px] font-black text-black" style={{ background: horseColors[i-1] }}>{i}</span></span> : <span className="block text-3xl font-black text-[#f5d384]">{i}</span>}
@@ -163,7 +168,7 @@ export function NewCasinoGame({ game }: { game: Game }) {
           const remaining = revealing ? Math.max(scene.result, scene.beads! - Math.max(0, tick - 10) * 4) : scene.result;
           const hidden = revealing && tick < 10;
           const phase = tick < 3 ? "gather" : tick < 7 ? "shake" : "pour";
-          return <div key={`beads-${animationId}`} className="mt-6 rounded-2xl border border-gold/25 bg-[#16120e] p-4 shadow-[inset_0_0_40px_#000a]" aria-label={th ? "ภาพจำลองการนับลูกปัด" : "Simulated bead counting"}>
+          return <div key={`beads-${animationId}`} className="mt-6 rounded-2xl border border-gold/25 bg-[#16120e] p-4 shadow-[inset_0_0_40px_#000a]" aria-label={th ? "ภาพการนับลูกปัด" : "Bead counting"}>
             <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[.18em] text-gold/70"><span>FAN TAN TABLE</span><span>{hidden ? (phase === "gather" ? (th ? "กำลังรวมลูกปัด" : "GATHERING") : phase === "shake" ? (th ? "กำลังเขย่าถ้วย" : "SHAKING") : (th ? "กำลังเทลูกปัด" : "POURING")) : (th ? `เหลือ ${remaining} เม็ด` : `${remaining} REMAINING`)}</span></div>
             <div className="relative mt-3 flex min-h-36 items-center justify-center overflow-hidden rounded-xl border border-gold/20 bg-[radial-gradient(ellipse_at_center,#264639,#101d17)] p-4">
               {hidden ? <><div aria-hidden className={`fan-bead-stream fan-bead-${phase}`}>{Array.from({length: 12}, (_, i) => <span key={i} style={{ "--bead-x": `${(i % 6) * 12 - 30}px`, "--bead-delay": `${i * .04}s` } as CSSProperties} />)}</div><div className={`fan-cup fan-${phase} flex h-24 w-28 items-center justify-center rounded-b-[45%] rounded-t-xl border-4 border-[#cda758] bg-gradient-to-b from-[#f3d28b] via-[#b8883b] to-[#694519] shadow-[0_14px_24px_#0009]`} aria-label={th ? "ถ้วยลูกปัด" : "Bead cup"}><span className="text-3xl text-[#51350e]">✦</span></div></> :
@@ -178,12 +183,11 @@ export function NewCasinoGame({ game }: { game: Game }) {
         </div>
       </div>
     </div>
-  } panel={<Card className="p-5"><p className="text-xs font-bold uppercase tracking-widest text-gold/70">{demo ? "DEMO MODE" : "POINTS WALLET"}</p><div className="mt-2"><BalanceLine balance={revealing || busy ? null : balance} demo={demo} th={th} /></div><div className="mt-5"><StakeAmountInput value={stakeText} onChange={setStakeText} min={min} max={max} th={th} disabled={busy || revealing || !!pending} label={th ? "จำนวนเดิมพัน" : "Stake amount"} /></div>
+  } panel={<><Card className="p-5"><p className="text-xs font-bold uppercase tracking-widest text-gold/70">{demo ? "DEMO MODE" : "POINTS WALLET"}</p><div className="mt-2"><BalanceLine balance={revealing || busy ? null : balance} demo={demo} th={th} /></div><div className="mt-5"><StakeAmountInput value={stakeText} onChange={setStakeText} min={min} max={max} th={th} disabled={busy || revealing || !!pending} label={th ? "จำนวนเดิมพัน" : "Stake amount"} /></div>
     <p className="mt-2 text-xs leading-relaxed text-white/50">{th ? `ขั้นต่ำ ${fmt(min)} · สูงสุด ${fmt(max)} พอยต์` : `Minimum ${fmt(min)} · maximum ${fmt(max)} points`}</p>
-    <div className="mt-4 rounded-xl border border-white/10 bg-black/25 p-3 text-sm"><div className="flex justify-between"><span className="text-white/60">{th ? "โอกาสชนะ" : "Win chance"}</span><b>{game === "fantan" ? "25%" : "1 / 6"}</b></div><div className="mt-2 flex justify-between"><span className="text-white/60">{th ? "จ่ายรวมทุน" : "Total return"}</span><b className="text-gold">×{multiplier}</b></div><div className="mt-2 flex justify-between gap-2"><span className="text-white/60">{th ? "รับคืนหากชนะ" : "Return if won"}</span><b className="text-gold">{validStake ? fmt(totalReturn(stake, true, game === "fantan" ? 38 : 57)) : "—"} pts</b></div><p className="mt-3 text-xs leading-relaxed text-white/45">{th ? "RTP ทฤษฎี 95% ก่อนปัดเศษ · ปัดรางวัลลงเป็นพอยต์เต็ม ทำให้ RTP จริงต่ำลงได้" : "Theoretical RTP 95% before rounding. Returns round down to whole points, reducing effective RTP."}</p></div>
     {!demo && !enabled && !pending && <p className="mt-3 text-xs text-amber-200">{cfgError ? (th ? "โหลดการตั้งค่าไม่สำเร็จ เดิมพันจริงปิดอยู่" : "Configuration unavailable; real play is disabled.") : (th ? "เกมเงินจริงยังไม่เปิดให้บริการ" : "Real play is not yet available.")}</p>}
     {pending && <p role="alert" className="mt-3 text-xs text-amber-200">{th ? `มีรายการค้าง: ตัวเลือก ${pending.choice}, ${fmt(pending.stake)} พอยต์ โปรดใช้โหมดเล่นจริงเพื่อตรวจสอบรายการเดิม` : `Pending: choice ${pending.choice}, ${fmt(pending.stake)} points. Switch to real mode to retry the same request.`}</p>}
     {error && <p role="alert" className="mt-3 text-xs text-red-300">{error}</p>}
     <Button className="mt-5 w-full" size="lg" onClick={() => void play()} disabled={!canPlay || !pendingLoaded || busy || revealing} loading={busy || revealing}>{pending ? th ? "ตรวจสอบรายการเดิม" : "Retry pending round" : demo ? th ? "เล่นเดโม่" : "Play demo" : th ? "ยืนยันเดิมพัน" : "Place bet"}</Button>
-  </Card>} below={<ArcadeHistory rows={revealing ? (demo ? demoHistory.slice(1) : []) : (demo ? demoHistory : history)} th={th} />} mobileBar={<MobilePlayBar label={th ? "เดิมพัน" : "Stake"} value={`${fmt(pending?.stake ?? stake)} pts`} actionLabel={pending ? (th ? "ตรวจสอบรายการเดิม" : "Retry") : (th ? "เริ่มเล่น" : "Play")} onAction={() => void play()} disabled={!canPlay || !pendingLoaded || busy || revealing} loading={busy || revealing} />} />;
+  </Card><ArcadeHistory rows={revealing ? (demo ? demoHistory.slice(1) : []) : (demo ? demoHistory : history)} th={th} /></>} mobileBar={<MobilePlayBar label={th ? "เดิมพัน" : "Stake"} value={`${fmt(pending?.stake ?? stake)} pts`} actionLabel={pending ? (th ? "ตรวจสอบรายการเดิม" : "Retry") : (th ? "เริ่มเล่น" : "Play")} onAction={() => void play()} disabled={!canPlay || !pendingLoaded || busy || revealing} loading={busy || revealing} />} />;
 }

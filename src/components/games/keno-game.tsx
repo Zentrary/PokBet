@@ -18,7 +18,7 @@ import { cn, fmt, uid } from "@/lib/utils";
 /**
  * Keno (Round 52): pick 1–10 numbers of 40, the server draws 10, hits pay from the
  * generated table (tcg_keno_table server-side; KENO_TABLES is the identical copy
- * for the demo and the on-screen paytable). Drawn balls reveal one by one so a
+ * for the demo settlement). Drawn balls reveal one by one so a
  * last-ball hit lands with weight.
  */
 
@@ -303,31 +303,6 @@ export function KenoGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-
-          {picks.length > 0 && (
-            <Card className="p-4">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
-                {th ? `ตารางจ่าย · เลือก ${picks.length} ตัว` : `Paytable · ${picks.length} spots`}
-              </div>
-              <div className="mt-2.5 flex flex-col divide-y divide-white/[0.05]">
-                {payingRows.map((r) => (
-                  <div
-                    key={r.hits}
-                    className={cn(
-                      "flex items-center justify-between py-1.5 font-mono text-sm tabular-nums",
-                      lastHits === r.hits ? "font-bold text-gold" : "text-white/60",
-                    )}
-                  >
-                    <span>
-                      {r.hits} {th ? "ตัวตรง" : "hits"}
-                    </span>
-                    <span>×{r.mult}</span>
-                  </div>
-                ))}
-                {payingRows.length === 0 && <p className="py-1 text-sm text-white/40">—</p>}
-              </div>
-            </Card>
-          )}
 
           <ArcadeHistory
             rows={demo ? demoRounds : history}

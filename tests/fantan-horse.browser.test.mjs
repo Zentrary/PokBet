@@ -33,8 +33,8 @@ for (const viewport of [{width:320,height:700},{width:390,height:844},{width:128
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal overflow');
       const balance = Number(await page.evaluate(() => localStorage.getItem('pokbet_demo_points')));
       assert.ok([9900, game === 'fantan' ? 10280 : 10470].includes(balance), `unexpected demo balance ${balance}`);
-      if (game === 'fantan') assert.ok(await page.locator('[aria-label="ภาพจำลองการนับลูกปัด"] span.rounded-full, [aria-label="Simulated bead counting"] span.rounded-full').count() >= 1);
-      else assert.equal(await page.locator('[aria-label="ภาพการแข่งขันม้าจำลอง"], [aria-label="Simulated horse race"]').count(), 1);
+      if (game === 'fantan') assert.ok(await page.locator('[aria-label="ภาพการนับลูกปัด"] span.rounded-full, [aria-label="Bead counting"] span.rounded-full').count() >= 1);
+      else assert.equal(await page.locator('[aria-label="ภาพการแข่งม้า"], [aria-label="Horse race"]').count(), 1);
       assert.deepEqual(errors, []);
       await context.close();
     });
@@ -58,7 +58,7 @@ for (const game of ['fantan','horseracing']) {
     if (game === 'fantan') {
       await page.locator('.fan-cup').waitFor();
       await page.getByText(/นับออกทีละ 4|Removing groups of four/).waitFor();
-    } else await page.locator('[aria-label="ภาพการแข่งขันม้าจำลอง"], [aria-label="Simulated horse race"]').waitFor();
+    } else await page.locator('[aria-label="ภาพการแข่งม้า"], [aria-label="Horse race"]').waitFor();
     await status.getByText(/ผลรอบล่าสุด|Latest result/).waitFor({timeout:13000});
     await context.close();
   });

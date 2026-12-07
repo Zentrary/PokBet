@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Coins, FlaskConical, Gift, PackageOpen } from "lucide-react";
 import { ArcadeHistory, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -139,7 +139,6 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
   const operationKey = useRef<string | null>(null);
   const pendingBalance = useRef<number | undefined>(undefined);
 
-  const totalWeight = useMemo(() => items.reduce((sum, i) => sum + i.weight, 0), [items]);
   const balance = demo ? demoWallet.balance : wallet;
   const price = box ? Number(box.price_points) : 0;
   const totalCost = price * qty;
@@ -680,7 +679,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
           <div className="flex items-center gap-2">
             <h3 className="font-display text-base font-extrabold">{th ? "ไอเทมในกล่องนี้" : "What's inside"}</h3>
             <span className="text-[12px] text-white/30">
-              {items.length} {th ? "ชิ้น · โอกาสคิดจากน้ำหนักจริงที่เซิร์ฟเวอร์ใช้สุ่ม" : "items · odds from the exact weights the server draws with"}
+              {items.length} {th ? "ชิ้น" : "items"}
             </span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
@@ -688,7 +687,6 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               .sort((a, b) => b.value_points - a.value_points)
               .map((item) => {
                 const info = rarityInfo(item.rarity);
-                const chance = totalWeight > 0 ? (item.weight / totalWeight) * 100 : 0;
                 return (
                   <div key={item.id} className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0d1017]">
                     <div className="flex aspect-square items-center justify-center bg-black p-2.5">
@@ -711,7 +709,6 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                         <span className="text-[11px] font-semibold" style={{ color: info.color }}>
                           {info.label[th ? 0 : 1]}
                         </span>
-                        <span className="font-mono text-[11px] tabular-nums text-white/40">{chance.toFixed(2)}%</span>
                       </div>
                       <div className="font-mono text-xs font-bold tabular-nums text-gold">{fmt(item.value_points)} {th ? "พอยต์" : "pts"}</div>
                     </div>

@@ -17,7 +17,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
 
   const labels: Record<string, { tag: string; title: string; blurb: string }> = {
     fantan: { tag: th ? "พอยต์ · ฟานถัน" : "POINTS · FAN TAN", title: th ? "ฟานถัน" : "Fan Tan", blurb: th ? "ทายเศษลูกปัด 1–4" : "Predict the remaining beads." },
-    horseracing: { tag: th ? "พอยต์ · ม้าจำลอง" : "POINTS · SIMULATED RACE", title: th ? "แข่งม้าจำลอง" : "Simulated horse race", blurb: th ? "เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก" : "Pick the horse to finish first." },
+    horseracing: { tag: th ? "พอยต์ · แข่งม้า" : "POINTS · HORSE RACE", title: th ? "แข่งม้า" : "Horse race", blurb: th ? "เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก" : "Pick the horse to finish first." },
     upgrade: { tag: t("games.upgrade.tag"), title: t("games.upgrade.title"), blurb: t("games.upgrade.sub") },
     tradeup: {
       tag: th ? "การ์ด + พอยต์ · แลกขั้น" : "CARDS + POINTS · TRADE-UP",
@@ -52,7 +52,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     dice: {
       tag: th ? "พอยต์ · ทายเลข" : "POINTS · DICE",
       title: th ? "ไดซ์" : "Dice",
-      blurb: th ? "เลื่อนแถบเลือกโอกาสชนะเอง ทอยให้ต่ำกว่าเป้า" : "Slide your win chance, roll under to win.",
+      blurb: th ? "เลื่อนแถบตั้งเส้นเป้าหมาย ทอยให้ต่ำกว่าเป้าถึงชนะ" : "Slide to set the target line — roll under it to win.",
     },
     wheel: {
       tag: th ? "พอยต์ · วงล้อเสี่ยงโชค" : "POINTS · WHEEL",

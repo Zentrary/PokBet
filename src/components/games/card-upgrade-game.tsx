@@ -949,7 +949,7 @@ export function CardUpgradeGame() {
             </div>
             <div className="mt-3 rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2 text-[11px] leading-4 text-white/50">
               {th
-                ? "โหมดเดโม่ใช้มูลค่านี้แทนการ์ดในคลัง — เลือกการ์ดเป้าหมายจากแผงขวา แล้วกดอัปเกรดได้เลย โอกาสสำเร็จคิดด้วยสูตรเดียวกับของจริง"
+                ? "โหมดเดโม่ใช้มูลค่านี้แทนการ์ดในคลัง — เลือกการ์ดเป้าหมายจากแผงขวา แล้วกดอัปเกรดได้เลย อัตราสำเร็จคิดด้วยสูตรเดียวกับของจริง"
                 : "Demo mode uses this value instead of vault cards — pick a target on the right and upgrade. The odds use the exact real formula."}
             </div>
             <div className="mt-3 flex items-center justify-between rounded-lg border border-violet/25 bg-violet/10 px-3 py-2">
@@ -1202,26 +1202,20 @@ export function CardUpgradeGame() {
               </p>
             )}
 
-            {/* The board states the real money maths before the player commits: profit if it
-                lands, EV of the round, and how often such a stake actually wins. */}
+            {/* The board states the payout maths before the player commits: profit if it lands
+                and the expected value of the round. */}
             {selectedTarget && targetIsEligible && (
-              <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.07] bg-black/25 p-2">
+              <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl border border-white/[0.07] bg-black/25 p-2">
                 <div className="text-center">
                   <div className="text-[10px] uppercase tracking-wider text-white/30">{t("games.upgrade.ifWin")}</div>
                   <div className="font-mono text-[12px] font-bold text-emerald-300">
                     +{fmt(Math.max(0, (selectedTarget.buyback_points ?? 0) - submittedValue))}
                   </div>
                 </div>
-                <div className="border-x border-white/[0.07] text-center">
+                <div className="text-center">
                   <div className="text-[10px] uppercase tracking-wider text-white/30">{t("games.upgrade.ev")}</div>
                   <div className="font-mono text-[12px] font-bold text-white/70">
                     {fmt(Math.round(((selectedTarget.buyback_points ?? 0) * estimatedChance) / 100))}
-                  </div>
-                </div>
-                <div className="text-center">
-                  <div className="text-[10px] uppercase tracking-wider text-white/30">{t("games.upgrade.winIn")}</div>
-                  <div className="font-mono text-[12px] font-bold text-cyan">
-                    {estimatedChance > 0 ? `1/${Math.round(100 / Math.max(1, estimatedChance))}` : "—"}
                   </div>
                 </div>
               </div>

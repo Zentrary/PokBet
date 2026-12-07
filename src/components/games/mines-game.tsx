@@ -484,9 +484,9 @@ export function MinesGame() {
 
       <PlayModeToggle th={th} />
 
-      <div className="relative mt-5 grid items-stretch gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-        {/* ── the stage (first on mobile, right-hand side on desktop) ──── */}
-        <Card className="relative overflow-hidden p-0 lg:order-2">
+      <div className="relative mt-5 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* ── the stage (first on mobile, left-hand side on desktop) ──── */}
+        <Card className="relative overflow-hidden p-0">
           {/* CHANGED (2026-12-05): the cover art was reused as a faint stage backdrop — that
               is the cover image on the games page, not a second scene. The stage now sits on a
               flat warm-plum backdrop and the glow stays the only light source. */}
@@ -676,8 +676,8 @@ export function MinesGame() {
           </div>
         </Card>
 
-        {/* ── bet panel (left rail on desktop, below the stage on mobile) ── */}
-        <div className="flex flex-col gap-3 lg:order-1">
+        {/* ── bet panel (right rail on desktop, below the stage on mobile) ── */}
+        <div className="flex flex-col gap-3">
           <Card className="p-3">
             <BalanceLine balance={effectiveBalance} demo={demo} th={th} />
             <div className="mt-2.5">
@@ -730,8 +730,8 @@ export function MinesGame() {
               />
               <p className="mt-1 text-[10px] leading-3 text-white/55">
                 {th
-                  ? `ระเบิดเยอะ = ตัวคูณโตเร็ว แต่พลาดง่าย · เปิดช่องแรกโดนระเบิดโอกาส ${(100 / TILES) * (phase === "idle" ? minesChoice : minesCount)}%`
-                  : `More mines = faster multiplier, easier to bust · first-tile bust chance ${(100 / TILES) * (phase === "idle" ? minesChoice : minesCount)}%`}
+                  ? "ระเบิดเยอะ = ตัวคูณโตเร็ว แต่พลาดง่าย"
+                  : "More mines = faster multiplier, easier to bust"}
               </p>
             </div>
 
@@ -820,13 +820,6 @@ export function MinesGame() {
               </div>
             )}
           </Card>
-
-          <div className="flex items-start gap-1.5 rounded-lg border border-pink-300/15 bg-pink-400/[0.04] px-2.5 py-2 text-[11px] leading-4 text-pink-100/60">
-            <Info className="mt-0.5 h-3 w-3 shrink-0" />
-            {th
-              ? `ตัวคูณคิดจากโอกาสเปิดรอดจริงของทุกช่อง หักค่าธรรมเนียม ${Number(config.mines_edge_percent || 3)}% (RTP ${100 - Number(config.mines_edge_percent || 3)}%) · ตำแหน่งระเบิดถูกตรึงที่เซิร์ฟเวอร์ตั้งแต่เริ่มรอบและเปิดเผยหลังจบรอบเท่านั้น`
-              : `Multipliers come from the true survival odds of every tile, minus a ${Number(config.mines_edge_percent || 3)}% fee (RTP ${100 - Number(config.mines_edge_percent || 3)}%). Mine positions are committed on the server at round start and revealed only after the round ends.`}
-          </div>
 
           <p className="flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
             <ShieldQuestion className="h-3 w-3 shrink-0" />

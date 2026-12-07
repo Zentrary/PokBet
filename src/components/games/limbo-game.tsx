@@ -190,10 +190,9 @@ export function LimboGame() {
           >
             ×{fmtMult(display)}
           </div>
-          <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-2 text-center">
+          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-2 text-center">
             {[
               { label: th ? "เป้าของคุณ" : "Target", value: `×${fmtMult(target)}` },
-              { label: th ? "โอกาสชนะ" : "Win chance", value: `${chance.toFixed(2)}%` },
               { label: th ? "ชนะได้" : "Payout", value: fmt(Math.floor(points * target)) },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
