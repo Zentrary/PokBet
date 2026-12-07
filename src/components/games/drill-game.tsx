@@ -16,7 +16,7 @@ import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
@@ -40,32 +40,134 @@ const RIGS = [
   { id: 3, name: ["สว่านทอง", "Gold drill"], ring: "#f5c24b", glow: "#ffe6a3" },
 ] as const;
 
-function DrillRig({ rig, depth, active, short, won }: { rig: (typeof RIGS)[number]; depth: number; active: boolean; short: boolean; won: boolean }) {
+/**
+ * The axis is logarithmic in the multiplier and always spans one decade past the
+ * target, so the target line sits at a comfortable two-thirds depth whatever it
+ * is — ×2 and ×2000 are equally readable. Without this, every high target pins
+ * to the bottom of the shaft and the chart tells you nothing.
+ */
+function depthPct(mult: number, target: number) {
+  if (mult <= 1) return 0;
+  const top = Math.max(3, target * 10);
+  return Math.min(100, (Math.log(mult) / Math.log(top)) * 100);
+}
+
+/**
+ * One drill rig in the race: a shaft bored into layered rock, with the bit at
+ * its final depth, a marker where the player's target sits, and a flag showing
+ * whether this rig got there. Everything that matters is on the same vertical
+ * axis, so "did it reach the line?" is readable at a glance.
+ */
+function DrillRig({
+  rig,
+  depth,
+  active,
+  target,
+  drawn,
+  short,
+  won,
+  busy,
+  onPick,
+  th,
+}: {
+  rig: (typeof RIGS)[number];
+  depth: number;
+  active: boolean;
+  target: number;
+  drawn: number;
+  short: boolean;
+  won: boolean;
+  busy: boolean;
+  onPick: () => void;
+  th: boolean;
+}) {
+  const targetPct = depthPct(target, target);
   return (
-    <div className={cn("flex flex-1 flex-col items-center gap-2 transition", active ? "opacity-100" : "opacity-45")}>
-      <div className="relative h-56 w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.05] to-black/40">
-        {/* strata */}
-        <div className="absolute inset-0 opacity-40" style={{ backgroundImage: "repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 12px)" }} />
-        {/* the drill bit sinking in */}
+    <div className={cn("flex flex-1 flex-col gap-2 transition-opacity", active ? "opacity-100" : "opacity-55 hover:opacity-80")}>
+      <button
+        type="button"
+        onClick={onPick}
+        disabled={busy}
+        className={cn(
+          "relative h-[15.5rem] w-full overflow-hidden rounded-2xl border transition-shadow",
+          active ? "border-white/25 shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_10px_30px_-12px_rgba(0,0,0,0.9)]" : "border-white/[0.07]",
+        )}
+        style={{ background: "linear-gradient(180deg,#12151d 0%,#0a0c11 100%)" }}
+      >
+        {/* rock strata, getting older and redder with depth */}
         <div
-          className="absolute left-1/2 top-2 -translate-x-1/2 transition-[top] duration-700 ease-out"
-          style={{ top: `${8 + depth * 0.62}%` }}
-        >
-          <div className="flex flex-col items-center">
-            <div className="h-16 w-3 rounded-sm" style={{ background: `linear-gradient(180deg, ${rig.glow}, ${rig.ring})` }} />
-            <div className="h-5 w-0 border-x-[7px] border-t-[14px] border-x-transparent" style={{ borderTopColor: short ? "#6b7280" : rig.ring }} />
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(180deg, rgba(120,90,60,0.20) 0 7px, rgba(255,255,255,0.035) 7px 9px, transparent 9px 23px)",
+          }}
+        />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 45%, rgba(140,60,30,0.22) 100%)" }} />
+
+        {/* depth ticks every 10% */}
+        {[10, 20, 30, 40, 50, 60, 70, 80, 90].map((t) => (
+          <div key={t} className="absolute left-0 h-px w-2 bg-white/15" style={{ top: `${t}%` }} />
+        ))}
+
+        {/* the target line — the single most important reference */}
+        <div className="absolute inset-x-0" style={{ top: `${targetPct}%` }}>
+          <div className="h-px w-full" style={{ background: `repeating-linear-gradient(90deg, ${rig.ring}88 0 4px, transparent 4px 8px)` }} />
+          <div
+            className="absolute -top-2 right-1 rounded px-1 py-px font-mono text-[9px] font-black leading-tight"
+            style={{ background: `${rig.ring}22`, color: rig.ring }}
+          >
+            ×{fmtMult(target)}
           </div>
         </div>
-        {short ? (
-          <div className="absolute inset-x-0 bottom-3 text-center text-[11px] font-bold uppercase tracking-wider text-white/35">
-            short
+
+        {/* the bore hole the bit has carved */}
+        <div
+          className="absolute left-1/2 top-0 w-[10px] -translate-x-1/2 rounded-b-sm"
+          style={{ height: `${Math.max(2, depth)}%`, background: "rgba(0,0,0,0.55)", boxShadow: `inset 0 0 6px rgba(0,0,0,0.9)` }}
+        />
+
+        {/* the bit + drill head */}
+        <div
+          className="absolute left-1/2 -translate-x-1/2 transition-[top] duration-[900ms] ease-out"
+          style={{ top: `calc(${depth}% - 1.9rem)` }}
+        >
+          <div
+            className="mx-auto h-5 w-[7px] rounded-sm"
+            style={{ background: `linear-gradient(180deg,${rig.glow},${rig.ring})`, boxShadow: `0 0 10px ${rig.ring}77` }}
+          />
+          <div
+            className="mx-auto h-0 w-0 border-x-[7px] border-t-[13px] border-x-transparent"
+            style={{ borderTopColor: short ? "#7b8391" : rig.ring }}
+          />
+          {busy ? (
+            <div className="absolute -bottom-1 left-1/2 h-3 w-6 -translate-x-1/2 rounded-full bg-white/25 blur-[5px] animate-[dust-puff_500ms_ease-out_infinite]" />
+          ) : null}
+        </div>
+
+        {/* the verdict stamp */}
+        {drawn > 0 && !busy ? (
+          <div className="absolute inset-x-0 bottom-1.5 flex justify-center">
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 font-mono text-[11px] font-black tabular-nums",
+                won ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/40" : "bg-white/[0.06] text-white/45",
+              )}
+            >
+              ×{fmtMult(drawn)} {won ? "✓" : short ? (th ? "ไม่ถึง" : "short") : ""}
+            </span>
           </div>
         ) : null}
-      </div>
-      <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: active ? rig.ring : undefined }}>
+
+        {active ? (
+          <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1 py-px text-[9px] font-black uppercase tracking-wider" style={{ color: rig.ring }}>
+            {th ? "เดิมพัน" : "bet"}
+          </span>
+        ) : null}
+      </button>
+
+      <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold" style={{ color: active ? rig.ring : "rgba(255,255,255,0.4)" }}>
         <span className="h-2 w-2 rounded-full" style={{ background: rig.ring }} />
-        {rig.name[0]}
-        {won ? <span className="text-emerald-300">✓</span> : null}
+        {th ? rig.name[0] : rig.name[1]}
       </div>
     </div>
   );
@@ -127,13 +229,16 @@ export function DrillGame() {
       const won = mine >= target;
       const payout = won ? Math.floor(points * Math.min(target, config.drill.max_multiplier)) : 0;
       demoWallet.spend(points);
+      tableSfx.drillSpin(900);
       window.setTimeout(() => {
         setMults(drawn);
         if (won) {
           demoWallet.gain(payout);
-          sfx.win();
+          tableSfx.drillBreak();
+          sfx.win(mine >= 10);
           setBanner({ won: true, text: th ? "เจาะถึงเป้า" : "Hit the target", sub: `+${fmt(payout)} ${th ? "พอยต์" : "pts"}` });
         } else {
+          tableSfx.drillBit(6);
           sfx.land(false);
           setBanner({ won: false, text: th ? "ไม่ถึงเป้า" : "Missed", sub: `-${fmt(points)} ${th ? "พอยต์" : "pts"}` });
         }
@@ -166,12 +271,15 @@ export function DrillGame() {
     }
     idem.clear();
     const payload = data as Settle & { multipliers: number[]; multiplier: number; won: boolean };
+    tableSfx.drillSpin(900);
     window.setTimeout(() => {
       setMults(payload.multipliers.map(Number));
       if (payload.won) {
-        sfx.win();
+        tableSfx.drillBreak();
+        sfx.win(Number(payload.multiplier) >= 10);
         setBanner({ won: true, text: th ? "เจาะถึงเป้า" : "Hit the target", sub: `×${fmtMult(Number(payload.multiplier))} · +${fmt(Number(payload.payout_points))}` });
       } else {
+        tableSfx.drillBit(6);
         sfx.land(false);
         setBanner({ won: false, text: th ? "ไม่ถึงเป้า" : "Missed", sub: `-${fmt(points)} ${th ? "พอยต์" : "pts"}` });
       }
@@ -182,43 +290,56 @@ export function DrillGame() {
     }, 900);
   };
 
-  const depths = mults ? mults.map((m) => Math.min(100, (Math.log(m) / Math.log(50)) * 62)) : [0, 0, 0];
-
   return (
     <ArcadeLayout
-      title={th ? "สว่านเจาะ" : "Drill"}
-      sub={th ? `เลือก 1 จาก 3 สว่าน · ชนะเมื่อตัวคูณ ≥ เป้า` : "Pick one of three drills · win when it reaches your target"}
+      title={th ? "แท่นเจาะ" : "Drill Rig"}
+      sub={th ? `ตั้งเป้าความลึก · สามสว่านเจาะพร้อมกัน · จ่ายเฉพาะดอกที่ถึงเส้นเป้า` : "Set the depth · three rigs bore at once · only your bit pays if it crosses the line"}
       stage={
-        <div className="relative flex min-h-[22rem] flex-col justify-center gap-4 px-4 py-8">
+        <div className="relative flex min-h-[26rem] w-full flex-col justify-center gap-3 px-3 py-5 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="flex gap-3">
+
+          {/* the read-out strip: what you're asking for, and who is racing */}
+          <div className="flex items-stretch gap-2">
+            <div className="flex flex-1 items-center justify-between rounded-xl border border-gold/25 bg-gold/[0.07] px-3 py-2">
+              <div className="min-w-0">
+                <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-gold/70">{th ? "เป้าที่ตั้งไว้" : "Your target"}</div>
+                <div className="font-mono text-xl font-black leading-tight text-gold">×{fmtMult(target)}</div>
+              </div>
+              <div className="text-right">
+                <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-white/35">{th ? "โอกาสชนะ" : "Win chance"}</div>
+                <div className="font-mono text-sm font-bold text-white/70">{winChance.toFixed(1)}%</div>
+              </div>
+            </div>
+            <div className="flex flex-col justify-center rounded-xl border border-white/[0.07] bg-black/25 px-2.5 py-2 text-center">
+              <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-white/35">{th ? "จ่ายถ้าชนะ" : "Pays"}</div>
+              <div className="font-mono text-sm font-black text-emerald-300">{fmt(Math.floor(points * Math.min(target, config.drill.max_multiplier)))}</div>
+            </div>
+          </div>
+
+          {/* three rigs on the same depth axis */}
+          <div className="flex gap-2">
             {RIGS.map((r, i) => (
-              <button key={r.id} type="button" onClick={() => !busy && setRig(r.id)} className="flex flex-1">
-                <DrillRig
-                  rig={r}
-                  depth={mults ? depths[i] : 0}
-                  active={rig === r.id}
-                  short={Boolean(mults && mults[i] < target)}
-                  won={Boolean(mults && mults[i] >= target)}
-                />
-              </button>
+              <DrillRig
+                key={r.id}
+                rig={r}
+                depth={mults ? depthPct(mults[i], target) : 0}
+                active={rig === r.id}
+                target={target}
+                drawn={mults ? mults[i] : 0}
+                short={Boolean(mults && mults[i] < target)}
+                won={Boolean(mults && mults[i] >= target)}
+                busy={busy}
+                onPick={() => !busy && setRig(r.id)}
+                th={th}
+              />
             ))}
           </div>
-          {mults ? (
-            <div className="grid grid-cols-3 gap-3">
-              {mults.map((m, i) => (
-                <div key={i} className={cn("rounded-xl border px-2 py-1.5 text-center", i === rig - 1 ? "border-gold/40 bg-gold/10" : "border-white/[0.07] bg-black/25")}>
-                  <div className="font-mono text-sm font-bold tabular-nums" style={{ color: i === rig - 1 ? "#f5c24b" : undefined }}>
-                    ×{fmtMult(m)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-center text-xs text-white/35">
-              {th ? "สามสว่านจะเจาะพร้อมกัน แต่เดิมพันเฉพาะอันที่เลือก" : "All three drills run at once — only your pick is your bet"}
-            </p>
-          )}
+
+          <p className="text-center text-[11px] leading-relaxed text-white/35">
+            {th
+              ? "ทั้งสามสว่านเจาะพร้อมกันในความลึกเดียวกัน — จ่ายเฉพาะดอกที่คุณเลือก และต้องถึงเส้นเป้า"
+              : "All three bits sink together through the same rock — only your rig pays, and only if it crosses your line"}
+          </p>
         </div>
       }
       panel={

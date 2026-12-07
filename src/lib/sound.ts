@@ -511,6 +511,355 @@ export const sfx = {
   },
 };
 
+
+/* ==================================================================== */
+/* Tabletop originals — one voice per game, added 2026-12-08             */
+/* ==================================================================== */
+/*
+ * The ten originals shipped with only the shared `click`/`win`/`lose` cues, so
+ * every one of them sounded like the same machine with a different picture.
+ * Each game now has its own palette:
+ *
+ *   dice on felt   wooden knocks and clatter, no synth tones
+ *   ladders        a rising wooden "climb" arpeggio on a marimba-ish timbre
+ *   snake bite     hiss + downward slide, then a dull thud
+ *   mole pop       a soft earth "pomf", the classic air-pop, not a beep
+ *   shovel         a metallic scrape into soil
+ *   carousel       a ratchet winding down with a paper-card flutter
+ *   pack tear      foil ripping, then cardboard flex
+ *   card flip       a paper snap with a felt landing
+ *   tower floor    stone blocks setting, with a rumble
+ *   rock/paper/scissors  three distinct one-shots with a chain hum
+ *   drum (tome)    reel stops that get heavier as the reels lock
+ */
+
+/** Wooden block knock: a short filtered burst with a little body. */
+function knock(gain = 0.1, delay = 0, pitch = 1) {
+  noise(0.045, gain, delay, { type: "bandpass", f0: 900 * pitch, q: 1.4 });
+  tone(180 * pitch, 0.09, "triangle", gain * 0.8, delay, 110 * pitch);
+}
+
+/** Cardboard/paper flex — the sound of a card being lifted, not a beep. */
+function paper(gain = 0.06, delay = 0) {
+  noise(0.09, gain, delay, { type: "highpass", f0: 2600 });
+  noise(0.05, gain * 0.7, delay + 0.04, { type: "bandpass", f0: 5200, q: 0.9 });
+}
+
+export const tableSfx = {
+  /* ---------------- dice & boards ---------------- */
+
+  /** Dice leaving the cup: a real rattle across felt. */
+  diceShake() {
+    for (let i = 0; i < 9; i++) {
+      const d = i * 0.042 + (i % 3) * 0.011;
+      noise(0.02, 0.075 - i * 0.005, d, { type: "bandpass", f0: 1500 + (i % 4) * 420, q: 2.2 });
+    }
+  },
+
+  /** One die landing on wood: knock, then a tiny settle bounce. */
+  diceLand(index = 0) {
+    const delay = index * 0.09;
+    knock(0.14, delay, 1 + index * 0.06);
+    knock(0.05, delay + 0.075, 1.3 + index * 0.06);
+  },
+
+  /** The token stepping from one tile to the next. */
+  step(step = 1) {
+    const p = 1 + Math.min(step, 10) * 0.035;
+    noise(0.028, 0.045, 0, { type: "bandpass", f0: 780 * p, q: 1.8 });
+    tone(140 * p, 0.05, "sine", 0.03, 0, 96 * p);
+  },
+
+  /** Ladder climb: a rising wooden scale, one note per rung. */
+  climb(rungs = 5) {
+    const base = 392;
+    for (let i = 0; i < rungs; i++) {
+      const f = base * Math.pow(2, i / 6);
+      tone(f, 0.13, "triangle", 0.055, i * 0.085);
+      noise(0.018, 0.03, i * 0.085, { type: "bandpass", f0: 1400, q: 2 });
+    }
+  },
+
+  /** Snake hiss, then the body sliding down and a thud at the bottom. */
+  snakeBite() {
+    noise(0.26, 0.09, 0, { type: "bandpass", f0: 4200, f1: 6200, q: 1.2 });
+    tone(660, 0.3, "sawtooth", 0.045, 0.06, 130);
+    noise(0.4, 0.06, 0.1, { type: "lowpass", f0: 1800, f1: 260 });
+    knock(0.16, 0.44, 0.55);
+  },
+
+  /** Snake body slithering while the token rides it down. */
+  slither(ms = 700) {
+    noise(ms / 1000, 0.05, 0, { type: "bandpass", f0: 2600, f1: 900, q: 1.6 });
+    for (let i = 0; i < 7; i++) {
+      noise(0.02, 0.028, (i * ms) / 7000, { type: "bandpass", f0: 3200, q: 2.6 });
+    }
+  },
+
+  /* ---------------- moles ---------------- */
+
+  /** A mole popping up out of soil. */
+  molePop() {
+    noise(0.09, 0.1, 0, { type: "lowpass", f0: 600, f1: 180 });
+    tone(210, 0.11, "sine", 0.075, 0.01, 330);
+    tone(420, 0.07, "sine", 0.035, 0.05, 560);
+  },
+
+  /** Whacking a mole that was there: a satisfying thump and a squeak. */
+  moleHit() {
+    knock(0.18, 0, 0.9);
+    tone(780, 0.1, "square", 0.05, 0.02, 340);
+    noise(0.1, 0.07, 0.01, { type: "lowpass", f0: 2200, f1: 400 });
+  },
+
+  /** Whacking an empty hole: hollow, obviously wrong. */
+  moleMiss() {
+    noise(0.13, 0.12, 0, { type: "bandpass", f0: 420, q: 3.2 });
+    tone(150, 0.16, "sine", 0.07, 0, 92);
+    noise(0.08, 0.04, 0.02, { type: "highpass", f0: 3000 });
+  },
+
+  /** Shovel biting into the soil. */
+  shovel() {
+    noise(0.14, 0.1, 0, { type: "bandpass", f0: 2100, f1: 700, q: 1.1 });
+    tone(120, 0.15, "sawtooth", 0.05, 0.02, 68);
+  },
+
+  /* ---------------- slide / carousel ---------------- */
+
+  /** Ratchet winding up before the carousel lets go. */
+  windUp(ms = 420) {
+    const ticks = 16;
+    for (let i = 0; i < ticks; i++) {
+      const t = (i / ticks) * (ms / 1000);
+      noise(0.012, 0.03 + i * 0.003, t, { type: "bandpass", f0: 2600 + i * 70, q: 3 });
+    }
+    tone(90, ms / 1000, "triangle", 0.03, 0, 240);
+  },
+
+  /** Cards flicking past the pointer while the carousel coasts. */
+  cardFlutter(count = 10, ms = 900) {
+    for (let i = 0; i < count; i++) {
+      const t = (i / count) * (ms / 1000) * (0.25 + (i / count) * 0.7);
+      paper(0.04 + (i / count) * 0.02, t);
+    }
+  },
+
+  /** The carousel locking onto a stop. */
+  carouselStop() {
+    knock(0.16, 0, 1.15);
+    paper(0.07, 0.01);
+  },
+
+  /* ---------------- rps chain ---------------- */
+
+  /** A hand being thrown: a short whip of air, then the knuckles landing. */
+  deal() {
+    noise(0.11, 0.055, 0, { type: "bandpass", f0: 700, f1: 2400, q: 1.1 });
+    knock(0.07, 0.09, 1.35);
+  },
+
+  /** The chain extending — pitch climbs a semitone every link. */
+  chainWin(link = 0) {
+    const base = 392 * Math.pow(2, Math.min(11, link) / 12);
+    tone(base, 0.22, "triangle", 0.06, 0);
+    tone(base * 1.5, 0.2, "sine", 0.045, 0.035);
+    tone(base * 2, 0.16, "sine", 0.03, 0.07);
+    noise(0.14, 0.03, 0.02, { type: "highpass", f0: 5200 });
+  },
+
+  /** A tie: the two hands bounce off each other with nothing to show. */
+  tie() {
+    knock(0.09, 0, 0.85);
+    knock(0.07, 0.05, 1.1);
+    tone(196, 0.14, "triangle", 0.035, 0.04, 175);
+  },
+
+  /** A chain snapping — the round is over. */
+  thud() {
+    knock(0.17, 0, 0.62);
+    noise(0.3, 0.08, 0.02, { type: "lowpass", f0: 520, f1: 160 });
+    tone(74, 0.4, "sawtooth", 0.05, 0.03, 44);
+  },
+
+  /* ---------------- packs ---------------- */
+
+  /** Foil wrapper tearing open. */
+  foilTear() {
+    for (let i = 0; i < 6; i++) {
+      noise(0.05, 0.055, i * 0.028, { type: "highpass", f0: 4200 + i * 500, q: 0.8 });
+    }
+    noise(0.3, 0.05, 0.05, { type: "bandpass", f0: 3000, f1: 1200, q: 0.7 });
+  },
+
+  /** A card being snapped over and landing on felt. */
+  cardFlip(delay = 0) {
+    paper(0.08, delay);
+    noise(0.05, 0.05, delay + 0.06, { type: "lowpass", f0: 900 });
+    tone(340, 0.05, "triangle", 0.025, delay + 0.07, 240);
+  },
+
+  /** Rarity reveal: the bigger the card, the wider the chord. */
+  reveal(step = 0) {
+    const chords = [
+      [392, 494, 587],
+      [440, 554, 659],
+      [494, 622, 740],
+      [523, 659, 784, 1047],
+      [587, 740, 880, 1175, 1480],
+      [659, 831, 988, 1245, 1661, 1976],
+    ];
+    const chord = chords[Math.min(chords.length - 1, Math.max(0, step))];
+    chord.forEach((f, i) => tone(f, 0.5 + step * 0.12, "sine", 0.055 - i * 0.004, i * 0.045));
+    if (step >= 4) noise(0.6, 0.04, 0.1, { type: "highpass", f0: 6000 });
+  },
+
+  /* ---------------- tower ---------------- */
+
+  /** A stone block settling into the wall. */
+  stone(gain = 0.11) {
+    noise(0.08, gain, 0, { type: "lowpass", f0: 900, f1: 240 });
+    tone(96, 0.13, "triangle", gain * 0.7, 0, 62);
+    noise(0.04, gain * 0.4, 0.05, { type: "bandpass", f0: 1600, q: 2 });
+  },
+
+  /** The floor giving way and the egg smashing. */
+  crack() {
+    noise(0.16, 0.16, 0, { type: "bandpass", f0: 1800, f1: 600, q: 0.9 });
+    tone(240, 0.2, "square", 0.06, 0.02, 90);
+    noise(0.3, 0.08, 0.06, { type: "lowpass", f0: 1200, f1: 200 });
+  },
+
+  /** Dragon roar — the tower's top floor. */
+  roar() {
+    tone(78, 0.85, "sawtooth", 0.09, 0, 46);
+    tone(116, 0.7, "square", 0.045, 0.05, 62);
+    noise(0.8, 0.07, 0.02, { type: "bandpass", f0: 400, f1: 150, q: 1.3 });
+  },
+
+  /* ---------------- drill ---------------- */
+
+  /** Core drill spinning up. */
+  drillSpin(ms = 900) {
+    noise(ms / 1000, 0.06, 0, { type: "bandpass", f0: 300, f1: 1800, q: 1.6 });
+    tone(88, ms / 1000, "sawtooth", 0.045, 0, 190);
+  },
+
+  /** Bit striking rock. */
+  drillBit(step = 0) {
+    const p = 1 + step * 0.06;
+    noise(0.05, 0.1, 0, { type: "bandpass", f0: 2400 * p, q: 2.4 });
+    tone(150 * p, 0.07, "square", 0.04, 0.01, 90 * p);
+  },
+
+  /** Drilling through, into a cavern. */
+  drillBreak() {
+    noise(0.3, 0.14, 0, { type: "lowpass", f0: 2600, f1: 300 });
+    tone(120, 0.35, "sine", 0.1, 0.02, 48);
+    arp([392, 523, 659, 784], 0.07, 0.3, "sine", 0.05, 0.12);
+  },
+
+  /* ---------------- darts ---------------- */
+
+  /** Dart leaving the hand. */
+  dartThrow() {
+    noise(0.09, 0.07, 0, { type: "bandpass", f0: 900, f1: 2600, q: 1.4 });
+  },
+
+  /** Dart sticking into sisal. */
+  dartThud(bull = false) {
+    noise(0.07, 0.16, 0, { type: "lowpass", f0: 700 });
+    tone(110, 0.11, "triangle", 0.1, 0, 70);
+    if (bull) {
+      arp([784, 988, 1175], 0.07, 0.35, "sine", 0.055, 0.08);
+    } else {
+      noise(0.03, 0.05, 0.02, { type: "bandpass", f0: 2200, q: 2.5 });
+    }
+  },
+
+  /* ---------------- bars ---------------- */
+
+  /** A bar rising out of its slot. */
+  barRise(height = 1) {
+    const p = 1 + height * 0.08;
+    noise(0.06, 0.055, 0, { type: "bandpass", f0: 1200 * p, q: 1.9 });
+    tone(220 * p, 0.1, "triangle", 0.045, 0, 320 * p);
+  },
+
+  /** Bars locking in for the count. */
+  barsLock(count = 1) {
+    for (let i = 0; i < Math.min(5, count); i++) {
+      knock(0.08, i * 0.07, 1 + i * 0.1);
+    }
+  },
+
+  /* ---------------- rock paper scissors ---------------- */
+
+  /** The chain hum under a live RPS round. */
+  rpsHum() {
+    tone(196, 0.5, "sine", 0.03);
+    tone(294, 0.5, "sine", 0.02, 0.02);
+  },
+
+  /** Rock lands on the table. */
+  rock() {
+    knock(0.16, 0, 0.7);
+    noise(0.12, 0.08, 0, { type: "lowpass", f0: 520 });
+  },
+
+  /** Paper unfolds. */
+  paperPlay() {
+    paper(0.1, 0);
+    paper(0.07, 0.06);
+  },
+
+  /** Scissors snip. */
+  scissors() {
+    noise(0.03, 0.1, 0, { type: "bandpass", f0: 5200, q: 3 });
+    noise(0.03, 0.1, 0.05, { type: "bandpass", f0: 4600, q: 3 });
+    tone(1400, 0.06, "square", 0.03, 0.02, 900);
+  },
+
+  /* ---------------- tome ---------------- */
+
+  /** A reel locking, heavier toward the fifth. */
+  reelStop(reel = 0) {
+    const p = 1 - reel * 0.08;
+    knock(0.13, 0, p);
+    noise(0.04, 0.05, 0.01, { type: "bandpass", f0: 1400 * p, q: 2.4 });
+  },
+
+  /** A page turning in an old book. */
+  page(minor = true) {
+    noise(0.22, 0.05, 0, { type: "highpass", f0: minor ? 2200 : 1600 });
+    noise(0.14, 0.03, 0.1, { type: "bandpass", f0: 3400, q: 0.8 });
+  },
+
+  /** The tome's healing light. */
+  heal() {
+    arp([523, 659, 784, 1046], 0.09, 0.6, "sine", 0.06);
+    noise(0.5, 0.025, 0, { type: "highpass", f0: 5200 });
+  },
+
+  /* ---------------- shared table verbs ---------------- */
+
+  /** A chip stack pushed across felt (bet placed). */
+  chips() {
+    for (let i = 0; i < 3; i++) {
+      noise(0.04, 0.06, i * 0.05, { type: "bandpass", f0: 1800 + i * 300, q: 2.2 });
+    }
+    tone(210, 0.08, "triangle", 0.05, 0.02, 150);
+  },
+
+  /** Coins raked into the tray. */
+  payout() {
+    for (let i = 0; i < 7; i++) {
+      tone(988 + (i % 3) * 331, 0.08, "square", 0.04, i * 0.038);
+    }
+    noise(0.3, 0.03, 0.08, { type: "highpass", f0: 4800 });
+  },
+};
+
 /* Dev-only handle so the layout/sound test harness can prove the context is
    running and every effect actually produces signal (no speakers in CI). */
 if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {

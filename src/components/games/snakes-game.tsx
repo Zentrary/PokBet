@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Dices, Waves } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Dices } from "lucide-react";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
+import { Board, tileSpot } from "@/components/games/snakes-board";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -10,15 +11,22 @@ import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
+import { dieTumble, tumblingFace, useAnimation, useMotionScale, useSleep } from "@/lib/table-fx";
+import { DieFace } from "@/lib/table-art";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
 
 /**
- * Snakes. An eleven-tile board wraps; two dice walk you round it. Each safe
- * landing multiplies the running stake by that tile's factor. Land on a snake
- * and the round dies. Five rolls maximum, and the fifth auto-cashes.
+ * Snakes & Ladders. Two dice walk a token round an eleven-tile circuit; each
+ * safe landing multiplies the running stake by that tile's printed factor.
+ * Land on a snake and the round dies. Five rolls maximum, and the fifth
+ * auto-cashes.
+ *
+ * The whole round is animated through a single async run: shake → roll → hop
+ * tile by tile → bite or bank. Results are fetched first and animated toward,
+ * so the dice can never land on a face the settlement disagrees with.
  */
 
 type Diff = "easy" | "medium" | "hard" | "expert" | "master";
@@ -46,6 +54,14 @@ function tileMultiplier(diff: Diff, tile: number): number {
   return row[Math.min(Math.max(1, tile), 11) - 1];
 }
 
+const DIFF_LABEL: Record<Diff, [string, string]> = {
+  easy: ["มือใหม่", "Novice"],
+  medium: ["นักเดินทาง", "Traveller"],
+  hard: ["นักผจญภัย", "Adventurer"],
+  expert: ["ผู้เชี่ยวชาญ", "Expert"],
+  master: ["จอมยุทธ์", "Grandmaster"],
+};
+
 type Payload = Settle & {
   round_id?: string;
   dice?: number[];
@@ -57,6 +73,40 @@ type Payload = Settle & {
   rolls_left?: number;
   stake_value?: number;
 };
+
+/** A single die: 3D-thin so it can tumble, settling on the rolled face. */
+function Die({
+  face,
+  size = 52,
+  rolling,
+  landing,
+  index = 0,
+}: {
+  face: number;
+  size?: number;
+  rolling: boolean;
+  landing: boolean;
+  index?: number;
+}) {
+  return (
+    <div
+      className={cn(
+        "transition-transform",
+        landing && "animate-[die-land_420ms_cubic-bezier(0.2,0.9,0.3,1.4)_both]",
+        rolling && "animate-[die-tumble_var(--roll-ms,760ms)_cubic-bezier(0.3,0.6,0.4,1)_both]",
+      )}
+      style={
+        {
+          "--die-x": `${(index ? 1 : -1) * 220}deg`,
+          "--die-y": `${(index ? -1 : 1) * 260}deg`,
+          "--roll-ms": "760ms",
+        } as React.CSSProperties
+      }
+    >
+      <DieFace face={face} size={size} rolling={rolling} />
+    </div>
+  );
+}
 
 export function SnakesGame() {
   const { lang } = useI18n();
@@ -77,13 +127,22 @@ export function SnakesGame() {
   const [roundId, setRoundId] = useState<string | null>(null);
   const [position, setPosition] = useState(0);
   const [rolls, setRolls] = useState<number[]>([]);
-  const [dice, setDice] = useState<number[] | null>(null);
+  const [dice, setDice] = useState<number[]>([1, 1]);
+  const [rolling, setRolling] = useState(false);
+  const [landing, setLanding] = useState(false);
   const [snakeTiles, setSnakeTiles] = useState<number[] | null>(null);
   const [mult, setMult] = useState(1);
   const [banner, setBanner] = useState<{ won: boolean; text: string; sub?: string } | null>(null);
   const [snakeCount, setSnakeCount] = useState(SNAKE_COUNT.medium);
+  const [dangerTile, setDangerTile] = useState<number | null>(null);
+  const [, setHopPath] = useState<number[]>([]);
+  const [floaty, setFloaty] = useState<string | null>(null);
   // demo only: the hidden snake layout, never sent to the server
   const demoSnakes = useRef<number[] | null>(null);
+
+  const motion = useMotionScale();
+  const { run: runAnimation } = useAnimation(700);
+  const sleep = useSleep();
 
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.snakes.max_stake || 10000);
@@ -96,18 +155,48 @@ export function SnakesGame() {
     config.snakes.enabled && !configLoading && !busy && !live && points >= config.min_points && points <= maxStake &&
     (demo ? points <= demoWallet.balance : Boolean(profile) && (wallet === null || points <= wallet));
 
-  const finish = (won: boolean, payout: number, multiplier: number, stake: number, snakes: number[] | null, balanceAfter?: number) => {
-    setSnakeTiles(snakes);
-    setMult(multiplier);
-    window.setTimeout(() => {
-      if (won) sfx.win(); else sfx.land(false);
+  /** Hop the token from `from` to `to` one tile at a time, with a sound per step. */
+  const hop = useCallback(
+    async (from: number, to: number) => {
+      if (to <= from) {
+        setHopPath([((to - 1 + TILES) % TILES) + 1]);
+        setPosition(to);
+        return;
+      }
+      const steps: number[] = [];
+      for (let p = from + 1; p <= to; p++) steps.push(((p - 1) % TILES) + 1);
+      setHopPath(steps);
+      for (let i = 0; i < steps.length; i++) {
+        setPosition(from + i + 1);
+        tableSfx.step(i + 1);
+        await sleep(150 * motion);
+      }
+      setPosition(to);
+    },
+    [motion, sleep],
+  );
+
+  const finish = useCallback(
+    (won: boolean, payout: number, multiplier: number, stake: number, snakes: number[] | null, balanceAfter?: number) => {
+      setSnakeTiles(snakes);
+      setMult(multiplier);
+      if (won) {
+        tableSfx.payout();
+        sfx.win(multiplier >= 10);
+      } else {
+        sfx.lose();
+      }
+      setFloaty(payout > 0 ? `+${fmt(payout)}` : th ? "ไม่ได้" : "no win");
+      window.setTimeout(() => setFloaty(null), 1100);
       setBanner({
         won,
-        text: won ? (th ? "รอด!" : "Made it") : th ? "โดนงู!" : "Snake!",
+        text: won ? (th ? "รอดตัว เก็บกำไร" : "Safe — banked") : th ? "งูกัด!" : "Snake bite",
         sub: `×${fmtMult(multiplier)} · ${payout > 0 ? "+" : ""}${fmt(payout)}`,
       });
       setBusy(false);
       setRoundId(null);
+      setRolling(false);
+      setLanding(false);
       if (demo) {
         if (payout > 0) demoWallet.gain(payout);
         setDemoRounds((r) =>
@@ -117,8 +206,9 @@ export function SnakesGame() {
         if (typeof balanceAfter === "number") setWallet(balanceAfter);
         void reloadHistory();
       }
-    }, 500);
-  };
+    },
+    [demo, demoWallet, diff, reloadHistory, rolls.length, setWallet, th],
+  );
 
   const start = async () => {
     if (!canStart) return;
@@ -126,10 +216,12 @@ export function SnakesGame() {
     setBanner(null);
     setPosition(0);
     setRolls([]);
-    setDice(null);
+    setDice([1, 1]);
     setSnakeTiles(null);
     setMult(1);
-    sfx.bet();
+    setDangerTile(null);
+    setHopPath([]);
+    tableSfx.chips();
 
     if (demo) {
       demoWallet.spend(points);
@@ -160,31 +252,67 @@ export function SnakesGame() {
     setBusy(false);
   };
 
+  /** Animate a two-dice throw that lands on `d1`/`d2`. */
+  const throwDice = useCallback(
+    async (d1: number, d2: number) => {
+      tableSfx.diceShake();
+      setRolling(true);
+      setLanding(false);
+      const startedAt = performance.now();
+      await runAnimation(
+        (t) => {
+          const elapsed = (performance.now() - startedAt) * 1;
+          if (t < 0.82) {
+            setDice([tumblingFace(elapsed, 1), tumblingFace(elapsed, 2)]);
+          } else {
+            setDice([d1, d2]);
+          }
+        },
+        760 * motion,
+      );
+      setRolling(false);
+      setDice([d1, d2]);
+      setLanding(true);
+      tableSfx.diceLand(0);
+      window.setTimeout(() => tableSfx.diceLand(1), 90);
+      await sleep(260 * motion);
+      setLanding(false);
+    },
+    [motion, runAnimation, sleep],
+  );
+
   const roll = async () => {
     if (!live || busy || rollsLeft <= 0) return;
     setBusy(true);
+    setDangerTile(null);
 
     if (demo) {
       const d1 = Math.floor(Math.random() * 6) + 1;
       const d2 = Math.floor(Math.random() * 6) + 1;
       let step = (d1 + d2) % TILES;
       if (step === 0) step = TILES;
+      await throwDice(d1, d2);
       const next = position + step;
       const land = ((next - 1) % TILES) + 1;
       const nextRolls = [...rolls, d1 * 10 + d2];
       const snakes = demoSnakes.current ?? [];
-      // snake_tiles are 0-based in the server's array
       const struck = snakes.includes(land - 1);
-      setDice([d1, d2]);
-      setPosition(next);
+      await hop(position, next);
       setRolls(nextRolls);
       if (struck) {
+        setDangerTile(land);
+        tableSfx.snakeBite();
+        await sleep(320 * motion);
         finish(false, 0, mult, points, snakes);
         return;
       }
+      tableSfx.molePop();
       const m = Math.round(mult * tileMultiplier(diff, land) * 10000) / 10000;
       setMult(m);
+      setFloaty(`×${fmtMult(m)}`);
+      window.setTimeout(() => setFloaty(null), 900);
       if (nextRolls.length >= 5) {
+        await sleep(420 * motion);
         finish(true, Math.floor(points * m), m, points, snakes);
       } else {
         setBusy(false);
@@ -199,15 +327,23 @@ export function SnakesGame() {
       return;
     }
     const p = data as Payload;
-    setDice((p.dice ?? []) as number[]);
-    setPosition(Number(p.position ?? position));
+    const shown = (p.dice ?? []) as number[];
+    await throwDice(Number(shown[0] ?? 1), Number(shown[1] ?? 1));
+    const nextPos = Number(p.position ?? position);
+    await hop(position, nextPos);
     setRolls((p.rolls ?? []) as number[]);
     setMult(Number(p.multiplier ?? mult));
     if (p.status === "busted") {
+      setDangerTile(((nextPos - 1) % TILES) + 1);
+      tableSfx.snakeBite();
+      await sleep(320 * motion);
       finish(false, 0, Number(p.multiplier ?? mult), points, (p.snake_tiles ?? null) as number[] | null);
       return;
     }
+    setFloaty(`×${fmtMult(Number(p.multiplier ?? mult))}`);
+    window.setTimeout(() => setFloaty(null), 900);
     if (p.status === "cashed") {
+      await sleep(420 * motion);
       finish(true, Number(p.payout_points ?? 0), Number(p.multiplier ?? mult), points, (p.snake_tiles ?? null) as number[] | null, p.balance);
       return;
     }
@@ -233,55 +369,93 @@ export function SnakesGame() {
     finish(true, Number(p.payout_points ?? 0), Number(p.multiplier ?? mult), points, (p.snake_tiles ?? null) as number[] | null, p.balance);
   };
 
+  // The round is over the moment the banner shows: reveal the board so the
+  // player can see which tiles were snakes and learn the board.
+  const reveal = Boolean(snakeTiles) || Boolean(banner);
+
   return (
     <ArcadeLayout
-      title={th ? "งูบันได" : "Snakes"}
-      sub={th ? "ทอยลูกเต๋าเดิน 11 ช่อง · หลบงู · สูงสุด 5 ตา" : "Roll two dice round eleven tiles · dodge the snakes · five rolls max"}
+      title={th ? "งูบันไดกระดาน" : "Snakes & Ladders"}
+      sub={th ? "ทอยสองลูกเต๋าเดินวน 11 ช่อง · หลบงู · เก็บได้ทุกตา" : "Two dice, eleven tiles, five rolls — dodge the snakes and bank when you dare"}
+      fillStage
       stage={
-        <div className="relative flex min-h-[24rem] flex-col items-center justify-center gap-5 px-4 py-8">
+        <div className="relative flex w-full flex-col gap-3 px-3 py-4 sm:px-5 sm:py-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          {/* the board: one row of eleven tiles the token walks round */}
-          <div className="grid w-full max-w-lg grid-cols-6 gap-1.5">
-            {Array.from({ length: TILES }, (_, i) => {
-              const t = i + 1;
-              const here = live && t === tile && rolls.length > 0;
-              const snake = snakeTiles?.includes(i);
-              const multForTile = tileMultiplier(diff, t);
-              return (
-                <div
-                  key={i}
-                  className={cn(
-                    "relative flex h-16 flex-col items-center justify-center gap-0.5 rounded-xl border text-[10px] transition",
-                    here ? "border-gold bg-gold/15 ring-2 ring-gold/40" : "border-white/[0.07] bg-white/[0.03]",
-                    snake && "border-rose-500/50 bg-rose-500/10",
-                  )}
-                >
-                  {snake ? <Waves className="h-4 w-4 text-rose-400" /> : <span className="font-mono text-[11px] font-bold text-white/55">×{fmtMult(multForTile)}</span>}
-                  <span className="text-white/25">{t}</span>
-                  {here ? <span className="absolute -top-1.5 h-3 w-3 rounded-full bg-gold ring-2 ring-black/40" /> : null}
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex items-center gap-3">
-            {dice ? (
-              <div className="flex gap-1.5">
-                {dice.map((d, i) => (
-                  <div key={i} className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] font-mono text-lg font-bold text-white/85">
-                    {d}
+
+          {/* the board */}
+          <div className="relative mx-auto w-full max-w-[30rem]">
+            <div
+              className="relative rounded-[1.15rem] p-[7px]"
+              style={{
+                background: "linear-gradient(148deg,#7c4a1e 0%,#a06a35 16%,#5e3616 48%,#8a5a2c 74%,#44280f 100%)",
+                boxShadow: "inset 0 1px 0 rgba(255,224,170,0.4), inset 0 -3px 8px rgba(0,0,0,0.65), 0 26px 60px -26px rgba(0,0,0,0.95)",
+              }}
+            >
+              <div
+                className="pointer-events-none absolute inset-0 rounded-[1.15rem] opacity-25"
+                style={{ background: "repeating-linear-gradient(94deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 6px)" }}
+              />
+              <Board
+                snakeTiles={snakeTiles}
+                revealed={reveal}
+                position={position}
+                tileFactor={(t) => tileMultiplier(diff, t)}
+                highlightTile={position > 0 ? tile : null}
+                dangerTile={dangerTile}
+                className="rounded-[0.8rem]"
+                medallion={
+                  <div className="flex flex-col items-center gap-0.5">
+                    <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-emerald-200/45">
+                      {th ? "ตัวคูณ" : "Multiplier"}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-mono text-2xl font-black tabular-nums transition-colors sm:text-3xl",
+                        mult > 1 ? "text-gold" : "text-white/45",
+                      )}
+                    >
+                      ×{fmtMult(mult)}
+                    </span>
+                    <span className="mt-0.5 flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/30">
+                      {live ? (
+                        <>
+                          {th ? "เหลือ" : "Left"} <span className="font-mono text-emerald-300/80">{rollsLeft}</span>
+                        </>
+                      ) : (
+                        <>{th ? "พร้อมทอย" : "Ready"}</>
+                      )}
+                    </span>
                   </div>
-                ))}
-              </div>
-            ) : null}
-            <div className="rounded-full border border-white/10 bg-black/35 px-3 py-1 text-xs text-white/45">
-              {th ? "เหลือ" : "Left"} <span className="font-mono font-bold text-white/75">{live ? rollsLeft : 5}</span> {th ? "ตา" : "rolls"}
+                }
+              />
+              {/* floating multiplier / payout */}
+              {floaty ? (
+                <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
+                  <span className="animate-[float-up_1050ms_ease-out_both] rounded-full bg-black/70 px-3 py-1 font-mono text-lg font-black text-gold shadow-lg ring-1 ring-gold/40">
+                    {floaty}
+                  </span>
+                </div>
+              ) : null}
             </div>
           </div>
-          <p className="max-w-sm text-center text-[11px] leading-relaxed text-white/30">
-            {th
-              ? "ผลรวมลูกเต๋า mod 11 คือจำนวนช่องที่เดิน · ตกช่องงูจบรอบ"
-              : "Dice sum mod 11 is how far you walk · landing on a snake ends the round"}
-          </p>
+
+          {/* dice tray */}
+          <div className="mx-auto flex w-full max-w-[30rem] items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-black/35 px-3 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <Die face={dice[0] ?? 1} rolling={rolling} landing={landing} index={0} />
+              <Die face={dice[1] ?? 1} rolling={rolling} landing={landing} index={1} />
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-[11px] text-white/55">
+                <Dices className="h-3 w-3" />
+                {th ? "เหลือ" : "Left"} <span className="font-mono font-bold text-white/85">{live ? rollsLeft : 5}</span>
+              </div>
+              <div className="font-mono text-[11px] tabular-nums text-white/40">
+                {live ? `${((position - 1 + TILES) % TILES) + 1}/${TILES}` : `–/${TILES}`}
+              </div>
+            </div>
+          </div>
+
         </div>
       }
       panel={
@@ -294,18 +468,26 @@ export function SnakesGame() {
                 <span>{th ? "ระดับ" : "Difficulty"}</span>
                 <span className="text-white/55">{live ? snakeCount : SNAKE_COUNT[diff]} {th ? "งู" : "snakes"}</span>
               </div>
-              <Seg
-                value={diff}
-                onChange={(v) => setDiff(v as Diff)}
-                disabled={busy || live}
-                options={[
-                  { value: "easy", label: th ? "ง่าย" : "Easy" },
-                  { value: "medium", label: th ? "กลาง" : "Medium" },
-                  { value: "hard", label: th ? "ยาก" : "Hard" },
-                  { value: "expert", label: th ? "โหด" : "Expert" },
-                  { value: "master", label: th ? "มาสเตอร์" : "Master" },
-                ]}
-              />
+              <div className="grid grid-cols-5 gap-1 rounded-xl border border-white/[0.07] bg-black/25 p-1">
+                {(Object.keys(DIFF_LABEL) as Diff[]).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    disabled={busy || live}
+                    onClick={() => {
+                      sfx.click();
+                      setDiff(d);
+                    }}
+                    className={cn(
+                      "rounded-lg px-1 py-1.5 text-[11px] font-bold transition",
+                      diff === d ? "bg-emerald-500 text-emerald-950 shadow-[0_4px_16px_-6px_#10b981]" : "text-white/50 hover:bg-white/[0.06] hover:text-white",
+                      (busy || live) && "cursor-not-allowed opacity-50",
+                    )}
+                  >
+                    {DIFF_LABEL[d][th ? 0 : 1]}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-xl border border-white/[0.05] bg-black/20 px-3 py-2">
@@ -328,12 +510,12 @@ export function SnakesGame() {
                   {th ? "ทอย" : "Roll"}
                 </Button>
                 <Button variant="ghost" onClick={() => void cashout()} disabled={busy || rolls.length === 0} className="w-full">
-                  {th ? "เก็บ" : "Cash out"} ×{fmtMult(mult)}
+                  {th ? "เก็บ" : "Bank"} ×{fmtMult(mult)}
                 </Button>
               </div>
             ) : (
               <Button onClick={() => void start()} disabled={!canStart} className="w-full">
-                {busy ? (th ? "กำลังเริ่ม…" : "Starting…") : th ? "เริ่ม" : "Start"}
+                {busy ? (th ? "กำลังเริ่ม…" : "Starting…") : th ? "เริ่มทอย" : "Roll to start"}
               </Button>
             )}
             <ConfigWarning show={usingDefaults} th={th} />
@@ -344,4 +526,3 @@ export function SnakesGame() {
     />
   );
 }
-

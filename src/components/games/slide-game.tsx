@@ -1,28 +1,51 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MoveHorizontal } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
+import { useI18n } from "@/lib/i18n";
 import { useAuth, useToast } from "@/components/providers";
+import { useDemoWallet, usePlayMode } from "@/lib/demo";
+import { useArcadeWallet, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, ArcadeHistory } from "@/components/arcade-ui";
+import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
-import { useDemoWallet, usePlayMode } from "@/lib/demo";
-import { useI18n } from "@/lib/i18n";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
 
 /**
- * Slide. A carousel of multiplier cards slides past a pointer; it stops where the
- * server's draw says, and the round pays ×target when the stop lands at or above
- * the target you set. Visually this is Limbo with a moving reel, which is exactly
- * what the reference board is — the maths is the same P(stop ≥ t) = (1−edge)/t.
+ * Carousel. A fairground wheel of multiplier wedges spins past a fixed needle.
+ * The wedges above your target are lit gold; everything below is slate. So
+ * "will it stop in the gold?" is the whole game, readable in one look.
+ *
+ * Maths is unchanged: P(stop ≥ t) = (1 − edge)/t, and a win pays ×target.
  */
 
-const TILES = 72;
+/** Angle of one wedge on the wheel, in degrees. */
+const WEDGE = 4;
+const WEDGES = 360 / WEDGE;
+
+/**
+ * The wheel is drawn to *probability*, not to log-scale: the arc from a
+ * multiplier to the top of the dial is exactly its win chance. That is what
+ * makes the gold zone honest — at ×2 it covers 49% of the rim because you win
+ * 49% of the time. Both directions therefore use P(stop ≥ m) = 0.98/m.
+ */
+const SWEEP = 352; // degrees of live dial, leaving a small seam at the top
+const EDGE = 0.98;
+
+/** Where on the rim the "≥ m" boundary sits, in degrees from the needle. */
+function multToAngle(mult: number) {
+  const p = Math.min(0.9999, Math.max(0, EDGE / Math.max(1.01, mult)));
+  return SWEEP * (1 - p);
+}
+
+/** The multiplier under a point on the rim. */
+function angleToMult(angle: number) {
+  const p = 1 - Math.max(0, Math.min(SWEEP, angle)) / SWEEP;
+  return Math.min(1e9, EDGE / Math.max(1e-6, p));
+}
 
 export function SlideGame() {
   const { lang } = useI18n();
@@ -40,8 +63,8 @@ export function SlideGame() {
   const [pointsText, setPointsText] = useState("100");
   const [targetText, setTargetText] = useState("2");
   const [busy, setBusy] = useState(false);
-  const [offset, setOffset] = useState(0);
-  const [stop, setStop] = useState<number | null>(null);
+  const [angle, setAngle] = useState(0);
+  const [resting, setResting] = useState<number | null>(null);
   const [banner, setBanner] = useState<{ won: boolean; text: string; sub?: string } | null>(null);
   const lock = useRef(false);
   const rafRef = useRef<number | null>(null);
@@ -66,20 +89,26 @@ export function SlideGame() {
 
   useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
 
-  const animateTo = (mult: number) => {
-    // the card that lands under the pointer carries the multiplier
-    const idx = Math.min(TILES - 1, Math.max(0, Math.round((Math.log(Math.max(mult, 1.01)) / Math.log(maxTarget)) * (TILES - 1))));
-    const targetOffset = -(idx * 92);
+  const spinTo = (mult: number) => {
+    // the needle is fixed at 12 o'clock; the wheel turns the winning wedge under it
+    // the wheel turns clockwise, so the needle reads low multipliers first and
+    // the gold zone sweeps in last — the tension lands at the end of the spin
+    const stopAngle = (360 - multToAngle(mult)) % 360;
+    const from = angle % 360;
+    const to = from + 1080 + ((stopAngle - from + 360) % 360);
     const start = performance.now();
-    const from = offset;
-    const dur = 1400;
+    const dur = 2100;
+    tableSfx.windUp(700);
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / dur);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setOffset(from + (targetOffset - from) * eased);
-      if (t < 1) rafRef.current = requestAnimationFrame(step);
-      else {
-        setStop(mult);
+      const eased = 1 - Math.pow(1 - t, 4); // quirks-out like a heavy wheel
+      setAngle(from + (to - from) * eased);
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        setAngle(to);
+        setResting(mult);
+        tableSfx.carouselStop();
         setBusy(false);
         lock.current = false;
       }
@@ -89,8 +118,9 @@ export function SlideGame() {
 
   const settle = (won: boolean, payout: number, mult: number, stake: number, balanceAfter?: number) => {
     if (won) {
-      sfx.win();
-      setBanner({ won: true, text: th ? "หยุดที่เป้า" : "Stopped on target", sub: `×${fmtMult(target)} · +${fmt(payout)}` });
+      sfx.win(mult >= 10);
+      tableSfx.payout();
+      setBanner({ won: true, text: th ? "หยุดในโซนทอง" : "Landed in the gold", sub: `×${fmtMult(target)} · +${fmt(payout)}` });
     } else {
       sfx.land(false);
       setBanner({ won: false, text: th ? "เลยเป้า" : "Slid past", sub: `×${fmtMult(mult)} < ×${fmtMult(target)}` });
@@ -111,7 +141,7 @@ export function SlideGame() {
     lock.current = true;
     setBusy(true);
     setBanner(null);
-    setStop(null);
+    setResting(null);
     sfx.bet();
 
     if (demo) {
@@ -120,8 +150,8 @@ export function SlideGame() {
       const mult = Math.floor(Math.min(maxTarget, (1 - edge / 100) / Math.max(u, 1e-8)) * 100) / 100;
       const won = mult >= target;
       const payout = won ? Math.floor(points * target) : 0;
-      animateTo(mult);
-      window.setTimeout(() => settle(won, payout, mult, points), 1450);
+      spinTo(mult);
+      window.setTimeout(() => settle(won, payout, mult, points), 2200);
       return;
     }
 
@@ -141,54 +171,168 @@ export function SlideGame() {
     }
     idem.clear();
     const payload = data as Settle & { stop: number; won: boolean };
-    animateTo(Number(payload.stop));
-    window.setTimeout(() => settle(payload.won, Number(payload.payout_points), Number(payload.stop), points, payload.balance), 1450);
+    spinTo(Number(payload.stop));
+    window.setTimeout(() => settle(payload.won, Number(payload.payout_points), Number(payload.stop), points, payload.balance), 2200);
   };
 
-  // the visible carousel cards: a repeating ladder so the strip never looks empty
-  const cards = Array.from({ length: TILES }, (_, i) => {
-    const v = 1.01 * Math.pow(maxTarget / 1.01, i / (TILES - 1));
-    return Math.floor(v * 100) / 100;
+  /** Wheel geometry, in a 0–100 viewbox: 50 wedges of 4°. */
+  const R_OUT = 46;
+  const R_IN = 26;
+  const sectors = Array.from({ length: 90 }, (_, i) => {
+    const a0 = i * WEDGE;
+    const a1 = a0 + WEDGE;
+    const mid = a0 + WEDGE / 2;
+    const m = angleToMult(mid);
+    return { a0, a1, mid, m, win: m >= target };
   });
+
+  const polar = (r: number, deg: number): [number, number] => {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return [50 + r * Math.cos(rad), 50 + r * Math.sin(rad)];
+  };
+  /** A closed annulus sector, walking the outer arc clockwise then the inner back. */
+  const sectorPath = (rOut: number, rIn: number, a0: number, a1: number) => {
+    const [ox0, oy0] = polar(rOut, a0);
+    const [ox1, oy1] = polar(rOut, a1);
+    const [ix1, iy1] = polar(rIn, a1);
+    const [ix0, iy0] = polar(rIn, a0);
+    const f = (n: number) => n.toFixed(2);
+    return (
+      `M${f(ox0)} ${f(oy0)} ` +
+      `A${rOut} ${rOut} 0 0 1 ${f(ox1)} ${f(oy1)} ` +
+      `L${f(ix1)} ${f(iy1)} ` +
+      `A${rIn} ${rIn} 0 0 0 ${f(ix0)} ${f(iy0)} Z`
+    );
+  };
+
+  const needleMult = resting ?? Math.min(maxTarget, angleToMult((360 - (angle % 360)) % 360));
 
   return (
     <ArcadeLayout
-      title={th ? "สไลด์" : "Slide"}
-      sub={th ? "การ์ดตัวคูณเลื่อนผ่าน · ชนะเมื่อหยุดที่หรือเกินเป้า" : "Multiplier cards slide by · win if it stops on or past your target"}
+      title={th ? "รางเลื่อน" : "Carousel"}
+      sub={th ? "วงล้อตัวคูณหมุนผ่านเข็ม · หยุดในโซนทองคือชนะ" : "A multiplier wheel spins past the needle · stop in the gold to win"}
       stage={
-        <div className="relative flex min-h-[22rem] flex-col items-center justify-center gap-6 overflow-hidden px-4 py-8">
+        <div className="relative flex min-h-[27rem] flex-col items-center justify-center gap-4 px-3 py-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="relative w-full">
-            {/* pointer */}
-            <div className="pointer-events-none absolute left-1/2 top-0 z-10 h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-gold to-transparent" />
-            <div className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2">
-              <div className="h-0 w-0 border-x-[7px] border-t-[10px] border-x-transparent border-t-gold" />
-            </div>
-            <div className="overflow-hidden py-3">
-              <div className="flex gap-2" style={{ transform: `translateX(calc(50% - 46px + ${offset}px))` }}>
-                {cards.map((v, i) => {
-                  const isStop = stop !== null && Math.abs(v - stop) < 0.0001;
+
+          <div className="relative w-full max-w-[19rem]">
+            {/* the wheel */}
+            <svg viewBox="0 0 100 100" className="w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.65)]">
+              <defs>
+                <radialGradient id="wheel-face" cx="0.5" cy="0.42" r="0.62">
+                  <stop offset="0%" stopColor="#1b2230" />
+                  <stop offset="100%" stopColor="#0a0e15" />
+                </radialGradient>
+                <linearGradient id="gold-wedge" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ffe28a" />
+                  <stop offset="100%" stopColor="#d99a20" />
+                </linearGradient>
+              </defs>
+
+              <circle cx="50" cy="50" r="49" fill="url(#wheel-face)" stroke="#3a2f1c" strokeWidth="1.4" />
+              <circle cx="50" cy="50" r="47.4" fill="none" stroke="#c9a352" strokeWidth="0.7" opacity="0.5" />
+
+              <g transform={`rotate(${angle} 50 50)`}>
+                {sectors.map((s, i) => (
+                  <path
+                    key={i}
+                    d={sectorPath(R_OUT, R_IN, s.a0, s.a1)}
+                    fill={s.win ? (i % 2 ? "url(#gold-wedge)" : "#ffd75e") : i % 2 ? "#1d2634" : "#161d28"}
+                    stroke={s.win ? "#b8860f" : "#0b0f16"}
+                    strokeWidth="0.18"
+                  />
+                ))}
+                {/* the target boundary drawn as a bright seam */}
+                {(() => {
+                  const a = multToAngle(target);
+                  const [x0, y0] = polar(R_IN, a);
+                  const [x1, y1] = polar(R_OUT, a);
+                  return <line x1={x0} y1={y0} x2={x1} y2={y1} stroke="#fff8d6" strokeWidth="0.9" />;
+                })()}
+                {/* a few multiplier labels around the rim, thinned so they never collide */}
+                {(() => {
+                  const kept: number[] = [];
+                  let prev = -99;
+                  for (const v of [1.5, 3, 8, 20, 60, 200, 1000]) {
+                    if (v > maxTarget) continue;
+                    const a = multToAngle(v);
+                    if (a - prev < 9) continue;
+                    kept.push(v);
+                    prev = a;
+                  }
+                  return kept;
+                })().map((v) => {
+                  const a = multToAngle(v);
+                  const [x, y] = polar(R_OUT - 6, a);
                   return (
-                    <div
-                      key={i}
-                      className={cn(
-                        "flex h-24 w-[88px] shrink-0 flex-col items-center justify-center rounded-xl border font-mono font-bold tabular-nums transition",
-                        isStop ? "border-gold/60 bg-gold/15 text-gold" : "border-white/[0.07] bg-white/[0.03] text-white/55",
-                      )}
+                    <text
+                      key={v}
+                      x={x}
+                      y={y}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fontSize="3.4"
+                      fontWeight="800"
+                      fill={v >= target ? "#4a3208" : "rgba(255,255,255,0.35)"}
+                      transform={`rotate(${a} ${x} ${y})`}
                     >
-                      <span className="text-lg">×{fmtMult(v)}</span>
-                    </div>
+                      ×{v}
+                    </text>
                   );
                 })}
-              </div>
+              </g>
+
+              {/* the hub */}
+              <circle cx="50" cy="50" r={R_IN - 1} fill="#0c111a" stroke="#c9a352" strokeWidth="0.8" />
+              <circle cx="50" cy="50" r={R_IN - 4} fill="none" stroke="rgba(201,163,82,0.25)" strokeWidth="0.5" />
+
+              {/* the live reading in the hub */}
+              <text x="50" y="44" textAnchor="middle" fontSize="4" fontWeight="700" fill="rgba(255,255,255,0.4)" letterSpacing="0.6">
+                {th ? "เป้า" : "TARGET"}
+              </text>
+              <text x="50" y="53" textAnchor="middle" fontSize="9" fontWeight="900" fill="#f5c24b">
+                ×{fmtMult(target)}
+              </text>
+              <text x="50" y="59.5" textAnchor="middle" fontSize="3.6" fontWeight="700" fill="rgba(255,255,255,0.35)">
+                {winChance.toFixed(1)}%
+              </text>
+            </svg>
+
+            {/* the needle, fixed at the top */}
+            <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1">
+              <svg width="26" height="34" viewBox="0 0 26 34">
+                <defs>
+                  <linearGradient id="needle" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#fff6d0" />
+                    <stop offset="100%" stopColor="#c9902a" />
+                  </linearGradient>
+                </defs>
+                <path d="M13 33 L2 8 Q13 -2 24 8 Z" fill="url(#needle)" stroke="#7a5410" strokeWidth="0.8" />
+                <circle cx="13" cy="9.5" r="2.4" fill="#7a5410" opacity="0.6" />
+              </svg>
             </div>
+
+            {/* the resting reading, floating under the wheel */}
             <div className="mt-2 flex justify-center">
-              <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-3 py-1 text-xs text-white/50">
-                <MoveHorizontal className="h-3.5 w-3.5" />
-                {th ? "เป้า" : "Target"} <span className="font-mono font-bold text-gold">×{fmtMult(target)}</span>
+              <div
+                className={cn(
+                  "flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs transition-colors",
+                  resting !== null && resting >= target
+                    ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
+                    : "border-white/10 bg-black/40 text-white/50",
+                )}
+              >
+                <span className="text-[10px] uppercase tracking-[0.14em] opacity-60">{th ? "เข็มชี้" : "Needle"}</span>
+                <span className="text-sm font-black">×{fmtMult(needleMult)}</span>
               </div>
             </div>
           </div>
+
+          <p className="text-center text-[11px] leading-relaxed text-white/35">
+            {th
+              ? "โซนทองคือตัวคูณที่ถึงเป้า — เข็มต้องหยุดในทองเท่านั้นที่จ่าย"
+              : "The gold zone is everything at or above your target — the needle must stop inside it"}
+          </p>
         </div>
       }
       panel={
@@ -207,13 +351,17 @@ export function SlideGame() {
                 <button type="button" disabled={busy} onClick={() => setTargetText((t) => String(Math.min(maxTarget, Math.floor(Number(t) * 2 * 100) / 100)))} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-40">×2</button>
               </div>
             </div>
+            <div className="flex items-center justify-between rounded-xl border border-white/[0.05] bg-black/20 px-3 py-2 text-xs text-white/45">
+              <span>{th ? "จ่ายถ้าชนะ" : "Pays on a win"}</span>
+              <span className="font-mono font-bold text-emerald-300">{fmt(Math.floor(points * target))}</span>
+            </div>
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
                 {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real, or switch to demo"}
               </p>
             ) : (
               <Button onClick={play} disabled={!canPlay} className="w-full">
-                {busy ? (th ? "กำลังเลื่อน…" : "Sliding…") : th ? "เลื่อน" : "Slide"}
+                {busy ? (th ? "กำลังหมุน…" : "Spinning…") : th ? "หมุนวงล้อ" : "Spin the wheel"}
               </Button>
             )}
             <ConfigWarning show={usingDefaults} th={th} />

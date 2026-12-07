@@ -10,7 +10,7 @@ import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
@@ -23,14 +23,51 @@ import { cn, fmt } from "@/lib/utils";
 
 type Card = { tier: string; face: number; mult: number };
 
-const TIER_STYLE: Record<string, { name: [string, string]; ring: string; text: string }> = {
-  common: { name: ["ธรรมดา", "Common"], ring: "border-white/15", text: "text-white/70" },
-  uncommon: { name: ["ไม่ธรรมดา", "Uncommon"], ring: "border-emerald-400/40", text: "text-emerald-300" },
-  rare: { name: ["หายาก", "Rare"], ring: "border-sky-400/45", text: "text-sky-300" },
-  epic: { name: ["มหากาพย์", "Epic"], ring: "border-violet-400/50", text: "text-violet-300" },
-  legendary: { name: ["ในตำนาน", "Legendary"], ring: "border-amber-400/60", text: "text-amber-300" },
-  stake: { name: ["สเตค", "Stake"], ring: "border-gold/70", text: "text-gold" },
+const TIER_STYLE: Record<string, { name: [string, string]; ring: string; text: string; face: string; glow: string }> = {
+  common: {
+    name: ["ธรรมดา", "Common"],
+    ring: "border-white/20",
+    text: "text-white/75",
+    face: "linear-gradient(160deg,#3a4150,#1a1f28 65%,#0e1218)",
+    glow: "rgba(255,255,255,0.10)",
+  },
+  uncommon: {
+    name: ["ไม่ธรรมดา", "Uncommon"],
+    ring: "border-emerald-400/45",
+    text: "text-emerald-300",
+    face: "linear-gradient(160deg,#17493a,#0d2b22 65%,#07160f)",
+    glow: "rgba(52,211,153,0.28)",
+  },
+  rare: {
+    name: ["หายาก", "Rare"],
+    ring: "border-sky-400/50",
+    text: "text-sky-300",
+    face: "linear-gradient(160deg,#173a5c,#0d2236 65%,#060f1a)",
+    glow: "rgba(56,189,248,0.30)",
+  },
+  epic: {
+    name: ["มหากาพย์", "Epic"],
+    ring: "border-violet-400/55",
+    text: "text-violet-300",
+    face: "linear-gradient(160deg,#3a1d5e,#231238 65%,#120a1d)",
+    glow: "rgba(167,139,250,0.34)",
+  },
+  legendary: {
+    name: ["ในตำนาน", "Legendary"],
+    ring: "border-amber-400/65",
+    text: "text-amber-300",
+    face: "linear-gradient(160deg,#6b3d0b,#3d2206 62%,#1c1003)",
+    glow: "rgba(251,191,36,0.40)",
+  },
+  stake: {
+    name: ["สเตค", "Stake"],
+    ring: "border-gold/80",
+    text: "text-gold",
+    face: "conic-gradient(from 210deg,#8a5a12,#f5d97a,#c9902a,#8a5a12)",
+    glow: "rgba(245,194,75,0.55)",
+  },
 };
+
 
 export function PacksGame() {
   const { lang } = useI18n();
@@ -68,17 +105,26 @@ export function PacksGame() {
   const reveal = (deck: Card[], payout: number, stake: number, balanceAfter?: number) => {
     setCards(deck);
     setFlipped(0);
-    // flip one card every 260ms so the pack reads as five beats
-    deck.forEach((_, i) => {
+    tableSfx.foilTear();
+    // flip one card every 300ms so the pack reads as five beats, each with its
+    // own weight: a common barely clicks, a legendary gets a chime
+    const rank: Record<string, number> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4, stake: 5 };
+    deck.forEach((c, i) => {
       window.setTimeout(() => {
         setFlipped(i + 1);
-        sfx.click();
-      }, 240 * (i + 1));
+        const r = rank[c.tier] ?? 0;
+        if (r >= 4) tableSfx.reveal(r);
+        else if (r >= 1) tableSfx.cardFlip(0.02 + r * 0.01);
+        else sfx.click();
+      }, 300 * (i + 1));
     });
     window.setTimeout(() => {
       const total = deck.reduce((s, c) => s + c.mult, 0);
       const won = total > 1;
-      if (won) sfx.win(); else sfx.land(false);
+      if (won) {
+        sfx.win(total >= 10);
+        tableSfx.payout();
+      } else sfx.land(false);
       setBanner({
         won,
         text: won ? (th ? "กำไร!" : "In profit") : th ? "ขาดทุน" : "No profit",
@@ -92,7 +138,7 @@ export function PacksGame() {
         if (typeof balanceAfter === "number") setWallet(balanceAfter);
         void reloadHistory();
       }
-    }, 240 * 5 + 140);
+    }, 300 * 5 + 160);
   };
 
   const play = async () => {
@@ -147,45 +193,115 @@ export function PacksGame() {
 
   return (
     <ArcadeLayout
-      title={th ? "ซองการ์ด" : "Packs"}
-      sub={th ? "เปิด 5 ใบ · มูล่ารวมจากการ์ดทั้งซอง" : "Open five cards · the pack pays the sum of all five"}
+      title={th ? "ซองการ์ด" : "Card Packs"}
+      sub={th ? "ฉีกซองเปิดห้าใบ · ผลรวมตัวคูณทั้งซองคือเงินรางวัล · มีสเตคหมื่นเท่า" : "Tear the foil · five cards · the sum of all five is the payout · a 10,000× Stake card is in there"}
       stage={
-        <div className="relative flex min-h-[22rem] flex-col justify-center gap-4 px-4 py-8">
+        <div className="relative flex min-h-[25rem] flex-col justify-center gap-4 px-3 py-6 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="flex flex-wrap items-stretch justify-center gap-3">
-            {Array.from({ length: 5 }, (_, i) => {
-              const card = cards?.[i];
-              const shown = card && i < flipped;
-              const style = card ? TIER_STYLE[card.tier] ?? TIER_STYLE.common : TIER_STYLE.common;
-              return (
+
+          {/* before the tear: a foil pack sitting on the felt */}
+          {!cards ? (
+            <div className="flex justify-center">
+              <div className="relative h-[15rem] w-[10.5rem] overflow-hidden rounded-lg shadow-[0_22px_50px_-18px_rgba(0,0,0,0.9)]">
                 <div
-                  key={i}
-                  className={cn(
-                    "flex h-40 w-[5.6rem] flex-col items-center justify-center gap-1 rounded-2xl border-2 transition-all duration-300",
-                    shown ? cn("bg-white/[0.06]", style.ring) : "border-white/10 bg-gradient-to-b from-white/[0.06] to-black/30",
-                    shown ? "scale-100 opacity-100" : "opacity-90",
-                  )}
-                >
-                  {shown && card ? (
-                    <>
-                      <Sparkles className={cn("h-4 w-4", style.text)} />
-                      <div className={cn("font-mono text-lg font-bold tabular-nums", style.text)}>×{fmtMult(card.mult)}</div>
-                      <div className={cn("text-[10px] font-semibold uppercase tracking-wider", style.text)}>{style.name[th ? 0 : 1]}</div>
-                    </>
-                  ) : (
-                    <div className="text-2xl opacity-25">🂠</div>
-                  )}
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(118deg,#3b2a63 0%,#5c3f96 22%,#8f6dd6 38%,#c9a9f5 46%,#7b57bd 56%,#4a3179 74%,#2e1f4d 100%)",
+                  }}
+                />
+                {/* the crinkle foil lines */}
+                <div
+                  className="absolute inset-0 opacity-40 mix-blend-screen"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(96deg, rgba(255,255,255,0.16) 0 1px, transparent 1px 7px), repeating-linear-gradient(-64deg, rgba(255,255,255,0.09) 0 1px, transparent 1px 11px)",
+                  }}
+                />
+                {/* crimped seals top and bottom */}
+                <div className="absolute inset-x-0 top-0 h-4" style={{ background: "repeating-linear-gradient(90deg,#241735 0 5px,#3d2a5c 5px 10px)" }} />
+                <div className="absolute inset-x-0 bottom-0 h-4" style={{ background: "repeating-linear-gradient(90deg,#241735 0 5px,#3d2a5c 5px 10px)" }} />
+                {/* the emblem */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 bg-black/35">
+                    <Sparkles className="h-7 w-7 text-gold" />
+                  </div>
+                  <div className="font-mono text-lg font-black tracking-[0.18em] text-white/90">5 CARDS</div>
+                  <div className="rounded-full bg-black/40 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-gold/80">
+                    {th ? "หมื่นเท่า" : "up to 10,000×"}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+                {/* sheen sweep */}
+                <div className="pointer-events-none absolute -inset-y-6 left-[-40%] w-1/3 rotate-[18deg] bg-white/20 blur-md animate-[carousel-drift_2600ms_ease-in-out_infinite_alternate]" style={{ ["--drift" as string]: "360%" }} />
+              </div>
+            </div>
+          ) : null}
+
+          {/* after the tear: five cards dealing out */}
+          {cards ? (
+            <div className="flex flex-wrap items-stretch justify-center gap-2">
+              {Array.from({ length: 5 }, (_, i) => {
+                const card = cards[i];
+                const shown = i < flipped;
+                const style = card ? TIER_STYLE[card.tier] ?? TIER_STYLE.common : TIER_STYLE.common;
+                const big = card && (card.tier === "legendary" || card.tier === "stake");
+                return (
+                  <div
+                    key={i}
+                    className={cn(
+                      "relative flex h-40 w-[5.2rem] flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 transition-all duration-300 sm:w-[5.6rem]",
+                      shown ? style.ring : "border-white/[0.08]",
+                      shown ? "opacity-100" : "opacity-60",
+                    )}
+                    style={
+                      shown
+                        ? {
+                            background: style.face,
+                            boxShadow: `0 0 0 1px rgba(0,0,0,0.4) inset, 0 12px 28px -14px ${style.glow}, 0 0 22px -4px ${style.glow}`,
+                            animation: `card-flip 480ms cubic-bezier(0.2,0.9,0.3,1.2) ${i * 40}ms both`,
+                          }
+                        : { background: "linear-gradient(160deg,#1a1e26,#0d1015)" }
+                    }
+                  >
+                    {shown && card ? (
+                      <>
+                        {big ? (
+                          <div className="pointer-events-none absolute inset-0 animate-[tap-pulse_1800ms_ease-out_infinite]" />
+                        ) : null}
+                        <Sparkles className={cn("h-4 w-4", style.text)} />
+                        <div className={cn("font-mono text-lg font-black leading-none tabular-nums", style.text)}>×{fmtMult(card.mult)}</div>
+                        <div className={cn("text-[9px] font-bold uppercase tracking-[0.14em]", style.text)}>{style.name[th ? 0 : 1]}</div>
+                        <div className="absolute bottom-1 left-0 right-0 text-center font-mono text-[8px] text-white/25">
+                          {card.face}/7
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* the card back */}
+                        <div
+                          className="absolute inset-[3px] rounded-lg"
+                          style={{
+                            background:
+                              "repeating-linear-gradient(45deg,#151a22 0 4px,#1d2430 4px 8px), radial-gradient(circle at 50% 50%, #232c3a 0%, #0f1218 75%)",
+                          }}
+                        />
+                        <Sparkles className="relative h-4 w-4 text-white/10" />
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+
           <div className="text-center text-xs text-white/40">
             {cards ? (
               <>
-                {th ? "รวม" : "Sum"} <span className="font-mono font-bold text-gold">×{sum.toFixed(2)}</span>
+                {th ? "รวมทั้งซอง" : "Pack total"}{" "}
+                <span className={cn("font-mono text-lg font-black", sum > 1 ? "text-gold" : "text-rose-300")}>×{sum.toFixed(2)}</span>
               </>
             ) : (
-              th ? "กดเปิดซองเพื่อดูการ์ดทั้งห้า" : "Open a pack to reveal all five cards"
+              th ? "ฉีกซองเพื่อดูการ์ดทั้งห้า" : "Tear the pack to reveal all five cards"
             )}
           </div>
         </div>
