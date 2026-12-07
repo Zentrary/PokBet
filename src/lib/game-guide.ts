@@ -46,6 +46,8 @@ const COVERS = {
   coinflip: { image: "/games/coinflip.jpg", focus: "center 50%" },
   chicken: { image: "/games/chicken.jpg", focus: "center 50%" },
   baccarat: { image: "/games/baccarat.jpg", focus: "center 50%" },
+  fantan: { image: "/games/fantan-v2.jpg", focus: "center 50%" },
+  horseracing: { image: "/games/horseracing-v2.jpg", focus: "center 50%" },
   lootbox: { image: "/games/lootbox.jpg", focus: "center 50%" },
   lottery: { image: "/games/lottery.jpg", focus: "center 50%" },
 } as const;
@@ -597,6 +599,50 @@ export const gameGuide: GuideEntry[] = [
       ["ตรวจค่าเดิมพัน", "Check the stake"],
       ["เริ่มจาก Player หรือ Banker", "Start with Player or Banker"],
       ["Tie ค่าจ่ายต่ำ", "Tie pays lower"],
+    ],
+  },
+  {
+    id: "fantan",
+    title: "Fan Tan",
+    href: "/games/fantan",
+    chapter: "points",
+    cover: COVERS.fantan,
+    summary: ["ทายเศษลูกปัดที่เหลือหลังแบ่งครั้งละ 4 เม็ด", "Predict the beads left over after removing groups of four."],
+    steps: [
+      ["เลือกเศษ 1–4 และจำนวนเดิมพัน", "Pick a remainder 1–4 and your stake"],
+      ["ยืนยันเดิมพัน", "Confirm the bet"],
+      ["ดูการนับลูกปัดและรับผล", "Watch the count and see the result"],
+    ],
+    note: ["ผลคือเศษลูกปัดที่เหลือจริงจากการแบ่งครั้งละ 4", "The result is the true remainder after removing groups of four."],
+    details: [
+      ["ฟานถันใช้ลูกปัดจำนวนหนึ่ง แบ่งออกครั้งละ 4 เม็ด เศษที่เหลือคือผล 1–4", "Fan Tan uses a pile of beads removed four at a time; the leftover 1–4 is the result."],
+      ["จำนวนลูกปัดทั้งกองถูกสุ่มขึ้นใหม่ทุกรอบ — ไม่มีรูปแบบที่ทำนายได้", "The pile size is random each round — there is no pattern to read."],
+    ],
+    tips: [
+      ["ทายเศษใดก็ได้ 1–4", "Any remainder 1–4 is a valid pick"],
+      ["ตรวจเดิมพันก่อนยืนยัน", "Check the stake before confirming"],
+    ],
+  },
+  {
+    id: "horseracing",
+    title: "Horse Racing",
+    href: "/games/horseracing",
+    chapter: "points",
+    cover: COVERS.horseracing,
+    summary: ["เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก", "Pick the horse that will cross the finish line first."],
+    steps: [
+      ["เลือกม้า 1–6 และจำนวนเดิมพัน", "Pick a horse 1–6 and your stake"],
+      ["ยืนยันเดิมพัน", "Confirm the bet"],
+      ["ดูการแข่งขันและรับผล", "Watch the race and see the finish order"],
+    ],
+    note: ["ผู้ชนะคือม้าที่เข้าเส้นชัยก่อนใคร ตามอันดับจริงของรอบนั้น", "The winner is the horse that finishes first, per that round's true order."],
+    details: [
+      ["ระบบสุ่มอันดับม้าทั้ง 6 ตัวในแต่ละรอบ — ม้าแต่ละตัวมีโอกาสเท่ากัน", "The system shuffles all six horses each round — every horse has an equal chance."],
+      ["อันดับที่ 2–6 ใช้เพื่อแสดงลำดับเท่านั้น ผลเดิมพันขึ้นกับอันดับแรก", "Places 2–6 only show the finish order; the bet depends on first place."],
+    ],
+    tips: [
+      ["เลือกม้าตัวใดก็ได้ 1–6", "Any horse 1–6 can be picked"],
+      ["ตรวจเดิมพันก่อนยืนยัน", "Check the stake before confirming"],
     ],
   },
   {

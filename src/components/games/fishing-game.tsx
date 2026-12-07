@@ -11,9 +11,7 @@ import { Button, Card } from "@/components/ui";
 import {
   FISH_BY_ID,
   FISH_SPECIES,
-  expectedReturn,
   fishName,
-  fishRarityLabel,
   pickFishSpecies,
   resolveFishShot,
   type FishRarity,
@@ -140,12 +138,11 @@ function AquariumFishButton({
   disabled: boolean;
   onFire: (fish: AquariumFish) => void;
 }) {
-  const catchPct = species.chanceBp / 100;
   return (
     <button
       type="button"
       data-fish={species.id}
-      aria-label={`${fishName(species, th)} · ${species.multiplier}× · ${th ? "โอกาสจับ" : "catch"} ${catchPct}%`}
+      aria-label={`${fishName(species, th)} · ${species.multiplier}×`}
       disabled={disabled}
       onClick={() => onFire(fish)}
       className={cn(
@@ -179,7 +176,7 @@ function AquariumFishButton({
         style={{ borderColor: `${RARITY_COLOR[species.rarity]}99` }}
       >
         <span className="mr-1 inline-block h-1.5 w-1.5 rounded-[3px] align-middle" style={{ backgroundColor: RARITY_COLOR[species.rarity] }} />
-        {species.multiplier}× · {catchPct}%
+        {species.multiplier}×
       </span>
     </button>
   );
@@ -290,11 +287,6 @@ export function FishingGame() {
     const tuned = config.fish_species[id];
     return tuned ? { ...base, multiplier: tuned.multiplier, chanceBp: tuned.chance_bp } : base;
   };
-  const effectiveSpecies = FISH_SPECIES.map((fish) => speciesFor(fish.id));
-  const rtpValues = effectiveSpecies.map((fish) => expectedReturn(fish) * 100);
-  const rtpMin = Math.min(...rtpValues);
-  const rtpMax = Math.max(...rtpValues);
-  const rtpLabel = rtpMin === rtpMax ? `${rtpMin.toFixed(1)}%` : `${rtpMin.toFixed(1)}–${rtpMax.toFixed(1)}%`;
   const validStake = stake >= minStake && stake <= maxStake && stake <= (balance ?? Number.MAX_SAFE_INTEGER);
   const canPlay = config.fish_enabled && !configLoading && !busy && validStake && (demo || Boolean(profile));
 
@@ -618,24 +610,6 @@ export function FishingGame() {
               label={th ? "ค่ากระสุนต่อนัด" : "Cost per shot"}
             />
 
-            <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                <span>{th ? "ปลาและอัตราจ่าย" : "Fish paytable"}</span>
-                <span className="font-mono text-[10px] text-white/30">RTP {rtpLabel}</span>
-              </div>
-              <div className="space-y-0.5">
-                {[...effectiveSpecies].sort((a, b) => b.multiplier - a.multiplier).map((fish) => (
-                  <div key={fish.id} className="flex items-center gap-2 rounded-md px-1.5 py-1 text-[11px]">
-                    <span className="h-2 w-2 shrink-0 rounded-[3px]" style={{ background: RARITY_COLOR[fish.rarity], boxShadow: `0 0 8px ${RARITY_COLOR[fish.rarity]}88` }} />
-                    <span className="min-w-0 flex-1 truncate text-white/70">{fishName(fish, th)}</span>
-                    <span className="hidden text-[10px] text-white/30 sm:inline">{fishRarityLabel(fish.rarity, th)}</span>
-                    <span className="w-10 text-right font-mono text-white/45">{fish.chanceBp / 100}%</span>
-                    <span className="min-w-9 shrink-0 text-right font-mono font-black" style={{ color: RARITY_COLOR[fish.rarity] }}>{fish.multiplier}×</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)] gap-1.5 rounded-xl border border-white/[0.07] bg-black/25 p-2.5 text-center">
               <div>
                 <div className="font-mono text-sm font-black text-white">{session.shots}</div>
@@ -676,10 +650,6 @@ export function FishingGame() {
               {th ? "ผลการจับทุกนัดตัดสินบนเซิร์ฟเวอร์" : "Every catch is decided server-side"}
             </div>
           </Card>
-        </>
-      }
-      below={
-        <div className="lg:ml-auto lg:w-[360px]">
           <ArcadeHistory
             rows={history}
             th={th}
@@ -690,7 +660,7 @@ export function FishingGame() {
               return `${species ? fishName(species, th) : th ? "ยิงปลา" : "Fish shot"}${detail?.hit ? ` · ${detail.multiplier ?? 0}×` : th ? " · พลาด" : " · miss"} · ${net >= 0 ? "+" : "−"}${fmt(Math.abs(net))}`;
             }}
           />
-        </div>
+        </>
       }
       mobileBar={
         <MobilePlayBar

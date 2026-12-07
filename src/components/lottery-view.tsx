@@ -841,7 +841,7 @@ export function LotteryView() {
           </span>
         </div>
         <p className="mt-2 text-xs leading-relaxed text-white/55">{thText("หวยเว็บออกผลเอง ไม่ใช่สลากรัฐบาล · เลข 4/6 และ 5/6 นับเลขตรงตำแหน่ง และจ่ายเพียงรางวัลแรกที่ตรงตามลำดับตาราง", "This is a site-generated lottery, not a government lottery. Four/five matches are positional; only the first applicable tier is paid.")}</p>
-        {!currentEffective?.prize_tiers && <p className="mt-2 text-xs leading-relaxed text-amber-200/80">{thText("ตารางนี้เป็นค่าปัจจุบัน อัตราจ่ายอาจเปลี่ยนก่อนออกผล โปรดตรวจเงื่อนไขก่อนซื้อ", "These are current prize values and may change before settlement. Check the terms before buying.")}</p>}
+        {!currentEffective?.prize_tiers && <p className="mt-2 text-xs leading-relaxed text-amber-200/80">{thText("ตารางนี้เป็นค่าปัจจุบัน รางวัลอาจเปลี่ยนก่อนออกผล โปรดตรวจเงื่อนไขก่อนซื้อ", "These are current prize values and may change before settlement. Check the terms before buying.")}</p>}
         <div className="mt-3 grid gap-3 md:grid-cols-[1.05fr_1.5fr]">
           {/* tier 1 — hero prize card */}
           <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-b from-[#2c2110] via-[#241b0e] to-[#17130a] p-5 text-center shadow-[4px_4px_0_rgba(0,0,0,0.35)]">
@@ -1118,6 +1118,31 @@ export function LotteryView() {
 
       {tab === "mine" && (
         <div className="mt-4 flex flex-col gap-4">
+          {/* summary strip — what is riding on the upcoming draws at a glance */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-2xl border border-gold/20 bg-[#1a1512] px-3 py-3 text-center">
+              <div className="font-display text-xl font-black tabular-nums leading-none text-gold">{pendingCount}</div>
+              <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                {thText("สลากรอผล", "Pending slips")}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-[#1a1512] px-3 py-3 text-center">
+              <div className="font-display text-xl font-black tabular-nums leading-none text-white/85">
+                {fmt(pendingTickets.reduce((sum, tk) => sum + (tk.price_points ?? 0), 0))}
+              </div>
+              <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                {thText("พอยต์ที่ลง", "Points staked")}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-[#1a1512] px-3 py-3 text-center">
+              <div className={`font-display text-xl font-black tabular-nums leading-none ${lastDrawnPayout > 0 ? "text-emerald-300" : "text-white/35"}`}>
+                {lastDrawnPayout > 0 ? `+${fmt(lastDrawnPayout)}` : "—"}
+              </div>
+              <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                {thText("รางวัลล่าสุด", "Latest prize")}
+              </div>
+            </div>
+          </div>
           <div className="rounded-2xl border border-white/10 bg-[#1a1512] p-4">
             <label htmlFor="lottery-ticket-search" className="text-sm font-bold text-[#f4ecda]">{thText("ค้นหาสลากของฉัน", "Search my slips")}</label>
             <div className="relative mt-2">
@@ -1179,10 +1204,6 @@ export function LotteryView() {
                           th={th}
                           dateLabel={drawDateLabel(tk.draw_key, th ? "th" : "en")}
                         />
-                        <div className="mt-1.5 flex items-center justify-between px-1">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-gold/80">{t("lottery.hold")}</span>
-                          <span className="text-[11px] tabular-nums text-white/35">{fmt(tk.price_points)} pts</span>
-                        </div>
                       </li>
                     ))}
                   </ul>
@@ -1291,8 +1312,8 @@ export function LotteryView() {
               <div className="border-t border-white/8 px-4 pb-4 pt-3 sm:px-5">
                 <p className="text-[10px] leading-snug text-white/35">
                   {thText(
-                    "สลากที่หมดรอบแล้ว มูลค่า 0 — เก็บไว้เป็นประวัติเท่านั้น รางวัลถูกจ่ายอัตโนมัติในวันออกหวยแล้ว",
-                    "These slips expired with their round — kept for history only; winnings were paid automatically at draw time",
+                    "สลากที่หมดรอบแล้ว มูลค่า 0 — ระบบจะลบสลากที่ไม่ถูกรางวัลทิ้งอัตโนมัติหลัง 30 วัน รางวัลถูกจ่ายอัตโนมัติในวันออกหวยแล้ว",
+                    "These slips expired with their round — non-winning slips are purged automatically after 30 days; winnings were paid automatically at draw time",
                   )}
                 </p>
                 {expiredGroups.length === 0 ? (

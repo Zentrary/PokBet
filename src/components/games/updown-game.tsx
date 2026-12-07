@@ -455,16 +455,6 @@ export function UpDownGame() {
               <span>{th ? "ค้างเดิมพันไว้หลังจบรอบ" : "Keep bets for the next round"}</span>
             </label>
 
-            <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                {th ? "อัตราจ่าย" : "Paytable"}
-              </div>
-              <div className="space-y-1 text-[11px] text-white/55">
-                <div className="flex justify-between gap-2"><span>{th ? "ต่ำ 2–6 · 15/36" : "Down 2–6 · 15/36"}</span><span className="font-mono text-white">{fmt(payouts.down)}×</span></div>
-                <div className="flex justify-between gap-2"><span>{th ? "เซเว่น 7 · 6/36" : "Seven 7 · 6/36"}</span><span className="font-mono text-white">{fmt(payouts.seven)}×</span></div>
-                <div className="flex justify-between gap-2"><span>{th ? "สูง 8–12 · 15/36" : "Up 8–12 · 15/36"}</span><span className="font-mono text-white">{fmt(payouts.up)}×</span></div>
-              </div>
-            </div>
           </Card>
 
           <ArcadeHistory

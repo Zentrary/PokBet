@@ -352,9 +352,9 @@ export function TradeUpGame() {
 
       <PlayModeToggle th={th} hideBalance disabled={busy || phase !== "idle"} />
 
-      <div className="relative mt-5 grid gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-        {/* ── left: stake ──────────────────────────────────────────────── */}
-        <Card className="p-3 lg:sticky lg:top-4 lg:self-start">
+      <div className="relative mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {/* ── stake rail (right on desktop) ────────────────────────────── */}
+        <Card className="p-3 lg:sticky lg:top-4 lg:self-start lg:order-2">
           {demo ? (
             <>
               {/* CHANGED: sample cards have the same first-card tier lock as the real vault. */}
@@ -403,7 +403,7 @@ export function TradeUpGame() {
                     {th ? "มูลค่าเป้าหมาย (ค่ากลางเทียร์" : "Target value (typical"} {tierName(targetTier, th)})
                   </span>
                   <span className="font-mono font-bold tabular-nums text-white/75">
-                    ≈ {fmt(targetValue)} · {th ? "โอกาสสูงสุด" : "max"} {maxChance}%
+                    ≈ {fmt(targetValue)} · {th ? "อัตราสูงสุด" : "max"} {maxChance}%
                   </span>
                 </div>
               )}
@@ -505,8 +505,8 @@ export function TradeUpGame() {
           )}
         </Card>
 
-        {/* ── right: forge + ladder ────────────────────────────────────── */}
-        <div className="flex flex-col gap-4">
+        {/* ── forge + ladder (left on desktop) ─────────────────────────── */}
+        <div className="flex flex-col gap-4 lg:order-1">
           {/* the ladder */}
           <Card className="p-3">
             <div className="flex items-center justify-between">
@@ -514,7 +514,7 @@ export function TradeUpGame() {
                 {th ? "บันไดระดับการ์ด" : "Tier ladder"}
               </span>
               <span className="text-[11px] text-white/55">
-                {th ? "โอกาสสำเร็จ" : "Chance"} <span className="font-mono font-bold text-emerald-300">{chance.toFixed(2)}%</span>
+                {th ? "อัตราสำเร็จ" : "Success rate"} <span className="font-mono font-bold text-emerald-300">{chance.toFixed(2)}%</span>
               </span>
             </div>
             <div className="mt-2.5 grid grid-cols-3 gap-1.5 sm:grid-cols-[repeat(6,minmax(0,1fr))]">
@@ -631,7 +631,7 @@ export function TradeUpGame() {
                     </div>
                   </div>
                   <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
-                    {th ? "โอกาสสำเร็จ" : "Success chance"}
+                    {th ? "อัตราสำเร็จ" : "Success rate"}
                   </span>
                 </div>
               </div>

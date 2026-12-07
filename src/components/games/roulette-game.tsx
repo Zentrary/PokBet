@@ -552,16 +552,6 @@ export function RouletteGame() {
               <span>{th ? "ค้างเดิมพันไว้หลังจบรอบ" : "Keep bets for the next round"}</span>
             </label>
 
-            <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                {th ? "ตารางการจ่าย" : "Paytable"}
-              </div>
-              <div className="space-y-1 text-[12px] text-white/55">
-                <div className="flex justify-between"><span>{th ? "เลขเดี่ยว" : "Straight up"}</span><span className="font-mono text-white">{payouts.straight - 1}:1</span></div>
-                <div className="flex justify-between"><span>{th ? "โหล / คอลัมน์" : "Dozen / column"}</span><span className="font-mono text-white">{payouts.dozen - 1}:1</span></div>
-                <div className="flex justify-between"><span>{th ? "แดง-ดำ / คู่-คี่ / 1–18 / 19–36" : "Even-money bets"}</span><span className="font-mono text-white">{payouts.even - 1}:1</span></div>
-              </div>
-            </div>
           </Card>
 
           <Card className="p-3">

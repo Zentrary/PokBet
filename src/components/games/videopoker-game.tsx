@@ -408,32 +408,6 @@ export function VideoPokerGame() {
               </div>
             )}
 
-            <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                {th ? "ตารางจ่าย" : "Paytable"}
-              </div>
-              <div className="space-y-0.5">
-                {(Object.keys(paytable) as VideoPokerHandKey[]).filter((key) => key !== "none").map((key) => (
-                  <div
-                    key={key}
-                    className={cn(
-                      "flex items-center justify-between gap-2 rounded-md px-2 py-1 text-[11px] transition",
-                      resultKey === key && phase === "done"
-                        ? "bg-gold/15 font-bold text-gold"
-                        : "text-white/55",
-                    )}
-                  >
-                    <span>{handName(key)}</span>
-                    <span className="font-mono text-white">{paytable[key] > 0 ? `${paytable[key]}×` : "—"}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-white/35">
-                {th
-                  ? "ตัวคูณคือยอดคืนรวมเดิมพัน · เก็บไพ่ได้ทุกใบหรือไม่เก็บเลยก็ได้"
-                  : "Multipliers are total returns including stake · hold any number of cards, including none or all five."}
-              </p>
-            </div>
           </Card>
 
           <ArcadeHistory

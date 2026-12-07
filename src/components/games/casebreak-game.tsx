@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Box, Check, Percent, ShieldQuestion } from "lucide-react";
+import { ArrowLeft, ArrowRight, Box, Check, ShieldQuestion } from "lucide-react";
 import { CardImage } from "@/components/card-image";
 import { ResultBanner } from "@/components/result-banner";
 import { BalanceLine } from "@/components/arcade-ui";
@@ -83,7 +83,6 @@ export function CaseBreakGame() {
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
   const edge = Number(config.casebreak_edge_percent || 12);
-  const expected = Math.max(1, Math.floor((stake.stakeValue * (100 - edge)) / 100));
   const canPlay =
     Boolean(profile) &&
     config.casebreak_enabled &&
@@ -180,10 +179,6 @@ export function CaseBreakGame() {
       body: th
         ? `การ์ด ${stake.cards} ใบ + ${fmt(stake.points)} พอยต์ (รวม ${fmt(stake.stakeValue)}) จะกลายเป็นการ์ด 1 ใบ`
         : `${stake.cards} cards + ${fmt(stake.points)} points (${fmt(stake.stakeValue)} total) become one card`,
-      details: [
-        { label: th ? "มูลค่าที่คาดหวัง" : "Expected value", from: `${fmt(expected)}`, to: "" },
-        { label: th ? "RTP" : "RTP", from: `${(100 - edge).toFixed(0)}%`, to: "" },
-      ],
       confirmText: th ? "ทุบกอง" : "Break the case",
       tone: "danger",
     });
@@ -288,8 +283,9 @@ export function CaseBreakGame() {
 
       <PlayModeToggle th={th} />
 
-      <div className="relative mt-5 grid gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-        <Card className="p-3 lg:sticky lg:top-4 lg:self-start">
+      <div className="relative mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-h-0 flex-col gap-4 lg:order-2 lg:sticky lg:top-4 lg:self-start">
+        <Card className="p-3">
           {demo ? (
             <>
               <BalanceLine balance={demoBalance} demo th={th} />
@@ -305,14 +301,7 @@ export function CaseBreakGame() {
                 max={demoBalance}
               />
               </div>
-              <div className="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[11px]">
-                <span className="flex items-center gap-1.5 text-white/55">
-                  <Percent className="h-3 w-3" /> {th ? "คาดว่าจะได้" : "Expected"}
-                </span>
-                <span className="font-mono text-xs font-bold tabular-nums text-cyan">
-                  {fmt(Math.max(1, Math.floor((demoAmount * (100 - edge)) / 100)))}
-                </span>
-              </div>
+
               <Button className="mt-2 w-full" variant="gold" size="lg" loading={busy} disabled={!demoCanPlay} onClick={() => void demoPlay()}>
                 <Box className="h-4 w-4" /> {th ? "ทุบกอง (เดโม่)" : "Break the case (demo)"}
               </Button>
@@ -335,12 +324,6 @@ export function CaseBreakGame() {
             allowMixed
             refreshSignal={refreshSignal}
           />
-          <div className="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2 text-[11px]">
-            <span className="flex items-center gap-1.5 text-white/55">
-              <Percent className="h-3 w-3" /> {th ? "คาดว่าจะได้" : "Expected"}
-            </span>
-            <span className="font-mono text-xs font-bold tabular-nums text-cyan">{fmt(expected)}</span>
-          </div>
           <Button className="mt-2 w-full" variant="gold" size="lg" loading={busy} disabled={!canPlay} onClick={() => void play()}>
             <Box className="h-4 w-4" /> {th ? "ทุบกอง" : "Break the case"}
           </Button>
@@ -356,7 +339,46 @@ export function CaseBreakGame() {
           )}
         </Card>
 
-        <Card className="relative min-h-[26rem] overflow-hidden p-0">
+        {/* what the last few breaks actually paid — the cabinet keeps its history in the side column */}
+        <Card className="p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
+              {th ? "รอบล่าสุด" : "Recent rounds"}
+            </span>
+            <span className="text-[11px] tabular-nums text-white/55">{(demo ? demoRounds : history).length}</span>
+          </div>
+          {(demo ? demoRounds : history).length === 0 ? (
+            <p className="mt-3 text-center text-[12px] text-white/55">
+              {profile ? (th ? "ยังไม่มีประวัติ" : "No rounds yet") : th ? "เข้าสู่ระบบเพื่อเก็บประวัติ" : "Sign in to keep a history"}
+            </p>
+          ) : (
+            <div className="scroll-slim mt-2 max-h-40 space-y-1 overflow-y-auto overscroll-contain pr-0.5">
+              {(demo ? demoRounds : history).map((row, index) => {
+                const delta = Number(row.payout_value) - Number(row.stake_value);
+                return (
+                  <div
+                    key={`${row.created_at}-${index}`}
+                    className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[11px] tabular-nums"
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-[3px] bg-cyan/70" />
+                      <span className="truncate text-white/55">
+                        {fmt(Number(row.stake_value))} → {fmt(Number(row.payout_value))}
+                      </span>
+                    </span>
+                    <span className={`shrink-0 font-bold ${delta >= 0 ? "text-emerald-300" : "text-red-300/80"}`}>
+                      {delta >= 0 ? "+" : ""}
+                      {fmt(delta)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+        </div>
+
+        <Card className="relative min-h-[26rem] overflow-hidden p-0 lg:order-1">
 
           {phase === "idle" && (
             <div className="relative flex h-full min-h-[26rem] flex-col items-center justify-center px-6 text-center">
@@ -375,13 +397,12 @@ export function CaseBreakGame() {
               </h2>
               <p className="mt-1.5 max-w-sm text-xs leading-5 text-white/55">
                 {th
-                  ? "ยิ่งกองมีมูลค่าสูง การ์ดที่ออกมาก็ยิ่งมีค่า ระบบจ่ายคืนตาม RTP ที่ตั้งไว้"
-                  : "The bigger the case, the bigger the card. Payout follows the configured RTP."}
+                  ? "ยิ่งกองมีมูลค่าสูง การ์ดที่ออกมาก็ยิ่งมีค่า"
+                  : "The bigger the case, the bigger the card."}
               </p>
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+              <div className="mt-5 grid grid-cols-2 gap-2 text-center">
                 {[
                   { label: th ? "การ์ดเข้า" : "cards in", value: `${stake.cards}` },
-                  { label: "RTP", value: `${(100 - edge).toFixed(0)}%` },
                   { label: th ? "การ์ดออก" : "cards out", value: "1" },
                 ].map((cell) => (
                   <div key={cell.label} className="rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2">
@@ -389,24 +410,6 @@ export function CaseBreakGame() {
                     <div className="text-[10px] uppercase tracking-wider text-white/55">{cell.label}</div>
                   </div>
                 ))}
-              </div>
-              {/* CHANGED (Round 49): expected-return meter — stake in, expected value out */}
-              <div className="mt-5 w-full max-w-sm">
-                <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-white/45">
-                  <span>{th ? "มูลค่ากอง" : "Case value"} {fmt(stake.stakeValue)}</span>
-                  <span className="text-cyan">
-                    {th ? "คาดหวัง" : "Expected"} {fmt(expected)}
-                  </span>
-                </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-cyan to-gold transition-all duration-500"
-                    style={{ width: `${Math.max(3, 100 - edge)}%` }}
-                  />
-                </div>
-                <p className="mt-1 text-center text-[10px] text-white/40">
-                  {th ? `ระบบจ่ายคืนเฉลี่ย ${100 - edge}% ของมูลค่ากอง` : `Pays back ${100 - edge}% of the case value on average`}
-                </p>
               </div>
             </div>
           )}
@@ -504,44 +507,6 @@ export function CaseBreakGame() {
           )}
         </Card>
       </div>
-
-      {/* what the last few breaks actually paid — without it the board has no memory */}
-      <Card className="mt-4 p-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
-            {th ? "รอบล่าสุด" : "Recent rounds"}
-          </span>
-          <span className="text-[11px] tabular-nums text-white/55">{(demo ? demoRounds : history).length}</span>
-        </div>
-        {(demo ? demoRounds : history).length === 0 ? (
-          <p className="mt-3 text-center text-[12px] text-white/55">
-            {profile ? (th ? "ยังไม่มีประวัติ" : "No rounds yet") : th ? "เข้าสู่ระบบเพื่อเก็บประวัติ" : "Sign in to keep a history"}
-          </p>
-        ) : (
-          <div className="scroll-slim mt-2 grid max-h-36 gap-1 overflow-y-auto overscroll-contain pr-0.5 sm:grid-cols-2 lg:grid-cols-4">
-            {(demo ? demoRounds : history).map((row, index) => {
-              const delta = Number(row.payout_value) - Number(row.stake_value);
-              return (
-                <div
-                  key={`${row.created_at}-${index}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[11px]"
-                >
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-[3px] bg-cyan/70" />
-                    <span className="truncate text-white/55">
-                      {fmt(Number(row.stake_value))} → {fmt(Number(row.payout_value))}
-                    </span>
-                  </span>
-                  <span className={`shrink-0 font-bold tabular-nums ${delta >= 0 ? "text-emerald-300" : "text-red-300/80"}`}>
-                    {delta >= 0 ? "+" : ""}
-                    {fmt(delta)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </Card>
 
       <p className="mt-4 flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
         <ShieldQuestion className="h-3 w-3 shrink-0" />

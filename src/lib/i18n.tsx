@@ -132,7 +132,6 @@ const dict = {
   "games.upgrade.stakeLadder": ["บันไดเดิมพัน — เลือกตัวคูณ", "Stake ladder — pick a multiplier"],
   "games.upgrade.ifWin": ["ถ้าชนะได้", "You win"],
   "games.upgrade.ev": ["มูลค่าคาดหวัง", "Expected value"],
-  "games.upgrade.winIn": ["โอกาสชนะ", "Win rate"],
   "games.upgrade.multiplier": ["ตัวคูณ", "Multiplier"],
   "games.upgrade.fastConfirm": ["เล่นเร็ว — ไม่ต้องยืนยันซ้ำ", "Fast play — skip the confirm"],
   "games.upgrade.active": ["เปิดเล่น", "LIVE"],

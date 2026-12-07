@@ -3,7 +3,7 @@ import { TopupView } from "./topupview";
 
 export const metadata: Metadata = {
   title: "เติมพอยต์",
-  description: "เติมพอยต์ด้วย PromptPay หรือ TrueMoney Angpao",
+  description: "เติมพอยต์ด้วย PromptPay",
   robots: { index: false, follow: false },
 };
 

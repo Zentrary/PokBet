@@ -1207,8 +1207,8 @@ export function CrashGame() {
                       ? "กดถอนเองเมื่อไหร่ก็ได้ — ใช้ปุ่มนี้ถ้าไม่ทัน"
                       : "Press cash out yourself any time — use these if you cannot watch it"
                     : th
-                      ? `จะถอนให้เองที่ ×${autoCashAt.toFixed(2)} · โอกาสไปถึง ~${((100 - edge) / (autoCashAt + 1)).toFixed(1)}%`
-                      : `Cashes out at ×${autoCashAt.toFixed(2)} · chance to reach it ~${((100 - edge) / (autoCashAt + 1)).toFixed(1)}%`}
+                      ? `จะถอนให้เองที่ ×${autoCashAt.toFixed(2)}`
+                      : `Cashes out at ×${autoCashAt.toFixed(2)}`}
                 </p>
               </div>
             ) : (
@@ -1292,13 +1292,6 @@ export function CrashGame() {
               </div>
             )}
           </Card>
-
-          <div className="flex items-start gap-1.5 rounded-lg border border-cyan/15 bg-cyan/[0.04] px-2.5 py-2 text-[11px] leading-4 text-cyan-100/60">
-            <Info className="mt-0.5 h-3 w-3 shrink-0" />
-            {th
-              ? `ตัวคูณวิ่งตามเวลาจริง (10 ขั้น/วินาที) · รอบมีโอกาส ${edge.toFixed(0)}% แตกทันทีตอนเริ่ม ส่วนที่เหลือโอกาสรอดถึงตัวคูณ M คือ ${100 - edge}/M — RTP รวม ${100 - edge}%`
-              : `The multiplier runs on real time (10 steps/sec) · ${edge.toFixed(0)}% of rounds bust on entry; beyond that, survival to M is ${100 - edge}/M — total RTP ${100 - edge}%`}
-          </div>
 
           <p className="flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
             <ShieldQuestion className="h-3 w-3 shrink-0" />

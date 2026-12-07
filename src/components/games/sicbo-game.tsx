@@ -542,19 +542,6 @@ export function SicBoGame() {
               <span>{th ? "ค้างเดิมพันไว้หลังจบรอบ" : "Keep bets for the next round"}</span>
             </label>
 
-            <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                {th ? "อัตราจ่าย" : "Paytable"}
-              </div>
-              <div className="space-y-1 text-[11px] text-white/55">
-                <div className="flex justify-between"><span>{th ? "เล็ก / ใหญ่" : "Small / Big"}</span><span className="font-mono text-white">{payouts.smallBig - 1}:1</span></div>
-                <div className="flex justify-between"><span>{th ? "ผลรวม 4/17 · 5/16 · 6/15" : "Totals 4/17 · 5/16 · 6/15"}</span><span className="font-mono text-white">{payouts.total4_17 - 1}/{payouts.total5_16 - 1}/{payouts.total6_15 - 1}:1</span></div>
-                <div className="flex justify-between"><span>{th ? "ผลรวม 7/14 · 8/13 · 9–12" : "Totals 7/14 · 8/13 · 9–12"}</span><span className="font-mono text-white">{payouts.total7_14 - 1}/{payouts.total8_13 - 1}/{payouts.total9_12 - 1}:1</span></div>
-                <div className="flex justify-between"><span>{th ? "ตองใดก็ได้ / เฉพาะตอง" : "Any / specific triple"}</span><span className="font-mono text-white">{payouts.anyTriple - 1}/{payouts.triple - 1}:1</span></div>
-                <div className="flex justify-between"><span>{th ? "คู่เหมือน / คอมโบ" : "Double / combo"}</span><span className="font-mono text-white">{payouts.double - 1}/{payouts.combo - 1}:1</span></div>
-                <div className="flex justify-between"><span>{th ? "เลขเดี่ยว 1/2/3 ลูก" : "Single 1/2/3 hits"}</span><span className="font-mono text-white">{payouts.single1}/{payouts.single2}/{payouts.single3}x</span></div>
-              </div>
-            </div>
           </Card>
 
           <ArcadeHistory
