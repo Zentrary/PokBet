@@ -45,7 +45,6 @@ import {
   nextDrawKey,
   validDigits,
   ticketMatchesQuery,
-  matchLotteryTier,
   randomLotteryDigits,
   windowState,
   type LotteryConfig,
@@ -123,8 +122,6 @@ export function LotteryView() {
   const [tab, setTab] = useState<"draw" | "mine" | "winners">("draw");
   const [showExpired, setShowExpired] = useState(false);
   const [ticketSearch, setTicketSearch] = useState("");
-  const [checkNumber, setCheckNumber] = useState("");
-  const [checkDrawKey, setCheckDrawKey] = useState("");
   const [winners, setWinners] = useState<WinnerRow[]>([]);
 
   const thText = (thText: string, enText: string) => (th ? thText : enText);
@@ -390,10 +387,6 @@ export function LotteryView() {
       `Not this round — ${lastDrawnTickets.length} slip(s) expired with the round`,
     );
   })();
-
-  const selectedCheckDraw = history.find(d => d.key === checkDrawKey) ?? lastDrawn;
-  const checkedTier = selectedCheckDraw?.numbers && /^\d{6}$/.test(checkNumber)
-    ? matchLotteryTier(selectedCheckDraw.numbers, checkNumber.split("")) : null;
 
   const tiers: PrizeTier[] = useMemo(() => prizeTiers({ tiers: currentEffective?.prize_tiers ?? config.tiers }), [config.tiers, currentEffective?.prize_tiers]);
 
@@ -1057,22 +1050,6 @@ export function LotteryView() {
               </div>
             </div>
           </section>
-            <Card className="p-5">
-              <div className="flex items-center gap-2"><Search className="h-5 w-5 text-gold" /><h2 className="font-display text-base font-extrabold text-[#f4ecda]">{thText("ตรวจเลขย้อนหลัง", "Check a number")}</h2></div>
-              <p className="mt-1 text-xs leading-relaxed text-white/55">{thText("ตรวจเลข 6 หลักกับผลหวยเว็บที่ออกแล้ว การตรวจนี้ไม่ใช่หลักฐานการซื้อหรือการจ่ายรางวัล", "Compare six digits with a completed site draw. This does not prove purchase or payment.")}</p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label className="text-xs font-bold text-white/70">{thText("งวดที่ตรวจ", "Draw")}
-                  <select aria-label={thText("งวดที่ตรวจ", "Draw to check")} value={selectedCheckDraw?.key ?? ""} onChange={e => setCheckDrawKey(e.target.value)} disabled={!lastDrawn} className="mt-1 block h-11 w-full rounded-xl border border-white/15 bg-[#17130f] px-3 text-sm text-white disabled:opacity-50">
-                    {!lastDrawn && <option value="">{thText("ยังไม่มีผลหวย", "No results yet")}</option>}
-                    {history.filter(d => d.status === "drawn" && validDigits(d.numbers ?? [])).map(d => <option key={d.key} value={d.key}>{drawDateLabel(d.key, th ? "th" : "en")} · {drawTimeLabel(d.key, th ? "th" : "en")}</option>)}
-                  </select>
-                </label>
-                <label className="text-xs font-bold text-white/70">{thText("เลขที่ต้องการตรวจ", "Number to check")}
-                  <input aria-label={thText("เลขที่ต้องการตรวจ", "Number to check")} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={6} value={checkNumber} onChange={e => setCheckNumber(e.target.value.replace(/[^0-9]/g, "").slice(0,6))} placeholder="000000" className="mt-1 block h-11 w-full rounded-xl border border-white/15 bg-black/30 px-3 font-mono text-lg tracking-widest text-white focus:outline-none focus:ring-2 focus:ring-gold/70" />
-                </label>
-              </div>
-              {checkNumber.length === 6 && selectedCheckDraw && <p role="status" className="mt-3 rounded-xl border border-gold/20 bg-gold/[0.06] p-3 text-sm text-white/80">{checkedTier ? thText(`ตรงเกณฑ์${winLabel(checkedTier)}`, `Matches ${winLabel(checkedTier)}`) : thText("ไม่ตรงเกณฑ์รางวัลในงวดนี้", "No prize match for this draw")}<span className="mt-1 block text-xs text-white/45">{thText("ผลอ้างอิงจากเลขที่ประกาศ · ตรวจสถานะสลากและยอดจริงใน ‘หวยของฉัน’", "Based on the published numbers. Check actual slip status and payment under My slips.")}</span></p>}
-            </Card>
             {/* history */}
             <Card className="p-5">
               <div className="flex items-center justify-between gap-2">

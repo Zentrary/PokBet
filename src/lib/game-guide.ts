@@ -47,10 +47,28 @@ const COVERS = {
   chicken: { image: "/games/chicken.jpg", focus: "center 50%" },
   baccarat: { image: "/games/baccarat.jpg", focus: "center 50%" },
   lootbox: { image: "/games/lootbox.jpg", focus: "center 50%" },
+  fantan: { image: "/games/fantan-v2.jpg", focus: "center" },
+  horseracing: { image: "/games/horseracing-v2.jpg", focus: "center" },
   lottery: { image: "/games/lottery.jpg", focus: "center 50%" },
 } as const;
 
 export const gameGuide: GuideEntry[] = [
+  {
+    id: "fantan", title: "Fan Tan · ฟานถัน", href: "/games/fantan", chapter: "points", cover: COVERS.fantan,
+    summary: ["ทายเศษลูกปัดหลังนับออกทีละสี่", "Predict the remaining beads after removing groups of four."],
+    steps: [["เลือกเศษ 1–4 และจำนวนเดิมพัน", "Choose a remainder from 1–4 and a stake"], ["ยืนยันเดิมพันและรอดูผล", "Place the bet and wait for the result"]],
+    note: ["ผลสุ่มโดยระบบ เดิมพันอาจเสียทั้งหมด", "Results are random; you may lose your entire stake."],
+    details: [["ระบบสุ่มลูกปัด 36–99 เม็ดอย่างสม่ำเสมอ แล้วนับออกทีละ 4 หากหารลงตัวผลคือ 4 มิฉะนั้นคือเศษ 1–3 แต่ละผลมีโอกาส 25%", "The system draws 36–99 beads uniformly and removes groups of four. A multiple of four yields 4; otherwise the remainder is 1–3. Each result has a 25% chance."], ["เมื่อทายถูก จ่ายรวมทุน 3.8 เท่า ปัดลงเป็นพอยต์เต็ม หากทายผิดเสียเดิมพัน RTP ทฤษฎี 95% ก่อนปัดเศษ", "A correct choice returns 3.8 times the stake, rounded down to whole points; a loss forfeits the stake. Theoretical RTP is 95% before rounding."]],
+    tips: [["ตรวจยอดและเดิมพันก่อนยืนยัน", "Check your balance and stake before playing"]],
+  },
+  {
+    id: "horseracing", title: "Simulated Horse Racing · แข่งม้าจำลอง", href: "/games/horseracing", chapter: "points", cover: COVERS.horseracing,
+    summary: ["เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับหนึ่ง", "Choose the horse that finishes first."],
+    steps: [["เลือกม้าหนึ่งในหกตัวและจำนวนเดิมพัน", "Choose one of six horses and a stake"], ["ยืนยันเดิมพันและรอดูผล", "Place the bet and wait for the result"]],
+    note: ["เป็นการแข่งขันจำลอง ผลสุ่มโดยระบบ ไม่ใช่การแข่งขันจริง และเดิมพันอาจเสียทั้งหมด", "This is a simulated race with a random system-generated result, not a real-world race. You may lose your stake."],
+    details: [["ม้าทั้งหกตัวมีโอกาสชนะเท่ากันคือ 1 ใน 6 ระบบสุ่มลำดับก่อนแสดงภาพการแข่งขัน", "Each of the six horses has an equal 1 in 6 chance. The system draws the finishing order before the animation."], ["เมื่อทายถูก จ่ายรวมทุน 5.7 เท่า ปัดลงเป็นพอยต์เต็ม หากทายผิดเสียเดิมพัน RTP ทฤษฎี 95% ก่อนปัดเศษ", "A correct choice returns 5.7 times the stake, rounded down to whole points; a loss forfeits the stake. Theoretical RTP is 95% before rounding."]],
+    tips: [["ตรวจยอดและเดิมพันก่อนยืนยัน", "Check your balance and stake before playing"]],
+  },
   {
     id: "upgrade",
     title: "Card Upgrade",
@@ -354,13 +372,13 @@ export const gameGuide: GuideEntry[] = [
     note: ["แต้มสูงสุดคือ 9 — ดูหน้าเกมสำหรับลำดับไพ่พิเศษ", "Nine is the highest total — see the game page for special hands."],
     details: [
       ["Pok Deng ดีไซน์ให้ผู้เล่นเทียบแต้มกับดีลเลอร์ และเลือกจั่วไพ่เพิ่มหรือหยุด", "Pok Deng lets you compare your hand with the dealer and draw or stand."],
-      ["แต้มไพ่พิสูจน์โดยหลักหน่วย — ผู้เล่นต้องให้แต้มใกล้ 9 โดยไม่เกิน", "Hand totals follow a simple unit scheme — you want the closest to 9 without going over."],
-      ["ไม่สามารถหักแต้มเกิน — แต้มเกิน 9 เท่ากับเสียรอบ", "Over 9 means losing the round."],
+      ["แต้มใช้เลขหลักหน่วยของผลรวมไพ่ เช่น 7 + 8 เท่ากับ 5 แต้ม แล้วนำไปเทียบกับดีลเลอร์", "The hand total is the last digit of the sum: for example 7 + 8 gives 5. Compare it with the dealer."],
+      ["ผู้เล่นชนะเมื่อแต้มสูงกว่าดีลเลอร์ เสมอเมื่อแต้มเท่ากัน รูปแบบไพ่พิเศษมีผลต่อตัวคูณเมื่อชนะตามการตั้งค่า", "A higher total wins; equal totals tie. Special hands affect the winning multiplier according to the configured rules."],
     ],
     tips: [
-      ["รักษาแต้มใกล้ 9", "Keep your hand close to 9"],
-      ["จั่วให้ใกล้ 9 สุด ถ้าไม่เกิน", "Draw to get as close to 9 as possible"],
-      ["อย่าจั่วให้เกิน 9", "Never go over 9"],
+      ["พิจารณาแต้มและความเสี่ยงก่อนจั่ว", "Consider your total and the risk before drawing"],
+      ["แต้มใช้หลักหน่วย ไม่ใช่กฎแต้มเกิน", "Totals use the last digit, not a bust rule"],
+      ["ตรวจอัตราจ่ายปัจจุบันก่อนเล่น", "Check current payout rates before playing"],
     ],
   },
   {

@@ -109,6 +109,6 @@ export function HorseRaceScene({ ranking, tick, reduced, th }: { ranking: number
   return <div className="relative mt-6 overflow-hidden rounded-2xl border border-gold/25 bg-[#142b22]" aria-label={th ? "ภาพการแข่งขันม้าจำลอง" : "Simulated horse race"}>
     <div ref={container} className="h-52 w-full sm:h-80" />
     {unavailable && <div className="absolute inset-0 grid place-items-center bg-[#142b22] px-6 text-center text-sm text-white/80">{th ? "อุปกรณ์นี้ไม่รองรับภาพแข่ง 3 มิติ ผลการแข่งขันจะแสดงด้านล่าง" : "3D race unavailable on this device. The result will appear below."}</div>}
-    <p className="px-3 py-2 text-xs text-white/60">{th ? "การแข่งขันจำลอง · ภาพแสดงผลที่สุ่มไว้แล้ว" : "Simulated race · animation illustrates a predetermined random result."} <a className="underline" href="https://sketchfab.com/3d-models/horse-riggedgame-ready-bc64f4ff7966474ca9bacd42fa73a754" target="_blank" rel="noreferrer">Horse model: abhayexe · CC BY 4.0</a></p>
+
   </div>;
 }

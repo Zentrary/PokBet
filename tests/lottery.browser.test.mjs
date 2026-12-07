@@ -1,4 +1,4 @@
-// Demo and number-checker UI only; all Supabase requests are mocked.
+// Demo and picker UI only; all Supabase requests are mocked.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -6,7 +6,7 @@ const base=process.env.TEST_BASE_URL ?? 'http://localhost:3000';
 let browser;
 before(async()=>{browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox']})});
 after(async()=>{await browser?.close()});
-for(const width of [320,390,1280]) test(`lottery result checker and picker at ${width}px`,{timeout:40000},async()=>{
+for(const width of [320,390,1280]) test(`lottery picker at ${width}px`,{timeout:40000},async()=>{
   const context=await browser.newContext({viewport:{width,height:900}});
   const draw={key:'2026-12-06-d1',draw_date:'2026-12-06',slot:'d1',draws_at:'2026-12-06T05:00:00Z',numbers:['1','2','3','4','5','6'],status:'drawn',created_at:'2026-12-06T00:00:00Z',updated_at:'2026-12-06T05:00:00Z'};
   const next={...draw,key:'2026-12-07-d1',draw_date:'2026-12-07',draws_at:'2099-12-07T05:00:00Z',numbers:null,status:'open'};
@@ -20,9 +20,7 @@ for(const width of [320,390,1280]) test(`lottery result checker and picker at ${
   });
   const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`${base}/lottery`,{waitUntil:'domcontentloaded'});
-  const input=page.getByRole('textbox',{name:/เลขที่ต้องการตรวจ|Number to check/}); await input.waitFor();
-  await input.fill('123456'); await page.getByText(/ตรงเกณฑ์รางวัลที่หนึ่ง|Matches First prize/).waitFor();
-  await input.fill('000000'); await page.getByText(/ไม่ตรงเกณฑ์รางวัลในงวดนี้|No prize match/).waitFor();
+  assert.equal(await page.getByRole('textbox',{name:/เลขที่ต้องการตรวจ|Number to check/}).count(),0);
   await page.getByRole('button',{name:/เลือกเลขเอง|My digits/}).click();
   await page.getByRole('button',{name:/สุ่มเลขให้ฉัน|Randomize digits/}).click();
   const cells=page.getByRole('textbox',{name:/กรอกเลข 6 ตัว|Enter 6 digits/});

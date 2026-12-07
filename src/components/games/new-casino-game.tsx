@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { HorseRaceScene } from "@/components/games/horse-race-scene";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, useArcadeWallet, type ArcadeHistoryRow } from "@/components/arcade-ui";
 import { useAuth } from "@/components/providers";
@@ -55,7 +56,7 @@ export function NewCasinoGame({ game }: { game: Game }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const lock = useRef(false);
   const name = game === "fantan" ? "fantan_v2" : "horseracing_v2";
   const { rows: history, reload: reloadHistory } = useRoundHistory(name, profile?.id ?? null);
-  const n = game === "fantan" ? 4 : 6; const multiplier = game === "fantan" ? 3.8 : 5.7;
+  const n = game === "fantan" ? 4 : 6;
   const stake = Number(stakeText); const validStake = Number.isSafeInteger(stake) && stake > 0;
   const min = cfg?.min_stake ?? 10; const max = cfg ? Math.min(cfg.max_stake, game === "fantan" ? cfg.fantan_max_stake : cfg.horse_max_stake) : 10000;
   const balance = demo ? demoWallet.balance : wallet;
@@ -180,7 +181,7 @@ export function NewCasinoGame({ game }: { game: Game }) {
     </div>
   } panel={<Card className="p-5"><p className="text-xs font-bold uppercase tracking-widest text-gold/70">{demo ? "DEMO MODE" : "POINTS WALLET"}</p><div className="mt-2"><BalanceLine balance={revealing || busy ? null : balance} demo={demo} th={th} /></div><div className="mt-5"><StakeAmountInput value={stakeText} onChange={setStakeText} min={min} max={max} th={th} disabled={busy || revealing || !!pending} label={th ? "จำนวนเดิมพัน" : "Stake amount"} /></div>
     <p className="mt-2 text-xs leading-relaxed text-white/50">{th ? `ขั้นต่ำ ${fmt(min)} · สูงสุด ${fmt(max)} พอยต์` : `Minimum ${fmt(min)} · maximum ${fmt(max)} points`}</p>
-    <div className="mt-4 rounded-xl border border-white/10 bg-black/25 p-3 text-sm"><div className="flex justify-between"><span className="text-white/60">{th ? "โอกาสชนะ" : "Win chance"}</span><b>{game === "fantan" ? "25%" : "1 / 6"}</b></div><div className="mt-2 flex justify-between"><span className="text-white/60">{th ? "จ่ายรวมทุน" : "Total return"}</span><b className="text-gold">×{multiplier}</b></div><div className="mt-2 flex justify-between gap-2"><span className="text-white/60">{th ? "รับคืนหากชนะ" : "Return if won"}</span><b className="text-gold">{validStake ? fmt(totalReturn(stake, true, game === "fantan" ? 38 : 57)) : "—"} pts</b></div><p className="mt-3 text-xs leading-relaxed text-white/45">{th ? "RTP ทฤษฎี 95% ก่อนปัดเศษ · ปัดรางวัลลงเป็นพอยต์เต็ม ทำให้ RTP จริงต่ำลงได้" : "Theoretical RTP 95% before rounding. Returns round down to whole points, reducing effective RTP."}</p></div>
+    <Link href={`/account/game-guide/${game === "fantan" ? "fantan" : "horseracing"}`} className="mt-4 inline-block text-xs text-gold underline underline-offset-4">{th ? "กติกาและอัตราจ่าย" : "Rules and payouts"}</Link>
     {!demo && !enabled && !pending && <p className="mt-3 text-xs text-amber-200">{cfgError ? (th ? "โหลดการตั้งค่าไม่สำเร็จ เดิมพันจริงปิดอยู่" : "Configuration unavailable; real play is disabled.") : (th ? "เกมเงินจริงยังไม่เปิดให้บริการ" : "Real play is not yet available.")}</p>}
     {pending && <p role="alert" className="mt-3 text-xs text-amber-200">{th ? `มีรายการค้าง: ตัวเลือก ${pending.choice}, ${fmt(pending.stake)} พอยต์ โปรดใช้โหมดเล่นจริงเพื่อตรวจสอบรายการเดิม` : `Pending: choice ${pending.choice}, ${fmt(pending.stake)} points. Switch to real mode to retry the same request.`}</p>}
     {error && <p role="alert" className="mt-3 text-xs text-red-300">{error}</p>}

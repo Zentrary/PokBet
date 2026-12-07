@@ -111,6 +111,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
         </div>
       </section>
 
+      {entry.id === "horseracing" && <p className="mt-5 text-xs text-white/55">3D model: “Horse Rigged(Game Ready)” by <a className="underline" href="https://sketchfab.com/abhayexe">abhayexe</a> · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a className="underline" href="https://sketchfab.com/3d-models/horse-riggedgame-ready-bc64f4ff7966474ca9bacd42fa73a754">Source</a>. {th ? "ปรับขนาด หมุน และเพิ่มหมายเลขในเว็บ" : "Scaled, rotated and numbered in this application."}</p>}
       {/* tips */}
       <section className="mt-8 rounded-2xl border border-white/10 bg-[#101218] p-5 sm:p-6">
         <div className="flex items-center gap-2">
