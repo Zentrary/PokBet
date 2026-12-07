@@ -355,3 +355,29 @@ export function ticketMatchesQuery(ticket: Pick<LotteryTicket, "numbers" | "draw
   return ticket.numbers.join("").includes(text.replace(/\s+/g, "")) ||
     ticket.draw_key.toLowerCase().includes(text) || ticket.id.toLowerCase().includes(text);
 }
+
+/** Display-only tier check, matching the server's first-applicable tier order. */
+export function matchLotteryTier(draw: string[], ticket: string[]): string | null {
+  if (!validDigits(draw) || !validDigits(ticket)) return null;
+  const matches = ticket.reduce((n, digit, i) => n + Number(digit === draw[i]), 0);
+  if (matches >= 4) return String(7 - matches);
+  if (ticket.slice(0, 3).join("") === draw.slice(0, 3).join("")) return "4";
+  if (ticket.slice(3).join("") === draw.slice(3).join("")) return "5";
+  if (ticket.slice(0, 2).join("") === draw.slice(0, 2).join("")) return "6";
+  if (ticket.slice(4).join("") === draw.slice(4).join("")) return "7";
+  return null;
+}
+
+/** Unbiased random digit selection for the optional manual picker. */
+export function randomLotteryDigits(): string[] {
+  const digits: string[] = [];
+  const buffer = new Uint8Array(16);
+  while (digits.length < DIGITS) {
+    crypto.getRandomValues(buffer);
+    for (const value of buffer) {
+      if (value < 250) digits.push(String(value % 10));
+      if (digits.length === DIGITS) break;
+    }
+  }
+  return digits;
+}
