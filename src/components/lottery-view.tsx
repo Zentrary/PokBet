@@ -375,6 +375,9 @@ export function LotteryView() {
 
   const lastDrawnTickets = lastDrawn ? tickets.filter((tk) => tk.draw_key === lastDrawn.key) : [];
   const lastDrawnPayout = lastDrawnTickets.reduce((sum, tk) => sum + (tk.payout_points ?? 0), 0);
+  const topWin = winners.length
+    ? winners.reduce<WinnerRow>((best, w) => ((w.payout || 0) > (best.payout || 0) ? w : best), winners[0])
+    : null;
   const lastResultSummary = (() => {
     if (!lastDrawn) return "";
     if (ticketError) return thText("ไม่สามารถยืนยันประวัติสลากได้ กรุณาลองใหม่", "Unable to verify your slips; please retry");
@@ -1399,13 +1402,49 @@ export function LotteryView() {
                 </div>
                 <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-black tabular-nums leading-none text-gold">
-                    {fmt(winners.reduce((sum, w) => sum + (w.payout || 0), 0))}
+                    {fmt(winners.length ? winners.reduce((sum, w) => sum + (w.payout || 0), 0) / winners.length : 0)}
                   </div>
-                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("พอยต์ที่จ่าย", "Points paid")}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัลเฉลี่ย", "Average prize")}</div>
+                </div>
+                <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
+                  <div className="font-display text-xl font-black tabular-nums leading-none text-gold">
+                    {fmt(winners.length ? Math.max(...winners.map((w) => w.payout || 0)) : 0)}
+                  </div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัลใหญ่สุด", "Biggest prize")}</div>
                 </div>
               </div>
             </div>
           </section>
+
+          {/* top win spotlight — the single biggest payout in the feed */}
+          {topWin && (
+            <section className="relative overflow-hidden rounded-[24px] border border-gold/35 bg-gradient-to-r from-[#2a2010] via-[#1c1710] to-[#16120c] p-4 sm:p-5">
+              <div aria-hidden className="grain pointer-events-none absolute inset-0" />
+              <div className="relative flex items-center gap-3 sm:gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gold/45 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_28px_-12px_rgba(224,168,46,0.6)]">
+                  <Trophy className="h-5 w-5 text-gold" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-black uppercase tracking-[0.26em] text-gold/75">
+                    {thText("รางวัลสูงสุดล่าสุด", "Latest top prize")}
+                  </div>
+                  <div className="mt-0.5 truncate font-display text-lg font-black text-[#f4ecda]">
+                    {topWin.display_name || topWin.username}
+                  </div>
+                  <div className="mt-0.5 text-[11px] font-medium text-white/40">
+                    {drawDateLabel(topWin.draw_key, th ? "th" : "en")} · {drawTimeLabel(topWin.draw_key, th ? "th" : "en")}
+                    {th && " น."}
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <div className="font-display text-xl font-black tabular-nums leading-none text-gold sm:text-2xl">
+                    +{fmt(topWin.payout)}
+                  </div>
+                  <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-white/35">{t("common.points")}</div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* the winners feed */}
           <section className="overflow-hidden rounded-[24px] border border-gold/20 bg-[#1a1512]">

@@ -205,7 +205,7 @@ const fishEconomyNumbers = (): CasinoNumberSpec[] => [
 export const GAMES: GameEntry[] = [
   ...([
     { id: "fantan", key: "fantan_v2", label: ["กำถั่ว", "Fan Tan"] as [string, string], route: "/games/fantan", icon: CircleDot },
-    { id: "horseracing", key: "horseracing_v2", label: ["แข่งม้าจำลอง", "Simulated horse race"] as [string, string], route: "/games/horseracing", icon: TrendingUp },
+    { id: "horseracing", key: "horseracing_v2", label: ["แข่งม้า", "Horse racing"] as [string, string], route: "/games/horseracing", icon: TrendingUp },
   ].map((game): GameEntry => ({
     id: game.id, category: "points", label: game.label, route: game.route, icon: game.icon,
     keys: [`${game.key}_enabled`, `${game.key}_max_stake`],

@@ -65,7 +65,6 @@ const BANKS = [
   "ซีไอเอ็มบี ไทย (CIMB)",
   "แลนด์ แอนด์ เฮ้าส์ (LH Bank)",
   "ธนาคารอิสลามแห่งประเทศไทย (ibank)",
-  "TrueMoney Wallet",
   "พร้อมเพย์ (PromptPay)",
 ];
 
