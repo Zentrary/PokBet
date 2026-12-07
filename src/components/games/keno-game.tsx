@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Eraser, Hash, Shuffle } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
@@ -50,7 +51,6 @@ export function KenoGame() {
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.keno_max_stake || 10000);
   const balance = demo ? demoWallet.balance : wallet;
-  const table = KENO_TABLES[picks.length] ?? [];
   const shownDrawn = drawn.slice(0, revealed);
   const canPlay =
     config.keno_enabled &&
@@ -184,10 +184,6 @@ export function KenoGame() {
     revealDraw((payload.draw ?? []).map(Number), Number(payload.hits), Number(payload.payout_points), points, myPicks, payload.balance);
   };
 
-  const payingRows = table
-    .map((mult, hits) => ({ hits, mult }))
-    .filter((r) => r.mult > 0)
-    .sort((a, b) => b.hits - a.hits);
 
   return (
     <ArcadeLayout
@@ -304,30 +300,7 @@ export function KenoGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
 
-          {picks.length > 0 && (
-            <Card className="p-4">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
-                {th ? `ตารางจ่าย · เลือก ${picks.length} ตัว` : `Paytable · ${picks.length} spots`}
-              </div>
-              <div className="mt-2.5 flex flex-col divide-y divide-white/[0.05]">
-                {payingRows.map((r) => (
-                  <div
-                    key={r.hits}
-                    className={cn(
-                      "flex items-center justify-between py-1.5 font-mono text-sm tabular-nums",
-                      lastHits === r.hits ? "font-bold text-gold" : "text-white/60",
-                    )}
-                  >
-                    <span>
-                      {r.hits} {th ? "ตัวตรง" : "hits"}
-                    </span>
-                    <span>×{r.mult}</span>
-                  </div>
-                ))}
-                {payingRows.length === 0 && <p className="py-1 text-sm text-white/40">—</p>}
-              </div>
-            </Card>
-          )}
+          <Link href="/account/game-guide/keno" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและอัตราจ่าย" : "Rules and payouts"}</Link>
 
           <ArcadeHistory
             rows={demo ? demoRounds : history}

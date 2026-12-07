@@ -456,31 +456,7 @@ export function BingoGame() {
               </Button>
             )}
 
-            <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                {th ? "ตารางจ่ายต่อการ์ด" : "Paytable per card"}
-              </div>
-              <div className="space-y-0.5 text-[11px] text-white/55">
-                {paytable.map((row, index) => {
-                  const from = index === 0 ? 1 : paytable[index - 1].maxBall + 1;
-                  return (
-                    <div key={row.key} className="flex items-center justify-between gap-2 rounded-md px-2 py-1">
-                      <span>{th ? `เส้นใน ${from}–${row.maxBall} ลูก` : `Line in ${from}–${row.maxBall} balls`}</span>
-                      <span className="font-mono text-white">{row.multiplier}×</span>
-                    </div>
-                  );
-                })}
-                <div className="flex items-center justify-between gap-2 rounded-md px-2 py-1">
-                  <span>{th ? `ไม่ครบเส้นใน ${ballLimit} ลูก` : `No line in ${ballLimit} balls`}</span>
-                  <span className="font-mono text-white">0×</span>
-                </div>
-              </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-white/35">
-                {th
-                  ? "นับแถว คอลัมน์ และทแยงรวมช่องฟรี · ตัวคูณคือยอดคืนรวมเดิมพัน"
-                  : "Rows, columns and diagonals count, free centre included · multipliers are total returns."}
-              </p>
-            </div>
+            <Link href="/account/game-guide/bingo" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและอัตราจ่าย" : "Rules and payouts"}</Link>
           </Card>
 
           <ArcadeHistory

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, ListChecks, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
+import { KENO_TABLES } from "@/lib/arcade-tables";
+import { FISH_SPECIES, fishName } from "@/lib/fishing";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { usePageTitle } from "@/components/page-title";
 
@@ -20,6 +22,25 @@ function PokDengPayouts({ th }: { th: boolean }) {
       <p className="mt-2 text-xs text-white/50">{th ? "ตัวคูณใช้กับกำไรเมื่อชนะ ปัดลงเป็นพอยต์เต็ม (กำไรขั้นต่ำ 1 พอยต์เมื่ออัตราและตัวคูณมากกว่า 0) คืนทุนเมื่อชนะหรือเสมอ การตั้งค่าอาจเปลี่ยนได้" : "Multipliers apply to win profit, rounded down to whole points, with at least 1 point when both rate and multiplier are positive. Stake is returned on a win or tie. Settings may change."}</p>
     </>}
   </section>;
+}
+
+function CasinoPayouts({ game, th }: { game: string; th: boolean }) {
+  const { config: c, loading, usingDefaults } = useCasinoConfig();
+  let rows: [string, string | number][] = [];
+  if (game === "roulette") rows = [[th ? "เลขเดี่ยว" : "Straight up", c.roulette_straight_payout], [th ? "โหล / คอลัมน์" : "Dozen / column", c.roulette_dozen_payout], [th ? "แดงดำ / คู่คี่ / สูงต่ำ" : "Even-money bets", c.roulette_even_payout]];
+  if (game === "updown") rows = [[th ? "ต่ำ 2–6 (15/36)" : "Down 2–6 (15/36)", c.updown_down_payout], [th ? "เจ็ด (6/36)" : "Seven (6/36)", c.updown_seven_payout], [th ? "สูง 8–12 (15/36)" : "Up 8–12 (15/36)", c.updown_up_payout]];
+  if (game === "sicbo") rows = [[th ? "เล็ก / ใหญ่" : "Small / big", c.sicbo_small_big_payout], ["4 / 17", c.sicbo_total_4_17_payout], ["5 / 16", c.sicbo_total_5_16_payout], ["6 / 15", c.sicbo_total_6_15_payout], ["7 / 14", c.sicbo_total_7_14_payout], ["8 / 13", c.sicbo_total_8_13_payout], ["9–12", c.sicbo_total_9_12_payout], [th ? "ตองใดก็ได้" : "Any triple", c.sicbo_any_triple_payout], [th ? "เฉพาะตอง" : "Specific triple", c.sicbo_triple_payout], [th ? "คู่เหมือน" : "Double", c.sicbo_double_payout], [th ? "คอมโบ" : "Combo", c.sicbo_combo_payout], [th ? "เลขเดี่ยว 1 / 2 / 3 ลูก" : "Single 1 / 2 / 3 hits", `${c.sicbo_single_1_payout} / ${c.sicbo_single_2_payout} / ${c.sicbo_single_3_payout}`]];
+  if (game === "videopoker") rows = [["Royal flush", c.videopoker_royal_payout], ["Straight flush", c.videopoker_straight_flush_payout], ["Four of a kind", c.videopoker_quads_payout], ["Full house", c.videopoker_full_house_payout], ["Flush", c.videopoker_flush_payout], ["Straight", c.videopoker_straight_payout], ["Three of a kind", c.videopoker_trips_payout], ["Two pair", c.videopoker_two_pair_payout], ["Jacks or better", c.videopoker_jacks_payout]];
+  if (game === "bingo") { const limits = [c.bingo_tier1_max_ball,c.bingo_tier2_max_ball,c.bingo_tier3_max_ball,c.bingo_tier4_max_ball,c.bingo_ball_limit]; const values = [c.bingo_tier1_payout,c.bingo_tier2_payout,c.bingo_tier3_payout,c.bingo_tier4_payout,c.bingo_tier5_payout]; rows = limits.map((end,i) => [`${i ? limits[i-1]+1 : 1}–${end} ${th ? "ลูก" : "balls"}`, values[i]]); }
+  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "อัตราจ่ายปัจจุบัน" : "Current payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="mt-2 text-amber-200">{th ? "ไม่สามารถโหลดอัตราปัจจุบัน กรุณาลองใหม่ก่อนเล่น" : "Current rates unavailable; retry before playing."}</p> : <><div className="mt-3 space-y-2">{rows.map(([label,value]) => <div key={label} className="flex justify-between gap-3"><span>{label}</span><b>×{value}</b></div>)}</div><p className="mt-3 text-xs text-white/50">{th ? "ตัวคูณเป็นยอดคืนรวมทุน (กรณีเลขเดี่ยว Sic Bo จ่ายตามจำนวนลูกที่ตรง) การตั้งค่าอาจเปลี่ยนได้" : "Multipliers are total return including stake (Sic Bo single payout depends on hits). Settings may change."}</p></>}</section>;
+}
+
+function KenoPayouts({ th }: { th: boolean }) {
+ return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "ตารางจ่ายรวมทุน" : "Total return table"}</h2>{Object.entries(KENO_TABLES).map(([picks, rates]) => <details key={picks} className="mt-2 rounded-xl border border-white/10 p-3"><summary className="cursor-pointer font-bold">{th ? "เลือก" : "Picks"} {picks}</summary><div className="mt-2 space-y-1">{rates.map((value, hits) => <div key={hits} className="flex justify-between"><span>{hits} {th ? "ตัวตรง" : "hits"}</span><span>×{value}</span></div>)}</div></details>)}</section>;
+}
+function FishPayouts({ th }: { th: boolean }) {
+ const {config: c, loading, usingDefaults} = useCasinoConfig();
+ return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "ปลาและอัตราจ่ายปัจจุบัน" : "Current fish payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดอัตราปัจจุบัน กรุณาลองใหม่ก่อนเล่น" : "Rates unavailable; retry before playing."}</p> : <div className="mt-3 space-y-2">{FISH_SPECIES.map(fish => <div key={fish.id} className="flex justify-between gap-3"><span>{fishName(fish, th)}</span><span>{c.fish_species[fish.id].chance_bp / 100}% · ×{c.fish_species[fish.id].multiplier}</span></div>)}</div>}<p className="mt-3 text-xs text-white/50">{th ? "ตัวคูณคือยอดคืนรวมทุนเมื่อจับได้ การตั้งค่าอาจเปลี่ยนได้" : "Multiplier is the total return when caught. Settings may change."}</p></section>;
 }
 
 export function GuideDetailView({ entry }: { entry: GuideEntry }) {
@@ -127,7 +148,10 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       </section>
 
 
+      {entry.id === "keno" && <KenoPayouts th={th} />}
+      {entry.id === "fishing" && <FishPayouts th={th} />}
       {entry.id === "pokdeng" && <PokDengPayouts th={th} />}
+      {["roulette", "sicbo", "updown", "videopoker", "bingo"].includes(entry.id) && <CasinoPayouts game={entry.id} th={th} />}
       {/* tips */}
       <section className="mt-8 rounded-2xl border border-white/10 bg-[#101218] p-5 sm:p-6">
         <div className="flex items-center gap-2">
@@ -151,12 +175,12 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       {chapterEntries.length > 0 && (
         <section className="mt-10">
           <h2 className="font-display text-lg font-bold text-white sm:text-xl">{t("guide.related_title")}</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {chapterEntries.map((item) => (
               <Link
                 key={item.id}
                 href={`/account/game-guide/${item.id}`}
-                className="group flex items-center gap-3 rounded-xl border border-white/10 bg-[#101218] p-3 transition-colors hover:border-white/25"
+                className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#101218] p-3 transition-colors hover:border-white/25"
               >
                 <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#090b10]">
                   <Image
