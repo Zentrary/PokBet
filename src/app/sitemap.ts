@@ -29,15 +29,6 @@ const GAME_SLUGS = [
   "videopoker",
   "bingo",
   "fishing",
-  // CHANGED: second wave — Craps, Crazy Time, Big Six, Slots, JetX, Pump, Spaceman and Goal.
-  "craps",
-  "crazytime",
-  "bigsix",
-  "slots",
-  "jetx",
-  "pump",
-  "spaceman",
-  "goal",
   // CHANGED: both slot cabinets were removed at the owner's request.
 ];
 
