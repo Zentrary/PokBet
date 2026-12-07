@@ -271,14 +271,14 @@ export const gameGuide: GuideEntry[] = [
     summary: ["เลือกความเสี่ยงและหมุนวงล้อ", "Choose a risk level and spin the wheel."],
     steps: [
       ["วางเดิมพัน", "Place the stake"],
-      ["เลือกระดับความเสี่ยง", "Choose the risk level"],
+      ["เลือกสี แดง ดำ หรือเขียว", "Choose red, black, or green"],
       ["หมุนวงล้อและรอผล", "Spin and wait for the outcome"],
       ["ช่องที่วงล้อหยุดกำหนดผลรอบ", "The segment where the wheel stops determines the result"],
     ],
     note: ["ช่องที่วงล้อหยุดกำหนดผลรอบ", "The segment where the wheel stops determines the round."],
     details: [
       ["Wheel ดีไซน์ให้ผู้เล่นหมุนวงล้อเพื่อลุ้นผลรางวัล", "Wheel lets you spin the wheel for a reward."],
-      ["ความเสี่ยงที่เลือกกำหนดระดับผลตอบแทน — เลือกสอดคล้องกับงบของคุณ", "The risk level you choose determines the payout level — pick one that matches your budget."],
+      ["วงล้อมี 15 ช่อง: แดง 7 ดำ 7 และเขียว 1 ช่อง แดงหรือดำคืนรวมทุน 2 เท่า เขียวคืนรวมทุน 14 เท่า โอกาสเท่ากับ 7/15, 7/15 และ 1/15 ตามลำดับ", "The wheel has 15 segments: 7 red, 7 black and 1 green. Total return is 2× for red or black and 14× for green; the respective chances are 7/15, 7/15 and 1/15."],
     ],
     tips: [
       ["ตรวจค่าตอบแทนของแต่ละระดับก่อนหมุน", "Review the payout of each level before spinning"],
@@ -537,7 +537,7 @@ export const gameGuide: GuideEntry[] = [
     note: ["ไพ่หน้ามีค่า 10 และเอซมีค่าได้ 1 หรือ 11", "Face cards count as 10; an ace can count as 1 or 11."],
     details: [
       ["Blackjack ดีไซน์ให้ผู้เล่นจั่วให้ใกล้ 21 โดยไม่เกิน", "Blackjack lets you get close to 21 without going over."],
-      ["จั่วให้ใกล้ 21 และหยุด — ดีลเลอร์จั่วตามกฎ — แต้มที่ใกล้ 21 ชนะ", "Draw to get close to 21 — the dealer draws per the rules — the hand closer to 21 wins."],
+      ["เจ้ามือจั่วจนถึง 17 แต้ม ชนะปกติคืนรวมทุน 2 เท่า แบล็คแจ็คคืนรวมทุน 2.5 เท่า ปัดลงเป็นพอยต์เต็ม เสมอคืนทุน", "The dealer draws to 17. A normal win returns 2× stake, blackjack returns 2.5× rounded down to whole points, and a push returns the stake."],
     ],
     tips: [
       ["ไม่จั่วเกิน 21", "Never draw past 21"],
@@ -608,12 +608,12 @@ export const gameGuide: GuideEntry[] = [
     details: [
       ["Baccarat ดีไซน์ให้ผู้เล่นเลือกฝั่ง (Player, Banker, Tie)", "Baccarat lets you choose Player, Banker, or Tie."],
       ["แต้มไพ่รวมใช้หลักหน่วย — ดูหน้าเกมสำหรับกฎดึงไพ่", "Hand totals use the last digit — the game page explains the draw rules."],
-      ["การจ่ายตามฝั่ง — Banker มีค่าธรรมเนียม — ตรวจก่อนเริ่ม", "Payouts follow the side — Banker has a commission — check before playing."],
+      ["เมื่อชนะ ผู้เล่นคืนรวมทุน 2 เท่า เจ้ามือคืนทุนบวกกำไร 95% ปัดลง และเสมอคืนรวมทุน 9 เท่า หากผลเสมอและแทงผู้เล่นหรือเจ้ามือจะคืนทุน", "On a win, Player returns 2× stake, Banker returns stake plus 95% profit rounded down, and Tie returns 9× stake. A tie refunds Player or Banker bets."],
     ],
     tips: [
       ["ตรวจค่าเดิมพัน", "Check the stake"],
       ["เริ่มจาก Player หรือ Banker", "Start with Player or Banker"],
-      ["Tie ค่าจ่ายต่ำ", "Tie pays lower"],
+      ["ตรวจอัตราจ่ายในคู่มือก่อนเล่น", "Review the payout rules before playing"],
     ],
   },
   {

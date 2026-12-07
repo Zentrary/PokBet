@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { HandCoins, Layers, Play, Plus, Spade } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
@@ -150,7 +151,7 @@ function CardSlot() {
 }
 
 const RESULT_TEXT: Record<string, { th: string; en: string }> = {
-  blackjack: { th: "แบล็คแจ็ค! จ่าย 3:2", en: "Blackjack! Pays 3:2" },
+  blackjack: { th: "แบล็คแจ็ค!", en: "Blackjack!" },
   dealer_blackjack: { th: "เจ้ามือได้แบล็คแจ็ค", en: "Dealer blackjack" },
   dealer_bust: { th: "เจ้ามือแตก — คุณชนะ!", en: "Dealer busts — you win!" },
   win: { th: "ชนะเจ้ามือ!", en: "You beat the dealer!" },
@@ -573,7 +574,7 @@ export function BlackjackGame() {
   return (
     <ArcadeLayout
       title={th ? "แบล็คแจ็ค" : "Blackjack"}
-      sub={th ? "21 แต้มกับเจ้ามือ แบล็คแจ็คจ่าย 3:2 เจ้ามือหยุดที่ 17" : "Classic 21 vs the dealer — blackjack pays 3:2, dealer stands on 17"}
+      sub={th ? "ทำแต้มใกล้ 21 โดยไม่เกิน เจ้ามือหยุดที่ 17" : "Get close to 21 without going over; dealer stands on 17"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <div
@@ -611,7 +612,7 @@ export function BlackjackGame() {
           {/* center line */}
           <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/25">
             <span className="h-px flex-1 bg-white/[0.07]" />
-            {th ? "แบล็คแจ็คจ่าย 3:2 · เจ้ามือหยุดที่ 17" : "Blackjack pays 3:2 · dealer stands on 17"}
+            {th ? "เจ้ามือหยุดที่ 17" : "Dealer stands on 17"}
             <span className="h-px flex-1 bg-white/[0.07]" />
           </div>
 
@@ -701,10 +702,11 @@ export function BlackjackGame() {
                 )}
                 <div className="flex items-center gap-1.5 text-[12px] text-white/35">
                   <Layers className="h-3.5 w-3.5" />
-                  {th ? "สำรับ 52 ใบสุ่มฝั่งเซิร์ฟเวอร์ · แบล็คแจ็คจ่าย ×2.5" : "Server-shuffled 52-card deck · blackjack pays ×2.5 total"}
+                  {th ? "สำรับ 52 ใบสุ่มฝั่งเซิร์ฟเวอร์" : "Server-shuffled 52-card deck"}
                 </div>
               </>
             )}
+            <Link href="/account/game-guide/blackjack" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและอัตราจ่าย" : "Rules and payouts"}</Link>
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
           <ArcadeHistory

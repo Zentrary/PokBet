@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
@@ -203,7 +204,6 @@ export function BaccaratGame() {
     (demo ? points <= demoWallet.balance : Boolean(profile) && (wallet === null || points <= wallet));
 
   const sideName = (s: Side) => (s === "player" ? (th ? "ผู้เล่น" : "Player") : s === "banker" ? (th ? "เจ้ามือ" : "Banker") : th ? "เสมอ" : "Tie");
-  const potential = side === "player" ? points * 2 : side === "banker" ? points + Math.floor(points * 0.95) : points * 9;
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
@@ -325,7 +325,7 @@ export function BaccaratGame() {
   return (
     <ArcadeLayout
       title={th ? "บาคาร่า" : "Baccarat"}
-      sub={th ? "ผู้เล่น ×2 · เจ้ามือ ×1.95 (หักคอม 5%) · เสมอ ×9" : "Player ×2 · Banker ×1.95 (5% commission) · Tie ×9"}
+      sub={th ? "เลือกฝั่งผู้เล่น เจ้ามือ หรือเสมอ" : "Choose Player, Banker, or Tie"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-8 sm:px-6">
           <div
@@ -352,20 +352,7 @@ export function BaccaratGame() {
             </div>
           )}
 
-          <div className="relative mt-auto pt-6">
-            <div className="mx-auto grid max-w-lg grid-cols-3 gap-2 text-center">
-              {[
-                { label: th ? "ผู้เล่น จ่าย" : "Player pays", value: "1 : 1" },
-                { label: th ? "เจ้ามือ จ่าย" : "Banker pays", value: "0.95 : 1" },
-                { label: th ? "เสมอ จ่าย" : "Tie pays", value: "8 : 1" },
-              ].map((row) => (
-                <div key={row.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2">
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{row.label}</div>
-                  <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-gold">{row.value}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+
         </div>
       }
       panel={
@@ -387,10 +374,7 @@ export function BaccaratGame() {
                   { value: "tie", label: th ? "เสมอ" : "Tie" },
                 ]}
               />
-              <div className="mt-2 flex items-center justify-between rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2 text-xs">
-                <span className="text-white/45">{th ? "ถ้าถูก รับรวม" : "Pays (total)"}</span>
-                <span className="font-mono font-bold tabular-nums text-gold">{fmt(potential)} {th ? "พอยต์" : "pts"}</span>
-              </div>
+
             </div>
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
@@ -401,6 +385,7 @@ export function BaccaratGame() {
                 {busy ? (th ? "กำลังแจกไพ่…" : "Dealing…") : th ? "แจกไพ่" : "Deal"}
               </Button>
             )}
+            <Link href="/account/game-guide/baccarat" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและอัตราจ่าย" : "Rules and payouts"}</Link>
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
           <ArcadeHistory

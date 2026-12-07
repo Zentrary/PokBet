@@ -138,12 +138,11 @@ function AquariumFishButton({
   disabled: boolean;
   onFire: (fish: AquariumFish) => void;
 }) {
-  const catchPct = species.chanceBp / 100;
   return (
     <button
       type="button"
       data-fish={species.id}
-      aria-label={`${fishName(species, th)} · ${species.multiplier}× · ${th ? "โอกาสจับ" : "catch"} ${catchPct}%`}
+      aria-label={fishName(species, th)}
       disabled={disabled}
       onClick={() => onFire(fish)}
       className={cn(
@@ -177,7 +176,7 @@ function AquariumFishButton({
         style={{ borderColor: `${RARITY_COLOR[species.rarity]}99` }}
       >
         <span className="mr-1 inline-block h-1.5 w-1.5 rounded-[3px] align-middle" style={{ backgroundColor: RARITY_COLOR[species.rarity] }} />
-        {species.multiplier}× · {catchPct}%
+        {fishName(species, th)}
       </span>
     </button>
   );

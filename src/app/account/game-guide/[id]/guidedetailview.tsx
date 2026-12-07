@@ -53,6 +53,11 @@ function ArcadeRates({game, th}: {game:string; th:boolean}) {
  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสและอัตราจ่าย" : "Odds and payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดการตั้งค่าปัจจุบัน กรุณาลองใหม่" : "Current settings unavailable; please retry."}</p> : <><p className="mt-2">{explanation}</p>{game !== "casebreak" && <p className="mt-2">{th ? `RTP ทฤษฎี ${100-edge}% ก่อนปัดเศษและข้อจำกัดของเกม` : `Theoretical RTP ${100-edge}% before rounding and game limits.`}</p>}</>}</section>;
 }
 
+function CoinFlipRates({ th }: { th: boolean }) {
+  const { config, loading, usingDefaults } = useGameConfig();
+  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสและอัตราจ่าย" : "Odds and payouts"}</h2>{loading ? <p className="mt-2">{th ? "กำลังโหลด…" : "Loading…"}</p> : usingDefaults ? <p className="mt-2 text-amber-200">{th ? "โหลดอัตราปัจจุบันไม่สำเร็จ กรุณาลองใหม่" : "Current rates unavailable; please retry."}</p> : <p className="mt-2">{th ? `แต่ละด้านมีโอกาส 50% เมื่อทายถูกคืนรวมทุน ×${(2 * (1 - config.coinflip_edge_percent / 100)).toFixed(2)} ปัดลงเป็นพอยต์เต็ม การตั้งค่าอาจเปลี่ยนได้` : `Each side has a 50% chance. A correct call returns ×${(2 * (1 - config.coinflip_edge_percent / 100)).toFixed(2)} including stake, rounded down to whole points. Settings may change.`}</p>}</section>;
+}
+
 function UpgradeRates({ th }: { th: boolean }) {
   const [state, setState] = useState<{ loading: boolean; error: boolean; cap: number; difficulty: number; min: number }>({ loading: true, error: false, cap: 0, difficulty: 0, min: 0 });
   useEffect(() => {
@@ -230,6 +235,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       {entry.id === "lootbox" && <LootBoxRates th={th} />}
       {entry.id === "tradeup" && <TradeUpRates th={th} />}
       {entry.id === "upgrade" && <UpgradeRates th={th} />}
+      {entry.id === "coinflip" && <CoinFlipRates th={th} />}
       {entry.id === "pokdeng" && <PokDengPayouts th={th} />}
       {["roulette", "sicbo", "updown", "videopoker", "bingo"].includes(entry.id) && <CasinoPayouts game={entry.id} th={th} />}
       {/* tips */}

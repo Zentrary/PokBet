@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Disc3 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
@@ -181,16 +182,16 @@ export function WheelGame() {
     spinTo(Number(payload.segment), points, Number(payload.payout_points), payload.balance);
   };
 
-  const colorOptions: { value: Color; label: string; mult: number; chance: string }[] = [
-    { value: "red", label: th ? "แดง" : "Red", mult: 2, chance: "46.7%" },
-    { value: "black", label: th ? "ดำ" : "Black", mult: 2, chance: "46.7%" },
-    { value: "green", label: th ? "เขียว" : "Green", mult: 14, chance: "6.7%" },
+  const colorOptions: { value: Color; label: string }[] = [
+    { value: "red", label: th ? "แดง" : "Red" },
+    { value: "black", label: th ? "ดำ" : "Black" },
+    { value: "green", label: th ? "เขียว" : "Green" },
   ];
 
   return (
     <ArcadeLayout
       title={th ? "วงล้อแรร์" : "Wheel"}
-      sub={th ? "วงล้อ 15 ช่อง — แดง/ดำ จ่าย ×2 ช่องเขียวช่องเดียวจ่าย ×14" : "15 segments — red/black pay ×2, the one green pays ×14"}
+      sub={th ? "เลือกสีแล้วหมุนวงล้อ" : "Choose a colour and spin"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -293,9 +294,6 @@ export function WheelGame() {
                       style={{ background: FILL[o.value] }}
                     />
                     <span className="mt-1 block text-xs font-bold text-white">{o.label}</span>
-                    <span className="block font-mono text-[11px] text-white/45">
-                      ×{o.mult} · {o.chance}
-                    </span>
                   </button>
                 ))}
               </div>
@@ -309,6 +307,7 @@ export function WheelGame() {
                 {spinning ? (th ? "กำลังหมุน…" : "Spinning…") : th ? "หมุนวงล้อ" : "Spin"}
               </Button>
             )}
+            <Link href="/account/game-guide/wheel" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและอัตราจ่าย" : "Rules and payouts"}</Link>
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
           <ArcadeHistory

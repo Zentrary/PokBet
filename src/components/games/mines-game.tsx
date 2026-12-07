@@ -730,8 +730,8 @@ export function MinesGame() {
               />
               <p className="mt-1 text-[10px] leading-3 text-white/55">
                 {th
-                  ? `ระเบิดเยอะ = ตัวคูณโตเร็ว แต่พลาดง่าย · เปิดช่องแรกโดนระเบิดโอกาส ${(100 / TILES) * (phase === "idle" ? minesChoice : minesCount)}%`
-                  : `More mines = faster multiplier, easier to bust · first-tile bust chance ${(100 / TILES) * (phase === "idle" ? minesChoice : minesCount)}%`}
+                  ? "ระเบิดเยอะ = ตัวคูณโตเร็ว แต่พลาดง่าย"
+                  : "More mines = faster multiplier, easier to bust"}
               </p>
             </div>
 

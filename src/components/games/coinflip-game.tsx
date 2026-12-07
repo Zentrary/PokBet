@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { CircleDollarSign, Star } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
@@ -57,7 +58,7 @@ export function CoinflipGame() {
 
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.coinflip_max_stake || 20000);
-  const edge = Number(config.coinflip_edge_percent || 2);
+  const edge = Number(config.coinflip_edge_percent ?? 2);
   const mult = Math.round(2 * (1 - edge / 100) * 100) / 100;
   const balance = demo ? demoWallet.balance : wallet;
   const canPlay =
@@ -147,7 +148,7 @@ export function CoinflipGame() {
   return (
     <ArcadeLayout
       title={th ? "ทายหัวก้อย" : "Coin flip"}
-      sub={th ? `เลือกด้านให้ถูก รับ ×${mult.toFixed(2)}` : `Call the side, win ×${mult.toFixed(2)}`}
+      sub={th ? "เลือกด้านแล้วโยนเหรียญ" : "Choose a side and flip the coin"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -184,10 +185,6 @@ export function CoinflipGame() {
           <div className="mt-8 flex items-center gap-2 text-sm text-white/50">
             <CircleDollarSign className="h-4 w-4 text-gold" />
             {face === "heads" ? (th ? "โปเกบอล" : "Poké Ball") : th ? "เหรียญดาว" : "Star coin"}
-            <span className="text-white/25">·</span>
-            <span>
-              {th ? "จ่าย" : "Pays"} <span className="font-mono font-bold text-gold">×{mult.toFixed(2)}</span>
-            </span>
           </div>
         </div>
       }
@@ -219,6 +216,7 @@ export function CoinflipGame() {
                 {flipping ? (th ? "กำลังโยน…" : "Flipping…") : th ? "โยนเหรียญ" : "Flip the coin"}
               </Button>
             )}
+            <Link href="/account/game-guide/coinflip" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและอัตราจ่าย" : "Rules and payouts"}</Link>
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
           <ArcadeHistory
