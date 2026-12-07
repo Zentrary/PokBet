@@ -403,20 +403,6 @@ export function HorseRaceScene({ ranking, tick, reduced, th }: { ranking: number
           {th ? "อุปกรณ์นี้ไม่รองรับภาพแข่ง 3 มิติ ผลการแข่งขันจะแสดงด้านล่าง" : "3D race unavailable on this device. The result will appear below."}
         </div>
       )}
-      {/* CC BY 4.0 credit for the horse model — inline so no separate docs file is needed */}
-      <p className="mt-1 text-right text-[10px] leading-relaxed text-white/40">
-        {th ? "โมเดลม้าโดย " : "Horse model by "}
-        <a
-          href="https://sketchfab.com/3d-models/horse-riggedgame-ready-bc64f4ff7966474ca9bacd42fa73a754"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-white/25 underline-offset-2 hover:text-gold"
-        >
-          abhayexe
-        </a>
-        {" · "}
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline decoration-white/25 underline-offset-2 hover:text-gold">CC BY 4.0</a>
-      </p>
     </div>
   );
 }
