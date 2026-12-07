@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, ListChecks, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
@@ -49,6 +51,39 @@ function ArcadeRates({game, th}: {game:string; th:boolean}) {
  const edge = game === "mines" ? c.mines_edge_percent : game === "crash" ? c.crash_edge_percent : game === "dice" ? c.dice_edge_percent : game === "limbo" ? c.limbo_edge_percent : c.casebreak_edge_percent;
  const explanation = game === "crash" ? (th ? `โอกาสแตกทันที ${edge}% และโอกาสไปถึงตัวคูณ M คือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Immediate bust chance is ${edge}%; chance to reach multiplier M is (100 − ${edge}) / M percent.`) : game === "limbo" ? (th ? `โอกาสถึงเป้า M โดยประมาณคือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Approximate chance to reach target M is (100 − ${edge}) / M percent.`) : game === "dice" ? (th ? `เลือกโอกาสสำเร็จและตัวคูณจะคำนวณจากค่าธรรมเนียม ${edge}%` : `Choose the win chance; the multiplier accounts for a ${edge}% edge.`) : game === "mines" ? (th ? `ตัวคูณคำนวณจากโอกาสรอดและค่าธรรมเนียม ${edge}%` : `Multipliers are based on survival odds and a ${edge}% edge.`) : (th ? `มูลค่าที่คาดหวังคำนวณจากมูลค่ากองหลังหัก ${edge}%` : `Expected value is based on case value after a ${edge}% edge.`);
  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสและอัตราจ่าย" : "Odds and payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดการตั้งค่าปัจจุบัน กรุณาลองใหม่" : "Current settings unavailable; please retry."}</p> : <><p className="mt-2">{explanation}</p><p className="mt-2">{th ? `RTP ทฤษฎี ${100-edge}% ก่อนปัดเศษและข้อจำกัดของเกม` : `Theoretical RTP ${100-edge}% before rounding and game limits.`}</p></>}</section>;
+}
+
+type LootGuideBox = { id: string; name: string; name_th: string | null; name_en: string | null; price_points: number };
+type LootGuideItem = { id: string; box_id: string; name: string; weight: number; value_points: number };
+
+function LootBoxRates({ th }: { th: boolean }) {
+  const [state, setState] = useState<{ loading: boolean; error: boolean; boxes: LootGuideBox[]; items: LootGuideItem[] }>({ loading: true, error: false, boxes: [], items: [] });
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const boxesResult = await supabase.from("tcg_loot_boxes").select("id,name,name_th,name_en,price_points", { count: "exact" }).eq("is_active", true).order("sort_order");
+      if (!active) return;
+      if (boxesResult.error || boxesResult.count === null || boxesResult.count !== boxesResult.data?.length) { setState({ loading: false, error: true, boxes: [], items: [] }); return; }
+      const boxes = (boxesResult.data ?? []) as LootGuideBox[];
+      if (!boxes.length) { setState({ loading: false, error: false, boxes, items: [] }); return; }
+      const itemsResult = await supabase.from("tcg_loot_items").select("id,box_id,name,weight,value_points", { count: "exact" }).in("box_id", boxes.map(box => box.id)).order("sort_order");
+      if (!active) return;
+      if (itemsResult.error || itemsResult.count === null || itemsResult.count !== itemsResult.data?.length) { setState({ loading: false, error: true, boxes: [], items: [] }); return; }
+      setState({ loading: false, error: false, boxes, items: (itemsResult.data ?? []) as LootGuideItem[] });
+    })();
+    return () => { active = false; };
+  }, []);
+  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75">
+    <h2 className="font-bold text-white">{th ? "รายการรางวัลและโอกาสปัจจุบัน" : "Current rewards and odds"}</h2>
+    <p className="mt-2 text-xs text-white/50">{th ? "โอกาสคำนวณจากน้ำหนักของรางวัลแต่ละชิ้นในกล่อง การตั้งค่าอาจเปลี่ยนได้" : "Odds are calculated from each item's weight within its box. Settings may change."}</p>
+    {state.loading ? <p className="mt-3">{th ? "กำลังโหลด…" : "Loading…"}</p> : state.error ? <p role="alert" className="mt-3 text-amber-200">{th ? "โหลดรายการปัจจุบันไม่สำเร็จ กรุณาลองใหม่" : "Could not load current rewards. Please try again."}</p> : state.boxes.length === 0 ? <p className="mt-3">{th ? "ไม่มีกล่องที่เปิดขาย" : "No boxes are currently available."}</p> : state.boxes.map(box => {
+      const items = state.items.filter(item => item.box_id === box.id);
+      const total = items.reduce((sum, item) => sum + Number(item.weight), 0);
+      return <details key={box.id} className="mt-3 rounded-xl border border-white/10 p-3"><summary className="cursor-pointer font-bold text-white">{(th ? box.name_th : box.name_en) || box.name} · {Number(box.price_points).toLocaleString("en-US")} pts</summary>
+        {total > 0 ? <div className="mt-3 space-y-2">{items.map(item => <div key={item.id} className="flex items-start justify-between gap-3"><span className="min-w-0 break-words">{item.name} · {Number(item.value_points).toLocaleString("en-US")} pts</span><span className="shrink-0 tabular-nums">{(Number(item.weight) / total * 100).toFixed(2)}%</span></div>)}</div> : <p className="mt-2 text-amber-200">{th ? "ไม่มีน้ำหนักรางวัลที่ใช้ได้ในกล่องนี้" : "No usable reward weights in this box."}</p>}
+      </details>;
+    })}
+  </section>;
 }
 
 export function GuideDetailView({ entry }: { entry: GuideEntry }) {
@@ -159,6 +194,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       {["mines", "crash", "dice", "limbo", "casebreak"].includes(entry.id) && <ArcadeRates game={entry.id} th={th} />}
       {entry.id === "keno" && <KenoPayouts th={th} />}
       {entry.id === "fishing" && <FishPayouts th={th} />}
+      {entry.id === "lootbox" && <LootBoxRates th={th} />}
       {entry.id === "pokdeng" && <PokDengPayouts th={th} />}
       {["roulette", "sicbo", "updown", "videopoker", "bingo"].includes(entry.id) && <CasinoPayouts game={entry.id} th={th} />}
       {/* tips */}
