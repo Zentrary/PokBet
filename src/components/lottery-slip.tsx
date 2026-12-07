@@ -89,8 +89,8 @@ export function LotterySlip({
         </div>
         {/* nother row: id + price + status */}
         <div className="flex items-center justify-between gap-2 text-[11px] text-[#7a4a20]">
-          <span className="font-mono uppercase tracking-wider">{reference}</span>
-          <span className="flex items-center gap-2">
+          <span title={reference} className="min-w-0 truncate font-mono uppercase tracking-wider">{reference}</span>
+          <span className="flex shrink-0 items-center gap-2">
             {price !== undefined && <span>{price.toLocaleString("en-US")} pts</span>}
             {status === "settled" && payout !== undefined && payout !== null && payout > 0 && (
               <span className="rounded bg-[#1d7a46] px-1.5 py-0.5 font-bold text-white">{labels.won}</span>
