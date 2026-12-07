@@ -10,7 +10,7 @@ import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
@@ -125,7 +125,10 @@ export function BarsGame() {
 
   const finish = (won: boolean, payout: number, total: number, stake: number, balanceAfter?: number) => {
     window.setTimeout(() => {
-      if (won) sfx.win(); else sfx.land(false);
+      if (won) {
+        sfx.win(total >= 3);
+        tableSfx.payout();
+      } else sfx.land(false);
       setBanner({ won, text: won ? (th ? "กำไร!" : "In profit") : th ? "ไม่ถึงทุน" : "Below stake", sub: `×${total.toFixed(2)} · ${payout > 0 ? "+" : ""}${fmt(payout)}` });
       setBusy(false);
       setRoundId(null);
@@ -197,6 +200,7 @@ export function BarsGame() {
       const nextPicks = [...picks, cell];
       const nextFaces = { ...faces, [cell]: face };
       const nextSum = nextPicks.reduce((s, c) => s + barMultiplier(diff, cellsChoice, nextFaces[c] ?? drawn[c] ?? 1), 0);
+      tableSfx.reelStop(Math.min(5, nextPicks.length - 1));
       setPicks(nextPicks);
       setFaces(nextFaces);
       setSum(nextSum);
@@ -215,6 +219,7 @@ export function BarsGame() {
       return;
     }
     const p = data as Payload;
+    tableSfx.reelStop(Math.min(5, (p.picks ?? []).length - 1));
     setPicks((p.picks ?? []) as number[]);
     if (p.face) setFaces((f) => ({ ...f, [cell]: Number(p.face) }));
     const total = Number(p.multiplier ?? 0);
@@ -232,47 +237,87 @@ export function BarsGame() {
 
   return (
     <ArcadeLayout
-      title={th ? "แท่งбар" : "Bars"}
+      title={th ? "แท่งไม้วัด" : "Bar Gauge"}
       sub={th ? "กริด 5×6 · เลือก 1–5 แท่ง · รวมตัวคูณจากความสูง" : "A 5×6 grid · pick one to five bars · heights decide the pay"}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col items-center justify-center gap-4 px-4 py-8">
+        <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="mx-auto grid w-full max-w-md grid-cols-5 gap-1.5">
-            {Array.from({ length: 30 }, (_, i) => {
-              const opened = picks.includes(i);
-              const face = faces[i];
-              const h = face ? 100 : 40 + ((i * 13) % 55);
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => void pick(i)}
-                  disabled={!live || busy || opened}
-                  className={cn(
-                    "relative flex h-20 items-end justify-center overflow-hidden rounded-lg border transition-all",
-                    opened ? "border-gold/50 bg-gold/10" : live ? "border-white/12 bg-white/[0.05] hover:border-gold/40 hover:bg-gold/10" : "border-white/[0.06] bg-white/[0.025]",
-                  )}
-                >
-                  {/* the bar grows with its face; hidden faces show a neutral level */}
-                  <div
-                    className={cn("absolute bottom-0 w-full rounded-t transition-all duration-300", opened ? "bg-gradient-to-t from-gold/50 to-gold/20" : "bg-white/[0.06]")}
-                    style={{ height: `${opened ? 22 + (face ?? 1) * 12 : h}%` }}
-                  />
-                  {opened ? (
-                    <span className="relative z-10 pb-1 font-mono text-xs font-bold text-gold">×{barMultiplier(diff, cellsChoice, face ?? 1)}</span>
-                  ) : (
-                    <BarChart3 className="relative z-10 mb-1.5 h-3.5 w-3.5 text-white/20" />
-                  )}
-                </button>
-              );
-            })}
+
+          {/* the gauge wall: 30 slots, each revealing a bar of variable height */}
+          <div className="relative w-full max-w-[26rem] rounded-2xl border border-white/[0.07] bg-black/35 p-2.5">
+            {/* the 1.0× reference line, so a short bar reads as a loss at a glance */}
+            <div className="pointer-events-none absolute inset-x-2.5 bottom-[3.4rem] z-10 border-t border-dashed border-gold/25" />
+            <div className="pointer-events-none absolute bottom-[3.15rem] right-3 z-10 rounded bg-black/70 px-1 font-mono text-[8px] font-bold text-gold/50">1.0×</div>
+
+            <div className="relative grid grid-cols-6 gap-1">
+              {Array.from({ length: 30 }, (_, i) => {
+                const opened = picks.includes(i);
+                const face = faces[i];
+                const mult = opened ? barMultiplier(diff, cellsChoice, face ?? 1) : 0;
+                const height = opened ? Math.max(8, Math.min(100, mult * 22)) : 6 + ((i * 13) % 9);
+                const good = opened && mult >= 1;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => void pick(i)}
+                    disabled={!live || busy || opened}
+                    aria-label={`Bar ${i + 1}`}
+                    className={cn(
+                      "relative flex h-[7.6rem] items-end justify-center overflow-hidden rounded-md border-x border-b border-t transition-colors",
+                      opened
+                        ? good
+                          ? "border-gold/40 bg-gold/[0.06]"
+                          : "border-rose-500/30 bg-rose-500/[0.05]"
+                        : live
+                          ? "border-white/10 bg-white/[0.035] hover:bg-gold/10"
+                          : "border-white/[0.05] bg-white/[0.02]",
+                    )}
+                  >
+                    {/* the slot's base */}
+                    <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/[0.06]" />
+
+                    {/* the bar */}
+                    <div
+                      className={cn(
+                        "absolute inset-x-[3px] bottom-[3px] rounded-t-[3px] transition-[height] duration-500",
+                        opened
+                          ? good
+                            ? "bg-gradient-to-t from-amber-600 via-gold to-amber-200 shadow-[0_0_10px_rgba(245,194,75,0.35)]"
+                            : "bg-gradient-to-t from-rose-900 to-rose-500"
+                          : "bg-white/[0.07]",
+                      )}
+                      style={{
+                        height: `${height}%`,
+                        animation: opened ? "bar-rise 520ms cubic-bezier(0.34,1.3,0.64,1) both" : undefined,
+                        transformOrigin: "bottom",
+                      }}
+                    />
+                    {/* gloss on the lit bars */}
+                    {opened && good ? <div className="pointer-events-none absolute inset-x-[3px] bottom-[3px] w-[30%] rounded-t-[3px] bg-white/20" style={{ height: `${height}%` }} /> : null}
+
+                    {opened ? (
+                      <span className={cn("relative z-10 mb-1 font-mono text-[10px] font-black", good ? "text-amber-950" : "text-rose-200")}>
+                        {mult.toFixed(2)}
+                      </span>
+                    ) : (
+                      <BarChart3 className={cn("relative z-10 mb-2 h-3 w-3", live ? "text-white/20" : "text-white/10")} />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
           {live || picks.length > 0 ? (
-            <div className="flex items-center gap-3 rounded-full border border-white/10 bg-black/35 px-4 py-1.5 text-xs">
+            <div className="flex items-center gap-3 rounded-full border border-white/10 bg-black/40 px-4 py-1.5 text-xs">
               <span className="text-white/45">{th ? "รวม" : "Sum"}</span>
-              <span className="font-mono text-base font-bold text-gold">×{sum.toFixed(2)}</span>
+              <span className={cn("font-mono text-base font-bold", sum >= 1 ? "text-gold" : "text-rose-300")}>×{sum.toFixed(2)}</span>
               <span className="text-white/30">·</span>
-              <span className="text-white/45">{picks.length}/{cellsChoice}</span>
+              <span className="font-mono text-white/50">{picks.length}/{cellsChoice}</span>
+              {picks.length > 0 && picks.length < cellsChoice ? (
+                <span className="text-[10px] text-emerald-300/80">{th ? "เก็บได้ทุกเมื่อ" : "cash out anytime"}</span>
+              ) : null}
             </div>
           ) : (
             <p className="text-xs text-white/35">{th ? "เลือกจำนวนแท่งแล้วกดเริ่ม" : "Choose how many bars, then start"}</p>

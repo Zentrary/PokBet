@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Crown, Egg, Skull } from "lucide-react";
+import { Crown } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
@@ -10,7 +10,8 @@ import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
+import { useMotionScale, useShake, useSleep } from "@/lib/table-fx";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
@@ -56,6 +57,49 @@ type Payload = Settle & {
   cleared_skulls?: number[];
 };
 
+
+/** A speckled dragon egg, drawn rather than an emoji so it keeps the theme. */
+function EggGlyph({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 1.2} viewBox="0 0 20 24" aria-hidden>
+      <defs>
+        <radialGradient id="egg-fill" cx="0.38" cy="0.3" r="0.8">
+          <stop offset="0%" stopColor="#fff8e1" />
+          <stop offset="55%" stopColor="#f0d9a8" />
+          <stop offset="100%" stopColor="#c9a86a" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="10" cy="13" rx="7.4" ry="9.4" fill="url(#egg-fill)" stroke="#a98a52" strokeWidth="0.7" />
+      <circle cx="7" cy="10" r="1.1" fill="#a98a52" opacity="0.55" />
+      <circle cx="12.4" cy="14.6" r="0.9" fill="#a98a52" opacity="0.5" />
+      <circle cx="9.2" cy="17.4" r="0.7" fill="#a98a52" opacity="0.45" />
+      <ellipse cx="7.6" cy="8.4" rx="2" ry="1.4" fill="#ffffff" opacity="0.55" />
+    </svg>
+  );
+}
+
+/** A little dragon skull, drawn so it holds its shape at 12px. */
+function SkullGlyph({ size = 14, faded = false }: { size?: number; faded?: boolean }) {
+  const o = faded ? 0.34 : 1;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <g opacity={o}>
+        <path
+          d="M12 2.6 C6.9 2.6 4.2 5.9 4.2 10 c0 2.4 1 4.1 2.5 5.3 v3 c0 1 .7 1.8 1.7 1.8 h7.2 c1 0 1.7 -.8 1.7 -1.8 v-3 c1.5 -1.2 2.5 -2.9 2.5 -5.3 C19.8 5.9 17.1 2.6 12 2.6 z"
+          fill="#efe6d4"
+          stroke="#7d6a4d"
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <ellipse cx="8.7" cy="10.3" rx="2.1" ry="2.5" fill="#2b2118" />
+        <ellipse cx="15.3" cy="10.3" rx="2.1" ry="2.5" fill="#2b2118" />
+        <path d="M12 12.6 l-1.4 2.1 h2.8 z" fill="#2b2118" />
+        <path d="M9 17.4 v2.2 M12 17.4 v2.5 M15 17.4 v2.2" stroke="#7d6a4d" strokeWidth="0.9" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
 export function DragonTowerGame() {
   const { lang } = useI18n();
   const th = lang === "th";
@@ -77,6 +121,11 @@ export function DragonTowerGame() {
   const [skullMap, setSkullMap] = useState<number[] | null>(null);
   const [hitTile, setHitTile] = useState<number | null>(null);
   const [banner, setBanner] = useState<{ won: boolean; text: string; sub?: string } | null>(null);
+  const [struck, setStruck] = useState<{ row: number; tile: number; kind: "egg" | "skull" } | null>(null);
+  const [floaty, setFloaty] = useState<string | null>(null);
+  const motion = useMotionScale();
+  const sleep = useSleep();
+  const { offset: shakeOffset, shake } = useShake();
   const [rowsShown, setRowsShown] = useState(0);
   // demo only: the hidden skull board, never sent to the server
   const demoMap = useRef<number[] | null>(null);
@@ -178,15 +227,28 @@ export function DragonTowerGame() {
       const skull = map[row * board.cols + tile] === 1;
       const nextPicks = skull ? picks : [...picks, tile];
       if (skull) {
+        setStruck({ row, tile, kind: "skull" });
+        tableSfx.crack();
+        await shake(11);
         setHitTile(tile);
         setPicks(nextPicks);
         setSkullMap(map);
+        await sleep(220 * motion);
         done(false, 0, map, row, points);
         return;
       }
+      setStruck({ row, tile, kind: "egg" });
+      tableSfx.stone();
+      tableSfx.heal();
+      setFloaty(`×${fmtMult(table[Math.min(8, nextPicks.length)])}`);
+      window.setTimeout(() => setFloaty(null), 950);
+      await sleep(180 * motion);
+      setStruck(null);
       setPicks(nextPicks);
       if (nextPicks.length >= 9) {
         setSkullMap(map);
+        tableSfx.roar();
+        await sleep(300 * motion);
         done(true, Math.floor(points * table[8]), map, 9, points);
       } else {
         setRowsShown(nextPicks.length + 1);
@@ -203,13 +265,27 @@ export function DragonTowerGame() {
     }
     const p = data as Payload;
     if (p.status === "busted") {
+      setStruck({ row, tile, kind: "skull" });
+      tableSfx.crack();
+      await shake(11);
       setHitTile(tile);
       setPicks((p.picks ?? []) as number[]);
+      await sleep(220 * motion);
       done(false, 0, (p.egg_positions ?? null) as number[] | null, row, points);
       return;
     }
+    setStruck({ row, tile, kind: "egg" });
+    tableSfx.stone();
+    tableSfx.heal();
+    const shownMult = Number(p.next_multiplier ?? 0) || table[Math.min(8, picks.length)];
+    setFloaty(`×${fmtMult(shownMult)}`);
+    window.setTimeout(() => setFloaty(null), 950);
+    await sleep(180 * motion);
+    setStruck(null);
     if (p.status === "cashed") {
       setPicks((p.picks ?? []) as number[]);
+      tableSfx.roar();
+      await sleep(300 * motion);
       done(true, Number(p.payout_points ?? 0), (p.egg_positions ?? null) as number[] | null, 9, points, p.balance);
       return;
     }
@@ -244,66 +320,117 @@ export function DragonTowerGame() {
 
   return (
     <ArcadeLayout
-      title={th ? "หอคอยมังกร" : "Dragon Tower"}
-      sub={th ? "ไต่บันได 9 ชั้น · หลบกะโหลก · เก็บไข่มังกร" : "Climb nine rows · dodge the skulls · collect the eggs"}
+      title={th ? "รังมังกร" : "Dragon's Nest"}
+      sub={th ? "เก้าตะกร้าไข่ · เก็บทีละฟอง · หลบกะโหลก · ตัวคูณไต่ขึ้นทุกชั้น" : "Nine baskets · one egg per row · dodge the skulls · the multiplier climbs"}
       stage={
-        <div className="relative flex min-h-[26rem] flex-col items-center justify-center gap-4 px-4 py-6">
+        <div className="relative flex min-h-[28rem] w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="flex w-full max-w-md flex-col-reverse gap-1">
-            {Array.from({ length: 9 }, (_, i) => {
-              const r = i; // 0 = bottom
-              const isCurrent = live && r === row;
-              const cleared = r < row;
-              const shown = r < rowsShown;
-              return (
-                <div
-                  key={i}
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg transition",
-                    isCurrent && "ring-1 ring-gold/40 bg-gold/[0.06]",
-                    !isCurrent && cleared && "opacity-70",
-                    !shown && !isCurrent && "opacity-35",
-                  )}
-                >
-                  <div className="w-9 shrink-0 text-right font-mono text-[10px] tabular-nums text-white/30">
-                    ×{fmtMult(table[r])}
+
+          {/* The nest: a tapered tower of woven baskets. Each basket is a row;
+              eggs or skulls are hidden under lids inside it. */}
+          <div
+            className="relative w-full max-w-[26rem]"
+            style={{ transform: `translate(${shakeOffset.x}px, ${shakeOffset.y}px)` }}
+          >
+            <div className="flex flex-col gap-[3px]">
+              {Array.from({ length: 9 }, (_, i) => {
+                const r = i; // 0 = bottom basket
+                const isCurrent = live && r === row;
+                const cleared = r < row;
+                const shown = r < rowsShown;
+                const width = 100 - r * 3.4; // the nest narrows toward the top
+                return (
+                  <div
+                    key={i}
+                    className="mx-auto flex items-center gap-1.5 transition-all"
+                    style={{ width: `${width}%` }}
+                  >
+                    {/* the pay this basket unlocks */}
+                    <div
+                      className={cn(
+                        "w-[3.6rem] shrink-0 text-right font-mono text-[10px] font-bold tabular-nums transition-colors",
+                        isCurrent ? "text-gold" : cleared ? "text-emerald-400/75" : "text-white/25",
+                      )}
+                    >
+                      ×{fmtMult(table[r])}
+                    </div>
+
+                    {/* the woven basket with its lids */}
+                    <div
+                      className={cn(
+                        "relative flex flex-1 items-center gap-1 rounded-[0.65rem] p-[3px] transition-all",
+                        isCurrent && "ring-1 ring-gold/45",
+                        !isCurrent && !cleared && "opacity-70",
+                        !shown && !isCurrent && "opacity-45",
+                      )}
+                      style={{
+                        background:
+                          i % 2 === 0
+                            ? "repeating-linear-gradient(102deg,#6b4a25 0 3px,#8a6132 3px 6px)"
+                            : "repeating-linear-gradient(102deg,#5d3f1f 0 3px,#7b562c 3px 6px)",
+                        boxShadow: "inset 0 1px 0 rgba(255,224,170,0.22), inset 0 -2px 4px rgba(0,0,0,0.55)",
+                      }}
+                    >
+                      {Array.from({ length: board.cols }, (_, t) => {
+                        const isPick = cleared && picks[r] === t;
+                        const isHit = hitTile !== null && r === row && t === hitTile;
+                        const skull: number | null = revealedRows && shown ? revealedRows[r][t] : null;
+                        const justStruck = struck?.row === r && struck?.tile === t;
+                        return (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => void pick(t)}
+                            disabled={!isCurrent || busy}
+                            aria-label={`Row ${r + 1} tile ${t + 1}`}
+                            className={cn(
+                              "relative flex h-7 flex-1 items-center justify-center rounded-[0.4rem] transition-all",
+                              isHit
+                                ? "bg-rose-950/90 ring-1 ring-rose-400/70"
+                                : isPick
+                                  ? "bg-emerald-950/80 ring-1 ring-emerald-400/50"
+                                  : isCurrent
+                                    ? "bg-black/35 hover:bg-black/15 hover:ring-1 hover:ring-gold/60"
+                                    : "bg-black/40",
+                            )}
+                          >
+                            {isHit ? (
+                              <span className={cn("leading-none", justStruck && "animate-[token-land_320ms_ease-out_both]")}>
+                                <SkullGlyph size={15} />
+                              </span>
+                            ) : isPick ? (
+                              <EggGlyph />
+                            ) : skull === 1 && shown ? (
+                              <SkullGlyph size={11} faded />
+                            ) : isCurrent ? (
+                              <span className="h-1.5 w-1.5 rounded-full bg-gold/45" />
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="flex flex-1 gap-1">
-                    {Array.from({ length: board.cols }, (_, t) => {
-                      const isPick = cleared && picks[r] === t;
-                      const isHit = hitTile !== null && r === row && t === hitTile;
-                      const skull: number | null = revealedRows && shown ? revealedRows[r][t] : null;
-                      return (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() => void pick(t)}
-                          disabled={!isCurrent || busy}
-                          className={cn(
-                            "flex h-8 flex-1 items-center justify-center rounded-md border text-[10px] transition",
-                            isHit ? "border-rose-500/70 bg-rose-500/25" : "",
-                            isPick ? "border-emerald-400/60 bg-emerald-400/20" : "",
-                            !isPick && !isHit && (isCurrent ? "border-white/15 bg-white/[0.06] hover:border-gold/50 hover:bg-gold/10" : "border-white/[0.06] bg-white/[0.02]"),
-                          )}
-                        >
-                          {isHit ? (
-                            <Skull className="h-3.5 w-3.5 text-rose-400" />
-                          ) : isPick ? (
-                            <Egg className="h-3.5 w-3.5 text-emerald-300" />
-                          ) : skull === 1 && shown ? (
-                            <Skull className="h-3.5 w-3.5 text-white/25" />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex items-center gap-2 text-[11px] text-white/40">
-            <Crown className="h-3.5 w-3.5 text-gold" />
-            {live ? `${board.safe}/${board.cols} ${th ? "ไข่ในแถว" : "eggs per row"}` : `${board.safe}/${board.cols} ${th ? "ไข่ในแถว" : "eggs per row"}`}
+                );
+              })}
+            </div>
+
+            {/* the crown of the nest */}
+            <div className="mt-1 flex justify-center">
+              <div className="flex items-center gap-1.5 rounded-full border border-gold/25 bg-black/45 px-3 py-1">
+                <Crown className="h-3.5 w-3.5 text-gold" />
+                <span className="font-mono text-[10px] font-bold tabular-nums text-white/60">
+                  {board.safe}/{board.cols} {th ? "ไข่ต่อชั้น" : "eggs per row"}
+                </span>
+              </div>
+            </div>
+
+            {floaty ? (
+              <div className="pointer-events-none absolute inset-x-0 top-1/2 flex justify-center">
+                <span className="animate-[float-up_1000ms_ease-out_both] rounded-full bg-black/75 px-3 py-1 font-mono text-lg font-black text-gold ring-1 ring-gold/40">
+                  {floaty}
+                </span>
+              </div>
+            ) : null}
           </div>
         </div>
       }

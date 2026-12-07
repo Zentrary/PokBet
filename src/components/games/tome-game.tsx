@@ -10,7 +10,7 @@ import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
@@ -38,30 +38,102 @@ type Payload = Settle & {
   payout_points?: number;
 };
 
-const SYMBOL_STYLE: Record<string, { glyph: string; tint: string }> = {
-  purple_skull: { glyph: "💀", tint: "text-violet-300" },
-  red_skull: { glyph: "💀", tint: "text-rose-300" },
-  blue_skull: { glyph: "💀", tint: "text-sky-300" },
-  green_skull: { glyph: "💀", tint: "text-emerald-300" },
-  purple_rune: { glyph: "◆", tint: "text-violet-300" },
-  red_rune: { glyph: "◆", tint: "text-rose-300" },
-  blue_rune: { glyph: "◆", tint: "text-sky-300" },
-  green_rune: { glyph: "◆", tint: "text-emerald-300" },
-  tome: { glyph: "📖", tint: "text-gold" },
-  wild: { glyph: "✶", tint: "text-amber-200" },
-  healer: { glyph: "✚", tint: "text-teal-200" },
+/** The four schools of herb-craft; each symbol is drawn in its school's ink. */
+const SCHOOLS = {
+  purple: { ink: "#b28cf0", deep: "#4b2c86", soft: "#d8c2ff" },
+  red: { ink: "#f07f8c", deep: "#7a1f2c", soft: "#ffc6cc" },
+  blue: { ink: "#74b8f0", deep: "#1c436e", soft: "#c4e2ff" },
+  green: { ink: "#68d69b", deep: "#175c3a", soft: "#b8f5d4" },
+} as const;
+type School = keyof typeof SCHOOLS;
+
+type GlyphKind = "skull" | "rune" | "tome" | "wild" | "healer";
+
+const SYMBOLS: Record<string, { kind: GlyphKind; school?: School; label: [string, string] }> = {
+  purple_skull: { kind: "skull", school: "purple", label: ["กะโหลกม่วง", "Violet skull"] },
+  red_skull: { kind: "skull", school: "red", label: ["กะโหลกแดง", "Crimson skull"] },
+  blue_skull: { kind: "skull", school: "blue", label: ["กะโหลกน้ำเงิน", "Cobalt skull"] },
+  green_skull: { kind: "skull", school: "green", label: ["กะโหลกเขียว", "Jade skull"] },
+  purple_rune: { kind: "rune", school: "purple", label: ["อักขระม่วง", "Violet rune"] },
+  red_rune: { kind: "rune", school: "red", label: ["อักขระแดง", "Crimson rune"] },
+  blue_rune: { kind: "rune", school: "blue", label: ["อักขระน้ำเงิน", "Cobalt rune"] },
+  green_rune: { kind: "rune", school: "green", label: ["อักขระเขียว", "Jade rune"] },
+  tome: { kind: "tome", label: ["คัมภีร์", "Tome"] },
+  wild: { kind: "wild", label: ["ไวลด์", "Wild"] },
+  healer: { kind: "healer", school: "green", label: ["ผู้รักษา", "Healer"] },
 };
 
-function Cell({ symbol, highlight }: { symbol: string; highlight: boolean }) {
-  const s = SYMBOL_STYLE[symbol] ?? { glyph: "?", tint: "text-white/60" };
+/** A symbol drawn on the page: a pressed-herb skull, a carved rune, a tome. */
+function Glyph({ symbol, size = 34 }: { symbol: string; size?: number }) {
+  const spec = SYMBOLS[symbol];
+  if (!spec) return <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden />;
+  const ink = spec.school ? SCHOOLS[spec.school].ink : "#f5c24b";
+  const deep = spec.school ? SCHOOLS[spec.school].deep : "#7a5410";
+  const soft = spec.school ? SCHOOLS[spec.school].soft : "#fff0c0";
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden>
+      {spec.kind === "skull" ? (
+        <g>
+          <path d="M20 5 C11 5 6.5 11 6.5 18.2 c0 4 1.7 6.9 4.2 8.9 v4.2 c0 1.5 1.1 2.6 2.6 2.6 h13.4 c1.5 0 2.6 -1.1 2.6 -2.6 v-4.2 c2.5 -2 4.2 -4.9 4.2 -8.9 C33.5 11 29 5 20 5 z" fill={soft} stroke={deep} strokeWidth="1.5" />
+          <ellipse cx="14.4" cy="19" rx="3.5" ry="4.1" fill={deep} />
+          <ellipse cx="25.6" cy="19" rx="3.5" ry="4.1" fill={deep} />
+          <circle cx="14.4" cy="19" r="1.5" fill={ink} opacity="0.85" />
+          <circle cx="25.6" cy="19" r="1.5" fill={ink} opacity="0.85" />
+          <path d="M20 22.6 l-2.3 3.4 h4.6 z" fill={deep} />
+          <path d="M14.6 29.5 v3.4 M20 29.5 v3.9 M25.4 29.5 v3.4" stroke={deep} strokeWidth="1.3" strokeLinecap="round" />
+        </g>
+      ) : spec.kind === "rune" ? (
+        <g>
+          <circle cx="20" cy="20" r="14.2" fill="none" stroke={ink} strokeWidth="1.5" opacity="0.55" />
+          <circle cx="20" cy="20" r="10.4" fill="none" stroke={ink} strokeWidth="0.7" opacity="0.3" />
+          <path d="M20 7.6 L29 23.4 H11 Z" fill="none" stroke={ink} strokeWidth="1.9" strokeLinejoin="round" />
+          <circle cx="20" cy="19.4" r="2.1" fill={ink} />
+          <path d="M20 22 v8.6 M16.6 27.2 h6.8" stroke={ink} strokeWidth="1.4" strokeLinecap="round" opacity="0.75" />
+        </g>
+      ) : spec.kind === "tome" ? (
+        <g>
+          <path d="M7 10.5 q6.5 -2.6 13 0 v22 q-6.5 -2.6 -13 0 z" fill="#f4e6c2" stroke="#8a6a2c" strokeWidth="1.4" />
+          <path d="M33 10.5 q-6.5 -2.6 -13 0 v22 q6.5 -2.6 13 0 z" fill="#fbf3dc" stroke="#8a6a2c" strokeWidth="1.4" />
+          <path d="M20 10.5 v22" stroke="#8a6a2c" strokeWidth="1.6" />
+          <path d="M12 16.5 h5 M12 20.5 h5 M23 16.5 h5 M23 20.5 h5" stroke="#b39a63" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M20 33 v4" stroke="#f5c24b" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="20" cy="6.3" r="1.9" fill="#f5c24b" />
+        </g>
+      ) : spec.kind === "wild" ? (
+        <g>
+          <path d="M20 4 l3.6 10.6 L34 18 l-10.4 3.4 L20 32 l-3.6 -10.6 L6 18 l10.4 -3.4 z" fill="#ffe28a" stroke="#a97c14" strokeWidth="1.4" strokeLinejoin="round" />
+          <circle cx="20" cy="18" r="3.1" fill="#fff8d8" stroke="#a97c14" strokeWidth="1" />
+        </g>
+      ) : (
+        <g>
+          <circle cx="20" cy="20" r="13.6" fill="#0e3a2c" stroke="#68d69b" strokeWidth="1.4" />
+          <path d="M20 11 v18 M11 20 h18" stroke="#b8f5d4" strokeWidth="4.4" strokeLinecap="round" />
+          <circle cx="20" cy="20" r="5.6" fill="#68d69b" opacity="0.28" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/** One cell on the open page: parchment inlay, symbol pressed into it. */
+function Cell({ symbol, highlight, reveal }: { symbol: string; highlight: boolean; reveal?: boolean }) {
+  const spec = SYMBOLS[symbol];
   return (
     <div
       className={cn(
-        "flex aspect-square items-center justify-center rounded-lg border text-xl transition-all",
-        highlight ? "border-gold/60 bg-gold/15 shadow-[0_0_14px_-2px_rgba(245,194,75,0.5)]" : "border-white/[0.06] bg-white/[0.03]",
+        "relative flex aspect-square items-center justify-center overflow-hidden rounded-[0.45rem] border transition-all",
+        highlight
+          ? "border-gold/70 shadow-[0_0_16px_-1px_rgba(245,194,75,0.6)]"
+          : "border-[#6d5730]/50",
       )}
+      style={{
+        background: highlight
+          ? "radial-gradient(circle at 50% 40%, #5c4a22 0%, #2a2413 75%)"
+          : "radial-gradient(circle at 48% 38%, #2a2417 0%, #14110c 78%)",
+      }}
     >
-      <span className={s.tint}>{s.glyph}</span>
+      {spec ? <Glyph symbol={symbol} size={30} /> : null}
+      {reveal ? <span className="absolute inset-0 animate-[reel-settle_320ms_ease-out_both]" /> : null}
     </div>
   );
 }
@@ -103,13 +175,14 @@ export function TomeGame() {
     spins.forEach((_, i) => {
       window.setTimeout(() => {
         setFreeShown(i + 1);
-        sfx.click();
-      }, 110 * (i + 1));
+        tableSfx.reelStop(i);
+        if ((spins[i]?.win ?? 0) > 0) tableSfx.heal();
+      }, 150 * (i + 1));
     });
-    const settleMs = 110 * spins.length + 220;
+    const settleMs = 150 * Math.max(1, spins.length) + 260;
     window.setTimeout(() => {
       const won = payout > stake;
-      if (won) sfx.win(); else sfx.land(false);
+      if (won) { sfx.win(mult >= 6); tableSfx.payout(); } else sfx.land(false);
       setBanner({ won, text: won ? (th ? "ได้กำไร" : "Profit") : th ? "ขาดทุน" : "No profit", sub: `×${mult.toFixed(2)} · ${payout > 0 ? "+" : ""}${fmt(payout)}` });
       setBusy(false);
       if (demo) {
@@ -193,33 +266,70 @@ export function TomeGame() {
 
   return (
     <ArcadeLayout
-      title={th ? "คัมภีร์ชีวิต" : "Tome of Life"}
+      title={th ? "คัมภีร์สมุนไพร" : "Herbal Tome"}
       sub={th ? "5 วงล้อ 20 เพย์ไลน์ · ฮีลเลอร์ 3 ตัวขึ้นไป = ฟรีสปิน ×3" : "Five reels, twenty lines · three healers trigger tripled free spins"}
       stage={
-        <div className="relative flex min-h-[26rem] flex-col items-center justify-center gap-4 px-4 py-6">
+        <div className="relative flex min-h-[28rem] w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-          {/* the reels */}
-          <div className="w-full max-w-md">
-            <div className="grid grid-cols-5 gap-1">
-              {[0, 1, 2].map((row) =>
-                Array.from({ length: 5 }, (_, reel) => (
-                  <Cell key={`${row}-${reel}`} symbol={base?.grid?.[row]?.[reel] ?? ""} highlight={false} />
-                )),
-              )}
+          {/* the open book */}
+          <div className="relative w-full max-w-[26rem]">
+            <div
+              className="relative rounded-[1rem] p-[0.55rem]"
+              style={{
+                background: "linear-gradient(150deg,#4a3418 0%,#31210e 48%,#22160a 100%)",
+                boxShadow: "inset 0 1px 0 rgba(255,224,170,0.18), 0 26px 60px -26px rgba(0,0,0,0.95)",
+              }}
+            >
+              {/* gilt corner bosses */}
+              {["left-1.5 top-1.5", "right-1.5 top-1.5", "left-1.5 bottom-1.5", "right-1.5 bottom-1.5"].map((pos) => (
+                <span key={pos} className={cn("absolute h-2 w-2 rounded-full border border-gold/50 bg-gold/25", pos)} />
+              ))}
+
+              {/* the page block */}
+              <div
+                className="relative overflow-hidden rounded-[0.6rem] p-[0.3rem]"
+                style={{ background: "linear-gradient(180deg,#1d1810,#141009)" }}
+              >
+                <div className="grid grid-cols-5 gap-[0.28rem]">
+                  {[0, 1, 2].map((row) =>
+                    Array.from({ length: 5 }, (_, reel) => (
+                      <Cell key={`${row}-${reel}`} symbol={base?.grid?.[row]?.[reel] ?? ""} highlight={false} />
+                    )),
+                  )}
+                </div>
+              </div>
+
+              {/* the spine, and the reading light */}
+              <div className="pointer-events-none absolute inset-y-2 left-1/2 w-[2px] -translate-x-1/2 bg-gradient-to-b from-transparent via-gold/15 to-transparent" />
+              <div
+                className="pointer-events-none absolute inset-0 rounded-[1rem]"
+                style={{ background: "radial-gradient(100% 70% at 50% 0%, rgba(255,214,150,0.10), transparent 70%)" }}
+              />
+            </div>
+
+            {/* the healer's seal, showing the free-spin state */}
+            <div className="mt-2 flex items-center justify-center gap-2">
+              <div className="flex items-center gap-1.5 rounded-full border border-[#68d69b]/25 bg-[#68d69b]/[0.07] px-2.5 py-1">
+                <Glyph symbol="healer" size={16} />
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#b8f5d4]/80">
+                  {bonusRows > 0 ? `${freeShown}/${bonusRows} ${th ? "ฟรีสปิน" : "free spins"}` : th ? "ฟรีสปิน ×3" : "free spins ×3"}
+                </span>
+              </div>
             </div>
           </div>
 
+          {/* the bonus page, when the healer lands */}
           {bonusRows > 0 ? (
-            <div className="w-full max-w-md">
-              <div className="mb-1.5 flex items-center justify-between text-[11px]">
+            <div className="w-full max-w-[26rem] rounded-xl border border-teal-300/20 bg-teal-950/25 p-2">
+              <div className="mb-1.5 flex items-center justify-between px-1 text-[10px]">
                 <span className="flex items-center gap-1.5 font-semibold text-teal-200">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {th ? "ฟรีสปิน" : "Free spins"}
+                  <Sparkles className="h-3 w-3" />
+                  {th ? "หน้าคำสาป" : "The charmed page"}
                 </span>
                 <span className="font-mono text-white/45">{freeShown}/{bonusRows}</span>
               </div>
-              <div className="grid grid-cols-5 gap-1">
+              <div className="grid grid-cols-5 gap-[0.28rem]">
                 {[0, 1, 2].map((row) =>
                   Array.from({ length: 5 }, (_, reel) => {
                     const spin = free[Math.max(0, freeShown - 1)];
@@ -227,29 +337,27 @@ export function TomeGame() {
                       <div
                         key={`f-${row}-${reel}`}
                         className={cn(
-                          "flex aspect-square items-center justify-center rounded-lg border text-xl",
-                          freeShown > 0 ? "border-teal-300/30 bg-teal-300/[0.06]" : "border-white/[0.05] bg-white/[0.02]",
+                          "flex aspect-square items-center justify-center overflow-hidden rounded-[0.45rem] border transition-all",
+                          freeShown > 0 ? "border-teal-300/30 bg-teal-300/[0.05]" : "border-white/[0.05] bg-white/[0.02]",
                         )}
                       >
-                        <span className={SYMBOL_STYLE[spin?.grid?.[row]?.[reel] ?? ""]?.tint ?? "text-white/20"}>
-                          {SYMBOL_STYLE[spin?.grid?.[row]?.[reel] ?? ""]?.glyph ?? ""}
-                        </span>
+                        <Glyph symbol={spin?.grid?.[row]?.[reel] ?? ""} size={26} />
                       </div>
                     );
                   }),
                 )}
               </div>
               {freeShown > 0 ? (
-                <div className="mt-1 flex justify-center text-[11px] text-white/40">
-                  ×{free[freeShown - 1]?.win ? free[freeShown - 1].win.toFixed(2) : "0"} {th ? "ในตานี้" : "this spin"}
+                <div className="mt-1 text-center font-mono text-[10px] text-teal-200/80">
+                  +{(free[freeShown - 1]?.win ?? 0).toFixed(2)} {th ? "ในตานี้" : "this spin"}
                 </div>
               ) : null}
             </div>
           ) : null}
 
-          <div className="flex items-center gap-2 text-[11px] text-white/35">
-            <BookOpen className="h-3.5 w-3.5 text-gold" />
-            {th ? "RTP 97.8% · โบนัส 1.75%" : "RTP 97.8% · bonus 1.75%"}
+          <div className="flex items-center gap-2 text-[10px] text-white/30">
+            <BookOpen className="h-3 w-3 text-gold/60" />
+            {th ? "RTP 97.8% · โบนัส 1.75% · 20 เส้นจ่าย" : "RTP 97.8% · bonus 1.75% · 20 paylines"}
           </div>
         </div>
       }

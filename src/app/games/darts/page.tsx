@@ -3,7 +3,7 @@ import { DartsGame } from "@/components/games/darts-game";
 
 export const metadata: Metadata = {
   title: "Darts",
-  description: "โยนลูกดอกเข้ากระดาน 6 วง 4 ระดับความยาก ตัวคูณตามวงที่โดน ใช้พอยต์ในการเล่น",
+  description: "กระดานลูกดอกซิสซัลหกวง สี่ระดับความยาก วงในสุดจ่ายสูงสุด ปาให้ถึงเป้าที่ตั้งไว้",
 };
 
 export default function Page() {

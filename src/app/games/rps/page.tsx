@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { RpsGame } from "@/components/games/rps-game";
 
 export const metadata: Metadata = {
-  title: "RPS",
-  description: "ค้อนกรรไกรกระดาษแบบต่อเนื่อง ชนะสะสมตัวคูณ เสมอผลัก แพ้จบรอบ สูงสุด 20 ตา ใช้พอยต์ในการเล่น",
+  title: "RPS Chain",
+  description: "เป่ายิ้งฉุบต่อเนื่อง ชนะต่อกันสะสมตัวคูณ เสมอผลัก แพ้จบ เก็บได้ทุกตา สูงสุดยี่สิบตา",
 };
 
 export default function Page() {

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PacksGame } from "@/components/games/packs-game";
 
 export const metadata: Metadata = {
-  title: "Packs",
-  description: "เปิดซอง 5 ใบ มูลค่ารวมจากการ์ดทั้งซอง มีการ์ดระดับในตำนานและสเตค ใช้พอยต์ในการเล่น",
+  title: "Card Packs",
+  description: "เปิดซองการ์ดห้าใบ ผลรวมตัวคูณคือเงินรางวัล มีการ์ดสเตคจ่ายหมื่นเท่า และการ์ดในตำนาน",
 };
 
 export default function Page() {
