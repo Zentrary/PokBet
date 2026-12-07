@@ -206,6 +206,19 @@ export const GAMES: GameEntry[] = [
   ...([
     { id: "fantan", key: "fantan_v2", label: ["กำถั่ว", "Fan Tan"] as [string, string], route: "/games/fantan", icon: CircleDot },
     { id: "horseracing", key: "horseracing_v2", label: ["แข่งม้า", "Horse racing"] as [string, string], route: "/games/horseracing", icon: TrendingUp },
+    // 2026-12-08 · the ten Stake-style originals. Each one reads its own
+    // <game>_enabled and <game>_max_stake rows; the odds knobs live in
+    // tcg_new_originals_config so a board can never show what settlement will not pay.
+    { id: "drill", key: "drill", label: ["สว่านเจาะ", "Drill"] as [string, string], route: "/games/drill", icon: CircleDot },
+    { id: "moles", key: "moles", label: ["ตุ่นโมล", "Moles"] as [string, string], route: "/games/moles", icon: CircleDot },
+    { id: "dragontower", key: "dragontower", label: ["หอคอยมังกร", "Dragon Tower"] as [string, string], route: "/games/dragontower", icon: TrendingUp },
+    { id: "snakes", key: "snakes", label: ["งูบันได", "Snakes"] as [string, string], route: "/games/snakes", icon: TrendingUp },
+    { id: "slide", key: "slide", label: ["สไลด์", "Slide"] as [string, string], route: "/games/slide", icon: CircleDot },
+    { id: "darts", key: "darts", label: ["ปาลูกดอก", "Darts"] as [string, string], route: "/games/darts", icon: CircleDot },
+    { id: "bars", key: "bars", label: ["แท่งบาร์", "Bars"] as [string, string], route: "/games/bars", icon: CircleDot },
+    { id: "packs", key: "packs", label: ["ซองการ์ด", "Packs"] as [string, string], route: "/games/packs", icon: CircleDot },
+    { id: "rps", key: "rps", label: ["ค้อนกรรไกรกระดาษ", "RPS"] as [string, string], route: "/games/rps", icon: CircleDot },
+    { id: "tome", key: "tome", label: ["คัมภีร์ชีวิต", "Tome of Life"] as [string, string], route: "/games/tome", icon: TrendingUp },
   ].map((game): GameEntry => ({
     id: game.id, category: "points", label: game.label, route: game.route, icon: game.icon,
     keys: [`${game.key}_enabled`, `${game.key}_max_stake`],

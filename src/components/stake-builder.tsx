@@ -106,6 +106,20 @@ export type StakeConfig = {
   baccarat_enabled: boolean;
   baccarat_max_stake: number;
   lootbox_enabled: boolean;
+  // 2026-12-08: the ten Stake-style originals share one config RPC
+  // (tcg_new_originals_config), so the admin builder only needs the switches
+  // the settings page shows. Each defaults to its own row in tcg_settings.
+  drill_enabled: boolean;
+  moles_enabled: boolean;
+  dragontower_enabled: boolean;
+  snakes_enabled: boolean;
+  slide_enabled: boolean;
+  darts_enabled: boolean;
+  bars_enabled: boolean;
+  packs_enabled: boolean;
+  rps_enabled: boolean;
+  tome_enabled: boolean;
+  tome_bonus_buy: boolean;
   // CHANGED: the dragon-slot switch was removed with the slot cabinets.
   adult_confirmed?: boolean;
   // CHANGED: max buyback of the target tier, keyed by the tier you trade up FROM (item 3)
@@ -165,6 +179,18 @@ export const DEFAULT_STAKE_CONFIG: StakeConfig = {
   baccarat_enabled: false,
   baccarat_max_stake: 100000,
   lootbox_enabled: false,
+  // 2026-12-08: the ten Stake-style originals ship enabled at 2% edge.
+  drill_enabled: true,
+  moles_enabled: true,
+  dragontower_enabled: true,
+  snakes_enabled: true,
+  slide_enabled: true,
+  darts_enabled: true,
+  bars_enabled: true,
+  packs_enabled: true,
+  rps_enabled: true,
+  tome_enabled: true,
+  tome_bonus_buy: true,
   adult_confirmed: false,
 };
 

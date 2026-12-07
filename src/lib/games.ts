@@ -96,4 +96,15 @@ export const games: GameEntry[] = [
   { id: "fantan", href: "/games/fantan", image: "/games/fantan-v2.jpg", focus: "center 50%", accent: "gold", category: "points" },
   { id: "horseracing", href: "/games/horseracing", image: "/games/horseracing-v2.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   // CHANGED: Dragon Slot and Fruit Reels were removed at the owner's request.
+  // 2026-12-08: the ten Stake-style originals, in the order they read on the shelf.
+  { id: "drill", href: "/games/drill", image: "/games/drill.jpg", focus: "center 50%", accent: "pink", category: "points" },
+  { id: "moles", href: "/games/moles", image: "/games/moles.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "dragontower", href: "/games/dragontower", image: "/games/dragontower.jpg", focus: "center 50%", accent: "violet", category: "points" },
+  { id: "snakes", href: "/games/snakes", image: "/games/snakes.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "slide", href: "/games/slide", image: "/games/slide.jpg", focus: "center 50%", accent: "cyan", category: "points" },
+  { id: "darts", href: "/games/darts", image: "/games/darts.jpg", focus: "center 50%", accent: "cyan", category: "points" },
+  { id: "bars", href: "/games/bars", image: "/games/bars.jpg", focus: "center 50%", accent: "violet", category: "points" },
+  { id: "packs", href: "/games/packs", image: "/games/packs.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "rps", href: "/games/rps", image: "/games/rps.jpg", focus: "center 50%", accent: "pink", category: "points" },
+  { id: "tome", href: "/games/tome", image: "/games/tome.jpg", focus: "center 50%", accent: "violet", category: "points" },
 ];

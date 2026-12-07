@@ -156,6 +156,57 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
       title: th ? "ไก่ข้ามถนน" : "Chicken road",
       blurb: th ? "พาไก่ข้ามทีละก้าว หลบเลนอันตราย ถอนก่อนพลาด" : "Walk the chicken step by step — cash out before the bad lane.",
     },
+    // 2026-12-08: the ten Stake-style originals.
+    drill: {
+      tag: th ? "พอยต์ · สว่านเจาะ" : "POINTS · DRILL",
+      title: th ? "สว่านเจาะ" : "Drill",
+      blurb: th ? "เลือก 1 จาก 3 สว่าน ตั้งเป้า ตัวคูณที่ไปถึงคือเงินรางวัล" : "Back one of three drills and set the target it must reach.",
+    },
+    moles: {
+      tag: th ? "พอยต์ · ตุ่นโมล" : "POINTS · MOLES",
+      title: th ? "ตุ่นโมล" : "Moles",
+      blurb: th ? "เจาะ 7 หลุม หลบตุ่น เก็บหลุมปลอดภัยให้ครบ" : "Seven holes, one to six moles — clear the safe ones.",
+    },
+    dragontower: {
+      tag: th ? "พอยต์ · หอคอย" : "POINTS · TOWER",
+      title: th ? "หอคอยมังกร" : "Dragon Tower",
+      blurb: th ? "ไต่ 9 ชั้น หลบกะโหลก 5 ระดับความยาก" : "Nine rows, five difficulties, skulls on every one.",
+    },
+    snakes: {
+      tag: th ? "พอยต์ · ลูกเต๋า" : "POINTS · DICE",
+      title: th ? "งูบันได" : "Snakes",
+      blurb: th ? "ทอยลูกเต๋าเดิน 11 ช่อง หลบงู สูงสุด 5 ตา" : "Roll round eleven tiles, dodge the snakes, five rolls max.",
+    },
+    slide: {
+      tag: th ? "พอยต์ · การ์ดเลื่อน" : "POINTS · CAROUSEL",
+      title: th ? "สไลด์" : "Slide",
+      blurb: th ? "ตั้งเป้าตัวคูณ การ์ดเลื่อนผ่าน หยุดที่หรือเกินเป้าถึงชนะ" : "Set a target — win if the carousel stops on or past it.",
+    },
+    darts: {
+      tag: th ? "พอยต์ · ปาลูกดอก" : "POINTS · DARTS",
+      title: th ? "ปาลูกดอก" : "Darts",
+      blurb: th ? "กระดาน 6 วง 4 ระดับ วงในจ่ายสูงสุด ×24" : "Six rings, four difficulties, the bull pays up to ×24.",
+    },
+    bars: {
+      tag: th ? "พอยต์ · เลือกแท่ง" : "POINTS · BARS",
+      title: th ? "แท่งบาร์" : "Bars",
+      blurb: th ? "กริด 5×6 เลือก 1–5 แท่ง ความสูงกำหนดตัวคูณ" : "A 5×6 grid — pick up to five bars, height decides the pay.",
+    },
+    packs: {
+      tag: th ? "พอยต์ · เปิดซอง" : "POINTS · PACKS",
+      title: th ? "ซองการ์ด" : "Packs",
+      blurb: th ? "เปิด 5 ใบ มูลค่ารวมทั้งซอง มีการ์ดสเตค ×10,000" : "Five cards per pack — the stake card pays ×10,000.",
+    },
+    rps: {
+      tag: th ? "พอยต์ · ต่อเนื่อง" : "POINTS · CHAIN",
+      title: th ? "ค้อนกรรไกรกระดาษ" : "RPS",
+      blurb: th ? "ชนะต่อเนื่องสะสม ×1.96 ต่อตา เสมอผลัก สูงสุด 20 ตา" : "Chain wins at ×1.96 a round, ties push, up to twenty.",
+    },
+    tome: {
+      tag: th ? "พอยต์ · สล็อต" : "POINTS · SLOT",
+      title: th ? "คัมภีร์ชีวิต" : "Tome of Life",
+      blurb: th ? "5 วงล้อ 20 เพย์ไลน์ ฮีลเลอร์เปิดฟรีสปินคูณ 3" : "Five reels, twenty lines — healers triple the free spins.",
+    },
   };
   const label = labels[game.id] ?? {
     tag: th ? "เกม" : "GAME",

@@ -32,7 +32,8 @@ import { useGameConfig, useRoundHistory } from "@/lib/use-game-config";
  * rounds table (safe columns) and play continues where it stopped.
  */
 
-const TILES = 20;
+// 5x5, matching `tcg_mines_start`, which seeds 25 tiles and accepts 1..24 mines.
+const TILES = 25;
 
 type MinesStart = {
   ok: boolean;

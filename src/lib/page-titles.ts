@@ -66,6 +66,17 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/fishing$/, th: "ยิงปลา", en: "Fish Hunter" },
   { pattern: /^\/games\/lootbox$/, th: "กล่องสุ่ม", en: "Loot boxes" },
   { pattern: /^\/games\/lootbox\/[^/]+$/, th: "กล่องสุ่ม", en: "Loot box" },
+  // 2026-12-08: the ten Stake-style originals.
+  { pattern: /^\/games\/drill$/, th: "สว่านเจาะ", en: "Drill" },
+  { pattern: /^\/games\/moles$/, th: "ตุ่นโมล", en: "Moles" },
+  { pattern: /^\/games\/dragontower$/, th: "หอคอยมังกร", en: "Dragon Tower" },
+  { pattern: /^\/games\/snakes$/, th: "งูบันได", en: "Snakes" },
+  { pattern: /^\/games\/slide$/, th: "สไลด์", en: "Slide" },
+  { pattern: /^\/games\/darts$/, th: "ปาลูกดอก", en: "Darts" },
+  { pattern: /^\/games\/bars$/, th: "แท่งบาร์", en: "Bars" },
+  { pattern: /^\/games\/packs$/, th: "ซองการ์ด", en: "Packs" },
+  { pattern: /^\/games\/rps$/, th: "ค้อนกรรไกรกระดาษ", en: "RPS" },
+  { pattern: /^\/games\/tome$/, th: "คัมภีร์ชีวิต", en: "Tome of Life" },
 
   { pattern: /^\/leaderboard$/, th: "กระดานผู้นำ", en: "Leaderboard" },
   { pattern: /^\/help$/, th: "ศูนย์ช่วยเหลือ", en: "Help center" },
