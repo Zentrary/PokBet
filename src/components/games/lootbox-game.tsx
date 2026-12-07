@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Coins, FlaskConical, Gift, PackageOpen } from "lucide-react";
 import { ArcadeHistory, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
@@ -720,47 +719,6 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
         </div>
       )}
         </div>
-      )}
-    </div>
-  );
-}
-
-/** /games/lootbox with no slug: send the player to the first live box. */
-export function LootboxIndexRedirect() {
-  const { lang } = useI18n();
-  const th = lang === "th";
-  const router = useRouter();
-  const [empty, setEmpty] = useState(false);
-
-  useEffect(() => {
-    void supabase
-      .from("tcg_loot_boxes")
-      .select("slug")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .then(({ data }) => {
-        const first = (data as { slug: string }[] | null)?.[0];
-        if (first) router.replace(`/games/lootbox/${first.slug}`);
-        else setEmpty(true);
-      });
-  }, [router]);
-
-  return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-      {empty ? (
-        <Card className="flex items-center gap-3 p-5 text-sm text-white/55">
-          <PackageOpen className="h-5 w-5 shrink-0 text-white/35" />
-          <span>
-            {th ? "ยังไม่มีกล่องขาย" : "No boxes are on sale right now."}{" "}
-            <Link href="/games" className="font-semibold text-violet-200 underline underline-offset-2">
-              {th ? "กลับไปหน้าเกม" : "Back to games"}
-            </Link>
-          </span>
-        </Card>
-      ) : (
-        <p className="text-sm text-white/40">{th ? "กำลังพาไปกล่องล่าสุด…" : "Taking you to the latest box…"}</p>
       )}
     </div>
   );

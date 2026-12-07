@@ -805,8 +805,14 @@ h1, h2, h3, h4, .font-display {
   100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
 }
 
-/* a value drifting up off the table */
-@keyframes float-up {
+/* a value drifting up off the table.
+   This used to be called `float-up`, the same name as the entrance animation
+   at the top of this file. A later @keyframes with the same name wins, so
+   every `.animate-up` on the site ran THIS one and ended at opacity 0 -- the
+   whole home hero (badge, headline, copy, buttons) and the live/staging lists
+   were invisible. Floating chips and entrance fades are two different things
+   and now have two different names. */
+@keyframes floaty-rise {
   0%   { transform: translateY(10px) scale(0.86); opacity: 0; }
   18%  { transform: translateY(0) scale(1.04); opacity: 1; }
   100% { transform: translateY(-34px) scale(1); opacity: 0; }
