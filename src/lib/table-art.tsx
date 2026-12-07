@@ -595,3 +595,113 @@ export function BoardFrame({ children, className = "" }: { children: React.React
     </div>
   );
 }
+
+/* ================================================================== */
+/* 3D DIE                                                              */
+/* ================================================================== */
+
+/**
+ * A real six-sided die built from six CSS faces in a preserve-3d box.
+ *
+ * The flat `DieFace` SVG reads as a sticker. This one has a body: the cube
+ * tumbles on all three axes and settles showing the face the settlement
+ * actually rolled, so the throw and the maths agree.
+ *
+ * Faces are laid out the way a real die is drilled: 1 opposite 6, 2 opposite 5,
+ * 3 opposite 4, and every pair sums to seven.
+ */
+const DIE_FACE_ROT: Record<number, string> = {
+  1: "rotateY(0deg) translateZ(var(--d))",
+  6: "rotateY(180deg) translateZ(var(--d))",
+  3: "rotateY(90deg) translateZ(var(--d))",
+  4: "rotateY(-90deg) translateZ(var(--d))",
+  2: "rotateX(-90deg) translateZ(var(--d))",
+  5: "rotateX(90deg) translateZ(var(--d))",
+};
+
+/** The rotation that brings `face` to the front of the cube. */
+function dieRestTo(face: number): string {
+  switch (face) {
+    case 1: return "rotateX(0deg) rotateY(0deg)";
+    case 6: return "rotateX(0deg) rotateY(180deg)";
+    case 3: return "rotateX(0deg) rotateY(-90deg)";
+    case 4: return "rotateX(0deg) rotateY(90deg)";
+    case 2: return "rotateX(90deg) rotateY(0deg)";
+    default: return "rotateX(-90deg) rotateY(0deg)";
+  }
+}
+
+export function Die3D({
+  face,
+  size = 44,
+  rolling = false,
+  spin = 0,
+}: {
+  face: number;
+  size?: number;
+  rolling?: boolean;
+  /** Increment per throw so the resting rotation restarts cleanly. */
+  spin?: number;
+}) {
+  const half = size / 2;
+  const rest = dieRestTo(Math.min(6, Math.max(1, face)));
+  return (
+    <div
+      aria-hidden
+      className="die-3d relative"
+      style={
+        {
+          width: size,
+          height: size,
+          perspective: size * 4.2,
+          // the tumble is a one-shot CSS animation; the rest pose is the inline
+          // transform so the die never sits on the wrong face after a reload
+          ["--die-half" as string]: `${half}px`,
+        } as React.CSSProperties
+      }
+    >
+      <div
+        key={spin}
+        className={cn3d("die-3d-cube", rolling && "is-rolling")}
+        style={{
+          width: size,
+          height: size,
+          transform: rolling ? undefined : rest,
+          ["--die-half" as string]: `${half}px`,
+        } as React.CSSProperties}
+      >
+        {[1, 2, 3, 4, 5, 6].map((f) => (
+          <div
+            key={f}
+            className="die-3d-face"
+            style={
+              {
+                width: size,
+                height: size,
+                borderRadius: Math.max(5, size * 0.17),
+                transform: DIE_FACE_ROT[f].replace("var(--d)", `${half}px`),
+              } as React.CSSProperties
+            }
+          >
+            {PIPS_BY_FACE[f].map(([px, py], i) => (
+              <span
+                key={i}
+                className="die-3d-pip"
+                style={{
+                  left: `${px * 100}%`,
+                  top: `${py * 100}%`,
+                  width: Math.max(5, size * 0.155),
+                  height: Math.max(5, size * 0.155),
+                }}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function cn3d(...parts: Array<string | false | undefined>) {
+  return parts.filter(Boolean).join(" ");
+}

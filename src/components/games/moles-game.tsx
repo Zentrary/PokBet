@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Shovel } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
@@ -33,13 +33,22 @@ const HOLES = 7;
  * server by one cent on the board. Seven holes, no replacement; the table is
  * 0.98 / P(clear k) so every cash-out strategy returns the same 98%.
  */
+/**
+ * Mirror of tcg_moles_multiplier, kept as the literal table rather than computed.
+ *
+ * The m holes you pick ARE the moles: whack one and it is a hit, whack bare dirt
+ * and the round ends. The rung for the j-th hit is 0.98 * C(7,j) / C(m,j), so
+ * P(reach j) = C(m,j)/C(7,j) and rung * P = 0.98 at every cash-out point. The
+ * top rung is unchanged from the earlier build (34.3x at m = 3 and 4), so the
+ * published caps still hold.
+ */
 const MOLES_TABLE: Record<number, number[]> = {
-  1: [1.14, 1.37, 1.72, 2.29, 3.43, 6.86],
-  2: [1.37, 2.06, 3.43, 6.86, 20.58],
-  3: [1.72, 3.43, 8.57, 34.3],
-  4: [2.29, 6.86, 34.3],
-  5: [3.43, 20.58],
-  6: [6.86],
+  1: [6.86],
+  2: [3.43, 20.58],
+  3: [2.29, 6.86, 34.3],
+  4: [1.71, 3.43, 8.57, 34.3],
+  5: [1.37, 2.06, 3.43, 6.86, 20.58],
+  6: [1.14, 1.37, 1.71, 2.29, 3.43, 6.86],
 };
 
 export function molesMultiplier(moles: number, hits: number): number {
@@ -88,6 +97,8 @@ export function MolesGame() {
   /** Holes whose mole is currently showing (a short pop before the strike). */
   const [popped, setPopped] = useState<number[]>([]);
   const [floaty, setFloaty] = useState<string | null>(null);
+  /** Holes showing a mole purely for atmosphere before a round starts. */
+  const [peek, setPeek] = useState<number[]>([]);
   // demo only: the hidden mole layout, never sent to the server
   const demoPool = useRef<number[] | null>(null);
 
@@ -99,7 +110,34 @@ export function MolesGame() {
   const maxStake = Number(config.moles.max_stake || 10000);
   const balance = demo ? demoWallet.balance : wallet;
   const live = roundId !== null;
-  const safeTotal = HOLES - moles;
+  /* Before the first round the field is just holes. A couple of moles surfacing
+     and ducking makes it obvious what the game is before anyone has to read a
+     rule, and keeps the board from looking like an empty grid. */
+  useEffect(() => {
+    if (live) {
+      setPeek([]);
+      return;
+    }
+    let cancelled = false;
+    let timers: number[] = [];
+    const showOne = () => {
+      if (cancelled) return;
+      const hole = Math.floor(Math.random() * HOLES);
+      setPeek([hole]);
+      timers.push(window.setTimeout(() => {
+        if (!cancelled) setPeek([]);
+      }, 1250));
+      timers.push(window.setTimeout(showOne, 2100));
+    };
+    timers.push(window.setTimeout(showOne, 500));
+    return () => {
+      cancelled = true;
+      timers.forEach((t) => window.clearTimeout(t));
+      timers = [];
+    };
+  }, [live]);
+
+  const hitsNeeded = moles;
 
   const canStart =
     config.moles.enabled && !configLoading && !busy && !live && points >= config.min_points && points <= maxStake &&
@@ -124,7 +162,7 @@ export function MolesGame() {
       setFloaty(`+${fmt(payout)}`);
     } else {
       sfx.lose();
-      setFloaty(th ? "ทุบหลุมว่าง" : "empty hole");
+      setFloaty(th ? "ทุบพลาด!" : "whiffed!");
       void shake(9);
     }
     window.setTimeout(() => setFloaty(null), 1150);
@@ -190,34 +228,37 @@ export function MolesGame() {
     setBusy(true);
 
     if (demo) {
-      const safe = !(demoPool.current ?? []).includes(hole);
-      const nextHits = safe ? [...hits, hole] : hits;
-      const m = molesMultiplier(moles, nextHits.length);
+      const isMole = (demoPool.current ?? []).includes(hole);
+      const nextHits = isMole ? [...hits, hole] : hits;
+      const m = molesMultiplier(moles, isMole ? nextHits.length : hits.length);
       const pool = [...(demoPool.current ?? [])].sort((a, b) => a - b);
-      if (!safe) {
-        setPopped([hole]);
-        tableSfx.molePop();
-        await sleep(180 * motion);
-        setStruck({ hole, kind: "mole" });
-        tableSfx.moleHit();
-        await sleep(330 * motion);
+      if (!isMole) {
+        // bare dirt: nothing pops, the mallet hits the ground and the round dies
+        setStruck({ hole, kind: "miss" });
+        tableSfx.moleMiss();
+        void shake(8);
+        await sleep(300 * motion);
         finish(false, 0, points, pool, hits, m);
         return;
       }
-      setStruck({ hole, kind: "miss" });
-      tableSfx.moleMiss();
-      await sleep(300 * motion);
-      setStruck(null);
+      // a mole is up: pop it, then smash it
+      setPopped([hole]);
+      tableSfx.molePop();
+      await sleep(190 * motion);
+      setStruck({ hole, kind: "mole" });
+      tableSfx.moleHit();
+      await sleep(280 * motion);
+      setPopped([]);
       setHits(nextHits);
       setMult(m);
       setFloaty(`×${fmtMult(m)}`);
       window.setTimeout(() => setFloaty(null), 1000);
-      tableSfx.shovel();
-      if (nextHits.length >= safeTotal) {
-        await sleep(380 * motion);
+      if (nextHits.length >= hitsNeeded) {
+        await sleep(360 * motion);
         finish(true, Math.floor(points * m), points, pool, nextHits, m);
       } else {
         setNextMult(molesMultiplier(moles, nextHits.length + 1));
+        setStruck(null);
         setBusy(false);
       }
       return;
@@ -231,25 +272,27 @@ export function MolesGame() {
     }
     const p = data as Payload;
     if (p.status === "busted") {
-      setPopped([hole]);
-      tableSfx.molePop();
-      await sleep(170 * motion);
-      setStruck({ hole, kind: "mole" });
-      tableSfx.moleHit();
-      await sleep(340 * motion);
+      // hit dirt — the mallet lands on empty ground
+      setStruck({ hole, kind: "miss" });
+      tableSfx.moleMiss();
+      void shake(8);
+      await sleep(320 * motion);
       finish(false, 0, points, (p.mole_holes ?? []) as number[], (p.hits ?? []) as number[], Number(p.multiplier ?? 1));
       return;
     }
-    setStruck({ hole, kind: "miss" });
-    tableSfx.moleMiss();
-    await sleep(300 * motion);
-    setStruck(null);
+    // a mole was hit
+    setPopped([hole]);
+    tableSfx.molePop();
+    await sleep(180 * motion);
+    setStruck({ hole, kind: "mole" });
+    tableSfx.moleHit();
+    await sleep(290 * motion);
+    setPopped([]);
     setHits((p.hits ?? []) as number[]);
     setMult(Number(p.multiplier ?? 1));
-    tableSfx.shovel();
     if (p.status === "cashed") {
       if (typeof p.balance === "number") setWallet(p.balance);
-      await sleep(380 * motion);
+      await sleep(360 * motion);
       finish(true, Number(p.payout_points ?? 0), points, (p.mole_holes ?? []) as number[], (p.hits ?? []) as number[], Number(p.multiplier ?? 1));
       void reloadHistory();
       return;
@@ -257,6 +300,7 @@ export function MolesGame() {
     setFloaty(`×${fmtMult(Number(p.multiplier ?? 1))}`);
     window.setTimeout(() => setFloaty(null), 1000);
     setNextMult(Number(p.next_multiplier ?? 1));
+    setStruck(null);
     setBusy(false);
   };
 
@@ -286,7 +330,7 @@ export function MolesGame() {
   return (
     <ArcadeLayout
       title={th ? "ทุบตุ่น" : "Whack-a-Mole"}
-      sub={th ? `เจ็ดหลุม · ตุ่นซ่อน 1–6 ตัว · ทุบโดนตุ่นตัวคูณขึ้น ทุบหลุมว่างจบ` : "Seven holes, one to six moles — hit one to climb, hit dirt and it ends"}
+      sub={th ? `ตุ่นโผล่ 1–6 ตัว · ทุบให้โดนทุกตัวที่เลือก ตัวคูณไต่ขึ้น · ทุบพลาดจบรอบ` : "One to six moles surface — whack every one you named to climb; miss and the round is gone"}
       stage={
         <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center gap-4 px-3 py-5 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -326,47 +370,49 @@ export function MolesGame() {
 
               <div className="relative flex flex-wrap items-end justify-center gap-x-1 gap-y-1">
                 {Array.from({ length: HOLES }, (_, i) => {
-                  const opened = hits.includes(i);
-                  const isMole = Boolean(moleHoles?.includes(i));
+                  const hit = hits.includes(i);
+                  const isMole = Boolean(moleHoles?.includes(i)) || (!live && peek.includes(i));
                   const isStruck = struck?.hole === i;
-                  const showingMole = isStruck && struck?.kind === "mole";
-                  const missed = isStruck && struck?.kind === "miss";
-                  const state: "idle" | "mole" | "hit" | "miss" | "revealed" = showingMole
+                  const whacked = isStruck && struck?.kind === "mole";
+                  const dirt = isStruck && struck?.kind === "miss";
+                  const armed = live && !hit;
+                  // A mole that is up and not yet smacked is the thing to hit.
+                  const up = isMole && !hit;
+                  const state: "idle" | "mole" | "hit" | "miss" | "revealed" = whacked
                     ? "hit"
-                    : missed
+                    : dirt
                       ? "miss"
-                      : isMole && moleHoles
-                        ? "revealed"
-                        : "idle";
-                  const armed = live && !opened;
+                      : up
+                        ? "mole"
+                        : hit && isMole
+                          ? "revealed"
+                          : "idle";
                   return (
                     <button
                       key={i}
                       type="button"
                       onClick={() => void pick(i)}
-                      disabled={!live || busy || opened}
-                      aria-label={`${th ? "หลุม" : "Hole"} ${i + 1}${opened ? (th ? " เปิดแล้ว" : " opened") : ""}`}
+                      disabled={!live || busy || hit}
+                      aria-label={`${th ? "หลุม" : "Hole"} ${i + 1}`}
                       className={cn(
                         "group relative flex w-[13%] min-w-[3.4rem] max-w-[4.1rem] flex-col items-center justify-end rounded-xl pb-1 pt-1 transition-transform",
                         armed && "hover:-translate-y-0.5 active:translate-y-0.5",
-                        opened && !isMole && "opacity-95",
-                        !live && !opened && "opacity-90",
+                        hit && "opacity-60",
                       )}
                     >
-                      {/* an amber halo marks the holes you may still hit */}
-                      {armed ? (
-                        <span className="pointer-events-none absolute inset-x-1 bottom-3 h-2.5 rounded-full bg-amber-300/20 blur-[3px] fx-tap-pulse" />
+                      {/* the whack target glows; empty holes stay quiet */}
+                      {up && armed ? (
+                        <span className="pointer-events-none absolute inset-x-1 bottom-4 h-3 rounded-full bg-emerald-300/25 blur-[4px] fx-tap-pulse" />
                       ) : null}
-                      <span className={cn(showingMole && "animate-[mole-struck_320ms_ease-in_both]")}>
+                      <span className={cn(whacked && "animate-[mole-struck_300ms_ease-in_both]")}>
                         <MoleHole state={state} size={72} uid={`h${i}`} />
                       </span>
-                      {/* a safe hit earns a tick, a revealed mole a cross */}
-                      {opened && !isMole ? (
+                      {hit && isMole ? (
                         <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-black text-emerald-950 shadow">
                           ✓
                         </span>
                       ) : null}
-                      {isMole && !showingMole ? (
+                      {dirt ? (
                         <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white shadow">
                           ✕
                         </span>
@@ -401,14 +447,14 @@ export function MolesGame() {
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">
-                  {th ? "เก็บแล้ว" : "Cleared"} <span className="font-mono text-white/60">{hits.length}/{safeTotal}</span>
+                  {th ? "ทุบโดน" : "Hit"} <span className="font-mono text-white/60">{hits.length}/{hitsNeeded}</span>
                 </span>
                 <span className="font-mono text-sm font-bold text-gold">×{fmtMult(mult)}</span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-gold transition-[width] duration-400"
-                  style={{ width: `${safeTotal ? (hits.length / safeTotal) * 100 : 0}%` }}
+                  style={{ width: `${hitsNeeded ? (hits.length / hitsNeeded) * 100 : 0}%` }}
                 />
               </div>
             </div>
@@ -428,7 +474,7 @@ export function MolesGame() {
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <span>{th ? "จำนวนตุ่น" : "Moles"}</span>
-                <span className="text-white/55">{safeTotal} {th ? "หลุมปลอดภัย" : "safe holes"}</span>
+                <span className="text-white/55">{th ? `ต้องทุบให้โดน ${molesChoice} ตัว` : `land ${molesChoice} hits`}</span>
               </div>
               <div className="grid grid-cols-6 gap-1 rounded-xl border border-white/[0.07] bg-black/25 p-1">
                 {[1, 2, 3, 4, 5, 6].map((m) => (

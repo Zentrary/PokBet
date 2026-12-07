@@ -175,7 +175,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     snakes: {
       tag: th ? "กระดาน · ลูกเต๋า" : "TABLETOP · DICE",
       title: th ? "งูบันไดกระดาน" : "Snakes & Ladders",
-      blurb: th ? "กระดานวงแหวน 11 ช่อง ทอยสองลูกเต๋า หลบงู เก็บกำไรได้ทุกตา" : "Ring board, eleven tiles, two dice — dodge the snakes and bank when you dare.",
+      blurb: th ? "กระดานวงแหวน 11 ช่อง ทอยสองลูกเต๋า หลบงู ห้าตาจบรอบอัตโนมัติ" : "Ring board, eleven tiles, two dice — dodge the snakes across five rolls.",
     },
     slide: {
       tag: th ? "ราง · เลื่อน" : "CAROUSEL · SLIDE",

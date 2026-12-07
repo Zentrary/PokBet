@@ -18,12 +18,18 @@ import { cn, fmt } from "@/lib/utils";
 /**
  * Tome of Life. A five-reel, three-row, twenty-line slot with healer scatters.
  * Three or more healers start fifteen free spins whose whole total is tripled;
- * scatters inside the bonus retrigger. Buy the bonus for 37× the stake.
+ * The bonus is a flat eight free spins. Buy it for 7x the stake.
  *
- * Reels are five fixed 60-stop strips (tcg_tome_reels) so the advertised 97.8%
+ * Reels are five fixed 60-stop strips (tcg_tome_reels) so the advertised 98%
  * RTP and the 1.75% bonus trigger are properties of the published strip, not of
  * a random draw the client could not verify.
  */
+
+/** The bonus is a flat 8 free spins — no x3, no retrigger (mirrors tcg_tome_play). */
+const DEMO_FREE_SPINS = 8;
+/** Buying the bonus costs 7x the stake: eight spins are worth ~6.87x, so 7x
+ * returns about 98% — the same as playing the base game. */
+const DEMO_BONUS_COST = 7;
 
 type Spin = { grid: string[][]; win: number; scatters: number; wins?: { line: number; symbol: string; run: number; mult: number }[] };
 type Payload = Settle & {
@@ -163,7 +169,7 @@ export function TomeGame() {
   const maxStake = Number(config.tome.max_stake || 10000);
   const balance = demo ? demoWallet.balance : wallet;
   const bonusBuy = Boolean(config.tome.bonus_buy);
-  const cost = bonusBuy ? Math.floor(points * 37) : points;
+  const cost = bonusBuy ? Math.floor(points * DEMO_BONUS_COST) : points;
 
   const canPlay =
     config.tome.enabled && !configLoading && !busy && points >= config.min_points && points <= maxStake &&
@@ -207,40 +213,29 @@ export function TomeGame() {
     const stake = points;
 
     if (demo) {
-      if (buy) demoWallet.spend(points * 37); else demoWallet.spend(stake);
-      // mirror the live strips so the demo pays the same shape
+      if (buy) demoWallet.spend(points * DEMO_BONUS_COST); else demoWallet.spend(stake);
+      // mirror the live strips and the live flat 8-spin bonus
       const strips = DEMO_STRIPS;
       const spin = (): Spin => {
         const idx = strips.map(() => Math.floor(Math.random() * 60));
         const grid = [0, 1, 2].map((row) => strips.map((s, reel) => s[(idx[reel] + row) % 60]));
         const scatter = grid.flat().filter((s) => s === "healer").length;
-        return { grid, win: 0, scatters: scatter };
+        const { win, wins } = scoreDemoGrid(grid);
+        return { grid, win, scatters: scatter, wins };
       };
       const b = spin();
       let spins: Spin[] = [];
+      // the bonus is a flat 8 spins: no multiplier, no retrigger
       if (buy) {
-        // 15 free spins, retrigger to 180
-        let left = 15;
-        while (left > 0 && spins.length < 180) {
-          left--;
-          const s = spin();
-          spins.push(s);
-          if (s.scatters >= 3) left = Math.min(180 - spins.length, left + 15);
-        }
+        for (let i = 0; i < DEMO_FREE_SPINS; i++) spins.push(spin());
       } else if (b.scatters >= 3) {
-        let left = 15;
-        while (left > 0 && spins.length < 180) {
-          left--;
-          const s = spin();
-          spins.push(s);
-          if (s.scatters >= 3) left = Math.min(180 - spins.length, left + 15);
-        }
+        for (let i = 0; i < DEMO_FREE_SPINS; i++) spins.push(spin());
       }
       const bwin = Number(b.win) || 0;
-      const total = Math.round(Math.min(10000, bwin + spins.reduce((a, s) => a + s.win, 0) * 3) * 100) / 100;
+      const total = Math.round(Math.min(10000, bwin + spins.reduce((a, s) => a + s.win, 0)) * 100) / 100;
       setBase(b);
       setBonusRows(spins.length);
-      animate(spins, Math.floor(stake * total), total, buy ? points * 37 : stake);
+      animate(spins, Math.floor(stake * total), total, buy ? points * DEMO_BONUS_COST : stake);
       return;
     }
 
@@ -357,7 +352,7 @@ export function TomeGame() {
 
           <div className="flex items-center gap-2 text-[10px] text-white/30">
             <BookOpen className="h-3 w-3 text-gold/60" />
-            {th ? "RTP 97.8% · โบนัส 1.75% · 20 เส้นจ่าย" : "RTP 97.8% · bonus 1.75% · 20 paylines"}
+            {th ? "RTP 98% · โบนัส 1.85% · 20 เส้นจ่าย" : "RTP 98% · bonus 1.85% · 20 paylines"}
           </div>
         </div>
       }
@@ -411,18 +406,88 @@ export function TomeGame() {
 // Demo only: the same 60-stop strips the server holds, inlined so demo mode
 // spins the real distribution without a round trip. Never used for real play.
 const DEMO_STRIPS: string[][] = (() => {
-  const mk = (purple: number, healers: number): string[] => [
-    ...Array(purple).fill("purple_skull"),
-    ...Array(11).fill("red_skull"),
-    ...Array(9).fill("blue_skull"),
-    ...Array(60 - purple - 11 - 9 - 7 - 4 - 3 - 3 - 2 - 2 - 2 - healers).fill("green_skull"),
-    ...Array(4).fill("purple_rune"),
-    ...Array(3).fill("red_rune"),
-    ...Array(3).fill("blue_rune"),
-    ...Array(2).fill("green_rune"),
-    ...Array(2).fill("tome"),
-    ...Array(2).fill("wild"),
-    ...Array(healers).fill("healer"),
+  /* Mirrors the five real strips (tcg_tome_reels) symbol for symbol. The old
+     builder subtracted every symbol from 60 and filled the remainder with
+     green_skull, which works out to ZERO greens: each reel held only 53 stops,
+     so demo mode played a far deadlier board than the real game. Reel 3 also
+     carries ten blue skulls where the rest carry nine, which a single shared
+     builder could not express. Each reel is now written out in full.          */
+  const build = (c: Record<string, number>): string[] => [
+    ...Array(c.purple_skull).fill("purple_skull"),
+    ...Array(c.red_skull).fill("red_skull"),
+    ...Array(c.blue_skull).fill("blue_skull"),
+    ...Array(c.green_skull).fill("green_skull"),
+    ...Array(c.purple_rune).fill("purple_rune"),
+    ...Array(c.red_rune).fill("red_rune"),
+    ...Array(c.blue_rune).fill("blue_rune"),
+    ...Array(c.green_rune).fill("green_rune"),
+    ...Array(c.tome).fill("tome"),
+    ...Array(c.wild).fill("wild"),
+    ...Array(c.healer).fill("healer"),
   ];
-  return [mk(16, 1), mk(14, 2), mk(14, 2), mk(14, 2), mk(16, 1)];
+  const base = {
+    red_skull: 11, purple_rune: 4, red_rune: 3, blue_rune: 3,
+    green_rune: 2, tome: 2, wild: 2,
+  };
+  return [
+    build({ ...base, purple_skull: 16, blue_skull: 9, green_skull: 7, healer: 1 }),
+    build({ ...base, purple_skull: 14, blue_skull: 9, green_skull: 8, healer: 2 }),
+    build({ ...base, purple_skull: 14, blue_skull: 10, green_skull: 7, healer: 2 }),
+    build({ ...base, purple_skull: 14, blue_skull: 9, green_skull: 8, healer: 2 }),
+    build({ ...base, purple_skull: 16, blue_skull: 9, green_skull: 7, healer: 1 }),
+  ];
 })();
+
+/** The live paytable (mirror of tcg_tome_paytable), in bet units. */
+const DEMO_PAY: Record<string, number[]> = {
+  green_rune: [0.2568, 1.2844, 4.1101],
+  blue_rune: [0.2055, 1.0276, 4.1101],
+  red_rune: [0.2055, 1.0276, 4.1101],
+  purple_rune: [0.1027, 0.7707, 3.0827],
+  green_skull: [0.1027, 1.2844, 4.1101],
+  blue_skull: [0.1027, 1.0276, 4.1101],
+  red_skull: [0.1027, 0.7707, 3.0827],
+  purple_skull: [0.0514, 0.411, 1.5413],
+  tome: [0.5137, 10.2754, 51.3772, 205.509],
+};
+
+/** The same 20 lines tcg_tome_lines() uses (row index per reel). */
+const DEMO_LINES: number[][] = [
+  [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2],
+  [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 2, 2, 2, 1], [1, 0, 0, 0, 1], [1, 2, 1, 0, 1],
+  [0, 1, 1, 1, 0], [2, 1, 1, 1, 2], [1, 1, 0, 1, 1], [1, 1, 2, 1, 1], [0, 1, 0, 1, 0],
+  [2, 1, 2, 1, 2], [1, 0, 1, 0, 1], [1, 2, 1, 2, 1], [0, 2, 0, 2, 0], [2, 0, 2, 0, 2],
+];
+
+/**
+ * Score one grid exactly the way tcg_tome_spin() does: left-to-right runs where
+ * wild substitutes for anything, a wild pays only x2 on its own count, and
+ * 3/4/5 healers add a scatter pay. The demo used to hardcode `win: 0`, so demo
+ * mode never paid a single point.
+ */
+function scoreDemoGrid(grid: string[][]): { win: number; wins: { line: number; symbol: string; run: number; mult: number }[] } {
+  let total = 0;
+  const wins: { line: number; symbol: string; run: number; mult: number }[] = [];
+  DEMO_LINES.forEach((line, i) => {
+    const syms = line.map((row, reel) => grid[row][reel]);
+    const first = syms.find((s) => s !== "wild" && s !== "healer");
+    if (!first) return;
+    let run = 0;
+    let wilds = 0;
+    for (const s of syms) {
+      if (s === first) run++;
+      else if (s === "wild") (run++, wilds++);
+      else break;
+    }
+    const pays = DEMO_PAY[first];
+    if (!pays) return;
+    const idx = first === "tome" ? run - 2 : run - 3;
+    if (idx < 0 || idx >= pays.length) return;
+    const mult = Math.round(pays[idx] * Math.pow(2, wilds) * 1000) / 1000;
+    total += mult;
+    wins.push({ line: i + 1, symbol: first, run, mult });
+  });
+  const healers = grid.flat().filter((s) => s === "healer").length;
+  if (healers >= 3) total += healers === 3 ? 2 : healers === 4 ? 6 : 50;
+  return { win: Math.round(total * 1000) / 1000, wins };
+}

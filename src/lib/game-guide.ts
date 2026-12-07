@@ -800,17 +800,17 @@ export const gameGuide: GuideEntry[] = [
       ["เลือกระดับความยาก (งู 1–9 ตัว)", "Pick a difficulty (one to nine snakes)"],
       ["วางเดิมพันแล้วเริ่มรอบ", "Stake and start"],
       ["ทอยลูกเต๋า — ผลรวม mod 11 คือจำนวนช่องที่เดิน", "Roll — the dice sum mod 11 is how far you walk"],
-      ["เก็บได้ทุกเมื่อ หรือทอยครบห้าตาเพื่อจ่ายอัตโนมัติ", "Cash out any time, or take five rolls for an automatic payout"],
+      ["ทอยจนครบห้าตา แล้วระบบจ่ายอัตโนมัติ", "Roll all five dice, then the round pays out automatically"],
     ],
     note: ["ตกช่องงูจบรอบทันที", "Landing on a snake ends the round immediately."],
     details: [
       ["ตัวคูณสะสมทุกช่องที่รอด และไต่ขึ้นตามช่องที่ไปถึง", "Every safe landing multiplies the running stake, and the factor rises round the board."],
-      ["ทั้งห้าระดับจ่ายคืน 98% เมื่อทอยครบห้าตา", "All five difficulties average 98% over a full five-roll board."],
+      ["ทั้งห้าระดับจ่ายคืน 98% จากการทอยครบห้าตา", "All five difficulties return 98% across a full five-roll round."],
       ["ทอยสูงสุดห้าตาต่อรอบ", "Five rolls maximum per round."],
     ],
     tips: [
       ["งู 3 ตัวคือระดับเริ่มต้นที่ดี", "Three snakes is a good starting level"],
-      ["เก็บเมื่อตัวคูณถึงเป้าที่ตั้งไว้", "Cash out when the multiplier hits your target"],
+      ["งูยิ่งเยอะ ตัวคูณยิ่งสูง แต่มีโอกาสรอดครบห้าตาน้อยลง", "More snakes means bigger factors but a smaller chance of surviving all five rolls"],
     ],
   },
   {
@@ -936,12 +936,12 @@ export const gameGuide: GuideEntry[] = [
     steps: [
       ["ตั้งเดิมพันแล้วกดหมุน", "Set the stake and spin"],
       ["ฮีลเลอร์สามตัวขึ้นไปเปิดฟรีสปิน 15 ตา", "Three or more healers start fifteen free spins"],
-      ["ฟรีสปินออกฮีลเลอร์ได้อีก สูงสุด 180 ตา", "Healers inside the bonus retrigger, up to 180 spins"],
+      ["ฟรีสปินแปดตาคงที่ ไม่มีรีทริกเกอร์", "The bonus is eight free spins, with no retrigger"],
       ["ยอดฟรีสปินคูณสามตอนจบรอบ", "The free-spin total is tripled at the end"],
     ],
-    note: ["ซื้อฟรีสปินได้ที่ 37 เท่าของเดิมพัน", "The bonus can be bought for 37× the stake."],
+    note: ["ซื้อฟรีสปินได้ที่ 7 เท่าของเดิมพัน", "The bonus can be bought for 7x the stake."],
     details: [
-      ["RTP 97.8% · โบนัสเกิด 1.75% ต่อการหมุน", "RTP 97.8% · the bonus triggers on 1.75% of spins."],
+      ["RTP 98% · โบนัสเกิดประมาณ 1.85% ต่อการหมุน", "RTP 98% · the bonus triggers on about 1.85% of spins."],
       ["ห้าวงล้อมี 60 หยุดคงที่ ไม่ใช่การสุ่มสด", "The five reels are fixed sixty-stop strips, not a live draw."],
       ["ไวลด์คูณสองต่อตัวในไลน์ที่ชนะ", "Each wild doubles the line it completes."],
     ],
