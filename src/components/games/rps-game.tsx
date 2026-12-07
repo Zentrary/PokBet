@@ -184,7 +184,11 @@ export function RpsGame() {
       const house = HANDS[Math.floor(Math.random() * 3)].id;
       const outcome: Entry["outcome"] = house === hand ? "tie" : BEATS[hand] === house ? "win" : "lose";
       const entry: Entry = { player: hand, house, outcome };
-      tableSfx.deal();
+      // each gesture has its own sound, so a chain never feels looped
+      if (hand === "rock") tableSfx.rock();
+      else if (hand === "paper") tableSfx.paperPlay();
+      else tableSfx.scissors();
+      tableSfx.rpsHum();
       setRevealed(false);
       window.setTimeout(() => {
         setRevealed(true);

@@ -125,6 +125,7 @@ export function BarsGame() {
 
   const finish = (won: boolean, payout: number, total: number, stake: number, balanceAfter?: number) => {
     window.setTimeout(() => {
+      tableSfx.barsLock(cellsChoice);
       if (won) {
         sfx.win(total >= 3);
         tableSfx.payout();
@@ -200,7 +201,7 @@ export function BarsGame() {
       const nextPicks = [...picks, cell];
       const nextFaces = { ...faces, [cell]: face };
       const nextSum = nextPicks.reduce((s, c) => s + barMultiplier(diff, cellsChoice, nextFaces[c] ?? drawn[c] ?? 1), 0);
-      tableSfx.reelStop(Math.min(5, nextPicks.length - 1));
+      tableSfx.barRise(barMultiplier(diff, cellsChoice, face));
       setPicks(nextPicks);
       setFaces(nextFaces);
       setSum(nextSum);
@@ -219,7 +220,7 @@ export function BarsGame() {
       return;
     }
     const p = data as Payload;
-    tableSfx.reelStop(Math.min(5, (p.picks ?? []).length - 1));
+    tableSfx.barRise(Number(p.face ?? 1) / 6);
     setPicks((p.picks ?? []) as number[]);
     if (p.face) setFaces((f) => ({ ...f, [cell]: Number(p.face) }));
     const total = Number(p.multiplier ?? 0);

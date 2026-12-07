@@ -588,6 +588,28 @@ export const tableSfx = {
     knock(0.16, 0.44, 0.55);
   },
 
+  /** The token lands on a tile: a wooden tap, pitched by how far along it is. */
+  tileTap(tile = 1) {
+    const p = 1 + Math.min(10, tile) * 0.045;
+    knock(0.1, 0, 1.5 * p);
+    noise(0.04, 0.05, 0.012, { type: "bandpass", f0: 2600 * p, q: 2 });
+  },
+
+  /** The multiplier climbs at the end of a roll: a rising two-note lift. */
+  tileUp(mult = 1) {
+    const base = 330 * Math.pow(2, Math.min(6, Math.log2(Math.max(1, mult))) / 6);
+    tone(base, 0.16, "triangle", 0.05, 0);
+    tone(base * 1.5, 0.2, "sine", 0.038, 0.05);
+  },
+
+  /** The serpent is painted onto the board at the start of a round. */
+  boardReveal() {
+    for (let i = 0; i < 5; i++) {
+      noise(0.03, 0.05 - i * 0.006, i * 0.035, { type: "bandpass", f0: 1500 + i * 380, q: 3 });
+    }
+    tone(147, 0.4, "sine", 0.03, 0.02, 196);
+  },
+
   /** Snake body slithering while the token rides it down. */
   slither(ms = 700) {
     noise(ms / 1000, 0.05, 0, { type: "bandpass", f0: 2600, f1: 900, q: 1.6 });

@@ -7,6 +7,7 @@ import { supabase, type Profile } from "@/lib/supabase";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { ConfirmProvider } from "@/components/confirm";
 import { Button, useBodyScrollLock } from "@/components/ui";
+import { ScrollMemory } from "@/components/scroll-memory";
 
 type Toast = { id: string; message: string; kind: "success" | "error" | "info" };
 
@@ -290,7 +291,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <I18nProvider>
       <ToastProvider>
         <ConfirmProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ScrollMemory />
+            {children}
+          </AuthProvider>
         </ConfirmProvider>
       </ToastProvider>
     </I18nProvider>
