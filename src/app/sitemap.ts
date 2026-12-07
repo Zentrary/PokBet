@@ -58,6 +58,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${base}/packs`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    // the loot box hall is a destination of its own now, not a corner of /games
+    { url: `${base}/lootbox`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/games`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/live`, lastModified: now, changeFrequency: "hourly", priority: 0.6 },
     { url: `${base}/leaderboard`, lastModified: now, changeFrequency: "hourly", priority: 0.5 },

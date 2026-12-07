@@ -426,7 +426,7 @@ export function DragonTowerGame() {
 
             {floaty ? (
               <div className="pointer-events-none absolute inset-x-0 top-1/2 flex justify-center">
-                <span className="animate-[float-up_1000ms_ease-out_both] rounded-full bg-black/75 px-3 py-1 font-mono text-lg font-black text-gold ring-1 ring-gold/40">
+                <span className="animate-[floaty-rise_1000ms_ease-out_both] rounded-full bg-black/75 px-3 py-1 font-mono text-lg font-black text-gold ring-1 ring-gold/40">
                   {floaty}
                 </span>
               </div>

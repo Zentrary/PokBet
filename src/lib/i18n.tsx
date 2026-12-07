@@ -7,6 +7,7 @@ export type Lang = "th" | "en";
 const dict = {
   "nav.home": ["หน้าแรก", "Home"],
   "nav.packs": ["ซองการ์ด", "Packs"],
+  "nav.lootbox": ["กล่องสุ่ม", "Loot boxes"],
   "nav.games": ["เกม", "Games"],
   "nav.live": ["เปิดล่าสุด", "Live Hits"],
   "nav.vault": ["คลังการ์ด", "My Vault"],

@@ -429,7 +429,7 @@ export function MolesGame() {
               <div className="pointer-events-none absolute inset-x-0 top-1/3 flex justify-center">
                 <span
                   className={cn(
-                    "animate-[float-up_1050ms_ease-out_both] rounded-full px-3.5 py-1.5 font-mono text-xl font-black shadow-xl",
+                    "animate-[floaty-rise_1050ms_ease-out_both] rounded-full px-3.5 py-1.5 font-mono text-xl font-black shadow-xl",
                     banner && !banner.won
                       ? "bg-rose-950/85 text-rose-200 ring-1 ring-rose-400/40"
                       : "bg-black/75 text-gold ring-1 ring-gold/40",

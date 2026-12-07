@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Coins } from "lucide-react";
+import { ArrowUpRight, Boxes, Coins } from "lucide-react";
 import { GameTile } from "@/components/game-tile";
 import { games } from "@/lib/games";
 import { useI18n } from "@/lib/i18n";
@@ -164,21 +164,34 @@ export function GamesHub() {
         pointShelf,
       )}
 
-      {/* ── loot boxes: one tile per box, straight from the database ── */}
+      {/* Loot boxes used to be listed here as their own shelf. They are a
+          separate hall now (/lootbox) with its own door in the main nav, so the
+          lobby only carries the link and stays a shelf of card games. */}
       {hubBoxes.length > 0 && (
-        <>
-          <div className="mt-10 flex items-end justify-between gap-4">
+        <Link
+          href="/lootbox"
+          className="group mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-gradient-to-r from-[#16121f] to-[#0f1116] px-5 py-4 transition hover:border-violet-300/30"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-300/25 bg-violet-300/10 text-violet-200">
+              <Boxes className="h-5 w-5" />
+            </span>
             <div>
-              <h2 className="font-display text-lg font-extrabold leading-none">{th ? "กล่องสุ่ม" : "Loot boxes"}</h2>
+              <div className="font-display text-sm font-extrabold text-white">
+                {th ? "กล่องสุ่ม" : "Loot boxes"}
+              </div>
+              <div className="mt-0.5 text-xs text-white/40">
+                {th
+                  ? `${hubBoxes.length} กล่อง เปิดด้วยพอยต์ แลกคืนได้ทันที`
+                  : `${hubBoxes.length} boxes — open with points, sell back any time`}
+              </div>
             </div>
-            <span className="text-[12px] font-medium text-white/25">{hubBoxes.length}</span>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {hubBoxes.map((box) => (
-              <BoxTile key={box.id} box={box} th={th} />
-            ))}
-          </div>
-        </>
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-ink transition group-hover:bg-gold group-hover:text-[#1a1408]">
+            {th ? "เข้าหน้ากล่องสุ่ม" : "Open the hall"}
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
       )}
     </div>
   );

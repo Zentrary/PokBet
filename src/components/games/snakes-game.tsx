@@ -437,7 +437,7 @@ export function SnakesGame() {
               {/* floating multiplier / payout */}
               {floaty ? (
                 <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
-                  <span className="animate-[float-up_1050ms_ease-out_both] rounded-full bg-black/70 px-3 py-1 font-mono text-lg font-black text-gold shadow-lg ring-1 ring-gold/40">
+                  <span className="animate-[floaty-rise_1050ms_ease-out_both] rounded-full bg-black/70 px-3 py-1 font-mono text-lg font-black text-gold shadow-lg ring-1 ring-gold/40">
                     {floaty}
                   </span>
                 </div>
