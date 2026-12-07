@@ -49,8 +49,22 @@ function FishPayouts({ th }: { th: boolean }) {
 function ArcadeRates({game, th}: {game:string; th:boolean}) {
  const {config: c, loading, usingDefaults} = useGameConfig();
  const edge = game === "mines" ? c.mines_edge_percent : game === "crash" ? c.crash_edge_percent : game === "dice" ? c.dice_edge_percent : game === "limbo" ? c.limbo_edge_percent : c.casebreak_edge_percent;
- const explanation = game === "crash" ? (th ? `โอกาสแตกทันที ${edge}% และโอกาสไปถึงตัวคูณ M คือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Immediate bust chance is ${edge}%; chance to reach multiplier M is (100 − ${edge}) / M percent.`) : game === "limbo" ? (th ? `โอกาสถึงเป้า M โดยประมาณคือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Approximate chance to reach target M is (100 − ${edge}) / M percent.`) : game === "dice" ? (th ? `เลือกโอกาสสำเร็จและตัวคูณจะคำนวณจากค่าธรรมเนียม ${edge}%` : `Choose the win chance; the multiplier accounts for a ${edge}% edge.`) : game === "mines" ? (th ? `ตัวคูณคำนวณจากโอกาสรอดและค่าธรรมเนียม ${edge}%` : `Multipliers are based on survival odds and a ${edge}% edge.`) : (th ? `มูลค่าที่คาดหวังคำนวณจากมูลค่ากองหลังหัก ${edge}%` : `Expected value is based on case value after a ${edge}% edge.`);
- return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสและอัตราจ่าย" : "Odds and payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดการตั้งค่าปัจจุบัน กรุณาลองใหม่" : "Current settings unavailable; please retry."}</p> : <><p className="mt-2">{explanation}</p><p className="mt-2">{th ? `RTP ทฤษฎี ${100-edge}% ก่อนปัดเศษและข้อจำกัดของเกม` : `Theoretical RTP ${100-edge}% before rounding and game limits.`}</p></>}</section>;
+ const explanation = game === "crash" ? (th ? `โอกาสแตกทันที ${edge}% และโอกาสไปถึงตัวคูณ M คือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Immediate bust chance is ${edge}%; chance to reach multiplier M is (100 − ${edge}) / M percent.`) : game === "limbo" ? (th ? `โอกาสถึงเป้า M โดยประมาณคือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Approximate chance to reach target M is (100 − ${edge}) / M percent.`) : game === "dice" ? (th ? `เลือกโอกาสสำเร็จและตัวคูณจะคำนวณจากค่าธรรมเนียม ${edge}%` : `Choose the win chance; the multiplier accounts for a ${edge}% edge.`) : game === "mines" ? (th ? `ตัวคูณคำนวณจากโอกาสรอดและค่าธรรมเนียม ${edge}%` : `Multipliers are based on survival odds and a ${edge}% edge.`) : (th ? `มูลค่าเป้าหมายคือมูลค่ากองหลังหัก ${edge}% ปัดลงเป็นพอยต์เต็มและขั้นต่ำ 1 พอยต์ การ์ดที่ได้รับจริงอาจมีมูลค่าต่างจากเป้าหมาย` : `The target card value is the case value after a ${edge}% fee, rounded down to whole points with a minimum of 1. The actual card value may differ from the target.`);
+ return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสและอัตราจ่าย" : "Odds and payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดการตั้งค่าปัจจุบัน กรุณาลองใหม่" : "Current settings unavailable; please retry."}</p> : <><p className="mt-2">{explanation}</p>{game !== "casebreak" && <p className="mt-2">{th ? `RTP ทฤษฎี ${100-edge}% ก่อนปัดเศษและข้อจำกัดของเกม` : `Theoretical RTP ${100-edge}% before rounding and game limits.`}</p>}</>}</section>;
+}
+
+function TradeUpRates({ th }: { th: boolean }) {
+  const { config, loading, usingDefaults } = useGameConfig();
+  const tiers = ["common", "uncommon", "rare", "ultra", "illustration"];
+  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75">
+    <h2 className="font-bold text-white">{th ? "โอกาสสำเร็จ" : "Success chance"}</h2>
+    {loading ? <p className="mt-2">{th ? "กำลังโหลด…" : "Loading…"}</p> : usingDefaults ? <p className="mt-2 text-amber-200">{th ? "ไม่สามารถโหลดการตั้งค่าปัจจุบัน กรุณาลองใหม่" : "Current settings unavailable; please retry."}</p> : <>
+      <p className="mt-2">{th ? `คำนวณจากมูลค่าการ์ดที่ใช้ ÷ ค่ากลางของระดับเป้าหมาย × (100 − ${config.tradeup_fee_percent}) ปัดเป็นทศนิยมสองตำแหน่ง แล้วจำกัดอย่างน้อย 2% และไม่เกินเพดาน ${config.tradeup_max_chance}% (หากเพดานต่ำกว่า 2% ใช้ 2%)` : `Chance is card stake value ÷ typical target-tier value × (100 − ${config.tradeup_fee_percent}), rounded to two decimals, then bounded below by 2% and above by ${config.tradeup_max_chance}% (if the cap is below 2%, the minimum is 2%).`}</p>
+      <p className="mt-3 text-xs text-white/50">{th ? "ค่ากลางต่อระดับเริ่มต้น (พอยต์):" : "Typical target value by starting tier (points):"}</p>
+      <div className="mt-2 space-y-1">{tiers.map(tier => <div key={tier} className="flex justify-between gap-2"><span className="capitalize">{tier}</span><span>{Number(config.tradeup_tier_values?.[tier] ?? 0) > 0 ? Number(config.tradeup_tier_values?.[tier]).toLocaleString("en-US") : "—"}</span></div>)}</div>
+      <p className="mt-3 text-xs text-white/50">{th ? "การตั้งค่าและมูลค่าการ์ดอาจเปลี่ยนได้ เซิร์ฟเวอร์คำนวณและตัดสินผลเมื่อยืนยัน" : "Settings and card values can change. The server calculates and settles the result on confirmation."}</p>
+    </>}
+  </section>;
 }
 
 type LootGuideBox = { id: string; name: string; name_th: string | null; name_en: string | null; price_points: number };
@@ -195,6 +209,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       {entry.id === "keno" && <KenoPayouts th={th} />}
       {entry.id === "fishing" && <FishPayouts th={th} />}
       {entry.id === "lootbox" && <LootBoxRates th={th} />}
+      {entry.id === "tradeup" && <TradeUpRates th={th} />}
       {entry.id === "pokdeng" && <PokDengPayouts th={th} />}
       {["roulette", "sicbo", "updown", "videopoker", "bingo"].includes(entry.id) && <CasinoPayouts game={entry.id} th={th} />}
       {/* tips */}
