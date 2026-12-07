@@ -141,6 +141,7 @@ export function LotteryView() {
   const loadTickets = useCallback(async () => {
     if (!profile?.id) {
       setTickets([]);
+      setTicketError(false);
       return;
     }
     // Fetch all pages rather than silently hiding slips after the first 40.
@@ -377,7 +378,7 @@ export function LotteryView() {
   const lastResultSummary = (() => {
     if (!lastDrawn) return "";
     if (ticketError) return thText("ไม่สามารถยืนยันประวัติสลากได้ กรุณาลองใหม่", "Unable to verify your slips; please retry");
-    if (lastDrawnTickets.length === 0) return thText("คุณไม่ได้ซื้อในงวดนี้", "You didn't play this round");
+    if (lastDrawnTickets.length === 0) return thText("ไม่มีสลากที่แสดงได้สำหรับงวดนี้", "No slips are available for this draw");
     if (lastDrawnTickets.some((ticket) => ticket.status === "active")) return thText("กำลังตรวจและจ่ายรางวัล", "Settlement in progress");
     if (lastDrawnPayout > 0)
       return thText(
@@ -385,8 +386,8 @@ export function LotteryView() {
         `You won — +${fmt(lastDrawnPayout)} points paid to your wallet`,
       );
     return thText(
-      `ไม่ถูกรางวัล — สลาก ${lastDrawnTickets.length} ใบหมดอายุตามรอบแล้ว`,
-      `Not this round — ${lastDrawnTickets.length} slip(s) expired with the round`,
+      `สลาก ${lastDrawnTickets.length} ใบที่แสดงไม่ถูกรางวัล`,
+      `No prize among the ${lastDrawnTickets.length} available slip(s)`,
     );
   })();
 
@@ -1179,7 +1180,7 @@ export function LotteryView() {
                 {ticketError ? (
                   <p className="text-xs text-red-200">{thText("ไม่สามารถยืนยันประวัติสลากได้ กรุณาลองใหม่", "Unable to verify your slips; please retry")}</p>
                 ) : lastDrawnTickets.length === 0 ? (
-                  <p className="text-xs text-white/45">{thText("คุณไม่ได้ซื้อในงวดนี้", "You didn't buy in this round")}</p>
+                  <p className="text-xs text-white/45">{thText("ไม่มีสลากที่แสดงได้สำหรับงวดนี้", "No slips are available for this draw")}</p>
                 ) : lastDrawnTickets.some((ticket) => ticket.status === "active") ? (
                   <p className="text-xs text-gold">{thText("กำลังตรวจและจ่ายรางวัล", "Settlement in progress")}</p>
                 ) : lastDrawnPayout > 0 ? (
@@ -1192,8 +1193,8 @@ export function LotteryView() {
                 ) : (
                   <p className="text-xs text-white/45">
                     {thText(
-                      `ไม่ถูกรางวัล — สลาก ${lastDrawnTickets.length} ใบหมดอายุตามรอบแล้ว`,
-                      `No prize — ${lastDrawnTickets.length} slip(s) expired with the round`,
+                      `สลาก ${lastDrawnTickets.length} ใบที่แสดงไม่ถูกรางวัล`,
+                      `No prize among the ${lastDrawnTickets.length} available slip(s)`,
                     )}
                   </p>
                 )}
