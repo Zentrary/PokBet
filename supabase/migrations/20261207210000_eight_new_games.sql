@@ -1,22 +1,24 @@
 -- Eight second-wave games: Craps, Crazy Time, Big Six, Slots (one RPC per round) and
 -- JetX, Pump, Spaceman, Goal (a committed crash ladder with a server-side cash-out).
 --
--- Everything is disabled on arrival, exactly like the Fan Tan / horse-race pack: a separate
--- operational release flips the switches after live checks. The browser only ever sends bet
--- intentions; the dice, the wheel and the crash point are drawn in the database.
+-- Ships enabled, matching the other 43 cabinets already live: the lobby lists the eight
+-- games, and a tile that refuses every bet reads as a broken cabinet. Every limit, edge and
+-- ceiling below is still an admin knob (tcg_admin_upsert_settings) if any table needs to be
+-- pulled. The browser only ever sends bet intentions; the dice, the wheel and the crash point
+-- are drawn in the database.
 
 insert into public.tcg_settings(key, value) values
-  ('craps_enabled',     'false'::jsonb), ('craps_max_stake',     '10000'::jsonb),
-  ('crazytime_enabled', 'false'::jsonb), ('crazytime_max_stake', '10000'::jsonb),
-  ('bigsix_enabled',    'false'::jsonb), ('bigsix_max_stake',    '10000'::jsonb),
-  ('slots_enabled',     'false'::jsonb), ('slots_max_stake',     '10000'::jsonb),
-  ('jetx_enabled',      'false'::jsonb), ('jetx_max_stake',      '10000'::jsonb),
+  ('craps_enabled',     '1'::jsonb), ('craps_max_stake',     '10000'::jsonb),
+  ('crazytime_enabled', '1'::jsonb), ('crazytime_max_stake', '10000'::jsonb),
+  ('bigsix_enabled',    '1'::jsonb), ('bigsix_max_stake',    '10000'::jsonb),
+  ('slots_enabled',     '1'::jsonb), ('slots_max_stake',     '10000'::jsonb),
+  ('jetx_enabled',      '1'::jsonb), ('jetx_max_stake',      '10000'::jsonb),
   ('jetx_edge_percent', '2.5'::jsonb),  ('jetx_max_multiplier', '50'::jsonb),
-  ('pump_enabled',      'false'::jsonb), ('pump_max_stake',      '10000'::jsonb),
+  ('pump_enabled',      '1'::jsonb), ('pump_max_stake',      '10000'::jsonb),
   ('pump_edge_percent', '1'::jsonb),    ('pump_max_multiplier', '100'::jsonb),
-  ('spaceman_enabled',  'false'::jsonb), ('spaceman_max_stake',  '10000'::jsonb),
+  ('spaceman_enabled',  '1'::jsonb), ('spaceman_max_stake',  '10000'::jsonb),
   ('spaceman_edge_percent', '3'::jsonb), ('spaceman_max_multiplier', '25'::jsonb),
-  ('goal_enabled',      'false'::jsonb), ('goal_max_stake',      '10000'::jsonb),
+  ('goal_enabled',      '1'::jsonb), ('goal_max_stake',      '10000'::jsonb),
   ('goal_edge_percent', '2'::jsonb),    ('goal_max_multiplier', '40'::jsonb)
 on conflict (key) do nothing;
 
