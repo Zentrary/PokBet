@@ -31,3 +31,12 @@ test('search matches slip number including leading zeros, draw key or ID', () =>
 test('a manually closed draw cannot appear open', () => {
   assert.equal(windowState({status:'closed', draws_at:'2099-01-01T00:00:00Z'}, new Date('2026-01-01T00:00:00Z')), 'closed');
 });
+
+test('checker follows the same first-applicable server tier order', async () => {
+  const {matchLotteryTier,randomLotteryDigits}=await import('../src/lib/lottery.ts');
+  const draw='123456'.split('');
+  const cases={'123456':'1','123457':'2','123477':'3','123999':'4','999456':'5','129999':'6','999956':'7','999999':null};
+  for(const [value,tier] of Object.entries(cases)) assert.equal(matchLotteryTier(draw,value.split('')),tier,value);
+  assert.equal(matchLotteryTier(draw,'123'.split('')),null);
+  for(let i=0;i<100;i++) assert.equal(validDigits(randomLotteryDigits()),true);
+});

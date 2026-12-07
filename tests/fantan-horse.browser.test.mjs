@@ -114,7 +114,7 @@ test('authenticated retry survives an ambiguous response and page reload', {time
     await route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(data)});
   });
   const page=await context.newPage(); await page.goto(`${base}/games/fantan`);
-  const checkbox=page.getByRole('checkbox'); await checkbox.waitFor(); await checkbox.check();
+  assert.equal(await page.getByRole('checkbox').count(),0);
   const button=page.getByRole('button',{name:/ยืนยันเดิมพัน|Place bet/}).first();
   await button.waitFor(); await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>/ยืนยันเดิมพัน|Place bet/.test(b.textContent)&&!b.disabled));
   await button.click(); await page.getByText(/ยังยืนยันผลไม่ได้|Result not confirmed/).waitFor();
@@ -123,7 +123,22 @@ test('authenticated retry survives an ambiguous response and page reload', {time
   const retry=page.getByRole('button',{name:/ตรวจสอบรายการเดิม|Retry pending round/}).first();
   await retry.waitFor(); await retry.click();
   await page.getByRole('status').getByText(/ผลรอบล่าสุด|Latest result/).waitFor();
-  assert.equal(requests.length,2); assert.deepEqual(requests[0],requests[1]);
+  assert.equal(requests.length,2); assert.deepEqual(requests[0],requests[1]); assert.equal(requests[0].p_legal_confirmed,false);
   assert.equal(await page.evaluate(uid=>localStorage.getItem(`pokbet-pending-v2:${uid}:fantan_v2`),uid),null);
+  await context.close();
+});
+
+test('mobile play switch stays legible and fan tan title follows language', {timeout:40000}, async()=>{
+  const context=await browser.newContext({viewport:{width:320,height:700}}); const uid='9e787161-3840-4d72-a73e-c511717e7c00';
+  await context.addInitScript(uid=>{localStorage.setItem('pokbet_play_mode','real');localStorage.setItem('tcg_lang','th');const payload=btoa(JSON.stringify({sub:uid,exp:Math.floor(Date.now()/1000)+3600})).replace(/=/g,''); localStorage.setItem('sb-example-auth-token',JSON.stringify({access_token:`e30.${payload}.sig`,refresh_token:'mock-refresh',expires_at:Math.floor(Date.now()/1000)+3600,token_type:'bearer',user:{id:uid,aud:'authenticated',role:'authenticated'}}));},uid);
+  await context.route('https://example.supabase.co/**',route=>{const path=new URL(route.request().url()).pathname;let data=[];if(path.endsWith('/tcg_profiles')) data={id:uid,username:'test',role:'customer',status:'active',age:25,locale:'th'}; else if(path.endsWith('/tcg_wallets')) data={balance_points:1000}; else if(path.includes('tcg_session_')) data={ok:true}; else if(path.includes('tcg_new_games_config')) data={fantan_enabled:true,horse_enabled:true,min_stake:1,max_stake:10000,fantan_max_stake:10000,horse_max_stake:10000}; return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(data)});});
+  const page=await context.newPage(); await page.goto(`${base}/games/fantan`);
+  await page.getByRole('heading',{name:'ฟานถัน',exact:true}).waitFor();
+  const tabs=page.getByRole('tablist',{name:'ประเภทการเล่น'}); await tabs.waitFor();
+  for(const tab of await tabs.getByRole('tab').all()) { const box=await tab.boundingBox(); const height=await tab.evaluate(e=>parseFloat(getComputedStyle(e).lineHeight)); assert.ok(box.height < height*2+8,'tab text should not wrap'); }
+  await tabs.getByRole('tab',{name:'เดโม่'}).click(); assert.equal(await tabs.getByRole('tab',{name:'เดโม่'}).getAttribute('aria-selected'),'true');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+  await page.getByRole('button',{name:'en',exact:true}).click(); await page.getByRole('heading',{name:'Fan Tan',exact:true}).waitFor();
+  assert.equal(await page.getByRole('checkbox').count(),0); await page.goto(`${base}/games/horseracing`); assert.equal(await page.getByRole('checkbox').count(),0);
   await context.close();
 });

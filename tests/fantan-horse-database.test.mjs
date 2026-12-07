@@ -11,6 +11,7 @@ test('atomic new game settlement, retry, validation and rollback', async () => {
       create role anon; create role authenticated; create role service_role;
       create schema auth; create schema extensions;
       create function auth.uid() returns uuid language sql as $$ select '00000000-0000-4000-8000-000000000001'::uuid $$;
+      create function extensions.digest(text,text) returns bytea language sql as $$ select decode(md5($1),'hex') $$; -- test double, not cryptography
       create function extensions.gen_random_bytes(int) returns bytea language sql as $$ select decode('00000000','hex') $$;
       create table public.tcg_settings(key text primary key,value jsonb not null);
       create table public.tcg_profiles(id uuid primary key, status text, age integer);
@@ -43,7 +44,10 @@ test('atomic new game settlement, retry, validation and rollback', async () => {
     const horse = await q("select tcg_new_games_play('horseracing_v2',2,100,'horse-001',true) r");
     assert.equal(horse.ranking.length,6); assert.equal(new Set(horse.ranking).size,6); assert.equal(horse.result,horse.ranking[0]);
     await assert.rejects(db.query("select tcg_new_games_play('horseracing_v2',7,100,'horse-002',true)"), /INVALID_CHOICE/);
-    await assert.rejects(db.query("select tcg_new_games_play('horseracing_v2',1,100,'horse-003',false)"), /LEGAL_CONFIRMATION_REQUIRED/);
+    await db.exec(await readFile('supabase/migrations/20261207160000_fantan_horse_ledger_key_scope.sql','utf8'));
+    await db.exec(await readFile('supabase/migrations/20261207170000_new_games_remove_round_confirmation.sql','utf8'));
+    const withoutCheckbox = await q("select tcg_new_games_play('horseracing_v2',1,100,'horse-003',false) r");
+    assert.equal(withoutCheckbox.ok,true);
     await assert.rejects(db.query("select tcg_new_games_play('horseracing_v2',1,99999,'horse-004',true)"), /STAKE_ABOVE_MAX/);
     await db.exec("create or replace function public.tcg_payout_points(uuid,bigint,text,text,text) returns void language plpgsql as $$ begin raise exception 'TEST_FAILURE'; end $$;");
     const before=(await db.query('select balance_points from tcg_wallets')).rows[0].balance_points;

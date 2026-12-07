@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   digits: string[];
-  key: string;
+  reference: string;
   /** optional label for the crimson band chip — draw time or round label */
   timeLabel?: string;
   roundLabel?: string;
@@ -25,7 +25,7 @@ type Props = {
  */
 export function LotterySlip({
   digits,
-  key,
+  reference,
   timeLabel,
   roundLabel,
   dateLabel,
@@ -89,7 +89,7 @@ export function LotterySlip({
         </div>
         {/* nother row: id + price + status */}
         <div className="flex items-center justify-between gap-2 text-[11px] text-[#7a4a20]">
-          <span className="font-mono uppercase tracking-wider">{key}</span>
+          <span className="font-mono uppercase tracking-wider">{reference}</span>
           <span className="flex items-center gap-2">
             {price !== undefined && <span>{price.toLocaleString("en-US")} pts</span>}
             {status === "settled" && payout !== undefined && payout !== null && payout > 0 && (

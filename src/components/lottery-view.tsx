@@ -45,6 +45,8 @@ import {
   nextDrawKey,
   validDigits,
   ticketMatchesQuery,
+  matchLotteryTier,
+  randomLotteryDigits,
   windowState,
   type LotteryConfig,
   type LotteryDraw,
@@ -102,6 +104,7 @@ export function LotteryView() {
   const [history, setHistory] = useState<LotteryDraw[]>([]);
   const [tickets, setTickets] = useState<LotteryTicket[]>([]);
   const [ticketError, setTicketError] = useState(false);
+  const [historyError, setHistoryError] = useState(false);
   const [config, setConfig] = useState<LotteryConfig>(DEFAULT_CONFIG);
   const [now, setNow] = useState<Date>(() => new Date());
   const [loading, setLoading] = useState(true);
@@ -120,6 +123,8 @@ export function LotteryView() {
   const [tab, setTab] = useState<"draw" | "mine" | "winners">("draw");
   const [showExpired, setShowExpired] = useState(false);
   const [ticketSearch, setTicketSearch] = useState("");
+  const [checkNumber, setCheckNumber] = useState("");
+  const [checkDrawKey, setCheckDrawKey] = useState("");
   const [winners, setWinners] = useState<WinnerRow[]>([]);
 
   const thText = (thText: string, enText: string) => (th ? thText : enText);
@@ -205,11 +210,13 @@ export function LotteryView() {
       setLoadError(null);
     }
 
-    const hist = (historyRes.data as LotteryDraw[] | null) ?? [];
-    setHistory(hist);
+    if (historyRes.error) setHistoryError(true);
+    else { setHistoryError(false); setHistory((historyRes.data as LotteryDraw[] | null) ?? []); }
 
     const cfg = await supabase.rpc("tcg_lottery_public_config");
-    if (cfg.data) {
+    if (cfg.error || !cfg.data) {
+      setLoadError(th ? "โหลดการตั้งค่าหวยไม่สำเร็จ กรุณาลองใหม่ก่อนซื้อ" : "Could not verify lottery settings; retry before buying.");
+    } else {
       setConfig(configFromSettings(cfg.data as Record<string, unknown>));
     }
     setReloading(false);
@@ -383,6 +390,10 @@ export function LotteryView() {
       `Not this round — ${lastDrawnTickets.length} slip(s) expired with the round`,
     );
   })();
+
+  const selectedCheckDraw = history.find(d => d.key === checkDrawKey) ?? lastDrawn;
+  const checkedTier = selectedCheckDraw?.numbers && /^\d{6}$/.test(checkNumber)
+    ? matchLotteryTier(selectedCheckDraw.numbers, checkNumber.split("")) : null;
 
   const tiers: PrizeTier[] = useMemo(() => prizeTiers({ tiers: currentEffective?.prize_tiers ?? config.tiers }), [config.tiers, currentEffective?.prize_tiers]);
 
@@ -829,6 +840,8 @@ export function LotteryView() {
             )}
           </span>
         </div>
+        <p className="mt-2 text-xs leading-relaxed text-white/55">{thText("หวยเว็บออกผลเอง ไม่ใช่สลากรัฐบาล · เลข 4/6 และ 5/6 นับเลขตรงตำแหน่ง และจ่ายเพียงรางวัลแรกที่ตรงตามลำดับตาราง", "This is a site-generated lottery, not a government lottery. Four/five matches are positional; only the first applicable tier is paid.")}</p>
+        {!currentEffective?.prize_tiers && <p className="mt-2 text-xs leading-relaxed text-amber-200/80">{thText("ตารางนี้เป็นค่าปัจจุบัน อัตราจ่ายอาจเปลี่ยนก่อนออกผล โปรดตรวจเงื่อนไขก่อนซื้อ", "These are current prize values and may change before settlement. Check the terms before buying.")}</p>}
         <div className="mt-3 grid gap-3 md:grid-cols-[1.05fr_1.5fr]">
           {/* tier 1 — hero prize card */}
           <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-b from-[#2c2110] via-[#241b0e] to-[#17130a] p-5 text-center shadow-[4px_4px_0_rgba(0,0,0,0.35)]">
@@ -949,14 +962,16 @@ export function LotteryView() {
                     </div>
                   )}
 
+                  {!pickSystem && <div className="mt-3 flex gap-2"><button type="button" onClick={() => { setTplDigits(randomLotteryDigits()); }} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/75 hover:bg-white/10">{thText("สุ่มเลขให้ฉัน", "Randomize digits")}</button><button type="button" onClick={() => { setTplDigits(Array(6).fill("")); cellRefs.current[0]?.focus(); }} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/75 hover:bg-white/10">{thText("ล้างเลข", "Clear")}</button></div>}
                   <div className="mt-4 flex items-center justify-center">
                     <div className="w-full max-w-[240px]">
                       <LotterySlip
                         digits={slipPreviewDigits}
-                        key={currentEffective?.key ?? "preview"}
+                        reference={currentEffective?.key ?? "preview"}
                         timeLabel={currentEffective ? drawTimeLabel(currentEffective.key, th ? "th" : "en") : undefined}
                         status={currentEffective?.status === "drawn" ? "drawn" : "active"}
                         price={price}
+                        th={th}
                         small
                       />
                     </div>
@@ -1042,6 +1057,22 @@ export function LotteryView() {
               </div>
             </div>
           </section>
+            <Card className="p-5">
+              <div className="flex items-center gap-2"><Search className="h-5 w-5 text-gold" /><h2 className="font-display text-base font-extrabold text-[#f4ecda]">{thText("ตรวจเลขย้อนหลัง", "Check a number")}</h2></div>
+              <p className="mt-1 text-xs leading-relaxed text-white/55">{thText("ตรวจเลข 6 หลักกับผลหวยเว็บที่ออกแล้ว การตรวจนี้ไม่ใช่หลักฐานการซื้อหรือการจ่ายรางวัล", "Compare six digits with a completed site draw. This does not prove purchase or payment.")}</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-bold text-white/70">{thText("งวดที่ตรวจ", "Draw")}
+                  <select aria-label={thText("งวดที่ตรวจ", "Draw to check")} value={selectedCheckDraw?.key ?? ""} onChange={e => setCheckDrawKey(e.target.value)} disabled={!lastDrawn} className="mt-1 block h-11 w-full rounded-xl border border-white/15 bg-[#17130f] px-3 text-sm text-white disabled:opacity-50">
+                    {!lastDrawn && <option value="">{thText("ยังไม่มีผลหวย", "No results yet")}</option>}
+                    {history.filter(d => d.status === "drawn" && validDigits(d.numbers ?? [])).map(d => <option key={d.key} value={d.key}>{drawDateLabel(d.key, th ? "th" : "en")} · {drawTimeLabel(d.key, th ? "th" : "en")}</option>)}
+                  </select>
+                </label>
+                <label className="text-xs font-bold text-white/70">{thText("เลขที่ต้องการตรวจ", "Number to check")}
+                  <input aria-label={thText("เลขที่ต้องการตรวจ", "Number to check")} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={6} value={checkNumber} onChange={e => setCheckNumber(e.target.value.replace(/[^0-9]/g, "").slice(0,6))} placeholder="000000" className="mt-1 block h-11 w-full rounded-xl border border-white/15 bg-black/30 px-3 font-mono text-lg tracking-widest text-white focus:outline-none focus:ring-2 focus:ring-gold/70" />
+                </label>
+              </div>
+              {checkNumber.length === 6 && selectedCheckDraw && <p role="status" className="mt-3 rounded-xl border border-gold/20 bg-gold/[0.06] p-3 text-sm text-white/80">{checkedTier ? thText(`ตรงเกณฑ์${winLabel(checkedTier)}`, `Matches ${winLabel(checkedTier)}`) : thText("ไม่ตรงเกณฑ์รางวัลในงวดนี้", "No prize match for this draw")}<span className="mt-1 block text-xs text-white/45">{thText("ผลอ้างอิงจากเลขที่ประกาศ · ตรวจสถานะสลากและยอดจริงใน ‘หวยของฉัน’", "Based on the published numbers. Check actual slip status and payment under My slips.")}</span></p>}
+            </Card>
             {/* history */}
             <Card className="p-5">
               <div className="flex items-center justify-between gap-2">
@@ -1078,7 +1109,8 @@ export function LotteryView() {
                     )}
                   </li>
                 ))}
-                {history.length === 0 && <li className="px-2 py-3 text-center text-xs text-white/35">{t("lottery.no_draws")}</li>}
+                {historyError && <li role="alert" className="px-2 py-3 text-center text-xs text-amber-200">{thText("โหลดผลย้อนหลังไม่สำเร็จ ข้อมูลที่แสดงอาจไม่ครบ กรุณาลองใหม่", "Could not load results; displayed history may be incomplete. Please retry.")}</li>}
+                {!historyError && history.length === 0 && <li className="px-2 py-3 text-center text-xs text-white/35">{t("lottery.no_draws")}</li>}
               </ul>
             </Card>
         </div>
@@ -1139,7 +1171,7 @@ export function LotteryView() {
                       <li key={tk.id} className="rounded-xl border border-gold/15 bg-black/25 p-2.5">
                         <LotterySlip
                           digits={tk.numbers}
-                          key={tk.id}
+                          reference={tk.id}
                           timeLabel={drawTimeLabel(tk.draw_key, th ? "th" : "en")}
                           price={tk.price_points}
                           status="active"

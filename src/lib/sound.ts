@@ -249,6 +249,16 @@ function coinPing(delay: number) {
 }
 
 export const sfx = {
+  /** Subtle procedural race cues; routed through the shared mute control. */
+  horseStart() {
+    tone(520, 0.09, "triangle", 0.045);
+    tone(780, 0.15, "triangle", 0.04, 0.11);
+  },
+  horseHoof() {
+    tone(115, 0.07, "triangle", 0.045, 0, 75);
+    noise(0.035, 0.025, 0, { type: "lowpass", f0: 750 });
+    tone(100, 0.055, "triangle", 0.035, 0.11, 65);
+  },
   /* ---------------- universal UI ---------------- */
 
   /** Tiny press tick for in-game controls (selectors, chips, toggles). */
