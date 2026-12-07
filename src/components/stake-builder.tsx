@@ -757,8 +757,8 @@ export function ConfigWarning({ show, th }: { show: boolean; th: boolean }) {
     >
       <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-[3px] bg-amber-300" aria-hidden />
       {th
-        ? "อ่านค่าตั้งต้นจากเซิร์ฟเวอร์ไม่ได้ กำลังใช้ค่ามาตรฐานชั่วคราว — ตัวเลขจริงจะยืนยันตอนเริ่มรอบ"
-        : "Could not read the live settings; using defaults for now. Real numbers are confirmed when the round starts."}
+        ? "อ่านค่าตั้งต้นไม่ได้ ใช้ค่ามาตรฐานชั่วคราว"
+        : "Couldn't read live settings — using defaults."}
     </div>
   );
 }

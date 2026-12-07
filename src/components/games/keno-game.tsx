@@ -192,7 +192,7 @@ export function KenoGame() {
   return (
     <ArcadeLayout
       title={th ? "คีโน" : "Keno"}
-      sub={th ? "เลือกเลข 1–10 ตัวจาก 40 สุ่มออก 10 ตัว ตรงเยอะจ่ายหนัก" : "Pick 1–10 of 40 — 10 are drawn, matches pay the table"}
+      sub={th ? "เลือก 1–10 ตัว · สุ่มออก 10 จาก 40" : "Pick 1–10 of 40 — 10 are drawn, matches pay the table"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -290,11 +290,11 @@ export function KenoGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={playing} />
             {picks.length === 0 && (
-              <p className="text-xs text-white/40">{th ? "เลือกเลขอย่างน้อย 1 ตัวก่อนสุ่ม" : "Pick at least one number to play"}</p>
+              <p className="text-xs text-white/40">{th ? "เลือกเลขก่อนสุ่ม" : "Pick at least one number to play"}</p>
             )}
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
               </p>
             ) : (
               <Button onClick={play} disabled={!canPlay} className="w-full">

@@ -106,7 +106,7 @@ export function AvatarCropModal({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-1 text-[12px] text-white/40">{th ? "ลากรูปเพื่อเลื่อนตำแหน่ง · ใช้แถบเลื่อนเพื่อซูมเข้า-ออก" : "Drag to reposition · use the slider to zoom in/out"}</p>
+        <p className="mt-1 text-[12px] text-white/40">{th ? "ลากเพื่อเลื่อน · เลื่อนแถบเพื่อซูม" : "Drag to reposition · use the slider to zoom in/out"}</p>
 
         <div
           className="relative mx-auto mt-4 touch-none select-none overflow-hidden rounded-full border border-white/15 bg-black/40 cursor-grab active:cursor-grabbing"

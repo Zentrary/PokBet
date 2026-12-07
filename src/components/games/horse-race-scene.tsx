@@ -400,7 +400,7 @@ export function HorseRaceScene({ ranking, tick, reduced, th }: { ranking: number
       <div ref={container} className="h-52 w-full sm:h-80" />
       {unavailable && (
         <div className="absolute inset-0 grid place-items-center bg-[#142b22] px-6 text-center text-sm text-white/80">
-          {th ? "อุปกรณ์นี้ไม่รองรับภาพแข่ง 3 มิติ ผลการแข่งขันจะแสดงด้านล่าง" : "3D race unavailable on this device. The result will appear below."}
+          {th ? "อุปกรณ์นี้ไม่รองรับภาพ 3 มิติ" : "3D race unavailable on this device. The result will appear below."}
         </div>
       )}
     </div>

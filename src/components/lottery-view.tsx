@@ -215,7 +215,7 @@ export function LotteryView() {
 
     const cfg = await supabase.rpc("tcg_lottery_public_config");
     if (cfg.error || !cfg.data) {
-      setLoadError(th ? "โหลดการตั้งค่าหวยไม่สำเร็จ กรุณาลองใหม่ก่อนซื้อ" : "Could not verify lottery settings; retry before buying.");
+      setLoadError(th ? "โหลดการตั้งค่าหวยไม่สำเร็จ ลองใหม่อีกครั้ง" : "Could not verify lottery settings; retry before buying.");
     } else {
       setConfig(configFromSettings(cfg.data as Record<string, unknown>));
     }

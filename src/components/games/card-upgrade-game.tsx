@@ -936,7 +936,7 @@ export function CardUpgradeGame() {
               <BalanceLine balance={demoBalance} demo th={th} />
               <div className="mt-2">
               <StakeAmountInput
-                label={th ? "มูลค่าเดิมพัน (พอยต์จำลอง)" : "Stake value (pretend points)"}
+                label={th ? "มูลค่าเดิมพัน (เดโม่)" : "Stake value (pretend points)"}
                 value={demoStakeText}
                 onChange={setDemoStakeText}
                 disabled={busy || Boolean(pending)}
@@ -1262,7 +1262,7 @@ export function CardUpgradeGame() {
                 }}
                 title={
                   submittedValue > 0
-                    ? `${th ? "เลือกการ์ดที่ถูกที่สุดที่ราคาสูงกว่าเดิมพัน ให้อัตโนมัติ" : "Auto-pick the cheapest card worth more than your stake"} · ${fmt(submittedValue)}`
+                    ? `${th ? "เลือกการ์ดราคาเกินเดิมพันต่ำสุดให้เอง" : "Auto-pick the cheapest card worth more than your stake"} · ${fmt(submittedValue)}`
                     : th
                       ? "เลือกการ์ดเดิมพันก่อน"
                       : "Pick your stake first"

@@ -132,8 +132,8 @@ function SessionGuard({ uid }: { uid: string | null }) {
           tone: "border-red-400/40 bg-red-500/15 text-red-200",
           title: th ? "บัญชีนี้มีการใช้งานอยู่" : "Account already in use",
           body: th
-            ? "บัญชีที่คุณกำลังจะเข้าใช้งานถูกใช้งานอยู่บนอีกอุปกรณ์หนึ่งอยู่ตอนนี้ กรุณารอสักครู่แล้วลองใหม่อีกครั้ง หรือติดต่อแอดมินหากต้องการความช่วยเหลือ"
-            : "This account is currently active on another device. Please wait a moment and try again, or contact an admin if you need help.",
+            ? "บัญชีนี้ถูกใช้งานบนอุปกรณ์อื่นอยู่ ลองใหม่อีกครั้ง"
+            : "This account is active on another device. Try again in a moment.",
           action: th ? "ตกลง" : "OK",
         }
       : msg.kind === "victim"
@@ -151,8 +151,8 @@ function SessionGuard({ uid }: { uid: string | null }) {
             tone: "border-amber-400/40 bg-amber-500/15 text-amber-200",
             title: th ? "บัญชีนี้เข้าสู่ระบบจากอุปกรณ์อื่น" : "Signed in on another device",
             body: th
-              ? "เซสชันนี้ถูกสิ้นสุดลงเนื่องจากบัญชีของคุณมีการเข้าสู่ระบบจากอุปกรณ์อื่น หากคุณไม่ได้เป็นคนทำ กรุณาเปลี่ยนรหัสผ่านและติดต่อแอดมิน"
-              : "This session ended because the account signed in on another device. If that wasn't you, change your password and contact an admin.",
+              ? "เซสชันสิ้นสุดเพราะบัญชีถูกเข้าจากอุปกรณ์อื่น — ถ้าไม่ใช่คุณ ให้เปลี่ยนรหัสผ่าน"
+              : "This session ended: the account signed in elsewhere. If that wasn't you, change your password.",
             action: th ? "ตกลง" : "OK",
           };
 

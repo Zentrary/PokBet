@@ -446,7 +446,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               {box ? boxName(box, th) : initialName ?? (th ? "กล่องสุ่ม" : "Loot box")}
             </h1>
             <p className="mt-0.5 text-sm text-white/40">
-              {th ? "เปิดกล่องสไตล์เคส ไอเทมที่ได้แลกเป็นพอยต์คืนทันที" : "CS-style case opening — every drop pays its value back in points"}
+              {th ? "เปิดกล่อง · ไอเทมแลกพอยต์ทันที" : "CS-style case opening — every drop pays its value back in points"}
             </p>
           </div>
         </div>
@@ -457,7 +457,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
         <Card className="mt-6 flex items-center gap-3 p-5 text-sm text-white/55">
           <PackageOpen className="h-5 w-5 shrink-0 text-white/35" />
           <span>
-            {th ? "ไม่พบกล่องนี้ หรือกล่องถูกปิดขายแล้ว" : "This box was not found, or it is off sale."}{" "}
+            {th ? "ไม่พบกล่องนี้" : "This box was not found, or it is off sale."}{" "}
             <Link href="/games" className="font-semibold text-violet-200 underline underline-offset-2">
               {th ? "กลับไปหน้าเกม" : "Back to games"}
             </Link>
@@ -476,7 +476,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-[#07080b]/92 px-6 text-center backdrop-blur-md">
                 <PackageOpen className="h-6 w-6 text-gold/70" />
                 <p className="text-sm font-semibold text-white/85">
-                  {th ? "ปิดเครื่องมือนักพัฒนาเพื่อเล่นต่อ" : "Close developer tools to keep playing"}
+                  {th ? "ปิด DevTools เพื่อเล่นต่อ" : "Close developer tools to keep playing"}
                 </p>
                 <p className="max-w-xs text-[12px] leading-relaxed text-white/40">
                   {th
@@ -636,7 +636,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                 </p>
               ) : !demo && !profile ? (
                 <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                  {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                  {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
                 </p>
               ) : (
                 <Button onClick={openBox} disabled={!canOpen} className="w-full">
@@ -647,7 +647,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               )}
               {demo && (
                 <p className="text-center text-[12px] text-white/35">
-                  {th ? "โหมดทดลอง: สุ่มจากน้ำหนักจริงของกล่อง ไม่ใช้พอยต์จริง" : "Demo: drawn with the box's real weights, no real points"}
+                  {th ? "โหมดทดลอง · ใช้น้ำหนักจริง" : "Demo: drawn with the box's real weights, no real points"}
                 </p>
               )}
               {/* Round 75: the disclosure line the brief asks for — every drop pays out game points
@@ -753,7 +753,7 @@ export function LootboxIndexRedirect() {
         <Card className="flex items-center gap-3 p-5 text-sm text-white/55">
           <PackageOpen className="h-5 w-5 shrink-0 text-white/35" />
           <span>
-            {th ? "ยังไม่มีกล่องเปิดขายตอนนี้" : "No boxes are on sale right now."}{" "}
+            {th ? "ยังไม่มีกล่องขาย" : "No boxes are on sale right now."}{" "}
             <Link href="/games" className="font-semibold text-violet-200 underline underline-offset-2">
               {th ? "กลับไปหน้าเกม" : "Back to games"}
             </Link>

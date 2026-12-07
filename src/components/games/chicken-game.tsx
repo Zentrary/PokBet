@@ -172,7 +172,7 @@ export function ChickenGame() {
       sfx.cashout();
       setBanner({
         won: true,
-        text: v.progress.step >= STEPS ? (th ? "ข้ามถนนสำเร็จ!" : "Crossed the road!") : `${th ? "หยุดที่ก้าว" : "Stopped at step"} ${v.progress.step}`,
+        text: v.progress.step >= STEPS ? (th ? "ข้ามสำเร็จ!" : "Crossed!") : `${th ? "ก้าวที่" : "Rung"} ${v.progress.step}`,
         sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${Number(v.progress.multiplier).toFixed(2)}`,
       });
       if (!demo) void reloadHistory();
@@ -180,8 +180,8 @@ export function ChickenGame() {
       sfx.roast();
       setBanner({
         won: false,
-        text: th ? "กลายเป็นไก่ย่าง!" : "Roasted chicken!",
-        sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"} · ${th ? "หยุดที่ก้าว" : "stopped at step"} ${v.progress.step + 1}`,
+        text: th ? "โดนรถชน!" : "Hit!",
+        sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"} · ${th ? "ก้าวที่" : "stopped at step"} ${v.progress.step + 1}`,
       });
       if (!demo) void reloadHistory();
     }
@@ -248,7 +248,7 @@ export function ChickenGame() {
         setRevealedKillers([...demoKillers.current]);
         setStatus("busted");
         sfx.roast();
-        setBanner({ won: false, text: th ? "กลายเป็นไก่ย่าง!" : "Roasted chicken!", sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: false, text: th ? "โดนรถชน!" : "Hit!", sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"}` });
         pushDemoRound(false, 0, stake, step, mult);
       } else {
         const ns = step + 1;
@@ -261,7 +261,7 @@ export function ChickenGame() {
           setRevealedKillers([...demoKillers.current]);
           setStatus("cashed");
           sfx.cashout();
-          setBanner({ won: true, text: th ? "ข้ามถนนสำเร็จ!" : "Crossed the road!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${nm.toFixed(2)}` });
+          setBanner({ won: true, text: th ? "ข้ามสำเร็จ!" : "Crossed!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${nm.toFixed(2)}` });
           pushDemoRound(true, payout, stake, ns, nm);
         } else {
           setProgress(np);
@@ -294,7 +294,7 @@ export function ChickenGame() {
       setStatus("cashed");
       setBusy(false);
       sfx.cashout();
-      setBanner({ won: true, text: `${th ? "หยุดที่ก้าว" : "Stopped at step"} ${step}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${mult.toFixed(2)}` });
+      setBanner({ won: true, text: `${th ? "ก้าวที่" : "Rung"} ${step}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${mult.toFixed(2)}` });
       pushDemoRound(payout > stake, payout, stake, step, mult);
       return;
     }
@@ -315,7 +315,7 @@ export function ChickenGame() {
   return (
     <ArcadeLayout
       title={th ? "ไก่ข้ามถนน" : "Chicken Road"}
-      sub={th ? "พาไก่น้อยข้ามถนน 20 ก้าว แต่ละก้าวมีเลนอันตรายซ่อนอยู่ หยุดเก็บเงินได้ตลอด" : "Walk the chick across 20 steps — one hidden danger lane each, collect anytime"}
+      sub={th ? "ข้ามถนน 20 ก้าว · หยุดเก็บเงินได้ทุกเมื่อ" : "Walk the chick across 20 steps — one hidden danger lane each, collect anytime"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <ResultBanner className="landscape-phone-order-last" won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -437,7 +437,7 @@ export function ChickenGame() {
           </div>
           {status === "alive" && (
             <p className="mt-3 text-center text-xs text-white/40">
-              {th ? "คลิกช่องในคอลัมน์ที่ไฮไลต์เพื่อก้าวต่อไป" : "Click a lane in the highlighted column to step"}
+              {th ? "เลือกช่องเพื่อก้าวต่อไป" : "Click a lane in the highlighted column to step"}
             </p>
           )}
         </div>
@@ -488,7 +488,7 @@ export function ChickenGame() {
                 </div>
                 {!demo && !profile ? (
                   <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                    {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                    {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
                   </p>
                 ) : (
                   <Button onClick={start} disabled={!canStart} className="w-full">

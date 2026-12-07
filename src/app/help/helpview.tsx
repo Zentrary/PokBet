@@ -10,43 +10,43 @@ const faq = [
   {
     q: ["TCGBet คืออะไร", "What is TCGBet?"],
     a: [
-      "เป็นแพลตฟอร์มเปิดซองการ์ด Pokémon TCG ออนไลน์ ทุกซองใช้การ์ดจริงจากแค็ตตาล็อกจริงตั้งแต่ชุดปี 1999 จนถึงชุดล่าสุด เมื่อเปิดได้การ์ดจะเข้ากระเป๋าของคุณทันที แล้วเลือกได้ว่าจะเก็บเป็นพอยต์ ขายคืน หรือขอรับการ์ดจริงทางไปรษณีย์",
-      "TCGBet is an online Pokémon TCG pack-opening platform. Every pack draws from the real card catalog (1999 → today). Cards land in your vault instantly — keep them, sell them back for points, or request physical shipping.",
+      "เว็บเปิดซองการ์ด Pokémon TCG ใช้การ์ดจริงตั้งแต่ชุดปี 1999 ถึงชุดล่าสุด การ์ดที่เปิดได้เข้าคลังทันที เก็บไว้ ขายคืนเป็นพอยต์ หรือขอรับการ์ดจริงก็ได้",
+      "An online Pokémon TCG pack-opening site. Cards come from the real catalog (1999 → today) and land in your vault instantly — keep them, sell them back for points, or request shipping.",
     ],
   },
   {
     q: ["พอยต์ใช้อะไรได้บ้าง", "What are points used for?"],
     a: [
-      "พอยต์ใช้เปิดซองได้ทุกซองบนเว็บ ไม่มีวันหมดอายุ เติมผ่าน PromptPay หรือ TrueMoney Angpao แล้วใช้เลือกซองที่ชอบได้เลย",
-      "Points open any pack on the site and never expire. Top up via PromptPay or TrueMoney Angpao and spend them on whatever pack you like.",
+      "เปิดซองได้ทุกซอง ไม่มีวันหมดอายุ เติมผ่าน PromptPay หรือ TrueMoney Angpao",
+      "Points open any pack and never expire. Top up via PromptPay or TrueMoney Angpao.",
     ],
   },
   {
     q: ["เติมเงินยังไง ใช้เวลานานไหม", "How do top-ups work?"],
     a: [
-      "ไปที่ กระเป๋าพอยต์ → เติมพอยต์ เลือก PromptPay เพื่อสแกน QR และแนบสลิป หรือเลือก TrueMoney Angpao เพื่อวางลิงก์ซองและรับพอยต์อัตโนมัติเมื่อระบบยืนยันยอดสำเร็จ หากสถานะซองเป็น “รอตรวจสอบ” อย่าส่งซองซ้ำ ให้แอดมินตรวจสอบก่อน",
-      "Open Wallet → Top up. Choose PromptPay to scan the QR and upload a slip, or TrueMoney Angpao to paste a voucher link and receive points automatically after verification. If a voucher says “Needs review”, do not resubmit it; staff will verify the outcome.",
+      "ไปที่ กระเป๋าพอยต์ → เติมพอยต์ เลือก PromptPay เพื่อสแกน QR แนบสลิป หรือ TrueMoney Angpao เพื่อวางลิงก์ซอง ถ้าขึ้น “รอตรวจสอบ” อย่าส่งซ้ำ",
+      "Wallet → Top up. PromptPay: scan the QR and upload a slip. TrueMoney Angpao: paste a voucher link. If it says “Needs review”, don't resubmit.",
     ],
   },
   {
     q: ["ขายคืนการ์ดได้เท่าไหร่", "What is the buyback value?"],
     a: [
-      "ราคาขายคืนกำหนดตามระดับความหายากของการ์ด และแสดงตรงบนการ์ดทุกใบก่อนกดขายคืน ไม่มีค่าธรรมเนียมแอบแฝง พอยต์เข้าทันทีแบบทันทีทันใด",
-      "Buyback is set by rarity tier and shown on every card before you sell. No hidden fees — points credit instantly.",
+      "ราคาขายคืนคิดตามระดับความหายาก แสดงบนการ์ดทุกใบก่อนขาย พอยต์เข้าทันที",
+      "Buyback depends on rarity and is shown on every card before you sell. Points credit instantly.",
     ],
   },
   {
     q: ["ขอรับการ์ดจริงต้องทำยังไง", "How do I get physical cards?"],
     a: [
-      "ไปที่ คลังการ์ด เลือกการ์ดที่ต้องการ → ขอรับการ์ดจริง กรอกที่อยู่ จ่ายค่าส่งเป็นพอยต์ ระบบจะออกเลขพัสดุให้ติดตามได้ในหน้าคำขอจัดส่ง",
-      "In My Vault, select cards → Request shipping, fill in your address and pay the shipping fee in points. Tracking appears under Shipping.",
+      "คลังการ์ด → เลือกการ์ด → ขอรับการ์ดจริง กรอกที่อยู่ จ่ายค่าส่งเป็นพอยต์ แล้วติดตามพัสดุในหน้าคำขอจัดส่ง",
+      "My Vault → select cards → Request shipping. Fill in your address, pay the fee in points, then track it under Shipping.",
     ],
   },
   {
     q: ["ผลการเปิดซองตรวจสอบย้อนหลังได้ไหม", "Are pulls auditable?"],
     a: [
-      "ได้ ทุกครั้งที่เปิดซอง เซิร์ฟเวอร์จะสุ่มและบันทึก seed ไว้ พร้อมบันทึก audit log แบบแก้ไม่ได้ การ์ดที่ได้จึงตรวจสอบย้อนหลังได้เสมอ",
-      "Yes. Every open is rolled server-side with a stored seed and an immutable audit-log entry, so results are always verifiable.",
+      "ได้ ทุกซองสุ่มบนเซิร์ฟเวอร์และบันทึกseed พร้อม audit log ที่แก้ไม่ได้",
+      "Yes. Every open is rolled server-side with a stored seed and an immutable audit log.",
     ],
   },
 ];
@@ -132,7 +132,7 @@ function ContactCard({ lang }: { lang: "th" | "en" }) {
     <Card className="mt-6 p-5 text-center">
       <div className="text-sm font-semibold">{lang === "th" ? "ยังมีคำถามอยู่?" : "Still stuck?"}</div>
       <p className="mt-1 text-xs text-white/45">
-        {lang === "th" ? "ทักสอบถามทีมงานได้ผ่านช่องทางด้านล่าง (ตอบในเวลาทำการ)" : "Reach the team through any channel below — we reply during business hours."}
+        {lang === "th" ? "ทักสอบถามทีมงานได้ผ่านช่องทางด้านล่าง (ตอบในเวลาทำการ)" : "Reach us on any channel below — we reply in business hours."}
       </p>
       {contacts.length > 0 ? (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">

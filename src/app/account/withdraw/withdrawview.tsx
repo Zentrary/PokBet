@@ -147,7 +147,7 @@ export function WithdrawView() {
   const errText = (msg: string) => {
     const map: Record<string, string> = {
       WITHDRAWAL_DISABLED: th ? "ระบบถอนเงินปิดอยู่ชั่วคราว" : "Withdrawals are temporarily disabled",
-      WITHDRAWAL_IN_PROGRESS: th ? "คุณมีคำขอถอนที่รอดำเนินการอยู่ รอให้เสร็จก่อนสร้างรายการใหม่" : "You already have a pending withdrawal",
+      WITHDRAWAL_IN_PROGRESS: th ? "มีคำขอถอนที่รอดำเนินการอยู่ — รอให้เสร็จก่อน" : "You already have a pending withdrawal",
       INSUFFICIENT_POINTS: th ? "พอยต์ในกระเป๋าไม่พอ" : "Not enough points in your wallet",
       BELOW_MIN: th ? `ถอนขั้นต่ำ ฿${fmt(min)}` : `Minimum withdrawal is ฿${fmt(min)}`,
       OVER_MAX: th ? `ถอนได้สูงสุด ฿${fmt(max)} ต่อครั้ง` : `Maximum is ฿${fmt(max)} per request`,
@@ -168,7 +168,7 @@ export function WithdrawView() {
     if (!profile || !amount || busy) return;
     const chosenBank = bank === "__other" ? otherBank.trim() : bank;
     if (amount < min || amount > effectiveMax || !chosenBank || accNo.replace(/\D/g, "").length < 8 || accName.trim().length < 3) {
-      push(th ? "ตรวจสอบจำนวนเงิน ธนาคาร เลขบัญชี และชื่อบัญชีให้ครบ" : "Check the amount, bank, account number and account name", "error");
+      push(th ? "ตรวจจำนวนเงินและบัญชีให้ครบ" : "Check the amount, bank, account number and account name", "error");
       return;
     }
     const ok = await confirm({
@@ -259,7 +259,7 @@ export function WithdrawView() {
           </h1>
           <p className="mt-1 text-xs text-white/40">
             {th
-              ? "แปลงพอยต์ในกระเป๋าเป็นเงินสดเข้าบัญชีธนาคารของคุณ"
+              ? "แปลงพอยต์เป็นเงินเข้าบัญชีธนาคาร"
               : "Convert wallet points into cash sent to your bank account."}
           </p>
         </div>
@@ -367,8 +367,8 @@ export function WithdrawView() {
                 </div>
                 <p className="mt-3 text-[12px] text-white/35">
                   {th
-                    ? "ยกเลิกได้ตราบใดที่แอดมินยังไม่ได้โอนเงิน เมื่อยกเลิกแล้วพอยต์กลับเข้ากระเป๋าทันที"
-                    : "You can cancel until an admin transfers the money. Cancelling returns the points instantly."}
+                    ? "ยกเลิกได้จนกว่าแอดมินจะโอน · พอยต์คืนทันที"
+                    : "Cancel any time before the transfer — points return at once."}
                 </p>
               </div>
             </Card>
@@ -450,7 +450,7 @@ export function WithdrawView() {
                 </div>
                 <div className="sm:col-span-2">
                   <label className="text-[12px] font-semibold text-white/50">
-                    {th ? "ชื่อ-นามสกุลจริงของเจ้าของบัญชี (ต้องตรงกับบัญชีธนาคาร)" : "Real account holder name (must match the bank account)"}
+                    {th ? "ชื่อจริงตามบัญชีธนาคาร" : "Real account holder name (must match the bank account)"}
                   </label>
                   <Input className="mt-1.5" value={accName} onChange={(e) => setAccName(e.target.value)} placeholder={th ? "นาย สมชาย ใจดี" : "Full name"} />
                 </div>
@@ -563,8 +563,8 @@ export function WithdrawView() {
           </div>
           <p className="mt-3 text-[12px] text-white/35">
             {th
-              ? "ตรวจสอบชื่อ-เลขบัญชีและยอดเงินให้ตรง หากไม่ถูกต้องให้ติดต่อแอดมินทันที"
-              : "Check the name, account number and amount. Contact an admin immediately if something is wrong."}
+              ? "ตรวจชื่อและเลขบัญชีให้ถูก ถ้าผิดให้ติดต่อแอดมิน"
+              : "Check the name, account and amount. Contact an admin if wrong."}
           </p>
         </div>
       </Modal>

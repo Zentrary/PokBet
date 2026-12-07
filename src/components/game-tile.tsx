@@ -160,7 +160,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     craps: {
       tag: th ? "คาสิโน · ลูกเต๋า 2 ลูก" : "CASINO · TWO DICE",
       title: th ? "คราปส์" : "Craps",
-      blurb: th ? "ผ่านหรือไม่ผ่าน ทอยจนกว่าจะได้แต้มหรือเจ็ด · ชนะจ่าย ×2" : "Pass or don't pass — roll until the point or a seven lands · wins pay ×2.",
+      blurb: th ? "ผ่านหรือไม่ผ่าน ทอยจนกว่าจะได้แต้มหรือเจ็ด · ชนะจ่าย ×2" : "Pass or don't pass · wins pay ×2.",
     },
     crazytime: {
       tag: th ? "คาสิโน · วงล้อโบนัส" : "CASINO · BONUS WHEEL",
@@ -190,7 +190,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     spaceman: {
       tag: th ? "พอยต์ · ลอยสู่อวกาศ" : "POINTS · GRAVITY",
       title: th ? "สเปซแมน" : "Spaceman",
-      blurb: th ? "นักบินอวกาศลอยสูงขึ้นพร้อมตัวคูณ ถอนก่อนระเบิด" : "The astronaut drifts up with the multiplier — cash out before the blast.",
+      blurb: th ? "นักบินอวกาศลอยสูงขึ้นพร้อมตัวคูณ ถอนก่อนระเบิด" : "Cash out before the astronaut blows up.",
     },
     goal: {
       tag: th ? "พอยต์ · ไต่ลูกบอล" : "POINTS · THE CLIMB",

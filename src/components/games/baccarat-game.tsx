@@ -247,12 +247,12 @@ export function BaccaratGame() {
         sfx.win(win === "tie");
         setBanner({
           won: true,
-          text: `${sideName(win)}${th ? "ชนะ!" : " wins!"}`,
+          text: `${sideName(win)}${th ? "ชนะ" : " wins"}`,
           sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}`,
         });
       } else if (outcome === "push") {
         sfx.push();
-        setBanner({ won: true, text: th ? "เสมอ — คืนทุน" : "Tie — stake back", sub: `${fmt(payout)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: true, text: th ? "เสมอ" : "Tie", sub: `${fmt(payout)} ${th ? "พอยต์" : "points"}` });
       } else {
         sfx.land(false);
         setBanner({
@@ -325,7 +325,7 @@ export function BaccaratGame() {
   return (
     <ArcadeLayout
       title={th ? "บาคาร่า" : "Baccarat"}
-      sub={th ? "ผู้เล่น ×2 · เจ้ามือ ×1.95 (หักคอม 5%) · เสมอ ×9" : "Player ×2 · Banker ×1.95 (5% commission) · Tie ×9"}
+      sub={th ? "ผู้เล่น ×2 · เจ้ามือ ×1.95 · เสมอ ×9" : "Player ×2 · Banker ×1.95 (5% commission) · Tie ×9"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-8 sm:px-6">
           <div
@@ -394,7 +394,7 @@ export function BaccaratGame() {
             </div>
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
               </p>
             ) : (
               <Button onClick={play} disabled={!canPlay} className="w-full">

@@ -190,7 +190,7 @@ export function WheelGame() {
   return (
     <ArcadeLayout
       title={th ? "วงล้อแรร์" : "Wheel"}
-      sub={th ? "วงล้อ 15 ช่อง — แดง/ดำ จ่าย ×2 ช่องเขียวช่องเดียวจ่าย ×14" : "15 segments — red/black pay ×2, the one green pays ×14"}
+      sub={th ? "15 ช่อง · แดง/ดำ ×2 · เขียว ×14" : "15 segments — red/black pay ×2, the one green pays ×14"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -302,7 +302,7 @@ export function WheelGame() {
             </div>
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
               </p>
             ) : (
               <Button onClick={play} disabled={!canPlay} className="w-full">

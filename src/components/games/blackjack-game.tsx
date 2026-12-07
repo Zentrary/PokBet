@@ -150,13 +150,13 @@ function CardSlot() {
 }
 
 const RESULT_TEXT: Record<string, { th: string; en: string }> = {
-  blackjack: { th: "แบล็คแจ็ค! จ่าย 3:2", en: "Blackjack! Pays 3:2" },
-  dealer_blackjack: { th: "เจ้ามือได้แบล็คแจ็ค", en: "Dealer blackjack" },
-  dealer_bust: { th: "เจ้ามือแตก — คุณชนะ!", en: "Dealer busts — you win!" },
-  win: { th: "ชนะเจ้ามือ!", en: "You beat the dealer!" },
+  blackjack: { th: "แบล็คแจ็ค", en: "Blackjack" },
+  dealer_blackjack: { th: "เจ้ามือแบล็คแจ็ค", en: "Dealer blackjack" },
+  dealer_bust: { th: "คุณชนะ", en: "You win" },
+  win: { th: "คุณชนะ", en: "You win" },
   lose: { th: "เจ้ามือชนะ", en: "Dealer wins" },
-  bust: { th: "เกิน 21 — แตก!", en: "Over 21 — bust!" },
-  push: { th: "เสมอ — คืนเงินเดิมพัน", en: "Push — stake returned" },
+  bust: { th: "คุณแตก", en: "Bust" },
+  push: { th: "เสมอ", en: "Push" },
 };
 
 export function BlackjackGame() {
@@ -573,7 +573,7 @@ export function BlackjackGame() {
   return (
     <ArcadeLayout
       title={th ? "แบล็คแจ็ค" : "Blackjack"}
-      sub={th ? "21 แต้มกับเจ้ามือ แบล็คแจ็คจ่าย 3:2 เจ้ามือหยุดที่ 17" : "Classic 21 vs the dealer — blackjack pays 3:2, dealer stands on 17"}
+      sub={th ? "21 แต้ม สู้เจ้ามือ" : "21 against the dealer"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <div
@@ -611,7 +611,7 @@ export function BlackjackGame() {
           {/* center line */}
           <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/25">
             <span className="h-px flex-1 bg-white/[0.07]" />
-            {th ? "แบล็คแจ็คจ่าย 3:2 · เจ้ามือหยุดที่ 17" : "Blackjack pays 3:2 · dealer stands on 17"}
+            {th ? "แบล็คแจ็ค 3:2 · เจ้ามือหยุด 17" : "Blackjack 3:2 · dealer stands 17"}
             <span className="h-px flex-1 bg-white/[0.07]" />
           </div>
 
@@ -661,13 +661,12 @@ export function BlackjackGame() {
               </Button>
             </div>
           )}
+          {/* The result lives in the banner only - printing it here too repeated the same
+              sentence twice on one screen. */}
           {showFinal && hand?.result && (
             <div className="mt-auto pt-6">
-              <p className="text-center font-display text-lg font-extrabold text-white/85">
-                {resultText(hand.result)}
-                <span className="ml-2 font-mono text-sm font-bold text-white/45">
-                  {playerValue} vs {hand.dealer_value ?? "?"}
-                </span>
+              <p className="text-center font-mono text-sm font-bold text-white/45">
+                {playerValue} : {hand.dealer_value ?? "?"}
               </p>
             </div>
           )}
@@ -679,19 +678,16 @@ export function BlackjackGame() {
             <BalanceLine balance={balance} demo={demo} th={th} />
             {status === "alive" ? (
               <div className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-sm text-white/60">
-                {th ? "เดิมพันมือนี้" : "Hand stake"}: <span className="font-mono font-bold text-white">{fmt(stakeTotal)}</span>
+                {th ? "เดิมพัน" : "Stake"}: <span className="font-mono font-bold text-white">{fmt(stakeTotal)}</span>
                 <span className="text-white/30"> · </span>
-                {th ? "ชนะได้" : "Win pays"} <span className="font-mono font-bold text-emerald-300">{fmt(stakeTotal * 2)}</span>
-                <p className="mt-1 text-[12px] text-white/35">
-                  {th ? "ใช้ปุ่ม จั่ว / หยุด / ดับเบิล บนโต๊ะ" : "Use Hit / Stand / Double on the table"}
-                </p>
+                {th ? "ชนะได้" : "Win"} <span className="font-mono font-bold text-emerald-300">{fmt(stakeTotal * 2)}</span>
               </div>
             ) : (
               <>
                 <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
                 {!demo && !profile ? (
                   <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                    {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                    {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
                   </p>
                 ) : (
                   <Button onClick={start} disabled={!canStart} className="w-full">
@@ -701,7 +697,7 @@ export function BlackjackGame() {
                 )}
                 <div className="flex items-center gap-1.5 text-[12px] text-white/35">
                   <Layers className="h-3.5 w-3.5" />
-                  {th ? "สำรับ 52 ใบสุ่มฝั่งเซิร์ฟเวอร์ · แบล็คแจ็คจ่าย ×2.5" : "Server-shuffled 52-card deck · blackjack pays ×2.5 total"}
+                  {th ? "สำรับ 52 ใบ · แบล็คแจ็ค ×2.5" : "52-card deck · blackjack ×2.5"}
                 </div>
               </>
             )}

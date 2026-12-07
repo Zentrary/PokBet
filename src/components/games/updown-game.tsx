@@ -301,7 +301,7 @@ export function UpDownGame() {
   return (
     <ArcadeLayout
       title={th ? "เซเว่น อัป–ดาวน์" : "7 Up 7 Down"}
-      sub={th ? "ลูกเต๋า 2 ลูก · ทายต่ำกว่า 7 เซเว่น หรือสูงกว่า 7" : "Two dice · call down, seven or up"}
+      sub={th ? "ลูกเต๋า 2 ลูก · ต่ำ/7/สูง" : "Two dice · call down, seven or up"}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -362,7 +362,7 @@ export function UpDownGame() {
             })}
           </div>
           <p className="mt-3 text-center text-[12px] text-white/40">
-            {th ? "แตะเพื่อวางชิป · คลิกขวาเพื่อถอนชิปช่องนั้น" : "Tap to place a chip · right-click a spot to remove it"}
+            {th ? "แตะวางชิป · คลิกขวาถอน" : "Tap to place a chip · right-click a spot to remove it"}
           </p>
         </div>
       }
@@ -441,7 +441,7 @@ export function UpDownGame() {
             </div>
             {removeMode && (
               <p className="text-center text-[12px] text-rose-200/80">
-                {th ? "โหมดถอนชิป: แตะช่องเดิมเพื่อเอาชิปออก" : "Remove mode: tap a spot to take chips off"}
+                {th ? "แตะช่องเดิมเพื่อถอนชิป" : "Remove mode: tap a spot to take chips off"}
               </p>
             )}
             <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[12px] text-white/60">

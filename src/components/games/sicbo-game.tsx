@@ -369,7 +369,7 @@ export function SicBoGame() {
   return (
     <ArcadeLayout
       title={th ? "สิกโบ" : "Sic Bo"}
-      sub={th ? "ลูกเต๋า 3 ลูก · วางได้หลายช่อง · ผลออกบนเซิร์ฟเวอร์" : "Three dice · multi-bet board · server-rolled result"}
+      sub={th ? "ลูกเต๋า 3 ลูก · วางได้หลายช่อง" : "Three dice · multi-bet board · server-rolled result"}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -409,7 +409,7 @@ export function SicBoGame() {
 
             <details className="group rounded-xl border border-white/[0.08] bg-black/20 p-3">
               <summary className="cursor-pointer list-none text-center text-[12px] font-semibold uppercase tracking-[0.14em] text-white/45 transition group-open:text-gold">
-                {th ? "เดิมพันพิเศษ: ตอง คู่ คอมโบ เดี่ยว" : "More bets: triples, doubles, combos, singles"}
+                {th ? "เดิมพันพิเศษ" : "More bets: triples, doubles, combos, singles"}
               </summary>
               <div className="mt-3 space-y-3">
                 <div>
@@ -444,7 +444,7 @@ export function SicBoGame() {
                 </div>
                 <div>
                   <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">
-                    {th ? "เลขเดี่ยว (จ่ายตามจำนวนลูก)" : "Single die (pays per hit)"}
+                    {th ? "เลขเดี่ยว" : "Single die (pays per hit)"}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                     {[1, 2, 3, 4, 5, 6].map((n) => spot(`single:${n}`, `${th ? "เดี่ยว" : "Single"} ${n}`, `${payouts.single1 - 1}:1+`))}
@@ -528,7 +528,7 @@ export function SicBoGame() {
             </div>
             {removeMode && (
               <p className="text-center text-[12px] text-rose-200/80">
-                {th ? "โหมดถอนชิป: แตะช่องเดิมเพื่อเอาชิปออก" : "Remove mode: tap a spot to take chips off"}
+                {th ? "แตะช่องเดิมเพื่อถอนชิป" : "Remove mode: tap a spot to take chips off"}
               </p>
             )}
             <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[12px] text-white/60">

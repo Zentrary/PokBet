@@ -14,7 +14,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
 
   const cover = entry.cover;
   const chapterEntries = gameGuide.filter((item) => item.chapter === entry.chapter && item.id !== entry.id).slice(0, 3);
-  const newsletterFocus = th ? "อ่านขั้นตอนนี้ทีละขั้น แล้วค่อยเปิดเกม" : "Follow the steps first, then open the game";
+  const newsletterFocus = th ? "อ่านขั้นตอนแล้วค่อยเปิดเกม" : "Follow the steps, then open the game";
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
@@ -82,12 +82,9 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
               <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[13px] font-bold text-gold">
                 {i + 1}
               </span>
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/35">
-                  {t("guide.step_label")} {i + 1}
-                </div>
-                <p className="mt-1 text-sm leading-6 text-white/80">{th ? thText : enText}</p>
-              </div>
+              {/* The numbered badge already counts the steps - a second "Step 1" label
+                  repeated the same number on every row. */}
+              <p className="text-sm leading-6 text-white/80">{th ? thText : enText}</p>
             </li>
           ))}
         </ol>

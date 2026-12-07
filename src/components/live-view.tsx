@@ -201,7 +201,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
           </div>
 
           <p className="mt-4 text-center text-[12px] text-white/30">
-            {th ? "อัปเดตอัตโนมัติทุก 15 วินาที + ทันทีเมื่อมีการเปิดใหม่" : "Auto-refreshes every 15s + instantly on new pulls"}
+            {th ? "อัปเดตทุก 15 วินาที" : "Auto-refreshes every 15s + instantly on new pulls"}
           </p>
         </>
       )}

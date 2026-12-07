@@ -82,7 +82,7 @@ export function CoinflipGame() {
       setFlipping(false);
       if (won) {
         sfx.win();
-        setBanner({ won: true, text: th ? "ทายถูก!" : "Called it!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: true, text: th ? "ทายถูก" : "Called it!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
       } else {
         sfx.land(false);
         setBanner({ won: false, text: th ? "ผิดด้าน" : "Wrong side", sub: `-${fmt(stakeValue)} ${th ? "พอยต์" : "points"}` });
@@ -212,7 +212,7 @@ export function CoinflipGame() {
             </div>
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
               </p>
             ) : (
               <Button onClick={play} disabled={!canPlay} className="w-full">

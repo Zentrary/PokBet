@@ -437,7 +437,7 @@ export function RouletteGame() {
   return (
     <ArcadeLayout
       title={th ? "รูเล็ตยุโรป" : "European Roulette"}
-      sub={th ? "ศูนย์เดียว 0–36 · วางชิปได้หลายช่อง · ผลออกบนเซิร์ฟเวอร์" : "Single zero, 0–36 · multi-bet board · server-drawn result"}
+      sub={th ? "0–36 · วางได้หลายช่อง" : "Single zero, 0–36 · multi-bet board · server-drawn result"}
       stickyStage
       stage={
         <div className="relative flex min-h-[30rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
@@ -538,7 +538,7 @@ export function RouletteGame() {
             </div>
             {removeMode && (
               <p className="text-center text-[12px] text-rose-200/80">
-                {th ? "โหมดถอนชิป: แตะช่องเดิมเพื่อเอาชิปออก" : "Remove mode: tap a spot to take chips off"}
+                {th ? "แตะช่องเดิมเพื่อถอนชิป" : "Remove mode: tap a spot to take chips off"}
               </p>
             )}
             <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 text-[12px] text-white/60">

@@ -306,7 +306,7 @@ export function PlinkoGame() {
   return (
     <ArcadeLayout
       title={th ? "พลิงโก้" : "Plinko"}
-      sub={th ? "ปล่อยลูกบอลผ่านตะปู 8–16 แถว ช่องขอบจ่ายสูงสุด ×1,000" : "Drop through 8–16 peg rows — edge bins pay up to ×1,000"}
+      sub={th ? "ปล่อยลูกผ่านตะปู · ขอบจ่ายสูงสุด ×1,000" : "Drop through 8–16 peg rows — edge bins pay up to ×1,000"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center overflow-hidden px-3 py-5">
           {/* Reserve the result rail so landing balls never move the board. */}
@@ -387,7 +387,7 @@ export function PlinkoGame() {
 
           <div className="mt-2 flex items-center gap-2 text-xs text-white/40">
             <CircleDot className="h-3.5 w-3.5 text-cyan-300" />
-            {th ? "กดปล่อยรัวได้ ไม่ต้องรอลูกก่อนหน้า" : "Drop freely — no need to wait for falling balls"}
+            {th ? "ปล่อยรัวได้ ไม่ต้องรอ" : "Drop freely — no need to wait for falling balls"}
           </div>
         </div>
       }
@@ -475,7 +475,7 @@ export function PlinkoGame() {
             </div>
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
-                {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
+                {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
               </p>
             ) : mode === "manual" ? (
               <Button onClick={() => void drop()} disabled={!canDrop} className="w-full">

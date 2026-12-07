@@ -629,7 +629,7 @@ export function FishingGame() {
 
             {retryPending && !busy && (
               <p className="text-center text-[12px] text-amber-300/85">
-                {th ? "แตะปลาเพื่อยืนยันนัดเดิม ไม่มีการหักพอยต์ซ้ำ" : "Tap a fish to confirm the same shot — no double debit."}
+                {th ? "แตะปลาเพื่อยืนยัน ไม่หักซ้ำ" : "Tap a fish to confirm the same shot — no double debit."}
               </p>
             )}
             {!demo && !profile && (
@@ -647,7 +647,7 @@ export function FishingGame() {
             )}
             <div className="flex items-center justify-center gap-1.5 text-[10px] text-white/30">
               <Waves className="h-3 w-3" />
-              {th ? "ผลการจับทุกนัดตัดสินบนเซิร์ฟเวอร์" : "Every catch is decided server-side"}
+              {th ? "ตัดสินบนเซิร์ฟเวอร์" : "Every catch is decided server-side"}
             </div>
           </Card>
           <ArcadeHistory
