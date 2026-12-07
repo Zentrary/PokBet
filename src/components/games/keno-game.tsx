@@ -18,7 +18,7 @@ import { cn, fmt, uid } from "@/lib/utils";
 /**
  * Keno (Round 52): pick 1–10 numbers of 40, the server draws 10, hits pay from the
  * generated table (tcg_keno_table server-side; KENO_TABLES is the identical copy
- * for the demo and the on-screen paytable). Drawn balls reveal one by one so a
+ * for the demo settlement). Drawn balls reveal one by one so a
  * last-ball hit lands with weight.
  */
 
