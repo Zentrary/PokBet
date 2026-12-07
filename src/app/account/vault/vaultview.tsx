@@ -104,11 +104,6 @@ export function VaultView() {
     [filtered, safePage],
   );
 
-  // every filter/search change restarts from the first page (no stale page)
-  useEffect(() => {
-    setPage(1);
-  }, [status, tier, q]);
-
   const goToPage = (p: number) => {
     setPage(Math.min(Math.max(1, p), pageCount));
     requestAnimationFrame(() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -325,8 +320,8 @@ export function VaultView() {
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_160px_160px_auto]">
-        <Input className="col-span-2 sm:col-span-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "th" ? "ค้นหาชื่อการ์ด / ชุด" : "Search card or set"} />
-        <Select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <Input className="col-span-2 sm:col-span-1" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={lang === "th" ? "ค้นหาชื่อการ์ด / ชุด" : "Search card or set"} />
+        <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="in_vault">{t("vault.invault")}</option>
           <option value="buyback_sold">{t("vault.sold")}</option>
           <option value="upgrade_consumed">{t("vault.upgrade_consumed")}</option>
@@ -334,7 +329,7 @@ export function VaultView() {
           <option value="shipped">{lang === "th" ? "จัดส่งแล้ว" : "Shipped"}</option>
           <option value="all">{t("common.all")}</option>
         </Select>
-        <Select value={tier} onChange={(e) => setTier(e.target.value)}>
+        <Select value={tier} onChange={(e) => { setTier(e.target.value); setPage(1); }}>
           <option value="all">{lang === "th" ? "ทุกระดับ" : "All tiers"}</option>
           <option value="common">Common</option>
           <option value="uncommon">Uncommon</option>
