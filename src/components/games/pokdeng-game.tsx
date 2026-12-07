@@ -543,18 +543,7 @@ export function PokDengGame() {
               </p>
             )}
 
-            <div className="rounded-xl border border-white/[0.07] bg-black/25 p-3">
-              <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                {th ? "อัตราจ่าย" : "Paytable"}
-              </div>
-              <div className="space-y-1 text-[11px] text-white/55">
-                <div className="flex justify-between gap-2"><span>{th ? "ชนะธรรมดา" : "Normal win"}</span><span className="font-mono text-white">{(economy.winProfitPercent / 100).toFixed(2)} : 1</span></div>
-                <div className="flex justify-between gap-2"><span>{th ? "ป็อก 8/9 · คู่ · เด้ง (ดอกเดียวกัน)" : "Pok 8/9 · pair · deng"}</span><span className="font-mono text-white">×{mult.pok}/{mult.pair}/{mult.deng}</span></div>
-                <div className="flex justify-between gap-2"><span>{th ? "สเตรท · ฟลัช · ไพ่รูป 3 ใบ" : "Straight · flush · 3 pictures"}</span><span className="font-mono text-white">×{mult.straight}/{mult.flush}/{mult.pictures}</span></div>
-                <div className="flex justify-between gap-2"><span>{th ? "สเตรทฟลัช" : "Straight flush"}</span><span className="font-mono text-white">×{mult.straightFlush}</span></div>
-                <div className="flex justify-between gap-2"><span>{th ? "ตอง (เหมือนกัน 3 ใบ)" : "Three of a kind"}</span><span className="font-mono text-white">×{mult.trips}</span></div>
-              </div>
-            </div>
+            <Link href="/account/game-guide/pokdeng" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและอัตราจ่าย" : "Rules and payouts"}</Link>
           </Card>
 
           <ArcadeHistory

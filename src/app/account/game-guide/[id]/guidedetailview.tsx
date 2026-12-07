@@ -5,7 +5,22 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, ListChecks, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
+import { useCasinoConfig } from "@/lib/use-casino-config";
 import { usePageTitle } from "@/components/page-title";
+
+function PokDengPayouts({ th }: { th: boolean }) {
+  const { config: c, loading, usingDefaults } = useCasinoConfig();
+  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75">
+    <h2 className="font-bold text-white">{th ? "อัตราจ่ายปัจจุบัน" : "Current payouts"}</h2>
+    {loading ? <p className="mt-2">{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="mt-2 text-amber-200">{th ? "ไม่สามารถโหลดอัตราปัจจุบัน กรุณาลองใหม่ก่อนเล่น" : "Current rates unavailable; retry before playing."}</p> : <>
+      <p className="mt-2">{th ? "กำไรเมื่อชนะปกติ" : "Normal win profit"}: {(c.pokdeng_win_profit_percent / 100).toFixed(2)} : 1</p>
+      <p>{th ? "ป็อก · คู่ · เด้ง" : "Pok · pair · deng"}: ×{c.pokdeng_pok_multiplier} / ×{c.pokdeng_pair_multiplier} / ×{c.pokdeng_deng_multiplier}</p>
+      <p>{th ? "สเตรท · ฟลัช · ไพ่รูป 3 ใบ" : "Straight · flush · three pictures"}: ×{c.pokdeng_straight_multiplier} / ×{c.pokdeng_flush_multiplier} / ×{c.pokdeng_pictures_multiplier}</p>
+      <p>{th ? "สเตรทฟลัช · ตอง" : "Straight flush · three of a kind"}: ×{c.pokdeng_straight_flush_multiplier} / ×{c.pokdeng_trips_multiplier}</p>
+      <p className="mt-2 text-xs text-white/50">{th ? "ตัวคูณใช้กับกำไรเมื่อชนะ ปัดลงเป็นพอยต์เต็ม (กำไรขั้นต่ำ 1 พอยต์เมื่ออัตราและตัวคูณมากกว่า 0) คืนทุนเมื่อชนะหรือเสมอ การตั้งค่าอาจเปลี่ยนได้" : "Multipliers apply to win profit, rounded down to whole points, with at least 1 point when both rate and multiplier are positive. Stake is returned on a win or tie. Settings may change."}</p>
+    </>}
+  </section>;
+}
 
 export function GuideDetailView({ entry }: { entry: GuideEntry }) {
   const { t, lang } = useI18n();
@@ -111,7 +126,8 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
         </div>
       </section>
 
-      {entry.id === "horseracing" && <p className="mt-5 text-xs text-white/55">3D model: “Horse Rigged(Game Ready)” by <a className="underline" href="https://sketchfab.com/abhayexe">abhayexe</a> · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a className="underline" href="https://sketchfab.com/3d-models/horse-riggedgame-ready-bc64f4ff7966474ca9bacd42fa73a754">Source</a>. {th ? "ปรับขนาด หมุน และเพิ่มหมายเลขในเว็บ" : "Scaled, rotated and numbered in this application."}</p>}
+
+      {entry.id === "pokdeng" && <PokDengPayouts th={th} />}
       {/* tips */}
       <section className="mt-8 rounded-2xl border border-white/10 bg-[#101218] p-5 sm:p-6">
         <div className="flex items-center gap-2">

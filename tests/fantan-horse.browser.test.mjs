@@ -65,28 +65,15 @@ for (const game of ['fantan','horseracing']) {
 }
 
 
-test('horse 3D scene loads its model under the site CSP', {timeout:30000}, async () => {
-  const context = await browser.newContext({viewport:{width:1280,height:800}});
-  await context.addInitScript(() => { localStorage.setItem('pokbet_play_mode','demo'); });
-  await context.route('https://example.supabase.co/**', route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(new URL(route.request().url()).pathname.includes('tcg_new_games_config') ? {fantan_enabled:false,horse_enabled:false,min_stake:10,max_stake:100000,fantan_max_stake:10000,horse_max_stake:10000} : [])}));
-  const page = await context.newPage(); const errors=[];
-  page.on('console', msg => { if (msg.type() === 'error' && /content security policy|GLTFLoader/i.test(msg.text())) errors.push(msg.text()); });
-  await page.goto(`${base}/games/horseracing`);
-  await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b=>/เล่นเดโม่|Play demo/.test(b.textContent) && !b.disabled));
-  await page.getByRole('button',{name:/เล่นเดโม่|Play demo/}).first().click();
-  await page.locator('[data-ready="true"] canvas').waitFor({timeout:15000});
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test('horse race gives an accessible fallback without WebGL', {timeout:30000}, async () => {
+test('horse scene uses lightweight layers and does not require WebGL', {timeout:30000}, async () => {
   const context = await browser.newContext({viewport:{width:390,height:844}});
   await context.addInitScript(() => { localStorage.setItem('pokbet_play_mode','demo'); const get=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(type,...args) { if (String(type).startsWith('webgl')) return null; return get.call(this,type,...args); }; });
   await context.route('https://example.supabase.co/**', route => route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(new URL(route.request().url()).pathname.includes('tcg_new_games_config') ? {fantan_enabled:false,horse_enabled:false,min_stake:10,max_stake:100000,fantan_max_stake:10000,horse_max_stake:10000} : [])}));
-  const page = await context.newPage(); await page.goto(`${base}/games/horseracing`);
+  const page=await context.newPage(); await page.goto(`${base}/games/horseracing`);
   await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b=>/เล่นเดโม่|Play demo/.test(b.textContent) && !b.disabled));
   await page.getByRole('button',{name:/เล่นเดโม่|Play demo/}).first().click();
-  await page.getByText(/อุปกรณ์นี้ไม่รองรับภาพแข่ง 3 มิติ|3D race unavailable/).waitFor({timeout:15000});
+  const scene=page.locator('[data-ready="true"]'); await scene.waitFor();
+  assert.equal(await scene.locator('img').count(),7);
   await page.getByRole('status').getByText(/ผลรอบล่าสุด|Latest result/).waitFor({timeout:15000});
   await context.close();
 });

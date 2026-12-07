@@ -676,10 +676,6 @@ export function FishingGame() {
               {th ? "ผลการจับทุกนัดตัดสินบนเซิร์ฟเวอร์" : "Every catch is decided server-side"}
             </div>
           </Card>
-        </>
-      }
-      below={
-        <div className="lg:ml-auto lg:w-[360px]">
           <ArcadeHistory
             rows={history}
             th={th}
@@ -690,7 +686,7 @@ export function FishingGame() {
               return `${species ? fishName(species, th) : th ? "ยิงปลา" : "Fish shot"}${detail?.hit ? ` · ${detail.multiplier ?? 0}×` : th ? " · พลาด" : " · miss"} · ${net >= 0 ? "+" : "−"}${fmt(Math.abs(net))}`;
             }}
           />
-        </div>
+        </>
       }
       mobileBar={
         <MobilePlayBar

@@ -303,6 +303,7 @@ const ENABLED_KEYS = [
 export function useCasinoConfig() {
   const [config, setConfig] = useState<CasinoConfig>(DEFAULT_CASINO_CONFIG);
   const [loading, setLoading] = useState(true);
+  const [usingDefaults, setUsingDefaults] = useState(false);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -313,6 +314,7 @@ export function useCasinoConfig() {
     ])
       .then(([casino, base]) => {
         if (!mounted.current) return;
+        setUsingDefaults(Boolean(casino.error || !casino.data));
         const row = (casino.data ?? {}) as Partial<CasinoConfig>;
         const baseRow = (base.data ?? {}) as { min_points?: number };
         const next = { ...DEFAULT_CASINO_CONFIG, ...row } as CasinoConfig;
@@ -338,6 +340,7 @@ export function useCasinoConfig() {
         setConfig(next);
       })
       .catch(() => {
+        if (mounted.current) setUsingDefaults(true);
         // Keep the safe defaults; the RPC still enforces the real limits.
       })
       .finally(() => {
@@ -348,5 +351,5 @@ export function useCasinoConfig() {
     };
   }, []);
 
-  return { config, loading };
+  return { config, loading, usingDefaults };
 }

@@ -738,3 +738,10 @@ h1, h2, h3, h4, .font-display {
 @keyframes horse-gallop { 0%,100% { transform: translateY(0) rotate(-3deg) scaleY(.96); } 50% { transform: translateY(-5px) rotate(3deg) scaleY(1.04); } }
 .horse-gallop { animation: horse-gallop .32s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .horse-gallop { animation: none; } }
+
+@keyframes horse-race-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-3px) rotate(1deg); }
+}
+.horse-race-bob { animation: horse-race-bob .42s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .horse-race-bob { animation: none; } }

@@ -297,7 +297,7 @@ export function LotteryView() {
       byKey.set(tk.draw_key, arr);
     }
     return [...byKey.entries()]
-      .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+      .sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true }))
       .map(([drawKey, list]) => {
         const instant = drawInstant(drawKey);
         const tDraw = instant ? new Date(instant) : drawTimeFor(drawKey, config);
@@ -314,7 +314,7 @@ export function LotteryView() {
       byKey.set(tk.draw_key, arr);
     }
     return [...byKey.entries()]
-      .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+      .sort((a, b) => b[0].localeCompare(a[0], "en", { numeric: true }))
       .map(([drawKey, list]) => ({
         key: drawKey,
         list,
@@ -595,8 +595,13 @@ export function LotteryView() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 lg:pb-16">
+      <header className="mb-4 rounded-2xl border border-gold/20 bg-gradient-to-r from-[#2c2012] via-[#1a1710] to-[#10251b] px-5 py-4 sm:px-7 sm:py-5">
+        <p className="text-[10px] font-bold uppercase tracking-[.22em] text-gold/75">POKBET LOTTERY</p>
+        <h1 className="mt-1 font-display text-2xl font-black text-[#fff1d2] sm:text-3xl">{thText("สลากหวย", "Lottery")}</h1>
+        <p className="mt-1 text-xs text-white/60">{thText("เลือกเลข ติดตามสลาก และดูผลในที่เดียว", "Choose your numbers and follow your slips in one place.")}</p>
+      </header>
       {/* ===== tab bar — หวยของฉัน vs หวย ===== */}
-      <div className="sticky top-2 z-30">
+      <div className="relative z-10">
         <div
           role="tablist"
           aria-label={thText("แท็บหวย", "Lottery tabs")}
@@ -637,14 +642,14 @@ export function LotteryView() {
           >
             <Wallet className="h-4 w-4 shrink-0" />
             <span className="whitespace-nowrap">{thText("หวยของฉัน", "My slips")}</span>
-            {tickets.length > 0 && (
+            {pendingCount > 0 && (
               <span
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums leading-none sm:text-[11px]",
                   tab === "mine" ? "bg-black/20 text-[#1a1408]" : "bg-white/10 text-white/70",
                 )}
               >
-                {tickets.length}
+                {pendingCount}
               </span>
             )}
           </button>
