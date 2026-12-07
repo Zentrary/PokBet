@@ -77,7 +77,7 @@ export function TowerGame() {
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.tower_max_stake || 10000);
   const cap = Number(config.tower_max_multiplier || 1000);
-  const edge = Number(config.tower_edge_percent || 3);
+  const edge = Number(config.tower_edge_percent ?? 3);
   const balance = demo ? demoWallet.balance : wallet;
   const tiles = progress?.tiles ?? (difficulty === "hard" ? 2 : 3);
   const floor = progress?.floor ?? 0;

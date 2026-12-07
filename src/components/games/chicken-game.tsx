@@ -117,7 +117,7 @@ export function ChickenGame() {
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.chicken_max_stake || 10000);
   const cap = Number(config.chicken_max_multiplier || 5000);
-  const edge = Number(config.chicken_edge_percent || 3);
+  const edge = Number(config.chicken_edge_percent ?? 3);
   const balance = demo ? demoWallet.balance : wallet;
   const lanes = progress?.lanes ?? LANES[difficulty];
   const step = progress?.step ?? 0;

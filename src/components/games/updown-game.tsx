@@ -349,9 +349,6 @@ export function UpDownGame() {
                     {spot.type === "down" ? (th ? "ต่ำ" : "Down") : spot.type === "up" ? (th ? "สูง" : "Up") : th ? "เซเว่น" : "Seven"}
                   </span>
                   <span className="font-mono text-lg font-black text-white">{spot.range}</span>
-                  <span className="mt-0.5 font-mono text-[12px] font-bold text-gold">
-                    {fmt(payouts[spot.type])}×
-                  </span>
                   {amount > 0 && (
                     <span className="absolute -right-1.5 -top-1.5 z-10 min-w-6 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1.5 py-0.5 text-center font-mono text-[11px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
                       {fmt(amount)}

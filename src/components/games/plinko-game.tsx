@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleDot, Hand, Square, Zap } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
@@ -306,7 +307,7 @@ export function PlinkoGame() {
   return (
     <ArcadeLayout
       title={th ? "พลิงโก้" : "Plinko"}
-      sub={th ? "ปล่อยลูกบอลผ่านตะปู 8–16 แถว ช่องขอบจ่ายสูงสุด ×1,000" : "Drop through 8–16 peg rows — edge bins pay up to ×1,000"}
+      sub={th ? "ปล่อยลูกบอลผ่านตะปู 8–16 แถว" : "Drop a ball through 8–16 peg rows"}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center overflow-hidden px-3 py-5">
           {/* Reserve the result rail so landing balls never move the board. */}
@@ -373,7 +374,7 @@ export function PlinkoGame() {
                     dominantBaseline="middle"
                     style={{ fontFamily: "var(--font-mono, monospace)" }}
                   >
-                    {fmtM(m)}
+                    {b}
                   </text>
                 </g>
               );
@@ -467,12 +468,6 @@ export function PlinkoGame() {
                 ]}
               />
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2 font-mono text-xs tabular-nums text-white/55">
-              <span>{th ? "ช่องสูงสุด" : "Top bin"}</span>
-              <span className="font-bold text-pink-300">{fmtM(Math.max(...table))}</span>
-              <span>{th ? "ช่องกลาง" : "Middle"}</span>
-              <span className="font-bold text-white">{fmtM(table[Math.floor(table.length / 2)])}</span>
-            </div>
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
                 {th ? "เข้าสู่ระบบเพื่อเล่นด้วยพอยต์จริง หรือสลับเป็นโหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
@@ -538,6 +533,7 @@ export function PlinkoGame() {
                 )}
               </div>
             )}
+            <Link href="/account/game-guide/plinko" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและตารางจ่าย" : "Rules and payout tables"}</Link>
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
           <ArcadeHistory

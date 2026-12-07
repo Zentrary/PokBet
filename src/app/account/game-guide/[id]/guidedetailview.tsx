@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, ListChecks, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
-import { KENO_TABLES } from "@/lib/arcade-tables";
+import { KENO_TABLES, PLINKO_TABLES } from "@/lib/arcade-tables";
 import { FISH_SPECIES, fishName } from "@/lib/fishing";
 import { useGameConfig } from "@/lib/use-game-config";
 import { useCasinoConfig } from "@/lib/use-casino-config";
@@ -51,6 +51,10 @@ function ArcadeRates({game, th}: {game:string; th:boolean}) {
  const edge = game === "mines" ? c.mines_edge_percent : game === "crash" ? c.crash_edge_percent : game === "dice" ? c.dice_edge_percent : game === "limbo" ? c.limbo_edge_percent : c.casebreak_edge_percent;
  const explanation = game === "crash" ? (th ? `โอกาสแตกทันที ${edge}% และโอกาสไปถึงค่าบนจอ D ประมาณ (100 − ${edge}) / (D + 1) เปอร์เซ็นต์ โดยค่าบนจอเริ่มที่ศูนย์ แต่ตัวคูณยอดคืนเริ่มที่หนึ่ง` : `Immediate bust chance is ${edge}%; chance to reach the displayed value D is approximately (100 − ${edge}) / (D + 1) percent. The display starts at zero, while the return multiplier starts at one.`) : game === "limbo" ? (th ? `โอกาสถึงเป้า M โดยประมาณคือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Approximate chance to reach target M is (100 − ${edge}) / M percent.`) : game === "dice" ? (th ? `เลือกโอกาสสำเร็จ C เปอร์เซ็นต์ ตัวคูณยอดคืนรวมทุนคือ (100 − ${edge}) / C ปัดเป็น 4 ตำแหน่ง และยอดคืนปัดลงเป็นพอยต์เต็ม` : `For a selected chance C percent, the total-return multiplier is (100 − ${edge}) / C, rounded to four decimals; the return is rounded down to whole points.`) : game === "mines" ? (th ? `ตัวคูณคำนวณจากโอกาสรอดและค่าธรรมเนียม ${edge}%` : `Multipliers are based on survival odds and a ${edge}% edge.`) : (th ? `มูลค่าเป้าหมายคือมูลค่ากองหลังหัก ${edge}% ปัดลงเป็นพอยต์เต็มและขั้นต่ำ 1 พอยต์ การ์ดที่ได้รับจริงอาจมีมูลค่าต่างจากเป้าหมาย` : `The target card value is the case value after a ${edge}% fee, rounded down to whole points with a minimum of 1. The actual card value may differ from the target.`);
  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสและอัตราจ่าย" : "Odds and payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดการตั้งค่าปัจจุบัน กรุณาลองใหม่" : "Current settings unavailable; please retry."}</p> : <><p className="mt-2">{explanation}</p>{game !== "casebreak" && <p className="mt-2">{th ? `RTP ทฤษฎี ${100-edge}% ก่อนปัดเศษและข้อจำกัดของเกม` : `Theoretical RTP ${100-edge}% before rounding and game limits.`}</p>}</>}</section>;
+}
+
+function PlinkoRates({ th }: { th: boolean }) {
+  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "ตารางจ่ายรวมทุน" : "Total return tables"}</h2><p className="mt-2 text-xs text-white/50">{th ? "เลือกความเสี่ยงและจำนวนแถว ช่องนับจากซ้ายเริ่มที่ 0 ตัวคูณคูณกับเดิมพันและปัดลงเป็นพอยต์เต็ม" : "Choose risk and row count. Bins are numbered from zero at the left; the multiplier is applied to the stake and rounded down to whole points."}</p>{(["low", "med", "high"] as const).map(risk => <details key={risk} className="mt-3 rounded-xl border border-white/10 p-3"><summary className="cursor-pointer font-bold text-white">{risk === "low" ? (th ? "ต่ำ" : "Low") : risk === "med" ? (th ? "กลาง" : "Medium") : (th ? "สูง" : "High")}</summary>{Object.entries(PLINKO_TABLES[risk]).map(([rows, values]) => <details key={rows} className="mt-2 rounded-lg border border-white/10 p-3"><summary className="cursor-pointer">{rows} {th ? "แถว" : "rows"}</summary><div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">{values.map((value, bin) => <div key={bin} className="flex justify-between gap-2"><span>{th ? "ช่อง" : "Bin"} {bin}</span><span>×{value}</span></div>)}</div></details>)}</details>)}</section>;
 }
 
 function HiloRates({ th }: { th: boolean }) {
@@ -242,6 +246,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       {entry.id === "upgrade" && <UpgradeRates th={th} />}
       {entry.id === "coinflip" && <CoinFlipRates th={th} />}
       {entry.id === "hilo" && <HiloRates th={th} />}
+      {entry.id === "plinko" && <PlinkoRates th={th} />}
       {entry.id === "pokdeng" && <PokDengPayouts th={th} />}
       {["roulette", "sicbo", "updown", "videopoker", "bingo"].includes(entry.id) && <CasinoPayouts game={entry.id} th={th} />}
       {/* tips */}
