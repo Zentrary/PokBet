@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Box, Check, Percent, ShieldQuestion } from "lucide-react";
 import { CardImage } from "@/components/card-image";
 import { ResultBanner } from "@/components/result-banner";
-import { BalanceLine } from "@/components/arcade-ui";
+import { ArcadeHistory, BalanceLine } from "@/components/arcade-ui";
 import { EMPTY_STAKE, StakeBuilder, ConfigWarning, type StakeValue } from "@/components/stake-builder";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -287,8 +287,9 @@ export function CaseBreakGame() {
 
       <PlayModeToggle th={th} />
 
-      <div className="relative mt-5 grid gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-        <Card className="p-3 lg:sticky lg:top-4 lg:self-start">
+      <div className="relative mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="order-2 flex min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
+        <Card className="p-3">
           {demo ? (
             <>
               <BalanceLine balance={demoBalance} demo th={th} />
@@ -354,8 +355,10 @@ export function CaseBreakGame() {
             </>
           )}
         </Card>
+        <ArcadeHistory rows={demo ? demoRounds.map((row) => ({ ...row, detail: null })) : history} th={th} />
+        </div>
 
-        <Card className="relative min-h-[26rem] overflow-hidden p-0">
+        <Card className="order-1 relative min-h-[26rem] overflow-hidden p-0">
 
           {phase === "idle" && (
             <div className="relative flex h-full min-h-[26rem] flex-col items-center justify-center px-6 text-center">
@@ -485,44 +488,6 @@ export function CaseBreakGame() {
           )}
         </Card>
       </div>
-
-      {/* what the last few breaks actually paid — without it the board has no memory */}
-      <Card className="mt-4 p-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
-            {th ? "รอบล่าสุด" : "Recent rounds"}
-          </span>
-          <span className="text-[11px] tabular-nums text-white/55">{(demo ? demoRounds : history).length}</span>
-        </div>
-        {(demo ? demoRounds : history).length === 0 ? (
-          <p className="mt-3 text-center text-[12px] text-white/55">
-            {profile ? (th ? "ยังไม่มีประวัติ" : "No rounds yet") : th ? "เข้าสู่ระบบเพื่อเก็บประวัติ" : "Sign in to keep a history"}
-          </p>
-        ) : (
-          <div className="scroll-slim mt-2 grid max-h-36 gap-1 overflow-y-auto overscroll-contain pr-0.5 sm:grid-cols-2 lg:grid-cols-4">
-            {(demo ? demoRounds : history).map((row, index) => {
-              const delta = Number(row.payout_value) - Number(row.stake_value);
-              return (
-                <div
-                  key={`${row.created_at}-${index}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[11px]"
-                >
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-[3px] bg-cyan/70" />
-                    <span className="truncate text-white/55">
-                      {fmt(Number(row.stake_value))} → {fmt(Number(row.payout_value))}
-                    </span>
-                  </span>
-                  <span className={`shrink-0 font-bold tabular-nums ${delta >= 0 ? "text-emerald-300" : "text-red-300/80"}`}>
-                    {delta >= 0 ? "+" : ""}
-                    {fmt(delta)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </Card>
 
       <p className="mt-4 flex items-center gap-1.5 text-[11px] leading-4 text-white/55">
         <ShieldQuestion className="h-3 w-3 shrink-0" />

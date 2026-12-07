@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Hand, Info, ShieldQuestion, TrendingUp, Zap } from "lucide-react";
-import { ResultBanner, BalanceLine } from "@/components/arcade-ui";
+import { ResultBanner, BalanceLine, ArcadeHistory } from "@/components/arcade-ui";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -1264,34 +1264,7 @@ export function CrashGame() {
             )}
           </Card>
 
-          <Card className="p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
-                {th ? "รอบล่าสุด" : "Recent rounds"}
-              </span>
-              <span className="text-[11px] text-white/55">{(demo ? demoRounds : history).length}</span>
-            </div>
-            {(demo ? demoRounds : history).length === 0 ? (
-              <p className="mt-3 text-center text-[12px] text-white/55">{th ? "ยังไม่มีประวัติ" : "No rounds yet"}</p>
-            ) : (
-              <div className="scroll-slim mt-2 max-h-40 space-y-1 overflow-y-auto overscroll-contain pr-0.5">
-                {(demo ? demoRounds : history).map((row, index) => (
-                  <div
-                    key={`${row.created_at}-${index}`}
-                    className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-1.5 text-[11px] tabular-nums"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <span className={`h-1.5 w-1.5 rounded-[3px] ${row.won ? "bg-emerald-400" : "bg-red-400/70"}`} />
-                      <span className="text-white/55">{fmt(row.stake_value)}</span>
-                    </span>
-                    <span className={row.won ? "font-bold text-emerald-300" : "text-red-300/70"}>
-                      {row.won ? `+${fmt(row.payout_value - row.stake_value)}` : `-${fmt(row.stake_value)}`}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
+          <ArcadeHistory rows={demo ? demoRounds : history} th={th} detail={(row) => `${th ? "เดิมพัน" : "Stake"} ${fmt(row.stake_value)}`} />
 
           <Link href="/account/game-guide/crash" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและรายละเอียดเกม" : "Rules and game details"}</Link>
 
