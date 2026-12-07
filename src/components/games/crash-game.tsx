@@ -1207,8 +1207,8 @@ export function CrashGame() {
                       ? "กดถอนเองเมื่อไหร่ก็ได้ — ใช้ปุ่มนี้ถ้าไม่ทัน"
                       : "Press cash out yourself any time — use these if you cannot watch it"
                     : th
-                      ? `จะถอนให้เองที่ ×${autoCashAt.toFixed(2)} · โอกาสไปถึง ~${((100 - edge) / (autoCashAt + 1)).toFixed(1)}%`
-                      : `Cashes out at ×${autoCashAt.toFixed(2)} · chance to reach it ~${((100 - edge) / (autoCashAt + 1)).toFixed(1)}%`}
+                      ? `จะถอนให้เองที่ ×${autoCashAt.toFixed(2)}`
+                      : `Cashes out at ×${autoCashAt.toFixed(2)}`}
                 </p>
               </div>
             ) : (

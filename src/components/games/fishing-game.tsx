@@ -457,8 +457,8 @@ export function FishingGame() {
       title={th ? "ยิงปลา" : "Fish Hunter"}
       sub={
         th
-          ? "แตะปลาเพื่อเลือกเป้า · ผลจับสุ่มตามเปอร์เซ็นต์ของปลา ไม่ใช่ข้อผิดพลาดจากการแตะ"
-          : "Tap a fish to choose a target · catches are random at the fish’s shown odds, not pointer errors"
+          ? "แตะปลาเพื่อเลือกเป้า · ผลจับเป็นการสุ่ม ไม่ใช่ข้อผิดพลาดจากการแตะ"
+          : "Tap a fish to choose a target · catches are random, not pointer errors"
       }
       fillStage
       stage={

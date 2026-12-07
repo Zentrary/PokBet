@@ -79,7 +79,7 @@ export const gameGuide: GuideEntry[] = [
     steps: [
       ["เข้าหน้าเกม Card Upgrade", "Open the Card Upgrade page"],
       ["เลือกการ์ดต้นทางจากปลอกคอลเลกชันของคุณ", "Pick the source card from your collection"],
-      ["เลือกระดับเป้าหมาย และดูโอกาสที่แสดงบนหน้าจอ", "Pick the target tier and check the chance shown"],
+      ["เลือกการ์ดเป้าหมายและอ่านโอกาสในคู่มือ", "Pick a target card and review the odds in the guide"],
       ["ตรวจความเสี่ยงและยืนยันการเสี่ยง", "Review the risk and confirm the attempt"],
       ["อย่ากลับก่อนผลรอบเสร็จ", "Do not leave before the round resolves"],
     ],
@@ -87,10 +87,10 @@ export const gameGuide: GuideEntry[] = [
     details: [
       ["Card Upgrade ดีไซน์ให้ผู้เล่นเสี่ยงการ์ดเดิมที่เป็นของตน แลกกับการ์ดที่มีศักยภาพสูงขึ้น ผลลัพธ์เป็นไปตามโอกาสที่ถูกกำหนดไว้สำหรับแต่ละระดับ", "Card Upgrade lets you risk a card you already own in exchange for a card of higher potential. The outcome follows the chance set for each tier."],
       ["คำถามสำคัญอยู่ที่การเลือกการ์ดต้นทางและระดับเป้าหมาย การ์ดที่ถูกใช้ไปจะไม่ถูกคืนกลับถ้าล้มเหลว ควรเลือกการ์ดราคาต่ำ หรือระดับเป้าหมายที่โอกาสเข้าเป้าดีกว่า", "The key is which source card and target tier you pick. The source card is not returned if you fail — start with low-value cards or tiers with better odds."],
-      ["โอกาสที่แสดงบนหน้าจอดังนั้นถือเป็นครูที่จำเป็นต้องใช้ประกอบการตัดสินใจ วิธีที่ดีที่สุดคือไม่มารับผลลัพธ์ที่ไม่แน่ใจ และดูรายการคงเหลือในปลอกก่อนเสี่ยง", "The displayed chance is the one number that matters — never proceed on a feeling. Review your collection and its remaining cards before risking anything."],
+      ["อ่านวิธีคำนวณโอกาสในคู่มือและตรวจการ์ดในคลังก่อนตัดสินใจ", "Review the odds calculation in this guide and your collection before deciding."],
     ],
     tips: [
-      ["ตรวจโอกาสที่แสดงก่อนยืนยันเสมอ", "Always check the chance before confirming"],
+      ["อ่านวิธีคำนวณโอกาสก่อนยืนยัน", "Review the odds calculation before confirming"],
       ["เริ่มจากการ์ดต่ำหรือระดับเป้าหมายที่ใกล้ที่สุด", "Start with low-value cards or the nearest target tier"],
       ["ห้ามเสี่ยงการ์ดสำคัญที่ใช้เก็บ — เผื่อไว้สำหรับเกมอื่นเผื่อไว้", "Never risk a card you want to keep for another game"],
     ],

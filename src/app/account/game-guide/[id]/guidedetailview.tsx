@@ -49,8 +49,27 @@ function FishPayouts({ th }: { th: boolean }) {
 function ArcadeRates({game, th}: {game:string; th:boolean}) {
  const {config: c, loading, usingDefaults} = useGameConfig();
  const edge = game === "mines" ? c.mines_edge_percent : game === "crash" ? c.crash_edge_percent : game === "dice" ? c.dice_edge_percent : game === "limbo" ? c.limbo_edge_percent : c.casebreak_edge_percent;
- const explanation = game === "crash" ? (th ? `โอกาสแตกทันที ${edge}% และโอกาสไปถึงตัวคูณ M คือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Immediate bust chance is ${edge}%; chance to reach multiplier M is (100 − ${edge}) / M percent.`) : game === "limbo" ? (th ? `โอกาสถึงเป้า M โดยประมาณคือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Approximate chance to reach target M is (100 − ${edge}) / M percent.`) : game === "dice" ? (th ? `เลือกโอกาสสำเร็จและตัวคูณจะคำนวณจากค่าธรรมเนียม ${edge}%` : `Choose the win chance; the multiplier accounts for a ${edge}% edge.`) : game === "mines" ? (th ? `ตัวคูณคำนวณจากโอกาสรอดและค่าธรรมเนียม ${edge}%` : `Multipliers are based on survival odds and a ${edge}% edge.`) : (th ? `มูลค่าเป้าหมายคือมูลค่ากองหลังหัก ${edge}% ปัดลงเป็นพอยต์เต็มและขั้นต่ำ 1 พอยต์ การ์ดที่ได้รับจริงอาจมีมูลค่าต่างจากเป้าหมาย` : `The target card value is the case value after a ${edge}% fee, rounded down to whole points with a minimum of 1. The actual card value may differ from the target.`);
+ const explanation = game === "crash" ? (th ? `โอกาสแตกทันที ${edge}% และโอกาสไปถึงค่าบนจอ D ประมาณ (100 − ${edge}) / (D + 1) เปอร์เซ็นต์ โดยค่าบนจอเริ่มที่ศูนย์ แต่ตัวคูณยอดคืนเริ่มที่หนึ่ง` : `Immediate bust chance is ${edge}%; chance to reach the displayed value D is approximately (100 − ${edge}) / (D + 1) percent. The display starts at zero, while the return multiplier starts at one.`) : game === "limbo" ? (th ? `โอกาสถึงเป้า M โดยประมาณคือ (100 − ${edge}) / M เปอร์เซ็นต์` : `Approximate chance to reach target M is (100 − ${edge}) / M percent.`) : game === "dice" ? (th ? `เลือกโอกาสสำเร็จและตัวคูณจะคำนวณจากค่าธรรมเนียม ${edge}%` : `Choose the win chance; the multiplier accounts for a ${edge}% edge.`) : game === "mines" ? (th ? `ตัวคูณคำนวณจากโอกาสรอดและค่าธรรมเนียม ${edge}%` : `Multipliers are based on survival odds and a ${edge}% edge.`) : (th ? `มูลค่าเป้าหมายคือมูลค่ากองหลังหัก ${edge}% ปัดลงเป็นพอยต์เต็มและขั้นต่ำ 1 พอยต์ การ์ดที่ได้รับจริงอาจมีมูลค่าต่างจากเป้าหมาย` : `The target card value is the case value after a ${edge}% fee, rounded down to whole points with a minimum of 1. The actual card value may differ from the target.`);
  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสและอัตราจ่าย" : "Odds and payouts"}</h2>{loading ? <p>{th ? "กำลังโหลด" : "Loading"}…</p> : usingDefaults ? <p className="text-amber-200">{th ? "ไม่สามารถโหลดการตั้งค่าปัจจุบัน กรุณาลองใหม่" : "Current settings unavailable; please retry."}</p> : <><p className="mt-2">{explanation}</p>{game !== "casebreak" && <p className="mt-2">{th ? `RTP ทฤษฎี ${100-edge}% ก่อนปัดเศษและข้อจำกัดของเกม` : `Theoretical RTP ${100-edge}% before rounding and game limits.`}</p>}</>}</section>;
+}
+
+function UpgradeRates({ th }: { th: boolean }) {
+  const [state, setState] = useState<{ loading: boolean; error: boolean; cap: number; difficulty: number; min: number }>({ loading: true, error: false, cap: 0, difficulty: 0, min: 0 });
+  useEffect(() => {
+    let active = true;
+    void supabase.rpc("tcg_upgrade_public_config").then(({ data, error }) => {
+      if (!active) return;
+      const cap = Number(data?.max_chance), difficulty = Number(data?.difficulty_percent), min = Number(data?.min_chance);
+      if (error || !data || !Number.isFinite(cap) || !Number.isFinite(difficulty) || !Number.isFinite(min) || cap <= 0 || difficulty <= 0 || min <= 0) {
+        setState({ loading: false, error: true, cap: 0, difficulty: 0, min: 0 }); return;
+      }
+      setState({ loading: false, error: false, cap, difficulty, min: Math.min(cap, min) });
+    });
+    return () => { active = false; };
+  }, []);
+  return <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5 text-sm text-white/75"><h2 className="font-bold text-white">{th ? "โอกาสสำเร็จ" : "Success chance"}</h2>
+    {state.loading ? <p className="mt-2">{th ? "กำลังโหลด…" : "Loading…"}</p> : state.error ? <p role="alert" className="mt-2 text-amber-200">{th ? "โหลดการตั้งค่าปัจจุบันไม่สำเร็จ กรุณาลองใหม่" : "Could not load current settings. Please try again."}</p> : <><p className="mt-2">{th ? `โอกาส (%) = มูลค่าการ์ดที่ใช้ ÷ มูลค่าการ์ดเป้าหมาย × ${state.difficulty} ปัดลงเป็นจำนวนเต็ม แล้วจำกัดระหว่าง ${state.min}% ถึง ${state.cap}%` : `Chance (%) = submitted card value ÷ target card value × ${state.difficulty}, rounded down to a whole number and bounded between ${state.min}% and ${state.cap}%.`}</p><p className="mt-2 text-xs text-white/50">{th ? "การ์ดเป้าหมายต้องมีมูลค่าสูงกว่าการ์ดที่ใช้และไม่เกินเพดานที่ระบบกำหนด การตั้งค่าอาจเปลี่ยนได้" : "The target must be worth more than the submitted cards and stay within the server's limit. Settings may change."}</p></>}
+  </section>;
 }
 
 function TradeUpRates({ th }: { th: boolean }) {
@@ -210,6 +229,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       {entry.id === "fishing" && <FishPayouts th={th} />}
       {entry.id === "lootbox" && <LootBoxRates th={th} />}
       {entry.id === "tradeup" && <TradeUpRates th={th} />}
+      {entry.id === "upgrade" && <UpgradeRates th={th} />}
       {entry.id === "pokdeng" && <PokDengPayouts th={th} />}
       {["roulette", "sicbo", "updown", "videopoker", "bingo"].includes(entry.id) && <CasinoPayouts game={entry.id} th={th} />}
       {/* tips */}

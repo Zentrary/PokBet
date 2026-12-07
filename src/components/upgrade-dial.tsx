@@ -93,7 +93,7 @@ export function UpgradeDial({
   // Bumped on every spin so the needle gradient is re-created with the new colour.
   const [needleKey, setNeedleKey] = useState(0);
 
-  const { sweep, pct } = zoneGeometry(chance);
+  const { sweep } = zoneGeometry(chance);
   const zoneEnd = sweep;
 
   const stopAnimation = useCallback(() => {
@@ -219,7 +219,7 @@ export function UpgradeDial({
         className="relative"
         style={{ width: SIZE, height: SIZE }}
         role="img"
-        aria-label={`odds ${pct}%`}
+        aria-label={lang === "th" ? "วงล้ออัปเกรด" : "Upgrade wheel"}
       >
         <div aria-hidden className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(124,92,255,0.16),transparent_68%)]" />
 
@@ -303,17 +303,11 @@ export function UpgradeDial({
                 <span className={`font-display text-[1.45rem] font-extrabold leading-none tabular-nums ${landed ? "text-emerald-300" : "text-red-300"}`}>
                   {landed && landedMultiplier ? `x${landedMultiplier.toFixed(landedMultiplier >= 10 ? 0 : 2)}` : "✕"}
                 </span>
-                <span className="mt-1 text-[10px] font-semibold tabular-nums text-white/40">
-                  {pct}%{landedMultiplier ? ` · ${Math.round(pct)}% odds` : ""}
-                </span>
+
               </>
             ) : (
               <>
                 <Zap className={`h-3.5 w-3.5 ${spinning ? "animate-pulse text-gold" : "text-gold/70"}`} />
-                <span className="mt-1 font-display text-[1.7rem] font-extrabold leading-none tabular-nums text-white">
-                  {pct}
-                  <span className="ml-0.5 text-sm font-bold text-white/40">%</span>
-                </span>
                 <span className="mt-1 max-w-[92px] text-[10px] font-medium uppercase leading-3 tracking-[0.08em] text-white/35">
                   {value}
                 </span>

@@ -754,11 +754,6 @@ export function CardUpgradeGame() {
           from: target.name,
           to: `${fmt(target.buyback_points)} ${t("common.points")}`,
         },
-        {
-          label: t("games.upgrade.chance"),
-          from: `${estimatedChance}%`,
-          to: "",
-        },
       ],
       confirmText: t("games.upgrade.confirmAction"),
       tone: "danger",
@@ -1135,7 +1130,7 @@ export function CardUpgradeGame() {
               chance={pending ? pending.attempt.chance : estimatedChance}
               spinning={Boolean(pending)}
               outcome={dialOutcome}
-              value={t("games.upgrade.chance")}
+              value={th ? "วงล้ออัปเกรด" : "Upgrade wheel"}
               onSettled={settleAttempt}
               resetSignal={dialReset}
             />
@@ -1202,30 +1197,7 @@ export function CardUpgradeGame() {
               </p>
             )}
 
-            {/* The board states the real money maths before the player commits: profit if it
-                lands, EV of the round, and how often such a stake actually wins. */}
-            {selectedTarget && targetIsEligible && (
-              <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.07] bg-black/25 p-2">
-                <div className="text-center">
-                  <div className="text-[10px] uppercase tracking-wider text-white/30">{t("games.upgrade.ifWin")}</div>
-                  <div className="font-mono text-[12px] font-bold text-emerald-300">
-                    +{fmt(Math.max(0, (selectedTarget.buyback_points ?? 0) - submittedValue))}
-                  </div>
-                </div>
-                <div className="border-x border-white/[0.07] text-center">
-                  <div className="text-[10px] uppercase tracking-wider text-white/30">{t("games.upgrade.ev")}</div>
-                  <div className="font-mono text-[12px] font-bold text-white/70">
-                    {fmt(Math.round(((selectedTarget.buyback_points ?? 0) * estimatedChance) / 100))}
-                  </div>
-                </div>
-                <div className="text-center">
-                  <div className="text-[10px] uppercase tracking-wider text-white/30">{t("games.upgrade.winIn")}</div>
-                  <div className="font-mono text-[12px] font-bold text-cyan">
-                    {estimatedChance > 0 ? `1/${Math.round(100 / Math.max(1, estimatedChance))}` : "—"}
-                  </div>
-                </div>
-              </div>
-            )}
+            <Link href="/account/game-guide/upgrade" className="mt-3 block text-center text-xs text-gold underline underline-offset-4">{th ? "กติกาและโอกาสในคู่มือ" : "Rules and odds in the guide"}</Link>
 
             {profile && config.enabled && isAdult && (
               <p className="mt-3 flex items-center gap-1.5 text-[11px] leading-4 text-emerald-200/60">
@@ -1388,7 +1360,7 @@ export function CardUpgradeGame() {
                 </span>
                 <span className="text-[11px] tabular-nums text-white/30">
                   {history?.me
-                    ? `${fmt(history.me.attempts)} · ${Math.round((history.me.wins / Math.max(1, history.me.attempts)) * 100)}% · x${Number(history.me.best_multiplier || 0).toFixed(1)}`
+                    ? `${fmt(history.me.attempts)} ${th ? "รอบ" : "rounds"}`
                     : `${demoItems.length} ${th ? "รอบเดโม่" : "demo rounds"}`}
                 </span>
               </div>
@@ -1405,7 +1377,7 @@ export function CardUpgradeGame() {
                       >
                         <div className={`flex items-center gap-1 text-[10px] font-semibold ${item.success ? "text-emerald-300" : "text-red-300"}`}>
                           {item.success ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />}
-                          {item.roll}/{item.chance}
+                          {item.success ? (th ? "สำเร็จ" : "Win") : (th ? "ไม่สำเร็จ" : "Miss")}
                           <span className="ml-auto font-mono text-white/30">x{mult.toFixed(1)}</span>
                         </div>
                         <div className="truncate text-[10px] text-white/35">{item.reward_name ?? t("games.upgrade.hUnknown")}</div>
