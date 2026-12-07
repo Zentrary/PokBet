@@ -40,7 +40,6 @@ type SicBoPayload = {
 
 function BetSpot({
   label,
-  sub,
   amount,
   onClick,
   onContextMenu,
@@ -48,7 +47,6 @@ function BetSpot({
   className,
 }: {
   label: string;
-  sub?: string;
   amount: number;
   onClick: () => void;
   onContextMenu?: (e: MouseEvent) => void;
@@ -67,7 +65,6 @@ function BetSpot({
       )}
     >
       <span className="text-[12px] font-bold leading-tight">{label}</span>
-      {sub && <span className="mt-0.5 font-mono text-[10px] font-semibold text-white/45">{sub}</span>}
       {amount > 0 && (
         <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-[6px] border border-[#1a1405] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1 py-0.5 text-center font-mono text-[10px] font-black leading-none text-[#1a1405] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
           {fmt(amount)}
@@ -136,15 +133,6 @@ export function SicBoGame() {
     config.sicbo_combo_payout, config.sicbo_single_1_payout,
     config.sicbo_single_2_payout, config.sicbo_single_3_payout,
   ]);
-  const totalPayout = (sum: number) => {
-    if (sum === 4 || sum === 17) return payouts.total4_17;
-    if (sum === 5 || sum === 16) return payouts.total5_16;
-    if (sum === 6 || sum === 15) return payouts.total6_15;
-    if (sum === 7 || sum === 14) return payouts.total7_14;
-    if (sum === 8 || sum === 13) return payouts.total8_13;
-    if (sum >= 9 && sum <= 12) return payouts.total9_12;
-    return 0;
-  };
   const canPlay =
     config.sicbo_enabled &&
     !configLoading &&
@@ -347,11 +335,10 @@ export function SicBoGame() {
     else addBet(key);
   };
 
-  const spot = (key: string, label: string, sub?: string, className?: string) => (
+  const spot = (key: string, label: string, className?: string) => (
     <BetSpot
       key={key}
       label={label}
-      sub={sub}
       amount={bets[key] ?? 0}
       disabled={rolling}
       onClick={() => placeOrRemove(key)}
@@ -392,8 +379,8 @@ export function SicBoGame() {
 
           <div className="mt-6 w-full max-w-2xl space-y-3">
             <div className="grid grid-cols-2 gap-2">
-              {spot("small", th ? "เล็ก 4–10" : "Small 4–10", `${payouts.smallBig - 1}:1`, "min-h-14 bg-sky-500/10")}
-              {spot("big", th ? "ใหญ่ 11–17" : "Big 11–17", `${payouts.smallBig - 1}:1`, "min-h-14 bg-rose-500/10")}
+              {spot("small", th ? "เล็ก 4–10" : "Small 4–10", "min-h-14 bg-sky-500/10")}
+              {spot("big", th ? "ใหญ่ 11–17" : "Big 11–17", "min-h-14 bg-rose-500/10")}
             </div>
 
             <div>
@@ -402,7 +389,7 @@ export function SicBoGame() {
               </div>
               <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
                 {Array.from({ length: 14 }, (_, i) => i + 4).map((sum) =>
-                  spot(`total:${sum}`, String(sum), `${totalPayout(sum) - 1}:1`),
+                  spot(`total:${sum}`, String(sum)),
                 )}
               </div>
             </div>
@@ -417,8 +404,8 @@ export function SicBoGame() {
                     {th ? "ตอง" : "Triples"}
                   </div>
                   <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
-                    {spot("any_triple", th ? "ตองใดก็ได้" : "Any triple", `${payouts.anyTriple - 1}:1`)}
-                    {[1, 2, 3, 4, 5, 6].map((n) => spot(`triple:${n}`, `${th ? "ตอง" : "Triple"} ${n}`, `${payouts.triple - 1}:1`))}
+                    {spot("any_triple", th ? "ตองใดก็ได้" : "Any triple")}
+                    {[1, 2, 3, 4, 5, 6].map((n) => spot(`triple:${n}`, `${th ? "ตอง" : "Triple"} ${n}`))}
                   </div>
                 </div>
                 <div>
@@ -426,7 +413,7 @@ export function SicBoGame() {
                     {th ? "คู่เหมือน" : "Doubles"}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-                    {[1, 2, 3, 4, 5, 6].map((n) => spot(`double:${n}`, `${th ? "คู่" : "Double"} ${n}`, `${payouts.double - 1}:1`))}
+                    {[1, 2, 3, 4, 5, 6].map((n) => spot(`double:${n}`, `${th ? "คู่" : "Double"} ${n}`))}
                   </div>
                 </div>
                 <div>
@@ -437,7 +424,7 @@ export function SicBoGame() {
                     {Array.from({ length: 6 }, (_, a) =>
                       Array.from({ length: 6 - a - 1 }, (_, offset) => {
                         const b = a + offset + 2;
-                        return spot(`combo:${a + 1}-${b}`, `${a + 1}–${b}`, `${payouts.combo - 1}:1`);
+                        return spot(`combo:${a + 1}-${b}`, `${a + 1}–${b}`);
                       }),
                     )}
                   </div>
@@ -447,7 +434,7 @@ export function SicBoGame() {
                     {th ? "เลขเดี่ยว (จ่ายตามจำนวนลูก)" : "Single die (pays per hit)"}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-                    {[1, 2, 3, 4, 5, 6].map((n) => spot(`single:${n}`, `${th ? "เดี่ยว" : "Single"} ${n}`, `${payouts.single1 - 1}:1+`))}
+                    {[1, 2, 3, 4, 5, 6].map((n) => spot(`single:${n}`, `${th ? "เดี่ยว" : "Single"} ${n}`))}
                   </div>
                 </div>
               </div>

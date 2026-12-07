@@ -194,17 +194,7 @@ export function DiceGame() {
             </div>
           </div>
 
-          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-2 text-center">
-            {[
-              { label: th ? "ตัวคูณ" : "Multiplier", value: `×${mult.toFixed(2)}` },
-              { label: th ? "ชนะได้" : "Payout", value: fmt(Math.floor(points * mult)) },
-            ].map((s) => (
-              <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
-                <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
-              </div>
-            ))}
-          </div>
+
         </div>
       }
       panel={

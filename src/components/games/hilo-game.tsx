@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, HandCoins } from "lucide-react";
 import { RankCard, RANKS } from "@/components/hilo-card";
@@ -90,7 +91,7 @@ export function HiloGame() {
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.hilo_max_stake || 10000);
   const cap = Number(config.hilo_max_multiplier || 1000);
-  const edge = Number(config.hilo_edge_percent || 3);
+  const edge = Number(config.hilo_edge_percent ?? 3);
   const balance = demo ? demoWallet.balance : wallet;
   const rank = progress?.rank ?? 0;
   const streak = progress?.streak ?? 0;
@@ -109,7 +110,7 @@ export function HiloGame() {
     const count = dir === "higher" ? 12 - rank : rank;
     if (count <= 0) return null;
     // Round 56: ties push, so the price and the shown chance are over the 12 other ranks.
-    return { count, step: round4((1 - edge / 100) * (12 / count)), chance: (count / 12) * 100 };
+    return { count, step: round4((1 - edge / 100) * (12 / count)) };
   };
   const higher = stepFor("higher");
   const lower = stepFor("lower");
@@ -373,9 +374,7 @@ export function HiloGame() {
                     <Icon className={cn("h-5 w-5", dir === "higher" ? "text-emerald-300" : "text-sky-300")} />
                     {label}
                   </span>
-                  <span className="mt-0.5 block font-mono text-[12px] tabular-nums text-white/50">
-                    {info ? `×${info.step.toFixed(2)} · ${info.chance.toFixed(1)}%` : th ? "เป็นไปไม่ได้" : "impossible"}
-                  </span>
+                  {!info && <span className="mt-0.5 block text-[12px] text-white/50">{th ? "เป็นไปไม่ได้" : "impossible"}</span>}
                 </button>
               ))}
             </div>
@@ -442,6 +441,7 @@ export function HiloGame() {
                 )}
               </>
             )}
+            <Link href="/account/game-guide/hilo" className="text-xs text-gold underline underline-offset-4">{th ? "กติกาและโอกาส" : "Rules and odds"}</Link>
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
           <ArcadeHistory
