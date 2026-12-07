@@ -203,6 +203,20 @@ const fishEconomyNumbers = (): CasinoNumberSpec[] => [
 ];
 
 export const GAMES: GameEntry[] = [
+  ...([
+    { id: "fantan", key: "fantan_v2", label: ["กำถั่ว", "Fan Tan"] as [string, string], route: "/games/fantan", icon: CircleDot },
+    { id: "horseracing", key: "horseracing_v2", label: ["แข่งม้าจำลอง", "Simulated horse race"] as [string, string], route: "/games/horseracing", icon: TrendingUp },
+  ].map((game): GameEntry => ({
+    id: game.id, category: "points", label: game.label, route: game.route, icon: game.icon,
+    keys: [`${game.key}_enabled`, `${game.key}_max_stake`],
+    defaults: { [`${game.key}_enabled`]: "0", [`${game.key}_max_stake`]: "10000" },
+    fields: [
+      { key: `${game.key}_enabled`, label: ["เปิดเกม", "Enable game"], type: "toggle", options: [{ value: "1", label: ["เปิด", "Enabled"] }, { value: "0", label: ["ปิด", "Disabled"] }], hint: ["เปิดหลังตรวจสอบระบบพอยต์จริงและสิทธิ์ครบแล้วเท่านั้น", "Enable only after live wallet and permissions verification."] },
+      { key: `${game.key}_max_stake`, label: ["เดิมพันสูงสุดต่อรอบ (พอยต์)", "Maximum stake per round (points)"], type: "number", min: 1, max: 100000, step: 1 },
+    ],
+    groupSave: saveCasinoSettings,
+  }))),
+
   {
     id: "upgrade",
     category: "cards",
