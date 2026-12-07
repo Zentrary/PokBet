@@ -49,6 +49,14 @@ const COVERS = {
   fantan: { image: "/games/fantan-v2.jpg", focus: "center 50%" },
   horseracing: { image: "/games/horseracing-v2.jpg", focus: "center 50%" },
   lootbox: { image: "/games/lootbox.jpg", focus: "center 50%" },
+  craps: { image: "/games/craps.jpg", focus: "center 55%" },
+  crazytime: { image: "/games/crazytime.jpg", focus: "center 45%" },
+  bigsix: { image: "/games/bigsix.jpg", focus: "center 50%" },
+  slots: { image: "/games/slots.jpg", focus: "center 55%" },
+  jetx: { image: "/games/jetx.jpg", focus: "center 50%" },
+  pump: { image: "/games/pump.jpg", focus: "center 50%" },
+  spaceman: { image: "/games/spaceman.jpg", focus: "center 45%" },
+  goal: { image: "/games/goal.jpg", focus: "center 50%" },
   lottery: { image: "/games/lottery.jpg", focus: "center 50%" },
 } as const;
 
@@ -703,6 +711,286 @@ export const gameGuide: GuideEntry[] = [
       ["ซื้อก่อนเวลาปิดรับซื้อ (30 นาทีก่อนหวยออก)", "Buy before the window closes (30 minutes before the draw)"],
       ["เลือกได้ 2 วิธี — ระบบสุ่มหรือเลขเอง — แล้วเลือกหนึ่งวิธี", "You can pick 2 ways — system or your own digits — then choose one"],
       ["ตรวจรางวัลและเวลาของรอบก่อน", "Check the prize tiers and draw time before buying"],
+    ],
+  },
+  // CHANGED: second wave — Craps, Crazy Time, Big Six, Slots, JetX, Pump, Spaceman and Goal.
+  {
+    id: "craps",
+    title: "Craps",
+    href: "/games/craps",
+    chapter: "points",
+    cover: COVERS.craps,
+    summary: ["ทายผลการทอยลูกเต๋าสองลูก — ผ่านหรือไม่ผ่าน", "Call the two-dice roll — pass line or don't pass."],
+    steps: [
+      ["เลือกฝั่งที่ต้องการ: ผ่าน (Pass line) หรือไม่ผ่าน (Don't pass)", "Pick a side: Pass line or Don't pass"],
+      ["กำหนดเดิมพันต่อรอบ", "Set the stake for the round"],
+      ["กดยืนยัน — ระบบทอยลูกเต๋าจนกว่าจะรู้ผล", "Confirm — the system rolls until the bet is decided"],
+      ["ถ้าแต้มออกเจ็ดหรือสิบเอ็ดในทอยแรก ฝั่งผ่านชนะทันที / 2, 3 หรือ 12 ฝั่งผ่านเสียทันที", "A shoot of 7 or 11 wins the pass line at once; 2, 3 or 12 loses it at once"],
+      ["ถ้าออกแต้มอื่น แต้มนั้นคือ 'พอยต์' — ทอยต่อจนกว่าจะออกพอยต์ซ้ำหรือเจ็ด", "Any other total becomes the point — keep rolling until the point repeats or a seven lands"],
+    ],
+    note: [
+      "ฝั่ง 'ไม่ผ่าน' ราวกับแทงสวน: 12 ในทอยแรกคืนทุน (push) และเจ็ดชนะหลังตั้งพอยต์",
+      "Don't pass is the opposite side: a first-roll 12 pushes (stake back) and a seven wins once a point is set.",
+    ],
+    details: [
+      [
+        "Craps เป็นเกมลูกเต๋าสองลูกที่ผลรอบเดียวจบได้หลายจังหวะ ทอยแรกตัดสินทันทีถ้าออก 7, 11, 2, 3 หรือ 12 — ถ้าไม่ออก แต้มนั้นกลายเป็น 'พอยต์' และรอบจะดำเนินต่อไปจนกว่าลูกเต๋าจะออกพอยต์ซ้ำ (ฝั่งผ่านชนะ) หรือออกเจ็ด (ฝั่งไม่ผ่านชนะ)",
+        "Craps is a two-dice game whose round can take several rolls. The come-out roll settles at once on 7, 11, 2, 3 or 12 — otherwise that total becomes the point, and the round runs until the dice repeat the point (pass wins) or a seven lands (don't pass wins).",
+      ],
+      [
+        "ทั้งสองฝั่งมีโอกาสเข้าใกล้กันมาก — ฝั่งผ่านได้เปรียบเล็กน้อยจาก 7/11 ในทอยแรก การเลือกฝั่งไม่ได้เปลี่ยนอัตราจ่ายที่ระบบนี้ใช้: ชนะจ่าย ×2 ของเดิมพัน (คืนทุนพร้อมกำไรเท่าทุน) และฝั่งไม่ผ่านที่ออก 12 ทอยแรกได้คืนทุนเต็มจำนวน",
+        "Both sides sit close together — the pass line has a small edge from the 7/11 come-out. The side you pick does not change this game's payouts: a win returns ×2 the stake (stake plus an equal profit), and a don't-pass first-roll 12 returns the stake in full.",
+      ],
+      [
+        "อัตราจ่าย: ชนะ ×2 · เสมอ (12 ทอยแรก ฝั่งไม่ผ่าน) คืน ×1 · แพ้เสียเดิมพัน — รอบที่ต้องทอยต่อจะจบเองเมื่อเข้าระบบขั้นสูงสุดของโต๊ะ",
+        "Payouts: a win pays ×2 · a push (first-roll 12 on don't pass) returns ×1 · a loss costs the stake — point rounds close themselves at the table's maximum number of rolls.",
+      ],
+    ],
+    tips: [
+      ["เริ่มจากเดิมพันเล็ก ๆ เพราะรอบที่มีพอยต์อาจใช้หลายทอย", "Start small — a point round can take several rolls"],
+      ["ฝั่ง 'ไม่ผ่าน' คุ้มกว่าตอนที่มีคนทอยเซเว่นบ่อย แต่ก็แพ้ 7/11 ทอยแรกบ่อยเช่นกัน", "Don't pass survives sevens after the point, but loses to a 7/11 come-out"],
+      ["อ่านประวัติรอบล่าสุดเพื่อดูว่าพอยต์ออกบ่อยแค่ไหนในโต๊ะนี้", "Check the recent rounds to see how often points repeat at this table"],
+    ],
+  },
+  {
+    id: "crazytime",
+    title: "Crazy Time",
+    href: "/games/crazytime",
+    chapter: "points",
+    cover: COVERS.crazytime,
+    summary: ["เดิมพันหมายเลขหรือรอบโบนัสบนวงล้อ 54 ช่อง", "Bet a number or a bonus round on the 54-stop wheel."],
+    steps: [
+      ["เลือกช่องที่ต้องการ — 1, 2, 5, 10 หรือหนึ่งในสี่รอบโบนัส", "Pick a spot — 1, 2, 5, 10 or one of the four bonus rounds"],
+      ["กำหนดเดิมพันต่อช่อง (วางได้หลายช่องในรอบเดียว)", "Set the stake per spot (several spots can be backed in one spin)"],
+      ["กดยืนยัน — วงล้อหมุนและหยุดที่ช่องที่ระบบเลือกไว้", "Confirm — the wheel spins and stops on the committed segment"],
+      ["ถ้าช่องโบนัสออก ระบบจะจับรางวัลโบนัสให้อัตโนมัติ", "If a bonus segment lands, the round's bonus payout is drawn automatically"],
+    ],
+    note: [
+      "ช่องโบนัสมี 4 แบบ: Coin Flip, Cash Hunt, Pachinko และ Crazy Time — แต่ละแบบมีตารางตัวคูณของตัวเอง",
+      "There are four bonus rounds: Coin Flip, Cash Hunt, Pachinko and Crazy Time — each with its own multiplier table.",
+    ],
+    details: [
+      [
+        "Crazy Time ใช้วงล้อ 54 ช่อง: เลข 1 มี 21 ช่อง, เลข 2 มี 13 ช่อง, เลข 5 มี 7 ช่อง, เลข 10 มี 4 ช่อง และช่องโบนัสอีก 9 ช่อง — Coin Flip 4 ช่อง, Cash Hunt 2, Pachinko 2 และ Crazy Time 1 ช่อง",
+        "Crazy Time runs a 54-stop wheel: 21 stops of 1, 13 of 2, 7 of 5, 4 of 10 and nine bonus stops — four Coin Flip, two Cash Hunt, two Pachinko and one Crazy Time.",
+      ],
+      [
+        "ทุกครั้งที่หมุน ระบบยังจับ 'Top Slot' ตัวคูณเสริมให้ด้วย (ส่วนใหญ่ ×1, บางครั้ง ×2 ถึง ×10) — ตัวคูณนั้นคูณกับรางวัลของช่องที่ออก และช่องโบนัสยังได้ตัวคูณโบนัสจากการจับอีกรอบ",
+        "Every spin also draws a Top Slot multiplier (usually ×1, sometimes ×2 up to ×10) — it multiplies whatever the landing segment pays, and bonus segments draw a bonus multiplier on top.",
+      ],
+      [
+        "อัตราจ่าย (ผลตอบแทนรวม): เลข 1 ×2 · เลข 2 ×3.4 · เลข 5 ×6 · เลข 10 ×11 · โบนัส Coin Flip ×2–50 · Cash Hunt ×5–100 · Pachinko ×5–100 · Crazy Time ×10–200",
+        "Payouts (total return): number 1 ×2 · number 2 ×3.4 · number 5 ×6 · number 10 ×11 · Coin Flip ×2–50 · Cash Hunt ×5–100 · Pachinko ×5–100 · Crazy Time ×10–200",
+      ],
+    ],
+    tips: [
+      ["ช่องหมายเลขให้ผลบ่อยกว่า — โบนัสออกไม่ถึง 1 ใน 6 ของรอบ", "Number spots land far more often — bonuses come up less than one spin in six"],
+      ["แบ่งเดิมพันหลายช่องเพื่อกระจายความเสี่ยงในรอบเดียว", "Spread the stake over several spots to cover more of the wheel"],
+      ["จำไว้ว่าตัวคูณ Top Slot อาจทำให้รอบเล็ก ๆ กลายเป็นรอบใหญ่ได้", "Remember the Top Slot can turn a small hit into a big one"],
+    ],
+  },
+  {
+    id: "bigsix",
+    title: "Big Six",
+    href: "/games/bigsix",
+    chapter: "points",
+    cover: COVERS.bigsix,
+    summary: ["เดาว่าวงล้อเงินจะหยุดที่หน้าใด", "Call the segment the money wheel stops on."],
+    steps: [
+      ["เลือกหน้าเดิมพัน: 1, 2, 5, 10, 20, J หรือ L", "Pick a segment: 1, 2, 5, 10, 20, J or L"],
+      ["กำหนดเดิมพันต่อช่อง (วางหลายช่องได้)", "Set the stake per spot (several spots allowed)"],
+      ["กดยืนยัน — วงล้อหมุนและหยุดที่ช่องที่ระบบเลือก", "Confirm — the wheel spins and stops on the committed segment"],
+      ["ตรงช่องที่เลือก = รับผลตอบแทนตามตาราง", "Landing on your spot pays that segment's table"],
+    ],
+    note: ["J และ L จ่ายสูงสุด ×41 แต่มีเพียงช่องละ 1 ช่องจาก 54", "J and L pay ×41 but each is a single stop out of 54."],
+    details: [
+      [
+        "Big Six เป็นวงล้อเงินแบบคลาสสิก 54 ช่อง: หน้า 1 มี 24 ช่อง (จ่าย ×2), หน้า 2 มี 15 ช่อง (×3), หน้า 5 มี 7 ช่อง (×6), หน้า 10 มี 4 ช่อง (×11), หน้า 20 มี 2 ช่อง (×21) และ J กับ L หน้าละ 1 ช่อง (×41)",
+        "Big Six is the classic 54-stop money wheel: 24 stops of 1 (×2), 15 of 2 (×3), 7 of 5 (×6), 4 of 10 (×11), 2 of 20 (×21) and one J and one L (×41 each).",
+      ],
+      [
+        "ยิ่งผลตอบแทนสูง ยิ่งมีโอกาสออกต่ำ — ช่อง 1 ออกเกือบครึ่งของรอบ แต่ J/L ออกรวมกันไม่ถึง 4% ต่อรอบ การเดิมพันหลายช่องช่วยให้จับรอบที่ออกตัวคูณสูงได้ แต่ต้องจ่ายเพิ่มทุกช่อง",
+        "The bigger the return, the rarer the stop — the 1 lands almost half the time while J and L together come up under 4% of spins. Backing several spots catches the big ones, but every spot costs stake.",
+      ],
+      [
+        "อัตราจ่าย: 1 ×2 · 2 ×3 · 5 ×6 · 10 ×11 · 20 ×21 · J ×41 · L ×41 — ผลตอบแทนรวมของทุกช่องต่ำกว่าร้อยละ 100 ตามธรรมชาติของวงล้อเงิน",
+        "Payouts: 1 ×2 · 2 ×3 · 5 ×6 · 10 ×11 · 20 ×21 · J ×41 · L ×41 — every spot returns under 100% over time, as money wheels do.",
+      ],
+    ],
+    tips: [
+      ["ช่อง 1 และ 2 ออกบ่อยที่สุด เหมาะกับการเล่นระยะสั้น", "The 1 and 2 land most often — good for short sessions"],
+      ["อย่าเดิมพัน J/L ทุกครั้ง — โอกาสต่ำมากเมื่อเทียบกับเงินที่จ่ายไป", "Do not bet J/L every spin — the odds are far longer than the price"],
+      ["ตั้งงบต่อรอบก่อนหมุนเสมอ", "Fix a per-spin budget before the wheel turns"],
+    ],
+  },
+  {
+    id: "slots",
+    title: "Slots",
+    href: "/games/slots",
+    chapter: "points",
+    cover: COVERS.slots,
+    summary: ["เรียงสัญลักษณ์เดียวกัน 3–5 ตัวบนเส้นจ่ายจากซ้าย", "Line up three to five matching symbols from the left."],
+    steps: [
+      ["กำหนดเดิมพันต่อรอบ — แบ่งเท่ากัน 20 เส้นจ่าย", "Set the stake per spin — it splits evenly across 20 paylines"],
+      ["กดยืนยันให้วงรีลหมุน", "Confirm and let the reels spin"],
+      ["ระบบหยุดวงรีลตามผลที่ตัดสินไว้แล้ว", "The reels stop on the committed result"],
+      ["สัญลักษณ์เดียวกัน 3 ตัวขึ้นไปเรียงจากวงรีลซ้ายสุดบนเส้นจ่าย = รับรางวัล", "Three or more matching symbols from the leftmost reel on a payline = a win"],
+    ],
+    note: ["ยิ่งเรียงยาวและสัญลักษณ์ยิ่งหายาก ยิ่งจ่ายหนัก — สูงสุด ×5,280 ต่อเส้น", "Longer runs of rarer symbols pay more — up to ×5,280 per line."],
+    details: [
+      [
+        "สล็อตบน TCGBet มี 5 วงรีล 3 แถว และ 20 เส้นจ่ายแบบคงที่ (กลาง, บน, ล่าง, หักมุม และซิกแซก) เดิมพันต่อรอบจะถูกแบ่งเท่ากันให้ทุกเส้น — ทุกเส้นเล่นทุกครั้งโดยไม่ต้องเลือก",
+        "Slots on TCGBet use five reels, three rows and 20 fixed paylines (middle, top, bottom, zigzags and diagonals). The stake splits evenly across every line — all 20 are always live.",
+      ],
+      [
+        "การจ่ายเป็นแบบ 'จากซ้าย' เท่านั้น: การเรียงต้องเริ่มที่วงรีลซ้ายสุดและต่อเนื่องกัน สัญลักษณ์ที่หายากกว่า (เพชร ดาว เซเว่น) จ่ายสูงกว่าผลไม้มาก แม้จะเรียงติดกันได้ยากกว่าก็ตาม",
+        "Wins read left to right only: a run must start on the leftmost reel and stay unbroken. Rarer symbols (diamond, star, seven) pay far more than the fruit, even though they line up less often.",
+      ],
+      [
+        "อัตราจ่ายต่อเส้น (3/4/5 ตัว): เชอร์รี่และเลมอน 12/38/132 · พลัม 14/53/192 · กระดิ่ง 22/67/264 · บาร์ 26/108/396 · เซเว่น 53/216/1,080 · เพชร 108/408/2,640 · ดาว 264/1,080/5,280",
+        "Per-line pays (3/4/5 of a kind): cherry and lemon 12/38/132 · plum 14/53/192 · bell 22/67/264 · bar 26/108/396 · seven 53/216/1,080 · diamond 108/408/2,640 · star 264/1,080/5,280",
+      ],
+    ],
+    tips: [
+      ["เล่นด้วยเดิมพันต่อรอบที่เท่าเดิมทุกครั้ง — การแบ่งเส้นคงที่", "Keep the per-spin stake constant — the line split is fixed"],
+      ["รอบที่ไม่มีเส้นตรงเลยคือเรื่องปกติ — อย่าเพิ่มเดิมพันเพื่อไล่คืน", "A spin with no line hit is normal — do not raise the stake to chase it back"],
+      ["สังเกตเส้นซิกแซกบ่อย ๆ เพราะมันจับคู่สัญลักษณ์ที่อยู่คนละแถวได้", "Watch the zigzag lines — they pair symbols across different rows"],
+    ],
+  },
+  {
+    id: "jetx",
+    title: "JetX",
+    href: "/games/jetx",
+    chapter: "points",
+    cover: COVERS.jetx,
+    summary: ["ไต่ตัวคูณขึ้นทีละจังหวะแล้วถอนก่อนเครื่องบินหายไป", "Climb the multiplier rung by rung and cash out before the jet is gone."],
+    steps: [
+      ["กำหนดเดิมพันแล้วกดเริ่มรอบ", "Set the stake and start the round"],
+      ["ตัวคูณไต่ขึ้นทุกจังหวะพร้อมแถบความคืบหน้า", "The multiplier climbs every tick along the progress bar"],
+      ["กดถอนเมื่อพึงพอใจ — ระบบจ่ายตามตัวคูณที่บันทึกไว้", "Cash out when happy — the server pays the recorded multiplier"],
+      ["ถ้าตัวคูณแตกก่อนถอน เดิมพันรอบนั้นเสียทั้งหมด", "If the ladder breaks first, the whole stake is gone"],
+    ],
+    note: ["เพดานตัวคูณของโต๊ะคือ ×50 — ถึงเพดานแล้วถือว่าเป็นการถอนอัตโนมัติ", "This table caps at ×50 — reaching the ceiling settles as a win."],
+    details: [
+      [
+        "JetX เป็นเกมตระกูลแครชแบบ 'บันทึกขั้น': เซิร์ฟเวอร์จับขั้นที่รอบจะแตกไว้ตั้งแต่เริ่มรอบ แล้วบันทึกไว้ในฐานข้อมูล — บราวเซอร์เพียงไต่ขึ้นทีละขั้นและถามเซิร์ฟเวอร์ว่ายังรอดหรือไม่ จึงโกงด้วยการแก้ฝั่งไคลเอนต์ไม่ได้",
+        "JetX is a committed-ladder crash game: the server draws the step where the round dies at the start and stores it — the browser only climbs one rung at a time and asks whether the round survived, so editing the client cannot invent a survivor.",
+      ],
+      [
+        "ตัวคูณขั้นที่ k คือ (1 / (1 − edge))^k โดย edge ของโต๊ะนี้อยู่ที่ 2.5% — นั่นหมายความว่าความน่าจะเป็นที่จะรอดแต่ละขั้นคือ 97.5% และมูลค่าคาดหวังของการถอนที่ขั้นใด ๆ อยู่ที่ประมาณ 97.5% ของเดิมพันเดิม",
+        "The multiplier at rung k is (1 / (1 − edge))^k with this table's edge at 2.5% — so every rung survives with 97.5% probability, and the expected return on a cash-out at any rung is about 97.5% of the original stake.",
+      ],
+      [
+        "อัตราจ่าย: ถอนที่ขั้น k ได้ ×(1/0.975)^k ของเดิมพัน — ยิ่งรอนานตัวคูณยิ่งสูง แต่โอกาสแตกก็สะสมขึ้นทุกขั้นเช่นกัน",
+        "Payouts: cashing out at rung k returns ×(1/0.975)^k your stake — waiting longer raises the multiplier, but the chance of busting accumulates with every rung.",
+      ],
+    ],
+    tips: [
+      ["ตั้งเป้าถอนก่อนเริ่ม เช่น ×1.5 หรือ ×2 แล้วยึดตามนั้น", "Set a cash-out target before the round — say ×1.5 or ×2 — and stick to it"],
+      ["ไม่ไต่ตามอารมณ์หลังจากพลาด — รอบหน้าเริ่มใหม่เสมอ", "Do not chase after a bust — the next round starts fresh"],
+      ["ถ้าหลุดการเชื่อมต่อ รอบจะค้างและกด 'ปิดรอบค้าง' เพื่อเก็บเงินได้เมื่อกลับมา", "If the connection drops the round stays open — finish it from the pending card when you return"],
+    ],
+  },
+  {
+    id: "pump",
+    title: "Pump",
+    href: "/games/pump",
+    chapter: "points",
+    cover: COVERS.pump,
+    summary: ["สูบลูกโป่งให้ตัวคูณโตถึง ×100 แล้วถอนก่อนแตก", "Inflate the balloon up to ×100 and cash out before it pops."],
+    steps: [
+      ["กำหนดเดิมพันแล้วกดเริ่มรอบ", "Set the stake and start the round"],
+      ["ลูกโป่งพองขึ้นพร้อมตัวคูณทุกจังหวะ", "The balloon grows with the multiplier each tick"],
+      ["กดถอนเมื่อได้ตัวคูณที่ต้องการ", "Cash out at the multiplier you want"],
+      ["ถ้าลูกโป่งแตกก่อน เดิมพันเสียทั้งหมด", "If it pops first, the stake is gone"],
+    ],
+    note: ["โต๊ะนี้มี house edge ต่ำกว่าเกมอื่นเล็กน้อย (1%) — เพดานอยู่ที่ ×100", "This table runs a slightly smaller edge (1%) — the ceiling is ×100."],
+    details: [
+      [
+        "Pump ใช้กลไกเดียวกับ JetX — รอบถูกตัดสินและบันทึกไว้ตั้งแต่เริ่ม แล้วไต่ทีละขั้น ความต่างอยู่ที่ค่า edge ซึ่งตั้งไว้ที่ 1% ทำให้แต่ละขั้นรอดบ่อยขึ้นและตัวคูณไต่ช้าลง แต่เพดานสูงถึง ×100",
+        "Pump runs the same committed ladder as JetX — the round is decided and stored at the start, then climbed rung by rung. What differs is the edge: at 1% each rung survives more often and the multiplier climbs more slowly, with a ceiling up to ×100.",
+      ],
+      [
+        "เพราะตัวคูณโตช้า ผู้เล่นมักไต่ได้หลายขั้นกว่าตระกูลเดียวกัน — แต่การรอเพดาน ×100 นั้นใช้หลายร้อยขั้นและโอกาสแตกก็สะสมตามจำนวนขั้นเช่นกัน",
+        "Because the multiplier grows slowly, players usually climb more rungs than in its siblings — but waiting for the ×100 ceiling takes hundreds of rungs, and the bust chance accumulates with every one.",
+      ],
+      [
+        "อัตราจ่าย: ถอนที่ขั้น k ได้ ×(1/0.99)^k ของเดิมพัน · เพดาน ×100 · เฉลี่ยคืนทุนประมาณ 99% ของเดิมพันเมื่อถอนที่ขั้นใด ๆ",
+        "Payouts: cashing out at rung k returns ×(1/0.99)^k your stake · ceiling ×100 · any given cash-out averages about 99% of the stake.",
+      ],
+    ],
+    tips: [
+      ["ตัวคูณโตช้ากว่า JetX — อย่ารอ ×10 ทุกครั้งเพราะใช้เวลาหลายสิบขั้น", "The multiplier climbs slower than JetX — a ×10 target can take dozens of rungs"],
+      ["ตั้งเป้าต่ำและถอนบ่อยมักให้ผลลัพธ์ที่นิ่งกว่า", "Low targets cashed out often tend to be steadier"],
+      ["หยุดเมื่อขาดทุนถึงเพดานที่ตั้งไว้ ไม่ใช่เมื่อรู้สึกอยากเล่นต่อ", "Stop at a loss limit you set beforehand, not when you feel like stopping"],
+    ],
+  },
+  {
+    id: "spaceman",
+    title: "Spaceman",
+    href: "/games/spaceman",
+    chapter: "points",
+    cover: COVERS.spaceman,
+    summary: ["นักบินอวกาศลอยขึ้นพร้อมตัวคูณ ถอนก่อนระเบิด", "The astronaut drifts up with the multiplier — cash out before the blast."],
+    steps: [
+      ["กำหนดเดิมพันแล้วกดเริ่มรอบ", "Set the stake and start the round"],
+      ["ตัวคูณไต่ขึ้นทุกจังหวะตามแถบเชื้อเพลิง", "The multiplier climbs each tick along the fuel bar"],
+      ["กดถอนก่อนนักบินอวกาศระเบิด", "Cash out before the astronaut blows up"],
+      ["ถ้าระเบิดก่อน เดิมพันรอบนั้นเสีย", "A blast first costs the round's stake"],
+    ],
+    note: ["โต๊ะนี้มี edge 3% และเพดาน ×25 — เหมาะกับการเล่นรอบสั้น", "This table runs a 3% edge with a ×25 ceiling — built for short rounds."],
+    details: [
+      [
+        "Spaceman เป็นเกมตระกูลแครชแบบบันทึกขั้นเช่นเดียวกับ JetX และ Pump — ต่างกันที่พารามิเตอร์: edge 3% ทำให้ตัวคูณโตเร็วและเพดานถึง ×25 เร็วกว่า จึงจบรอบเร็วกว่าและใช้เวลาน้อยลงต่อรอบ",
+        "Spaceman is another committed-ladder crash game like JetX and Pump — the difference is its parameters: a 3% edge makes the multiplier climb fast, so the ×25 ceiling arrives sooner and rounds close quickly.",
+      ],
+      [
+        "ทุกขั้นมีโอกาสรอด 97% และการถอนที่ขั้นใด ๆ คาดหวังคืนทุน 97% ของเดิมพัน — ตัวเลขเดียวกันกับทุกเกมตระกูลนี้ แต่ความเร็วของรอบต่างกัน",
+        "Each rung survives with 97% probability and a cash-out at any rung expects 97% of the stake back — the same maths as every sibling, just a different pace.",
+      ],
+      [
+        "อัตราจ่าย: ถอนที่ขั้น k ได้ ×(1/0.97)^k ของเดิมพัน · เพดาน ×25 · ถ้าระเบิดก่อนถอนเสียเดิมพันทั้งหมด",
+        "Payouts: cashing out at rung k returns ×(1/0.97)^k your stake · ceiling ×25 · a blast before cash-out loses the whole stake.",
+      ],
+    ],
+    tips: [
+      ["รอบสั้น — เหมาะกับผู้เล่นที่ชอบตัดสินใจไว", "Short rounds — suits players who like quick decisions"],
+      ["ตั้งเป้าถอนต่ำกว่า ×2 เพื่อความปลอดภัย", "Targets under ×2 are the safer side"],
+      ["อย่าไต่หลังขาดทุนติดกัน — พักก่อน", "Do not chase after back-to-back busts — take a break"],
+    ],
+  },
+  {
+    id: "goal",
+    title: "Goal",
+    href: "/games/goal",
+    chapter: "points",
+    cover: COVERS.goal,
+    summary: ["ลูกบอลไต่ขึ้นทีละจังหวะพร้อมตัวคูณ ถอนก่อนเกมจบ", "The ball climbs step by step with the multiplier — cash out before the whistle."],
+    steps: [
+      ["กำหนดเดิมพันแล้วกดเริ่มรอบ", "Set the stake and start the round"],
+      ["ลูกบอลไต่ขึ้นทีละขั้นพร้อมตัวคูณ", "The ball climbs a rung at a time with the multiplier"],
+      ["กดถอนเมื่อพอใจ — ระบบจ่ายตามตัวคูณที่บันทึกไว้", "Cash out when happy — the server pays the recorded multiplier"],
+      ["ถ้าลูกบอลหยุดกลางทางก่อนถอน เดิมพันเสีย", "If the ball stalls before you cash out, the stake is lost"],
+    ],
+    note: ["โต๊ะนี้มี edge 2% และเพดาน ×40", "This table runs a 2% edge with a ×40 ceiling."],
+    details: [
+      [
+        "Goal ใช้กลไกบันทึกขั้นเดียวกับตระกูลแครช — ตัวคูณขั้นที่ k คือ (1/0.98)^k ด้วย edge 2% และเพดาน ×40 ทำให้จังหวะการไต่ขึ้นอยู่ระหว่าง JetX (2.5%) และ Pump (1%)",
+        "Goal uses the same committed ladder as the crash family — the multiplier at rung k is (1/0.98)^k with a 2% edge and a ×40 ceiling, putting its pace between JetX (2.5%) and Pump (1%).",
+      ],
+      [
+        "ทุกเกมในตระกูลนี้คืนทุนเฉลี่ยเท่ากันเมื่อถอนที่ขั้นใด ๆ (100% ลบ edge) — สิ่งที่เลือกคือความเร็วของรอบและความผันผวน ไม่ใช่ 'เกมที่ทำกำไรง่ายกว่า'",
+        "Every game in this family returns the same average when you cash out at any rung (100% minus the edge) — what you choose is a round's pace and variance, not a 'more profitable' game.",
+      ],
+      [
+        "อัตราจ่าย: ถอนที่ขั้น k ได้ ×(1/0.98)^k ของเดิมพัน · เพดาน ×40 · ถ้าหยุดก่อนถอนเสียเดิมพันทั้งหมด",
+        "Payouts: cashing out at rung k returns ×(1/0.98)^k your stake · ceiling ×40 · a stall before cash-out loses the whole stake.",
+      ],
+    ],
+    tips: [
+      ["ตั้งเป้าถอนที่ ×1.3–×2 สำหรับรอบสั้นที่ผันผวนต่ำ", "Aim for ×1.3–×2 on short, low-variance rounds"],
+      ["ถ้าอยากเล่นนาน ให้ใช้เดิมพันเล็กและเป้าต่ำ", "To play longer, use a small stake and a low target"],
+      ["จำว่าเพดาน ×40 ใช้หลายสิบขั้น — ไม่ใช่เป้าที่สมจริง", "The ×40 ceiling takes dozens of rungs — not a realistic target"],
     ],
   },
 ];

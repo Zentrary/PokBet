@@ -64,6 +64,15 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/videopoker$/, th: "วิดีโอโป๊กเกอร์", en: "Video Poker" },
   { pattern: /^\/games\/bingo$/, th: "บิงโก 75", en: "Bingo 75" },
   { pattern: /^\/games\/fishing$/, th: "ยิงปลา", en: "Fish Hunter" },
+  // CHANGED: second wave — Craps, Crazy Time, Big Six, Slots, JetX, Pump, Spaceman and Goal.
+  { pattern: /^\/games\/craps$/, th: "คราปส์", en: "Craps" },
+  { pattern: /^\/games\/crazytime$/, th: "เครซี่ ไทม์", en: "Crazy Time" },
+  { pattern: /^\/games\/bigsix$/, th: "บิ๊กซิกซ์", en: "Big Six" },
+  { pattern: /^\/games\/slots$/, th: "สล็อต", en: "Slots" },
+  { pattern: /^\/games\/jetx$/, th: "เจ็ทเอ็กซ์", en: "JetX" },
+  { pattern: /^\/games\/pump$/, th: "พัมพ์", en: "Pump" },
+  { pattern: /^\/games\/spaceman$/, th: "สเปซแมน", en: "Spaceman" },
+  { pattern: /^\/games\/goal$/, th: "โกล", en: "Goal" },
   { pattern: /^\/games\/lootbox$/, th: "กล่องสุ่ม", en: "Loot boxes" },
   { pattern: /^\/games\/lootbox\/[^/]+$/, th: "กล่องสุ่ม", en: "Loot box" },
 
