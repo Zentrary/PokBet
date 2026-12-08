@@ -17,6 +17,8 @@
     "test:ui:slot-performance": "node tests/ui/slot-performance.mjs",
     "test:ui:slot-start": "node tests/ui/slot-start-latency.mjs",
     "test:unit": "vitest run",
+    "test:security": "vitest run tests/security/urgent-security.test.ts",
+    "test:ui:security": "node tests/security/payout-ui.mjs",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

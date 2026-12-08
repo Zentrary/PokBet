@@ -1,6 +1,6 @@
 "use client";
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
-import {useCallback, useRef, useState} from "react";
+import { useCallback, useRef, useState } from "react";
 import { ImagePlus, Link2, Loader2, Trash2, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/providers";
@@ -21,8 +21,12 @@ const EXT: Record<string, string> = {
 
 /** Shrinks big phone photos before upload so the site stays fast on mobile. */
 async function shrink(file: File): Promise<{ blob: Blob; ext: string }> {
-  const fallback = { blob: file, ext: EXT[file.type] ?? file.name.split(".").pop()?.toLowerCase() ?? "bin" };
-  if (!file.type.startsWith("image/") || file.type === "image/gif") return fallback;
+  const fallback = {
+    blob: file,
+    ext: EXT[file.type] ?? file.name.split(".").pop()?.toLowerCase() ?? "bin",
+  };
+  if (!file.type.startsWith("image/") || file.type === "image/gif")
+    return fallback;
   try {
     const bitmap = await createImageBitmap(file);
     const max = 1600;
@@ -34,7 +38,9 @@ async function shrink(file: File): Promise<{ blob: Blob; ext: string }> {
     const ctx = canvas.getContext("2d");
     if (!ctx) return fallback;
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/webp", 0.9));
+    const blob = await new Promise<Blob | null>((res) =>
+      canvas.toBlob(res, "image/webp", 0.9),
+    );
     if (!blob) return fallback;
     return blob.size < file.size ? { blob, ext: "webp" } : fallback;
   } catch {
@@ -42,15 +48,28 @@ async function shrink(file: File): Promise<{ blob: Blob; ext: string }> {
   }
 }
 
-export async function uploadSiteImage(file: File, folder = "uploads"): Promise<string> {
-  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`FILE_TOO_LARGE:${MAX_MB}`);
+export async function uploadSiteImage(
+  file: File,
+  folder = "uploads",
+): Promise<string> {
+  if (file.size > MAX_MB * 1024 * 1024)
+    throw new Error(`FILE_TOO_LARGE:${MAX_MB}`);
+  if (!EXT[file.type]) throw new Error("UNSUPPORTED_IMAGE_TYPE");
+  let target = folder;
+  if (folder === "avatars") {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) throw new Error("AUTH_REQUIRED");
+    target = `avatars/${data.user.id}`;
+  }
   const { blob, ext } = await shrink(file);
-  const path = `${folder}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await supabase.storage.from(SITE_ASSETS_BUCKET).upload(path, blob, {
-    cacheControl: "31536000",
-    upsert: false,
-    contentType: blob.type || file.type || "image/webp",
-  });
+  const path = `${target}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from(SITE_ASSETS_BUCKET)
+    .upload(path, blob, {
+      cacheControl: "31536000",
+      upsert: false,
+      contentType: blob.type || file.type || "image/webp",
+    });
   if (error) throw new Error(error.message);
   const { data } = supabase.storage.from(SITE_ASSETS_BUCKET).getPublicUrl(path);
   return data.publicUrl;
@@ -117,7 +136,9 @@ export function ImageUpload({
 
   return (
     <div className="rounded-2xl border border-white/10 bg-black/25 p-3">
-      {label && <div className="mb-2 text-xs font-medium text-white/70">{label}</div>}
+      {label && (
+        <div className="mb-2 text-xs font-medium text-white/70">{label}</div>
+      )}
       <div className="flex items-center gap-3">
         {!hidePreview && (
           <div
@@ -129,7 +150,12 @@ export function ImageUpload({
           >
             {value && !broken ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={value} alt="" className="h-full w-full object-contain" onError={() => setBroken(true)} />
+              <img
+                src={value}
+                alt=""
+                className="h-full w-full object-contain"
+                onError={() => setBroken(true)}
+              />
             ) : (
               <ImagePlus className="h-6 w-6 text-white/25" />
             )}
@@ -150,7 +176,11 @@ export function ImageUpload({
             disabled={uploading}
             className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#e0a82e] px-3 text-xs font-semibold text-[#1a1408] transition hover:bg-[#edbb4a] disabled:opacity-60"
           >
-            {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+            {uploading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Upload className="h-3.5 w-3.5" />
+            )}
             {uploading
               ? lang === "th"
                 ? "กำลังอัปโหลด…"
@@ -168,7 +198,9 @@ export function ImageUpload({
             onClick={() => setLinkMode((v) => !v)}
             className={cn(
               "inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium",
-              linkMode ? "border-gold/50 bg-gold/15 text-white" : "border-white/10 bg-white/5 text-white/70",
+              linkMode
+                ? "border-gold/50 bg-gold/15 text-white"
+                : "border-white/10 bg-white/5 text-white/70",
             )}
           >
             <Link2 className="h-3.5 w-3.5" />
@@ -196,7 +228,9 @@ export function ImageUpload({
           placeholder="https://…"
         />
       )}
-      {hint && <p className="mt-2 text-[12px] leading-relaxed text-white/35">{hint}</p>}
+      {hint && (
+        <p className="mt-2 text-[12px] leading-relaxed text-white/35">{hint}</p>
+      )}
     </div>
   );
 }

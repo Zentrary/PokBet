@@ -4,7 +4,11 @@ import { fileURLToPath } from "node:url";
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
-    include: ["tests/lib/**/*.test.ts", "tests/ledger/**/*.test.ts"],
+    include: [
+      "tests/lib/**/*.test.ts",
+      "tests/ledger/**/*.test.ts",
+      "tests/security/**/*.test.ts",
+    ],
     environment: "node",
     maxWorkers: 1,
     minWorkers: 1,
