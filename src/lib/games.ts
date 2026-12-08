@@ -47,11 +47,7 @@ export const games: GameEntry[] = [
     accent: "cyan",
     category: "cards",
   },
-  // User-supplied third-party artwork is not distributed with this repository.
-  // Only expose the lobby entry in an explicitly enabled review environment.
-  ...(process.env.NEXT_PUBLIC_AZTEC_REVIEW === "1" ? [
-    { id: "aztec", href: "/games/aztec", image: "/games/aztec/media/portrait.webp", focus: "center 37%", accent: "gold", category: "points", demoOnly: true } satisfies GameEntry,
-  ] : []),
+  { id: "aztec", href: "/games/aztec", image: "/games/aztec/media/portrait.webp", focus: "center 37%", accent: "gold", category: "points", demoOnly: true },
   { id: "solara", href: "/games/solara", image: "/games/solara/cover.webp", focus: "center 50%", accent: "gold", category: "points", demoOnly: true },
   {
     id: "crash",

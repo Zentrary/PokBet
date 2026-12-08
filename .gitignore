@@ -43,6 +43,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# User-supplied third-party game media: local review only, pending reuse terms.
-/public/games/aztec/media/

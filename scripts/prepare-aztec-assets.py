@@ -1,6 +1,6 @@
-"""Prepare USER-SUPPLIED images for local review; does not download or grant rights.
+"""Prepare USER-SUPPLIED images for the demo; does not download or grant rights.
 Usage: python scripts/prepare-aztec-assets.py /path/to/original/files
-Requires Pillow. Output is gitignored pending confirmed reuse/distribution terms.
+Requires Pillow. Optimized output is bundled with the website at the owner's request.
 """
 from pathlib import Path
 from PIL import Image
@@ -31,5 +31,5 @@ for name, original in mapping.items():
 screen=Image.open(source/'treasure-of-aztec_maingame_en.jpg')
 for name, box in {'header':(0,0,1080,150),'left-corner':(0,150,170,300),'right-corner':(910,150,1080,300),'chassis':(0,1200,1080,1450),'controls':(0,1840,1080,1920)}.items():
     screen.crop(box).resize((box[2]-box[0],box[3]-box[1])).save(out/(name+'.webp'),quality=91)
-(out/'manifest.json').write_text(json.dumps({'version':1,'source':'User-supplied image set; local review only; reuse terms not established.','assets':[x.stem for x in out.glob('*.webp')]}))
+(out/'manifest.json').write_text(json.dumps({'version':1,'source':"User-supplied Treasures of Aztec artwork; integrated at the site owner's request. No provider authorization or license is implied.",'assets':sorted(x.stem for x in out.glob('*.webp'))}))
 print('Prepared',len(list(out.iterdir())),'local files,',sum(p.stat().st_size for p in out.iterdir()),'bytes')

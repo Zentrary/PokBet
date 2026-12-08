@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test:solara": "tsx --test tests/solara/math.test.ts",
     "test:ui:solara": "node tests/ui/solara-regression.mjs",
-    "test:aztec": "tsx --test tests/aztec/math.test.ts",
+    "test:aztec": "tsx --test tests/aztec/*.test.ts",
     "test:ui:aztec": "node tests/ui/aztec-regression.mjs"
   },
   "dependencies": {

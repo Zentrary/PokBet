@@ -60,11 +60,20 @@ const COVERS = {
   bars: { image: "/games/bars.jpg", focus: "center 50%" },
   packs: { image: "/games/packs.jpg", focus: "center 50%" },
   rps: { image: "/games/rps.jpg", focus: "center 50%" },
+  aztec: { image: "/games/aztec/media/portrait.webp", focus: "center 37%" },
   solara: { image: "/games/solara/cover.webp", focus: "center 50%" },
   tome: { image: "/games/tome.jpg", focus: "center 50%" },
 } as const;
 
 export const gameGuide: GuideEntry[] = [
+  {
+    id: "aztec", title: "Treasures of Aztec · Demo", href: "/games/aztec", chapter: "points", cover: COVERS.aztec,
+    summary: ["ระบบสล็อตทดลองที่เขียนใหม่ ใช้เครดิตทดลองเท่านั้น ไม่ใช่เกมทางการของ PG", "An independently written slot demo. Demo credits only; not an official PG game."],
+    steps: [["เลือกขนาดเดิมพันและระดับ แล้วกดยืนยัน", "Choose a coin size and level, then confirm"], ["จับคู่ชนิดเดียวกันอย่างน้อย 3 วงล้อจากซ้าย รวมช่องด้านบน", "Match on 3+ consecutive reels from the left, including the top cells"], ["กรอบทองที่ชนะเปลี่ยนเป็น WILD สัญลักษณ์ชนะอื่นร่วงและเติมใหม่", "Winning gold frames turn into WILD; other winning symbols tumble and refill"], ["SCATTER 4 ชิ้นพร้อมกันบนกระดานสปินหลักให้ 10 ฟรีสปิน", "4 simultaneous base-spin SCATTERS award 10 free spins"]],
+    note: ["เครดิตไม่มีมูลค่าเงินจริง ไม่หักหรือเพิ่มยอดบัญชีจริง และไม่อ้างว่ามีโอกาสจ่ายเหมือน PG", "Credits have no cash value. Real balances are untouched; original-provider odds are not claimed."],
+    details: [["6 วงล้อหลักสูงวงละ 5 หน่วย และแถวบนอีก 4 ช่อง ชิ้นขนาด 1–3 หน่วยนับเป็นสัญลักษณ์เดียว สูงสุด 32,400 วิธี", "Six main reels, each five units high, plus four top cells. Each 1–3-unit tile counts once; up to 32,400 ways."], ["ตัวคูณการร่วง ×1 / ×2 / ×3 / ×5 สูงสุด 8 กระดานที่ประเมินต่อสปิน ฟรีสปินใช้ ×2 / ×4 / ×6 / ×10 และไม่มีรีทริกเกอร์", "Cascade multipliers ×1 / ×2 / ×3 / ×5, up to 8 evaluations per spin. Free spins use ×2 / ×4 / ×6 / ×10, without retriggers."], ["SCATTER ที่เกิน 4 ชิ้นเพิ่มฟรีสปินชิ้นละ 2 สูงสุด 20 ครั้ง รวมรอบและโบนัสไม่เกิน 2,000× เดิมพัน ไม่มี RNG/RTP ที่ผ่านการรับรอง", "Each Scatter beyond four adds two free spins, up to 20. Total round including bonus is capped at 2,000× bet. No certified RNG/RTP claim."]],
+    tips: [["เปิดเมนูในเกมเพื่อดูตารางจ่าย กติกา ประวัติ และเติมเครดิตฟรี", "Open the game menu for the paytable, rules, history and free demo refills"], ["ชมโบนัสฟรีได้ โดยบันทึกแยกจากรอบปกติ ไม่สะท้อนโอกาสเกิดโบนัสจริง", "A free bonus preview is labelled separately and does not represent normal bonus frequency"]],
+  },
   {
     id: "solara", title: "Solara · Sun Temple", href: "/games/solara", chapter: "points", cover: COVERS.solara,
     summary: ["สล็อตต้นฉบับ 5×4 เล่นด้วยเครดิตทดลองเท่านั้น", "An original 5×4 slot using demo credits only."],
