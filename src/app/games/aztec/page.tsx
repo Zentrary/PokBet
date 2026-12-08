@@ -1,0 +1,11 @@
+import type { Metadata } from "next";
+import { AztecGame } from "@/components/games/aztec/aztec-game";
+export const metadata: Metadata = {
+  title: "Treasures of Aztec · Independent demo",
+  description:
+    "ต้นแบบทดลองระบบเกมที่เขียนใหม่ ใช้เครดิตทดลองเท่านั้น ไม่ใช่เกมทางการของ PG SOFT",
+  robots: { index: false, follow: false },
+};
+export default function Page() {
+  return <AztecGame />;
+}
