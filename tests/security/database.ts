@@ -80,8 +80,8 @@ export async function securityDatabase() {
       end $$;
   `);
   for (const file of [
-    "20261209160000_urgent_account_security.sql",
-    "20261209161000_withdrawal_processing_guard.sql",
+    "20261208220506_urgent_account_security.sql",
+    "20261208220755_withdrawal_processing_guard.sql",
   ])
     await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
   return db;
