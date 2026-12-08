@@ -215,7 +215,7 @@ export function SlideGame() {
         <div className="relative flex min-h-[27rem] flex-col items-center justify-center gap-4 px-3 py-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-          <div className="relative w-full max-w-[19rem]">
+          <div className="relative w-full max-w-[19rem] sm:max-w-[22rem] lg:max-w-[26rem] xl:max-w-[28rem]">
             {/* the wheel */}
             <svg viewBox="0 0 100 100" className="w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.65)]">
               <defs>

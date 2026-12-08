@@ -165,7 +165,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     moles: {
       tag: th ? "กระดาน · ตุ่น" : "TABLETOP · MOLES",
       title: th ? "ทุบตุ่น" : "Whack-a-Mole",
-      blurb: th ? "เจ็ดหลุม มีตุ่นซ่อนอยู่ 1-6 ตัว ทุบหลุมว่างคือพลาด ทุบโดนตุ่นคือผ่าน" : "Seven holes, one to six moles — hit a mole to climb, hit dirt and it is over.",
+      blurb: th ? "สิบหลุม มีตุ่นซ่อนอยู่ 1-6 ตัว ทุบหลุมว่างคือพลาด ทุบโดนตุ่นคือผ่าน" : "Ten holes, one to six moles — hit a mole to climb, hit dirt and it is over.",
     },
     dragontower: {
       tag: th ? "กระดาน · เก็บไข่" : "TABLETOP · EGGS",

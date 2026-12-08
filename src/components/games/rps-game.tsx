@@ -297,7 +297,7 @@ export function RpsGame() {
           </div>
 
           {/* the showdown: two hands, dealt then revealed */}
-          <div className="flex w-full max-w-[22rem] items-center justify-center gap-2">
+          <div className="flex w-full max-w-[22rem] items-center justify-center gap-2 sm:max-w-[26rem] lg:max-w-[30rem]">
             <ShowdownCard
               who={th ? "คุณ" : "You"}
               hand={revealed ? last?.player : undefined}
@@ -336,7 +336,7 @@ export function RpsGame() {
           </div>
 
           {/* the hand buttons, so the choice is unmistakable */}
-          <div className="grid w-full max-w-[20rem] grid-cols-3 gap-2">
+          <div className="grid w-full max-w-[20rem] grid-cols-3 gap-2 sm:max-w-[24rem] lg:max-w-[27rem]">
             {HANDS.map((h) => (
               <button
                 key={h.id}

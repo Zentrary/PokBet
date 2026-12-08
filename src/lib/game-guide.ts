@@ -748,10 +748,10 @@ export const gameGuide: GuideEntry[] = [
     href: "/games/moles",
     chapter: "points",
     cover: COVERS.moles,
-    summary: ["ทุบตุ่นในหลุมจริงเจ็ดหลุม มีตุ่นซ่อนอยู่ 1–6 ตัว", "Seven real holes in the dirt, with one to six moles hiding in them."],
+    summary: ["ทุบตุ่นในหลุมจริงสิบหลุม เรียงเป็นวงกลางแปลงดิน มีตุ่นซ่อนอยู่ 1–6 ตัว", "Ten real holes in the dirt, ringed in a pit, with one to six moles hiding in them."],
     steps: [
       ["เลือกจำนวนตุ่นที่ซ่อน 1–6 ตัว", "Choose how many moles are hiding — one to six"],
-      ["วางเดิมพันแล้วเริ่มรอบ หลุมทั้งเจ็ดจะถูกขุดรอไว้", "Stake and start — all seven holes are dug and waiting"],
+      ["วางเดิมพันแล้วเริ่มรอบ หลุมทั้งสิบจะถูกขุดรอไว้", "Stake and start — all ten holes are dug and waiting"],
       ["ทุบหลุมทีละหลุม ถ้าเจอตุ่นมันจะโผล่ขึ้นมา ตัวคูณขยับขึ้น", "Whack a hole at a time. Hit a mole and it pops up while the multiplier climbs"],
       ["ทุบหลุมที่มีแต่ดิน = เสียเดิมพันทั้งรอบทันที หรือเก็บกำไรก่อนก็ได้", "Hit bare dirt and the stake is gone on the spot — or cash out first"],
     ],
