@@ -9,7 +9,7 @@ import {
   Sprite,
   Texture,
 } from "pixi.js";
-import { animateSlot, slotResolution } from "../slot-animation";
+import { animateSlot, loopSlot, slotResolution } from "../slot-animation";
 import { all, type Board, type SymbolId, type Tile } from "@/lib/aztec";
 const W = 720,
   H = 600,
@@ -75,6 +75,8 @@ export class AztecRenderer {
   private effects = new Map<number, GraphicsContext>();
   private resize: ResizeObserver | null = null;
   private active = false;
+  private warmed = false;
+  private leadIn: (() => void) | null = null;
   private dead = false;
   private ready = false;
   private visibility = () => {
@@ -254,7 +256,49 @@ export class AztecRenderer {
     }
     return col;
   }
-  setBoard(board: Board) {
+  private prepareReels(board: Board) {
+    for (let r = 0; r < 6; r++) {
+      const strip = this.strips[r];
+      this.recycleColumns(strip.removeChildren() as Container[]);
+      strip.y = 0;
+      const a = this.column(board, r, false),
+        b = this.column(board, (r + 2) % 6, false),
+        c = this.column(board, r, false);
+      b.x = c.x = r * CW;
+      b.y = -H;
+      c.y = -2 * H;
+      strip.addChild(a, b, c);
+    }
+  }
+  beginSpin(signal: AbortSignal) {
+    if (this.dead || signal.aborted || this.leadIn) return;
+    this.active = true;
+    this.layer.visible = false;
+    this.spinLayer.visible = true;
+    this.leadIn = loopSlot(
+      this.app,
+      (elapsed) => {
+        this.strips.forEach((strip, r) => {
+          strip.y = ((elapsed / 440) * (1 + r * 0.025) * H) % H;
+        });
+      },
+      signal,
+    );
+  }
+  cancelSpin(restore = true) {
+    if (!this.leadIn) return;
+    this.leadIn();
+    this.leadIn = null;
+    this.active = false;
+    this.app.ticker.stop();
+    if (restore && !this.dead) {
+      this.spinLayer.visible = false;
+      this.layer.visible = true;
+      this.strips.forEach((strip) => (strip.y = 0));
+      this.app.render();
+    }
+  }
+  setBoard(board: Board, render = true) {
     if (this.dead) return;
     this.board = board;
     this.recycleColumns(this.layer.removeChildren() as Container[]);
@@ -262,7 +306,17 @@ export class AztecRenderer {
     this.glows.clear();
     for (let r = 0; r < 6; r++)
       this.layer.addChild(this.column(board, r, true));
-    if (!this.active) this.app.render();
+    this.prepareReels(board);
+    if (!this.warmed) {
+      // Upload masked reel buffers before the ready state, not during the first click.
+      this.warmed = true;
+      this.layer.visible = false;
+      this.spinLayer.visible = true;
+      this.app.render();
+      this.spinLayer.visible = false;
+      this.layer.visible = true;
+    }
+    if (render && !this.active) this.app.render();
   }
   private async tween(
     ms: number,
@@ -286,19 +340,20 @@ export class AztecRenderer {
   ) {
     if (!this.board) return;
     const temp = this.strips;
+    const continuing = !!this.leadIn;
+    this.cancelSpin(false);
     this.layer.visible = false;
     this.spinLayer.visible = true;
     for (let r = 0; r < 6; r++) {
       const strip = temp[r];
-      strip.y = 0;
-      const a = this.column(this.board, r, false),
-        b = this.column(this.board, (r + 2) % 6, false),
-        c = this.column(board, r, false);
-      b.x = c.x = r * CW;
-      b.y = -H;
-      c.y = -2 * H;
-      strip.addChild(a, b, c);
+      if (!continuing) strip.y = 0;
+      const old = strip.removeChildAt(2) as Container;
+      this.recycleColumns([old]);
+      const target = this.column(board, r, false);
+      target.y = -2 * H;
+      strip.addChild(target);
     }
+    const from = temp.map((strip) => strip.y);
     const stopped = new Set<number>();
     try {
       await this.tween(
@@ -306,7 +361,7 @@ export class AztecRenderer {
         (p) => {
           temp.forEach((strip, r) => {
             const t = Math.min(1, p / (0.65 + r * 0.07));
-            strip.y = ease(t) * H * 2;
+            strip.y = from[r] + ease(t) * (H * 2 - from[r]);
             if (t === 1 && !stopped.has(r)) {
               stopped.add(r);
               onStop(r);
@@ -317,9 +372,6 @@ export class AztecRenderer {
       );
     } finally {
       if (!this.dead) {
-        temp.forEach((strip) => {
-          this.recycleColumns(strip.removeChildren() as Container[]);
-        });
         this.spinLayer.visible = false;
         this.layer.visible = true;
         this.setBoard(board);
@@ -365,7 +417,7 @@ export class AztecRenderer {
       signal,
     );
     if (this.dead || signal.aborted) return;
-    this.setBoard(board);
+    this.setBoard(board, false);
     const targets = new Map([...this.cells].map(([id, c]) => [id, c.y]));
     await this.tween(
       ms * 0.65,
@@ -388,6 +440,7 @@ export class AztecRenderer {
   }
   destroy() {
     if (this.dead) return;
+    this.cancelSpin(false);
     this.dead = true;
     document.removeEventListener("visibilitychange", this.visibility);
     this.resize?.disconnect();

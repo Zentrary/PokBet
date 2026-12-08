@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { afterSlotPaint } from "../slot-paint";
 import { useRouter } from "next/navigation";
 import { AztecPanels, type AztecPanel } from "./aztec-panels";
 import { betChoices } from "@/lib/aztec-ui";
@@ -424,8 +425,9 @@ export function AztecGame() {
       return;
     locked.current = true;
     // Unlock within the spin gesture; optional audio must never block a settled wallet result.
-    void audio.current?.unlock();
+    if (sound || music) void audio.current?.unlock();
     setBusy(true);
+    setPhase("spinning");
     setModal(null);
     setBigWin(false);
     setRoundWin(0);
@@ -443,13 +445,28 @@ export function AztecGame() {
       payout: number;
     let next: Save;
     try {
+      // Start cosmetic reels before waiting for auth/network or doing synchronous demo work.
+      // Only the existing server response may supply the eventual paid result.
+      if (!preview && !reduced) engine.current?.beginSpin(signal);
+      const firstPaint = reduced ? Promise.resolve() : afterSlotPaint(signal);
       if (wallet.real) {
-        const round = await wallet.play(wager);
+        const [round] = await Promise.all([wallet.play(wager), firstPaint]);
+        if (signal.aborted) {
+          engine.current?.cancelSpin();
+          locked.current = false;
+          return;
+        }
         outcome = round.outcome;
         cost = round.bet;
         payout = round.payout;
         next = { version: 1, credits: round.balance, records: [] };
       } else {
+        await firstPaint;
+        if (signal.aborted) {
+          engine.current?.cancelSpin();
+          locked.current = false;
+          return;
+        }
         outcome = wallet.config
           ? walletOutcome(wallet.config, undefined, preview)
           : generateSession(undefined, preview);
@@ -474,6 +491,8 @@ export function AztecGame() {
         setCredits(Math.round((next.credits - payout) * 100) / 100);
       }
     } catch (error) {
+      engine.current?.cancelSpin();
+      setPhase("idle");
       stopAuto();
       wallet.setError(
         error instanceof Error ? error.message : "RESULT_UNKNOWN_RETRY",

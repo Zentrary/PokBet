@@ -11,7 +11,7 @@ import {
   Texture,
   type Spritesheet,
 } from "pixi.js";
-import { animateSlot, slotResolution } from "../slot-animation";
+import { animateSlot, loopSlot, slotResolution } from "../slot-animation";
 import {
   ATTRACT_GRID,
   REELS,
@@ -50,6 +50,7 @@ export class SolaraRenderer {
   private grid: SolaraGrid = ATTRACT_GRID;
   private disposed = false;
   private playing = false;
+  private leadIn: (() => void) | null = null;
   private reduced = false;
   private idleTime = 0;
   private visibility = () => {
@@ -166,6 +167,13 @@ export class SolaraRenderer {
       });
     }
     this.setGrid(this.grid);
+    // Compile/upload the masked strip path under the loading screen, before accepting spins.
+    this.spinLayer.visible = true;
+    this.art.forEach((art) => (art.visible = false));
+    this.app.render();
+    this.spinLayer.visible = false;
+    this.art.forEach((art) => (art.visible = true));
+    this.app.render();
     for (let i = 0; i < 12; i++) {
       const mote = new Graphics()
         .circle(0, 0, i % 3 === 0 ? 1.6 : 0.8)
@@ -227,7 +235,7 @@ export class SolaraRenderer {
     art.position.set(CELL / 2, CELL / 2);
   }
 
-  setGrid(grid: SolaraGrid) {
+  setGrid(grid: SolaraGrid, render = true) {
     if (this.disposed || !this.cells.length) return;
     this.grid = grid;
     grid.forEach((column, reel) =>
@@ -236,7 +244,8 @@ export class SolaraRenderer {
       ),
     );
     this.clearHighlights();
-    if (!this.app.ticker.started) this.app.render();
+    this.prepareReels(grid);
+    if (render && !this.app.ticker.started) this.app.render();
   }
   clearHighlights() {
     this.highlights.forEach((g) => {
@@ -266,24 +275,14 @@ export class SolaraRenderer {
     }
   }
 
-  async spin(
-    grid: SolaraGrid,
-    fast: boolean,
-    signal: AbortSignal,
-    onStop: (reel: number) => void,
-  ) {
-    this.playing = true;
-    this.clearHighlights();
-    // Reuse masked strips and sprite textures; no per-spin Text/GPU allocations.
-    this.spinLayer.visible = true;
-    const strips = this.strips;
+  private prepareReels(grid: SolaraGrid) {
     for (let reel = 0; reel < REELS; reel++) {
-      strips[reel].y = 0;
+      this.strips[reel].y = 0;
       const sequence = [
         ...grid[reel],
-        ...this.grid[(reel + 2) % REELS],
-        ...this.grid[reel],
-        ...this.grid[reel],
+        ...grid[(reel + 2) % REELS],
+        ...grid[reel],
+        ...grid[reel],
       ];
       sequence.forEach((symbol, index) => {
         const art = this.stripArt[reel][index];
@@ -292,9 +291,62 @@ export class SolaraRenderer {
         art.height = 109;
         art.position.set(CELL / 2, index * CELL + CELL / 2 - ROWS * CELL * 3);
       });
-      for (let row = 0; row < ROWS; row++)
-        this.art[cellId(reel, row)].visible = false;
     }
+  }
+  private showReels() {
+    this.playing = true;
+    this.clearHighlights();
+    this.spinLayer.visible = true;
+    this.art.forEach((art) => (art.visible = false));
+  }
+  beginSpin(signal: AbortSignal) {
+    if (this.disposed || signal.aborted || this.leadIn) return;
+    this.showReels();
+    this.app.ticker.maxFPS = 60;
+    this.leadIn = loopSlot(
+      this.app,
+      (elapsed) => {
+        this.strips.forEach((strip, r) => {
+          strip.y = ((elapsed / 440) * (1 + r * 0.025) * HEIGHT) % HEIGHT;
+        });
+      },
+      signal,
+    );
+  }
+  cancelSpin(restore = true) {
+    if (!this.leadIn) return;
+    this.leadIn();
+    this.leadIn = null;
+    if (restore && !this.disposed) {
+      this.playing = false;
+      this.spinLayer.visible = false;
+      this.art.forEach((art) => (art.visible = true));
+      this.strips.forEach((strip) => (strip.y = 0));
+      this.app.ticker.maxFPS = 30;
+      if (this.reduced) this.app.ticker.stop();
+      this.app.render();
+    }
+  }
+  async spin(
+    grid: SolaraGrid,
+    fast: boolean,
+    signal: AbortSignal,
+    onStop: (reel: number) => void,
+  ) {
+    const continuing = !!this.leadIn;
+    this.cancelSpin(false);
+    this.showReels();
+    const strips = this.strips;
+    for (let reel = 0; reel < REELS; reel++) {
+      if (!continuing) strips[reel].y = 0;
+      grid[reel].forEach((symbol, row) => {
+        const art = this.stripArt[reel][row];
+        art.texture = this.textures[symbol];
+        art.width = 109;
+        art.height = 109;
+      });
+    }
+    const from = strips.map((strip) => strip.y);
     const stopped = new Set<number>();
     try {
       const duration = fast ? 450 : 1050;
@@ -304,7 +356,9 @@ export class SolaraRenderer {
           for (let reel = 0; reel < REELS; reel++) {
             const t = Math.min(1, p / (0.64 + reel * 0.09));
             strips[reel].y =
-              easeOut(t) * ROWS * CELL * 3 + Math.sin(t * Math.PI) * 14;
+              from[reel] +
+              easeOut(t) * (ROWS * CELL * 3 - from[reel]) +
+              Math.sin(t * Math.PI) * 14;
             if (t === 1 && !stopped.has(reel)) {
               stopped.add(reel);
               onStop(reel);
@@ -316,10 +370,10 @@ export class SolaraRenderer {
     } finally {
       this.spinLayer.visible = false;
       if (!this.disposed) {
-        this.setGrid(grid);
         this.art.forEach((a) => {
           a.visible = true;
         });
+        this.setGrid(grid);
       }
       this.playing = false;
     }
@@ -376,7 +430,7 @@ export class SolaraRenderer {
         (row) => !set.has(cellId(reel, row)),
       ),
     );
-    this.setGrid(grid);
+    this.setGrid(grid, false);
     const distances = this.art.map((_, i) => {
       const reel = Math.floor(i / ROWS),
         row = i % ROWS,
@@ -398,6 +452,7 @@ export class SolaraRenderer {
   }
   destroy() {
     if (this.disposed) return;
+    this.cancelSpin(false);
     this.disposed = true;
     document.removeEventListener("visibilitychange", this.visibility);
     this.resize?.disconnect();
