@@ -6,7 +6,7 @@ The reported mobile screenshot shows a paid Aztec spin failing with `WALLET_UNAV
 
 Read-only inspection confirmed:
 
-- The production deployment serving `tcg-bet.vercel.app` is the merge of PR #171, commit `bccdd4963ee9ada544acf99eb1497b5b825b6bac`.
+- At diagnosis, the production deployment serving `tcg-bet.vercel.app` was the merge of PR #171, commit `bccdd4963ee9ada544acf99eb1497b5b825b6bac`.
 - That API calls `tcg_idempotency_claim` and `tcg_slot_settle_idempotent` unconditionally.
 - Production has neither of these RPCs, nor `idempotency_keys` / `ledger_entries`.
 - The existing `tcg_aztec_settle` and `tcg_solara_settle` functions do exist.
@@ -51,3 +51,17 @@ The preceding production deployment is the PR #170 release (`f4002960c1545f7edd0
 The new code does not repair the currently deployed bundle until released. Do not claim production recovery merely because local tests passed. Do not apply the incomplete Task 1 migration to work around this incident, and do not merge the hotfix while the standing coverage/release gates are unmet.
 
 After the hotfix is released, leave `SLOT_WALLET_IDEMPOTENCY_V2_ENABLED` unset/false until the separate hardening work is complete. A successful frontend build does not apply database migrations. Test both migrated and unmigrated schemas before future rollout.
+
+## Owner-approved recovery completed
+
+The owner explicitly selected recovery using the preceding production release. That exact release was redeployed, without changing the database or the repository branch:
+
+- Original release: PR #170, `f4002960c1545f7edd048c21c581b892d0cf9685`.
+- New production redeployment: `dpl_GNkyWK1ixvQGWb47mJiAdwh3i7Jp`.
+- Direct lookup of `tcg-bet.vercel.app` in the deployment API resolved to that deployment with `READY`, `PROMOTED`, `aliasAssigned=true`, and no alias error.
+- The deployed snapshot uses the original settlement RPC and committed-round recovery for each game, with no v2 RPC dependency. Its src/schema/package snapshot matches the locally tested PR #170 implementation.
+- No database migration, balance adjustment, game enablement change, pending-key deletion or authenticated live spin was performed.
+
+This confirms production promotion/domain routing and removal of the confirmed missing-schema dependency; it is not a claim of a successful live paid round. The user should reload the existing tab and preserve its local pending request so the same round/key can be recovered.
+
+PR #172 remains a draft and is NOT the code deployed by this rollback. Repository main still contains the broken unconditional dependency until the compatibility fix is released; do not redeploy current main unchanged. The standing global coverage blocker remains.
