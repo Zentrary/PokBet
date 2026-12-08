@@ -16,7 +16,7 @@ import { cn, fmt } from "@/lib/utils";
  * The create action used to be duplicated: a "New box" button on the games hub *and* another
  * inside the box manager, both opening the same popup on top of an editor. Here the list is a
  * plain, read-only overview (one card per box). Creating is a page of its own
- * (`/admin/games/lootbox/new`) and editing is a page per box (`/admin/games/lootbox/[boxId]`),
+ * (`/admin/lootbox/new`) and editing is a page per box (`/admin/lootbox/[boxId]`),
  * so there is exactly one way to do each thing.
  */
 export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = {}) {
@@ -88,7 +88,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
             </span>
           )}
           <Link
-            href="/admin/games/lootbox/new"
+            href="/admin/lootbox/new"
             className="inline-flex items-center gap-1.5 rounded-[10px] bg-violet px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_28px_-12px_rgba(124,92,255,0.95)] transition hover:brightness-110"
           >
             <PackagePlus className="h-4 w-4" /> {th ? "สร้างกล่องใหม่" : "New box"}
@@ -110,7 +110,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
             {th ? "เริ่มจากสร้างกล่องแรก แล้วค่อยใส่ไอเทมและเปิดขาย" : "Create the first box, then stock it with items and put it on sale."}
           </p>
           <Link
-            href="/admin/games/lootbox/new"
+            href="/admin/lootbox/new"
             className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] bg-violet px-4 py-2.5 text-xs font-bold text-white transition hover:brightness-110"
           >
             <PackagePlus className="h-4 w-4" /> {th ? "สร้างกล่องใหม่" : "New box"}
@@ -126,7 +126,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
                 key={box.id}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0d13]/80 transition hover:border-violet/45 hover:bg-[#0d1018]"
               >
-                <Link href={`/admin/games/lootbox/${box.id}`} className="block">
+                <Link href={`/admin/lootbox/${box.id}`} className="block">
                 <div className="relative aspect-[16/9] overflow-hidden bg-[#191c21]">
                   {box.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -197,7 +197,7 @@ export function LootboxAdminList({ embedded = false }: { embedded?: boolean } = 
                       admin index has — its own settings, and a jump to the player page. */}
                   <div className="mt-3 flex items-center gap-2">
                     <Link
-                      href={`/admin/games/lootbox/${box.id}`}
+                      href={`/admin/lootbox/${box.id}`}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-white/12 px-3 py-2 text-xs font-semibold text-white/75 transition hover:bg-white/[0.06] hover:text-white"
                     >
                       {th ? "ตั้งค่า" : "Settings"} <ArrowRight className="h-3.5 w-3.5" />

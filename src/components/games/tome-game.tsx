@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BookOpen, Sparkles } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
-import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
+import { originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -224,7 +224,7 @@ export function TomeGame() {
         return { grid, win, scatters: scatter, wins };
       };
       const b = spin();
-      let spins: Spin[] = [];
+      const spins: Spin[] = [];
       // the bonus is a flat 8 spins: no multiplier, no retrigger
       if (buy) {
         for (let i = 0; i < DEMO_FREE_SPINS; i++) spins.push(spin());
@@ -261,14 +261,15 @@ export function TomeGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "คัมภีร์สมุนไพร" : "Herbal Tome"}
       sub={th ? "5 วงล้อ 20 เพย์ไลน์ · ฮีลเลอร์ 3 ตัวขึ้นไป = ฟรีสปิน ×3" : "Five reels, twenty lines · three healers trigger tripled free spins"}
       stage={
-        <div className="relative flex min-h-[28rem] w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* the open book */}
-          <div className="relative w-full max-w-[26rem]">
+          <div className="relative w-full max-w-[32rem]">
             <div
               className="relative rounded-[1rem] p-[0.55rem]"
               style={{
@@ -316,7 +317,7 @@ export function TomeGame() {
 
           {/* the bonus page, when the healer lands */}
           {bonusRows > 0 ? (
-            <div className="w-full max-w-[26rem] rounded-xl border border-teal-300/20 bg-teal-950/25 p-2">
+            <div className="w-full max-w-[32rem] rounded-xl border border-teal-300/20 bg-teal-950/25 p-2">
               <div className="mb-1.5 flex items-center justify-between px-1 text-[10px]">
                 <span className="flex items-center gap-1.5 font-semibold text-teal-200">
                   <Sparkles className="h-3 w-3" />
@@ -356,6 +357,17 @@ export function TomeGame() {
           </div>
         </div>
       }
+      below={
+        <ArcadeHistory
+          compact
+          rows={demo ? demoRounds : history}
+          th={th}
+          detail={(row) => {
+            const d = row.detail as { free_spins?: number; bought?: boolean } | null;
+            return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.free_spins ? ` · ${d.free_spins} FS` : ""}`;
+          }}
+        />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -389,14 +401,6 @@ export function TomeGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory
-            rows={demo ? demoRounds : history}
-            th={th}
-            detail={(row) => {
-              const d = row.detail as { free_spins?: number; bought?: boolean } | null;
-              return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.free_spins ? ` · ${d.free_spins} FS` : ""}`;
-            }}
-          />
         </>
       }
     />
@@ -476,7 +480,7 @@ function scoreDemoGrid(grid: string[][]): { win: number; wins: { line: number; s
     let wilds = 0;
     for (const s of syms) {
       if (s === first) run++;
-      else if (s === "wild") (run++, wilds++);
+      else if (s === "wild") { run++; wilds++; }
       else break;
     }
     const pays = DEMO_PAY[first];

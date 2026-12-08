@@ -8,7 +8,6 @@ import { useI18n } from "@/lib/i18n";
 import { Card } from "@/components/ui";
 import { AdminEconomyPanel } from "@/components/admin/economy-panel";
 import { GAMES, type GameEntry } from "@/components/admin/games-registry";
-import { LootboxAdminList } from "@/components/admin/lootbox-list";
 import { games as lobbyGames } from "@/lib/games";
 
 /**
@@ -17,7 +16,7 @@ import { games as lobbyGames } from "@/lib/games";
  * One card per game; every game configures on its own page (/admin/games/<id>) so the
  * settings no longer pile up on one long screen. The badge reads the game's own
  * `<game>_enabled` setting. Grouped into the same shelves as the player lobby —
- * card games, points games, loot boxes — so the back office mirrors the shop floor.
+ * card games and points games. Loot boxes have their own /admin/lootbox section.
  */
 export default function AdminGames() {
   const { t, lang } = useI18n();
@@ -25,7 +24,7 @@ export default function AdminGames() {
   const [enabled, setEnabled] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    const keys = GAMES.map((g) => g.keys.find((k) => k.endsWith("_enabled"))).filter(Boolean) as string[];
+    const keys = GAMES.filter((g) => g.category !== "boxes").map((g) => g.keys.find((k) => k.endsWith("_enabled"))).filter(Boolean) as string[];
     void supabase
       .from("tcg_settings")
       .select("key,value")
@@ -82,7 +81,7 @@ export default function AdminGames() {
               href={`/admin/games/${game.id}`}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-white/12 px-3 py-2 text-xs font-semibold text-white/75 transition hover:bg-white/[0.06] hover:text-white"
             >
-              {game.id === "lootbox" ? (th ? "จัดการกล่อง" : "Manage boxes") : th ? "ตั้งค่า" : "Settings"}{" "}
+              {th ? "ตั้งค่า" : "Settings"}{" "}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
@@ -109,11 +108,7 @@ export default function AdminGames() {
       title: th ? "เกมพอยต์" : "Points games",
       sub: th ? "เดิมพันด้วยพอยต์ล้วน ๆ" : "Staked in points only",
     },
-    {
-      category: "boxes",
-      title: th ? "กล่องสุ่ม" : "Loot boxes",
-      sub: th ? "สร้างกล่องใหม่และเปิดแก้ไขไอเทมได้จากหน้านี้เลย" : "Create a box and edit its items right here — no detour",
-    },
+
   ];
 
   return (
@@ -126,27 +121,6 @@ export default function AdminGames() {
         {sections.map((section) => {
           const list = GAMES.filter((g) => g.category === section.category);
           if (list.length === 0) return null;
-
-          // CHANGED (Round 71): the loot box shelf is not "one card that opens a manager" any
-          // more — the settings toggle and every live box are listed on the games page itself,
-          // with the create button right there.
-          if (section.category === "boxes") {
-            return (
-              <section key={section.category}>
-                {/* CHANGED (Round 72): the "ตั้งค่าระบบกล่องสุ่ม" shortcut is gone — each box card
-                    carries its own settings button, so there is one way in, as with every game. */}
-                <div className="mb-3">
-                  <h2 className="font-display text-base font-extrabold leading-none">{section.title}</h2>
-                  <p className="mt-1 text-xs text-white/35">{section.sub}</p>
-                </div>
-                {/* CHANGED (Round 73): the shelf frame is back — without it the box cards floated
-                    on the page and the section looked unbalanced. */}
-                <div className="rounded-2xl border border-white/[0.07] bg-black/20 p-3 sm:p-4">
-                  <LootboxAdminList embedded />
-                </div>
-              </section>
-            );
-          }
 
           return (
             <section key={section.category}>

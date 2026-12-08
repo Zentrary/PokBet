@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Banknote, CreditCard, Database, Gamepad2, Gauge, Package, Receipt, Settings, ShieldAlert, Ticket, Truck, Users } from "lucide-react";
+import { BarChart3, Boxes, Banknote, CreditCard, Database, Gamepad2, Gauge, Package, Receipt, Settings, ShieldAlert, Ticket, Truck, Users } from "lucide-react";
 import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
 import { Card } from "@/components/ui";
@@ -19,6 +19,7 @@ const items = [
   { href: "/admin/sync", icon: Database, key: "admin.sync" },
   { href: "/admin/lottery", icon: Ticket, key: "admin.lottery" },
   { href: "/admin/games", icon: Gamepad2, key: "admin.games" },
+  { href: "/admin/lootbox", icon: Boxes, key: "nav.lootbox" },
 ] as const;
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -50,7 +51,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {lang === "th" ? "หลังบ้าน" : "Backoffice"} · {profile?.role}
           </div>
           {items.map((i) => {
-            const active = pathname === i.href;
+            const active = pathname === i.href || (i.href !== "/admin" && pathname.startsWith(`${i.href}/`));
             return (
               <Link
                 key={i.href}
@@ -83,7 +84,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               key={i.href}
               href={i.href}
               className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs ${
-                pathname === i.href ? "bg-white/12 text-white" : "bg-white/5 text-white/55"
+                (pathname === i.href || (i.href !== "/admin" && pathname.startsWith(`${i.href}/`))) ? "bg-white/12 text-white" : "bg-white/5 text-white/55"
               }`}
             >
               <i.icon className="h-3.5 w-3.5" />

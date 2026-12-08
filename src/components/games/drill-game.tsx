@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowLeftRight, Gauge } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { Gauge } from "lucide-react";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import {
   fmtMult,
   originalsError,
@@ -89,7 +89,7 @@ function DrillRig({
         onClick={onPick}
         disabled={busy}
         className={cn(
-          "relative h-[15.5rem] w-full overflow-hidden rounded-2xl border transition-shadow",
+          "relative h-[16rem] sm:h-[20rem] w-full overflow-hidden rounded-2xl border transition-shadow",
           active ? "border-white/25 shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_10px_30px_-12px_rgba(0,0,0,0.9)]" : "border-white/[0.07]",
         )}
         style={{ background: "linear-gradient(180deg,#12151d 0%,#0a0c11 100%)" }}
@@ -292,11 +292,12 @@ export function DrillGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "แท่นเจาะ" : "Drill Rig"}
       sub={th ? `ตั้งเป้าความลึก · สามสว่านเจาะพร้อมกัน · จ่ายเฉพาะดอกที่ถึงเส้นเป้า` : "Set the depth · three rigs bore at once · only your bit pays if it crosses the line"}
       stage={
-        <div className="relative flex min-h-[26rem] w-full flex-col justify-center gap-3 px-3 py-5 sm:px-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex w-full flex-col justify-center gap-3 px-3 py-5 sm:px-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* the read-out strip: what you're asking for, and who is racing */}
           <div className="flex items-stretch gap-2">
@@ -342,6 +343,18 @@ export function DrillGame() {
           </p>
         </div>
       }
+      below={
+        <ArcadeHistory
+          compact
+          rows={demo ? demoRounds : history}
+          th={th}
+          detail={(row) => {
+            const d = row.detail as { multipliers?: number[]; drill?: number; target?: number } | null;
+            const m = d?.multipliers?.[(d.drill ?? 1) - 1];
+            return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${m ? ` · ×${fmtMult(Number(m))}` : ""}`;
+          }}
+        />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -386,7 +399,7 @@ export function DrillGame() {
               </div>
             </div>
             <div className="flex items-center justify-between rounded-xl border border-white/[0.05] bg-black/20 px-3 py-2 text-xs text-white/45">
-              <span className="flex items-center gap-1.5"><Gauge className="h-3.5 w-3.5" />{th ? "จ่ายตามที่สว่านไปถึง" : "Pays what the drill reaches"}</span>
+              <span className="flex items-center gap-1.5"><Gauge className="h-3.5 w-3.5" />{th ? "จ่ายตามเป้าที่ตั้งไว้" : "Pays your target"}</span>
               <span className="font-mono text-gold">≥×{targetText || "0"}</span>
             </div>
             {!demo && !profile ? (
@@ -400,15 +413,6 @@ export function DrillGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory
-            rows={demo ? demoRounds : history}
-            th={th}
-            detail={(row) => {
-              const d = row.detail as { multipliers?: number[]; drill?: number; target?: number } | null;
-              const m = d?.multipliers?.[(d.drill ?? 1) - 1];
-              return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${m ? ` · ×${fmtMult(Number(m))}` : ""}`;
-            }}
-          />
         </>
       }
     />

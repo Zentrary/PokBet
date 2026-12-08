@@ -13,7 +13,7 @@ import { useI18n } from "@/lib/i18n";
 import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
-import { cn, fmt } from "@/lib/utils";
+import { fmt } from "@/lib/utils";
 
 /**
  * Darts. A dart lands somewhere on a six-ring board; the ring it hits pays its
@@ -138,11 +138,12 @@ export function DartsGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "ปาลูกดอก" : "Darts"}
       sub={th ? "กระดานซิสซัลหกวง · เลือกระดับความยาก · วงในสุดจ่ายสูงสุด 24.7 เท่า" : "Six-ring sisal board · pick a difficulty · the bull pays up to 24.7×"}
       stage={
-        <div className="relative flex min-h-[27rem] flex-col items-center justify-center gap-3 px-3 py-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex flex-col items-center justify-center gap-3 px-3 py-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="relative w-full max-w-[21rem] sm:max-w-[24rem] lg:max-w-[28rem] xl:max-w-[30rem]">
             <svg viewBox="0 0 100 100" className="w-full drop-shadow-[0_22px_44px_rgba(0,0,0,0.7)]">
@@ -266,6 +267,17 @@ export function DartsGame() {
           </div>
         </div>
       }
+      below={
+        <ArcadeHistory
+          compact
+          rows={demo ? demoRounds : history}
+          th={th}
+          detail={(row) => {
+            const d = row.detail as { ring?: number } | null;
+            return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.ring ? ` · ${th ? "วง" : "ring"} ${d.ring}` : ""}`;
+          }}
+        />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -304,14 +316,6 @@ export function DartsGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory
-            rows={demo ? demoRounds : history}
-            th={th}
-            detail={(row) => {
-              const d = row.detail as { ring?: number } | null;
-              return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.ring ? ` · ${th ? "วง" : "ring"} ${d.ring}` : ""}`;
-            }}
-          />
         </>
       }
     />

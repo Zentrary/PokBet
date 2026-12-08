@@ -20,9 +20,9 @@ import { cn, fmt } from "@/lib/utils";
  * The old screen stacked a box list, a box form, an item editor and a "new box"
  * popup on one page, which is why the create button appeared twice. Now:
  *
- *   /admin/games/lootbox          → read-only list (one card per box)
- *   /admin/games/lootbox/new      → this file's `LootboxCreate`
- *   /admin/games/lootbox/[boxId]  → this file's `LootboxEditor`
+ *   /admin/lootbox          → read-only list (one card per box)
+ *   /admin/lootbox/new      → this file's `LootboxCreate`
+ *   /admin/lootbox/[boxId]  → this file's `LootboxEditor`
  *
  * Typography inside the editor is deliberately one tone (white/muted): the only
  * coloured text is the rarity badge, so an item's tier is the thing that carries
@@ -214,20 +214,20 @@ export function LootboxCreate() {
       push(error.message, "error");
       return;
     }
-    // CHANGED: without an id we would land on /admin/games/lootbox/undefined, so say so instead.
+    // CHANGED: without an id we would land on /admin/lootbox/undefined, so say so instead.
     const id = (data as { id?: string } | null)?.id;
     if (!id) {
       push(th ? "สร้างกล่องแล้วแต่ไม่ได้รับรหัสกลับมา — เปิดหน้ากล่องทั้งหมดเพื่อตรวจสอบ" : "The box was created but no id came back — open the box list to check.", "error");
-      router.replace("/admin/games/lootbox");
+      router.replace("/admin/lootbox");
       return;
     }
     push(th ? `สร้างกล่อง "${name}" แล้ว — ใส่ไอเทมแล้วค่อยเปิดขาย` : `Box "${name}" created — stock it, then put it on sale`, "success");
-    router.replace(`/admin/games/lootbox/${id}`);
+    router.replace(`/admin/lootbox/${id}`);
   };
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/admin/games/lootbox" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 transition hover:text-white">
+      <Link href="/admin/lootbox" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 transition hover:text-white">
         <ArrowLeft className="h-3.5 w-3.5" /> {th ? "กล่องทั้งหมด" : "All boxes"}
       </Link>
 
@@ -265,7 +265,7 @@ export function LootboxCreate() {
             {saving ? (th ? "กำลังสร้าง…" : "Creating…") : th ? "สร้างแล้วไปใส่ไอเทม" : "Create and add items"}
           </Button>
           <Link
-            href="/admin/games/lootbox"
+            href="/admin/lootbox"
             className="inline-flex items-center justify-center rounded-[10px] border border-white/12 px-4 py-2 text-sm font-semibold text-white/65 transition hover:bg-white/[0.06] hover:text-white"
           >
             {th ? "ยกเลิก" : "Cancel"}
@@ -430,7 +430,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
       return;
     }
     push(th ? "ลบกล่องแล้ว" : "Box deleted", "success");
-    router.replace("/admin/games/lootbox");
+    router.replace("/admin/lootbox");
   };
 
   const toggleSale = (next: boolean) => {
@@ -523,7 +523,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
       <div className="mx-auto max-w-lg py-16 text-center">
         <Gem className="mx-auto h-8 w-8 text-white/25" />
         <h1 className="mt-3 font-display text-lg font-bold">{th ? "ไม่พบกล่องนี้" : "Box not found"}</h1>
-        <Link href="/admin/games/lootbox" className="mt-4 inline-block text-sm text-violet-300 underline">
+        <Link href="/admin/lootbox" className="mt-4 inline-block text-sm text-violet-300 underline">
           {th ? "กลับไปหน้ากล่องทั้งหมด" : "Back to all boxes"}
         </Link>
       </div>
@@ -544,7 +544,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link href="/admin/games/lootbox" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 transition hover:text-white">
+      <Link href="/admin/lootbox" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 transition hover:text-white">
         <ArrowLeft className="h-3.5 w-3.5" /> {th ? "กล่องทั้งหมด" : "All boxes"}
       </Link>
 

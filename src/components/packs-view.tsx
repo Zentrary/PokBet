@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownWideNarrow, ChevronLeft, ChevronRight, Images, Layers, Package, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
 import { Input, Skeleton, Badge, Card } from "@/components/ui";
@@ -128,14 +128,11 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
       {/* catalog size at a glance: packs on sale, card sets, and every card in the database */}
       <div className="mt-4 grid grid-cols-3 gap-2.5">
         {[
-          { icon: Package, label: lang === "th" ? "ซองในระบบ" : "Packs", value: stats ? fmt(stats.packs) : "—" },
-          { icon: Layers, label: lang === "th" ? "ชุดการ์ด" : "Card sets", value: stats ? fmt(stats.sets) : "—" },
-          { icon: Images, label: lang === "th" ? "การ์ดทั้งหมด" : "All cards", value: stats ? fmt(stats.cards) : "—" },
+          { label: lang === "th" ? "ซองในระบบ" : "Packs", value: stats ? fmt(stats.packs) : "—" },
+          { label: lang === "th" ? "ชุดการ์ด" : "Card sets", value: stats ? fmt(stats.sets) : "—" },
+          { label: lang === "th" ? "การ์ดทั้งหมด" : "All cards", value: stats ? fmt(stats.cards) : "—" },
         ].map((s) => (
           <Card key={s.label} className="flex items-center gap-2.5 p-3 sm:gap-3 sm:p-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-gold">
-              <s.icon className="h-4 w-4" />
-            </div>
             <div className="min-w-0">
               <div className="truncate font-display text-base font-bold tabular-nums sm:text-lg">{s.value}</div>
               <div className="truncate text-[11px] text-white/40 sm:text-[12px]">{s.label}</div>
@@ -176,7 +173,6 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
           role="group"
           aria-label={lang === "th" ? "เรียงลำดับ" : "Sort"}
         >
-          <ArrowDownWideNarrow className="ml-1.5 mr-0.5 h-3.5 w-3.5 shrink-0 text-white/40" aria-hidden />
           {sortOptions.map((o) => (
             <button
               key={o.key}

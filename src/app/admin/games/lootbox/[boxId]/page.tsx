@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
-import { LootboxEditor } from "@/components/admin/lootbox-editor";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "แก้ไขกล่องสุ่ม", robots: { index: false } };
-
-export default async function AdminLootboxBox({ params }: { params: Promise<{ boxId: string }> }) {
+export default async function LegacyBox({ params }: { params: Promise<{ boxId: string }> }) {
   const { boxId } = await params;
-  return <LootboxEditor boxId={boxId} />;
+  redirect(`/admin/lootbox/${encodeURIComponent(boxId)}`);
 }

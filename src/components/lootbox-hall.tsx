@@ -2,17 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Boxes,
-  Coins,
-  Dices,
-  PackageOpen,
-  Search,
-  Sparkles,
-  Ticket,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, PackageOpen, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 import { Badge, Button, Card, Input, Skeleton } from "@/components/ui";
@@ -32,24 +22,6 @@ export type PublicBox = {
 
 /** What an item in a box looks like when we quote the odds strip. */
 type BoxOdds = { box_id: string; rarity: string; items: number; top_value: number };
-
-const RARITY_ORDER = ["legendary", "epic", "rare", "uncommon", "common"];
-
-const RARITY_STYLE: Record<string, string> = {
-  legendary: "border-amber-300/40 bg-amber-300/10 text-amber-200",
-  epic: "border-violet-300/40 bg-violet-300/10 text-violet-200",
-  rare: "border-sky-300/40 bg-sky-300/10 text-sky-200",
-  uncommon: "border-emerald-300/40 bg-emerald-300/10 text-emerald-200",
-  common: "border-white/15 bg-white/[0.05] text-white/55",
-};
-
-const RARITY_LABEL: Record<string, [string, string]> = {
-  legendary: ["ตำนาน", "Legendary"],
-  epic: ["มหากาพย์", "Epic"],
-  rare: ["หายาก", "Rare"],
-  uncommon: ["ไม่ธรรมดา", "Uncommon"],
-  common: ["ธรรมดา", "Common"],
-};
 
 /**
  * One box on the hall.
@@ -87,7 +59,6 @@ function BoxCard({ box, odds, th }: { box: PublicBox; odds?: BoxOdds; th: boolea
 
         {odds && odds.top_value > 0 && (
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md border border-gold/30 bg-black/65 px-2 py-1 font-mono text-[11px] font-bold text-gold backdrop-blur">
-            <Sparkles className="h-3 w-3" />
             {th ? "สูงสุด" : "up to"} {fmt(odds.top_value)}
           </span>
         )}
@@ -199,15 +170,6 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
     return sorted;
   }, [boxes, q, sort, odds]);
 
-  const cheapest = useMemo(
-    () => (boxes?.length ? Math.min(...boxes.map((b) => Number(b.price_points))) : null),
-    [boxes],
-  );
-  const richest = useMemo(
-    () => Math.max(0, ...Object.values(odds).map((o) => o.top_value)),
-    [odds],
-  );
-
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       {/* ── header ───────────────────────────────────────────────────────── */}
@@ -220,34 +182,7 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
             {th ? "เปิดกล่อง" : "Open a box"}
           </h1>
         </div>
-        <p className="max-w-xs text-sm leading-6 text-white/40 sm:text-right">
-          {th
-            ? "เลือกกล่องที่อยากเปิด ทุกกล่องเปิดด้วยพอยต์และขายคืนได้ทันที"
-            : "Pick a box and open it with points — everything is buyback-ready."}
-        </p>
       </header>
-
-      {/* ── what the hall holds ──────────────────────────────────────────── */}
-      <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {[
-          { icon: <Boxes className="h-3.5 w-3.5" />, label: th ? "กล่องที่ขาย" : "Boxes live", value: boxes?.length ?? 0 },
-          {
-            icon: <Coins className="h-3.5 w-3.5" />,
-            label: th ? "เริ่มต้นที่" : "From",
-            value: cheapest !== null ? fmt(cheapest) : "—",
-          },
-          { icon: <Sparkles className="h-3.5 w-3.5" />, label: th ? "รางวัลสูงสุด" : "Top prize", value: richest ? fmt(richest) : "—" },
-          { icon: <Ticket className="h-3.5 w-3.5" />, label: th ? "รวมไอเทม" : "Items", value: Object.values(odds).reduce((a, o) => a + o.items, 0) },
-        ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-white/[0.07] bg-white/[0.022] px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-[11px] text-white/35">
-              <span className="text-gold/70">{s.icon}</span>
-              {s.label}
-            </div>
-            <div className="mt-1 font-mono text-lg font-bold tabular-nums text-white/85">{String(s.value)}</div>
-          </div>
-        ))}
-      </div>
 
       {/* ── filter row: search on the left, sorts on the right ───────────── */}
       <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -321,38 +256,6 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
         </div>
       )}
 
-      {/* ── how a box works, in three beats ──────────────────────────────── */}
-      <section className="mt-12 grid gap-3 sm:grid-cols-3">
-        {[
-          {
-            icon: <Dices className="h-4 w-4" />,
-            th: "สุ่มบนเซิร์ฟเวอร์",
-            en: "Rolled on the server",
-            subTh: "ทุกใบถูกสุ่มฝั่งเซิร์ฟเวอร์ด้วยน้ำหนักที่ประกาศไว้ ตรวจย้อนหลังได้",
-            subEn: "Every drop is rolled server-side against the published weights.",
-          },
-          {
-            icon: <PackageOpen className="h-4 w-4" />,
-            th: "เก็บหรือขายคืน",
-            en: "Keep or sell back",
-            subTh: "ได้ไอเทมแล้วเลือกเก็บเข้ากระเป๋า หรือขายคืนเป็นพอยต์ทันที",
-            subEn: "Keep the item in your wallet, or turn it straight back into points.",
-          },
-          {
-            icon: <Sparkles className="h-4 w-4" />,
-            th: "ระดับไอเทม",
-            en: "Item tiers",
-            subTh: RARITY_ORDER.map((r) => (th ? RARITY_LABEL[r][0] : RARITY_LABEL[r][1])).join(" · "),
-            subEn: RARITY_ORDER.map((r) => RARITY_LABEL[r][1]).join(" · "),
-          },
-        ].map((beat) => (
-          <Card key={beat.en} className="p-4">
-            <div className="flex items-center gap-2 text-gold/80">{beat.icon}</div>
-            <div className="mt-2 text-sm font-bold text-white/85">{th ? beat.th : beat.en}</div>
-            <p className="mt-1 text-xs leading-5 text-white/40">{th ? beat.subTh : beat.subEn}</p>
-          </Card>
-        ))}
-      </section>
     </div>
   );
 }

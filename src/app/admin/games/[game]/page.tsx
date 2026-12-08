@@ -82,7 +82,7 @@ export default function AdminGameSettings() {
             </div>
           </div>
           <Link
-            href="/admin/games/lootbox"
+            href="/admin/lootbox"
             className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/12 px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/[0.06] hover:text-white"
           >
             {th ? "จัดการกล่องสุ่ม" : "Manage loot boxes"} <ArrowRight className="h-3.5 w-3.5" />

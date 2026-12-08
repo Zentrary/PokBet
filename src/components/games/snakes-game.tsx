@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Dices } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
-import { Board, tileSpot } from "@/components/games/snakes-board";
+import { Board } from "@/components/games/snakes-board";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -13,7 +13,7 @@ import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
 import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
-import { dieTumble, tumblingFace, useAnimation, useMotionScale, useSleep } from "@/lib/table-fx";
+import { tumblingFace, useAnimation, useMotionScale, useSleep } from "@/lib/table-fx";
 import { Die3D } from "@/lib/table-art";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
@@ -381,12 +381,13 @@ export function SnakesGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "งูบันไดกระดาน" : "Snakes & Ladders"}
       sub={th ? "ทอยสองลูกเต๋าเดินวน 11 ช่อง · หลบงู · ห้าตาจบรอบอัตโนมัติ" : "Two dice, eleven tiles, five rolls — dodge the snakes and let all five play out"}
       fillStage
       stage={
         <div className="relative flex w-full flex-col gap-3 px-3 py-4 sm:px-5 sm:py-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* the board */}
           <div className="relative mx-auto w-full max-w-[30rem]">
@@ -464,6 +465,9 @@ export function SnakesGame() {
 
         </div>
       }
+      below={
+        <ArcadeHistory compact rows={demo ? demoRounds : history} th={th} detail={(row) => `${fmt(row.stake_value)} → ${fmt(row.payout_value)}`} />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -523,7 +527,6 @@ export function SnakesGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory rows={demo ? demoRounds : history} th={th} detail={(row) => `${fmt(row.stake_value)} → ${fmt(row.payout_value)}`} />
         </>
       }
     />

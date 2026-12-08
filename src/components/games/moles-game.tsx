@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Shovel } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
@@ -119,6 +119,7 @@ export function MolesGame() {
   const [popped, setPopped] = useState<number[]>([]);
   const [floaty, setFloaty] = useState<string | null>(null);
   /** Holes showing a mole purely for atmosphere before a round starts. */
+  const [hasStarted, setHasStarted] = useState(false);
   const [peek, setPeek] = useState<number[]>([]);
   // demo only: the hidden mole layout, never sent to the server
   const demoPool = useRef<number[] | null>(null);
@@ -135,10 +136,7 @@ export function MolesGame() {
      and ducking makes it obvious what the game is before anyone has to read a
      rule, and keeps the board from looking like an empty grid. */
   useEffect(() => {
-    if (live) {
-      setPeek([]);
-      return;
-    }
+    if (hasStarted || busy || live || banner) return;
     let cancelled = false;
     let timers: number[] = [];
     const showOne = () => {
@@ -160,7 +158,7 @@ export function MolesGame() {
       timers.forEach((t) => window.clearTimeout(t));
       timers = [];
     };
-  }, [live]);
+  }, [hasStarted, busy, live, banner]);
 
   const hitsNeeded = moles;
 
@@ -208,6 +206,8 @@ export function MolesGame() {
 
   const start = async () => {
     if (!canStart) return;
+    setHasStarted(true);
+    setPeek([]);
     setBusy(true);
     setBanner(null);
     setHits([]);
@@ -361,11 +361,12 @@ export function MolesGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "ทุบตุ่น" : "Whack-a-Mole"}
       sub={th ? `ตุ่นโผล่ 1–6 ตัว · ทุบให้โดนทุกตัวที่เลือก ตัวคูณไต่ขึ้น · ทุบพลาดจบรอบ` : "One to six moles surface — whack every one you named to climb; miss and the round is gone"}
       stage={
-        <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center gap-4 px-3 py-5 sm:px-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex w-full flex-col items-center justify-center gap-4 px-3 py-5 sm:px-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* CHANGED (Round 76): the field is a hexagon cluster of ten holes in a
               dug-earth pit, not a row of seven dice. Every hole is sized from the pit
@@ -375,7 +376,7 @@ export function MolesGame() {
               of a wide card. Rows: 3, 4, 3; the odd rows are inset half a hole, so
               the figure keeps an even gap all the way round. */}
           <div
-            className="relative w-full max-w-[36rem] xl:max-w-[40rem]"
+            className="relative w-full max-w-[32rem]"
             style={{ transform: `translate(${shakeOffset.x}px, ${shakeOffset.y}px)` }}
           >
             <div
@@ -410,7 +411,7 @@ export function MolesGame() {
               <div className="relative mx-auto w-full" style={{ aspectRatio: `1 / ${PIT_RATIO}` }}>
                 {HOLE_POINTS.map(({ x, y }, idx) => {
                   const hit = hits.includes(idx);
-                  const isMole = Boolean(moleHoles?.includes(idx)) || (!live && peek.includes(idx));
+                  const isMole = Boolean(moleHoles?.includes(idx)) || (!hasStarted && !busy && !live && !banner && peek.includes(idx));
                   const isStruck = struck?.hole === idx;
                   const whacked = isStruck && struck?.kind === "mole";
                   const dirt = isStruck && struck?.kind === "miss";
@@ -430,6 +431,7 @@ export function MolesGame() {
                       key={idx}
                       type="button"
                       onClick={() => void pick(idx)}
+                      data-hole-state={state}
                       disabled={!live || busy || hit}
                       aria-label={`${th ? "หลุม" : "Hole"} ${idx + 1}`}
                       className={cn(
@@ -519,6 +521,9 @@ export function MolesGame() {
           </div>
         </div>
       }
+      below={
+        <ArcadeHistory compact rows={demo ? demoRounds : history} th={th} detail={(row) => `${fmt(row.stake_value)} → ${fmt(row.payout_value)}`} />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -570,7 +575,6 @@ export function MolesGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory rows={demo ? demoRounds : history} th={th} detail={(row) => `${fmt(row.stake_value)} → ${fmt(row.payout_value)}`} />
         </>
       }
     />
