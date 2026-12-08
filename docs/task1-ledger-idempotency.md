@@ -1,6 +1,8 @@
 # Task 1 — ledger/idempotency work in progress
 
-Status: **NOT ready to merge or deploy**. This document describes implemented code and local evidence, not a completed hardening release. No live migration has been applied.
+Status: **Hardening remains incomplete and must not be activated.** PR #171 was subsequently merged and deployed without its migration, causing the schema mismatch documented in [the incident report](slot-wallet-schema-incident.md). The compatibility hotfix gates the new protocol behind server-only `SLOT_WALLET_IDEMPOTENCY_V2_ENABLED=true`; unset/false uses the existing atomic settlement. No live migration has been applied.
+
+The original implementation/evidence below is retained as historical Task 1 progress, not a completed hardening release or a statement that v2 is currently safe to activate.
 
 ## Approved accounting model
 
@@ -29,7 +31,7 @@ Status: **NOT ready to merge or deploy**. This document describes implemented co
 | Existing direct-browser financial RPC callers | **Audit/integration unfinished**; not claimed covered by the new HTTP wrapper |
 | Global Vitest coverage gate | **FAIL**; existing libraries need substantial additional tests |
 
-The migration has a dependency on the existing Aztec/Solara settlement functions. Deploying just the route changes without the migration is not supported. Do not activate games or apply the migration while this work is incomplete.
+The migration has a dependency on the existing Aztec/Solara settlement functions. Enabling the v2 route protocol without the migration is not supported. The compatibility hotfix leaves it off by default so legacy atomic settlement remains usable. Do not activate the new protocol, change game enablement, or apply the migration while this work is incomplete.
 
 ## Transaction boundary and unknown outcomes
 

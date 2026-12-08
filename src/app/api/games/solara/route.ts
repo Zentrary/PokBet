@@ -1,4 +1,5 @@
-import { requireIdempotencyKey, withIdempotency } from "@/lib/idempotency";
+import { requireIdempotencyKey } from "@/lib/idempotency";
+import { settleSlotWallet } from "@/lib/slot-wallet-server";
 import { randomInt } from "node:crypto";
 import { getSupabaseAdmin, userIdFromBearer } from "@/lib/supabase-admin";
 import {
@@ -65,15 +66,14 @@ export async function POST(request: Request) {
     }
     if (key !== input.idem.toLowerCase())
       return json({ error: "IDEMPOTENCY_CONFLICT" }, 409);
-    const response = await withIdempotency(
+    const response = await settleSlotWallet({
       db,
-      {
-        key,
-        scope: "spin:solara",
-        userId: uid,
-        requestBody: { bet: input.bet, revision: input.revision },
-      },
-      async (attempt) => {
+      game: "solara",
+      userId: uid,
+      key,
+      bet: input.bet,
+      revision: input.revision,
+      generate: async () => {
         const { data, error } = await db
           .from("tcg_solara_config")
           .select("*")
@@ -89,27 +89,26 @@ export async function POST(request: Request) {
           config,
           () => randomInt(0, 2 ** 32) / 2 ** 32,
         );
-        const settled = await db.rpc("tcg_slot_settle_idempotent", {
-          p_game: "solara",
-          p_storage_key: attempt.storageKey,
-          p_attempt_id: attempt.attemptId,
-          p_uid: uid,
-          p_idem: key,
-          p_bet: input.bet,
-          p_revision: config.revision,
-          p_outcome: outcome,
-        });
-        if (settled.error) throw new Error(settled.error.message);
-        const result: unknown = settled.data;
-        return result;
+        return outcome;
       },
-    );
-    return json(response.result);
+    });
+    return json(response);
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     const code = [...knownErrors, "IDEMPOTENCY_IN_FLIGHT"].find((c) =>
       message.includes(c),
     );
+    if (!code) {
+      // Do not log raw database errors (they may contain financial/user data).
+      console.error("slot_wallet_error", {
+        game: "solara",
+        stage: "settlement",
+        category:
+          message === "MISSING_SUPABASE_SERVER_ENV"
+            ? "server_configuration"
+            : "dependency_or_settlement",
+      });
+    }
     return json({ error: code ?? "WALLET_UNAVAILABLE" }, code ? 409 : 503);
   }
 }

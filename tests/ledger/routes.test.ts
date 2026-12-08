@@ -4,7 +4,8 @@ import { database, client, wallet, USER } from "./database";
 
 const boundary = vi.hoisted(() => ({
   admin: null as unknown,
-  authenticate: vi.fn<(token: string) => Promise<string | null>>()
+  authenticate: vi
+    .fn<(token: string) => Promise<string | null>>()
     .mockResolvedValue("00000000-0000-4000-8000-000000000001"),
 }));
 vi.mock("../../src/lib/supabase-admin", () => ({
@@ -27,28 +28,13 @@ import { POST as solara } from "../../src/app/api/games/solara/route";
 describe("real money slot HTTP endpoints with real PostgreSQL RPCs", () => {
   let db: PGlite;
   beforeAll(async () => {
+    vi.stubEnv("SLOT_WALLET_IDEMPOTENCY_V2_ENABLED", "true");
     db = await database();
-    boundary.admin = {
-      rpc: client(db).rpc,
-      from: (name: string) => {
-        if (!["tcg_aztec_config", "tcg_solara_config"].includes(name))
-          throw new Error("UNEXPECTED_TABLE");
-        return {
-          select: () => ({
-            eq: () => ({
-              single: async () => ({
-                data: (await db.query(`select * from ${name} where id`))
-                  .rows[0],
-                error: null,
-              }),
-            }),
-          }),
-        };
-      },
-    };
+    boundary.admin = client(db);
   });
   afterAll(async () => {
     await db?.close();
+    vi.unstubAllEnvs();
   });
 
   const request = (
