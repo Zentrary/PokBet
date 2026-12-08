@@ -320,16 +320,17 @@ export function DragonTowerGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "รังมังกร" : "Dragon's Nest"}
       sub={th ? "เก้าตะกร้าไข่ · เก็บทีละฟอง · หลบกะโหลก · ตัวคูณไต่ขึ้นทุกชั้น" : "Nine baskets · one egg per row · dodge the skulls · the multiplier climbs"}
       stage={
-        <div className="relative flex min-h-[28rem] w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* The nest: a tapered tower of woven baskets. Each basket is a row;
               eggs or skulls are hidden under lids inside it. */}
           <div
-            className="relative w-full max-w-[26rem]"
+            className="relative w-full max-w-[32rem]"
             style={{ transform: `translate(${shakeOffset.x}px, ${shakeOffset.y}px)` }}
           >
             <div className="flex flex-col gap-[3px]">
@@ -348,7 +349,7 @@ export function DragonTowerGame() {
                     {/* the pay this basket unlocks */}
                     <div
                       className={cn(
-                        "w-[3.6rem] shrink-0 text-right font-mono text-[10px] font-bold tabular-nums transition-colors",
+                        "w-[3rem] sm:w-[3.6rem] shrink-0 text-right font-mono text-[10px] font-bold tabular-nums transition-colors",
                         isCurrent ? "text-gold" : cleared ? "text-emerald-400/75" : "text-white/25",
                       )}
                     >
@@ -384,7 +385,7 @@ export function DragonTowerGame() {
                             disabled={!isCurrent || busy}
                             aria-label={`Row ${r + 1} tile ${t + 1}`}
                             className={cn(
-                              "relative flex h-7 flex-1 items-center justify-center rounded-[0.4rem] transition-all",
+                              "relative flex h-9 sm:h-10 min-w-0 flex-1 items-center justify-center rounded-[0.4rem] transition-all",
                               isHit
                                 ? "bg-rose-950/90 ring-1 ring-rose-400/70"
                                 : isPick
@@ -434,6 +435,17 @@ export function DragonTowerGame() {
           </div>
         </div>
       }
+      below={
+        <ArcadeHistory
+          compact
+          rows={demo ? demoRounds : history}
+          th={th}
+          detail={(row2) => {
+            const d = row2.detail as { row?: number; difficulty?: string } | null;
+            return `${fmt(row2.stake_value)} → ${fmt(row2.payout_value)}${d?.row ? ` · ${d.row}/9` : ""}`;
+          }}
+        />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -479,14 +491,6 @@ export function DragonTowerGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory
-            rows={demo ? demoRounds : history}
-            th={th}
-            detail={(row2) => {
-              const d = row2.detail as { row?: number; difficulty?: string } | null;
-              return `${fmt(row2.stake_value)} → ${fmt(row2.payout_value)}${d?.row ? ` · ${d.row}/9` : ""}`;
-            }}
-          />
         </>
       }
     />

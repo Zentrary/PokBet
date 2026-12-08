@@ -193,16 +193,17 @@ export function PacksGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "ซองการ์ด" : "Card Packs"}
       sub={th ? "ฉีกซองเปิดห้าใบ · ผลรวมตัวคูณทั้งซองคือเงินรางวัล · มีสเตคหมื่นเท่า" : "Tear the foil · five cards · the sum of all five is the payout · a 10,000× Stake card is in there"}
       stage={
-        <div className="relative flex min-h-[25rem] flex-col justify-center gap-4 px-3 py-6 sm:px-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex flex-col justify-center gap-4 px-3 py-6 sm:px-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* before the tear: a foil pack sitting on the felt */}
           {!cards ? (
             <div className="flex justify-center">
-              <div className="relative h-[15rem] w-[10.5rem] overflow-hidden rounded-lg shadow-[0_22px_50px_-18px_rgba(0,0,0,0.9)]">
+              <div className="relative h-[15rem] w-[10.5rem] sm:h-[18rem] sm:w-[12rem] overflow-hidden rounded-lg shadow-[0_22px_50px_-18px_rgba(0,0,0,0.9)]">
                 <div
                   className="absolute inset-0"
                   style={{
@@ -239,7 +240,7 @@ export function PacksGame() {
 
           {/* after the tear: five cards dealing out */}
           {cards ? (
-            <div className="flex flex-wrap items-stretch justify-center gap-2">
+            <div className="mx-auto grid w-full max-w-[36rem] grid-cols-6 sm:grid-cols-5 items-stretch gap-1.5 sm:gap-2">
               {Array.from({ length: 5 }, (_, i) => {
                 const card = cards[i];
                 const shown = i < flipped;
@@ -249,7 +250,9 @@ export function PacksGame() {
                   <div
                     key={i}
                     className={cn(
-                      "relative flex h-40 w-[5.2rem] flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 transition-all duration-300 sm:w-[5.6rem]",
+                      "relative col-span-2 sm:col-span-1 flex aspect-[3/4] sm:aspect-[3/5] min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 transition-all duration-300",
+                      i === 3 && "col-start-2 sm:col-start-auto",
+                      i === 4 && "col-start-4 sm:col-start-auto",
                       shown ? style.ring : "border-white/[0.08]",
                       shown ? "opacity-100" : "opacity-60",
                     )}
@@ -269,8 +272,8 @@ export function PacksGame() {
                           <div className="pointer-events-none absolute inset-0 animate-[tap-pulse_1800ms_ease-out_infinite]" />
                         ) : null}
                         <Sparkles className={cn("h-4 w-4", style.text)} />
-                        <div className={cn("font-mono text-lg font-black leading-none tabular-nums", style.text)}>×{fmtMult(card.mult)}</div>
-                        <div className={cn("text-[9px] font-bold uppercase tracking-[0.14em]", style.text)}>{style.name[th ? 0 : 1]}</div>
+                        <div className={cn("font-mono text-[clamp(0.7rem,2.2vw,1.125rem)] font-black leading-none tabular-nums", style.text)}>×{fmtMult(card.mult)}</div>
+                        <div className={cn("max-w-full truncate px-0.5 text-[8px] sm:text-[9px] font-bold uppercase sm:tracking-[0.14em]", style.text)}>{style.name[th ? 0 : 1]}</div>
                         <div className="absolute bottom-1 left-0 right-0 text-center font-mono text-[8px] text-white/25">
                           {card.face}/7
                         </div>
@@ -306,6 +309,14 @@ export function PacksGame() {
           </div>
         </div>
       }
+      below={
+        <ArcadeHistory
+          compact
+          rows={demo ? demoRounds : history}
+          th={th}
+          detail={(row) => `${fmt(row.stake_value)} → ${fmt(row.payout_value)}`}
+        />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -327,11 +338,6 @@ export function PacksGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory
-            rows={demo ? demoRounds : history}
-            th={th}
-            detail={(row) => `${fmt(row.stake_value)} → ${fmt(row.payout_value)}`}
-          />
         </>
       }
     />

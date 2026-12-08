@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Coins, FlaskConical, Lock, Percent, Search, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Lock, Search } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth, useToast } from "@/components/providers";
 import { useConfirm } from "@/components/confirm";
@@ -302,7 +302,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                 onClick={() => setMode("real")}
                 className={cn("flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition", !demo ? "bg-white text-ink" : "text-white/55 hover:text-white")}
               >
-                <ShoppingCart className="h-4 w-4" /> {lang === "th" ? "เปิดจริง" : "Real opening"}
+                {lang === "th" ? "เปิดจริง" : "Real opening"}
               </button>
               <button
                 type="button"
@@ -310,7 +310,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                 onClick={() => setMode("demo")}
                 className={cn("flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition", demo ? "bg-gold text-[#1a1405]" : "text-white/55 hover:text-white")}
               >
-                <FlaskConical className="h-4 w-4" /> {lang === "th" ? "ทดลองฟรี" : "Free demo"}
+                {lang === "th" ? "ทดลองฟรี" : "Free demo"}
               </button>
             </div>
           </div>
@@ -326,7 +326,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
               <div>
                 <div className="text-[12px] uppercase tracking-wide text-white/40">{lang === "th" ? "ราคาต่อซอง" : "Price per pack"}</div>
                 <div className="flex items-center gap-1.5 font-display text-3xl font-extrabold text-gold">
-                  <Coins className="h-6 w-6" /> {fmt(pack.price_points)}
+                  {fmt(pack.price_points)}
                 </div>
               </div>
               <div className="text-xs text-white/40">
@@ -406,7 +406,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
               className="mt-3 w-full justify-between gap-3 whitespace-nowrap"
             >
               <span className="flex min-w-0 items-center gap-2">
-                {demo ? <FlaskConical className="h-4 w-4 shrink-0" /> : <ShoppingCart className="h-4 w-4 shrink-0" />}
+
                 <span className="truncate">
                   {demo ? (lang === "th" ? "ทดลองเปิด" : "Try opening") : (lang === "th" ? "ซื้อ" : "Buy")} {qty} {lang === "th" ? "ซอง" : qty > 1 ? "packs" : "pack"}
                 </span>
@@ -463,11 +463,11 @@ export default function PackDetailView({ slug }: { slug: string }) {
             </p>
           )}
 
-          
+
           <Card className="mt-7 p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-display text-sm font-semibold">
-                <Percent className="h-4 w-4 text-gold" /> {t("pack.odds")}
+                {t("pack.odds")}
               </div>
               <span className="text-[12px] text-white/35">
                 {demo
@@ -515,7 +515,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
             </button>
           </Card>
 
-          
+
           {chase.length > 0 && (
             <div className="mt-7">
               <div className="mb-3 font-display text-sm font-semibold">{t("pack.chase")}</div>

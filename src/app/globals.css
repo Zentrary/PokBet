@@ -963,3 +963,23 @@ h1, h2, h3, h4, .font-display {
   .die-3d-cube { transition-duration: 200ms; }
   .die-3d-cube.is-rolling { animation: none; }
 }
+
+/* The ten new originals use content-sized boards, not a stretched history column. */
+.originals-stage > div {
+  padding: clamp(1rem, 2.2vw, 1.75rem);
+  gap: 1rem;
+}
+.originals-layout [data-game-controls] > div {
+  border-color: rgb(255 255 255 / 0.09);
+}
+.originals-layout button:focus-visible,
+.originals-layout input:focus-visible {
+  outline: 2px solid var(--color-gold, #e0b44c);
+  outline-offset: 3px;
+}
+@media (max-width: 639px) {
+  .originals-stage > div { padding: 0.875rem; gap: 0.75rem; }
+}
+.originals-layout > .glass {
+  background: radial-gradient(ellipse at top, #2a251e 0%, #191612 75%);
+}

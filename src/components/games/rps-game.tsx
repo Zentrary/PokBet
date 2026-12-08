@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Hand, Scissors, ScrollText, TrendingUp } from "lucide-react";
+import { Hand, Scissors, ScrollText } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
@@ -67,7 +67,7 @@ function ShowdownCard({
   return (
     <div
       className={cn(
-        "relative flex h-[7.6rem] w-[7.2rem] flex-col items-center justify-center gap-1 rounded-2xl border-2 transition-all",
+        "relative flex h-[8rem] w-[7.2rem] sm:h-[10rem] sm:w-[9rem] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 transition-all",
         winner && "border-emerald-400/60 bg-emerald-400/[0.08] shadow-[0_0_28px_-8px_rgba(52,211,153,0.55)]",
         loser && "border-rose-500/40 bg-rose-500/[0.06] opacity-70",
         !winner && !loser && "border-white/12 bg-white/[0.04]",
@@ -181,6 +181,8 @@ export function RpsGame() {
     setBusy(true);
 
     if (demo) {
+      // Event-only demo draw, never called during render.
+      // eslint-disable-next-line react-hooks/purity
       const house = HANDS[Math.floor(Math.random() * 3)].id;
       const outcome: Entry["outcome"] = house === hand ? "tie" : BEATS[hand] === house ? "win" : "lose";
       const entry: Entry = { player: hand, house, outcome };
@@ -268,11 +270,12 @@ export function RpsGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "เป่ายิ้งฉุบต่อเนื่อง" : "RPS Chain"}
       sub={th ? `ชนะต่อเนื่องสะสม · ชนะละ ×${perWin.toFixed(2)} · สูงสุด ${maxRounds} ตา` : `Chain your wins · ×${perWin.toFixed(2)} each · up to ${maxRounds}`}
       stage={
-        <div className="relative flex min-h-[27rem] flex-col items-center justify-center gap-4 px-3 py-5 sm:px-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex flex-col items-center justify-center gap-4 px-3 py-5 sm:px-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* the chain track: one slot per win you need */}
           <div className="flex flex-wrap items-center justify-center gap-1">
@@ -361,6 +364,17 @@ export function RpsGame() {
           </p>
         </div>
       }
+      below={
+        <ArcadeHistory
+          compact
+          rows={demo ? demoRounds : history}
+          th={th}
+          detail={(row) => {
+            const d = row.detail as { rounds?: number } | null;
+            return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.rounds ? ` · ${d.rounds}W` : ""}`;
+          }}
+        />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -402,14 +416,6 @@ export function RpsGame() {
             </div>
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory
-            rows={demo ? demoRounds : history}
-            th={th}
-            detail={(row) => {
-              const d = row.detail as { rounds?: number } | null;
-              return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.rounds ? ` · ${d.rounds}W` : ""}`;
-            }}
-          />
         </>
       }
     />

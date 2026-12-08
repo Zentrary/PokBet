@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { LootboxCreate } from "@/components/admin/lootbox-editor";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "สร้างกล่องใหม่", robots: { index: false } };
-
-export default function AdminLootboxNew() {
-  return <LootboxCreate />;
+export default function LegacyLootbox() {
+  redirect("/admin/lootbox/new");
 }

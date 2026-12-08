@@ -1,9 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BarChart3 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
-import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
+import { originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -238,14 +237,15 @@ export function BarsGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "แท่งไม้วัด" : "Bar Gauge"}
       sub={th ? "กริด 5×6 · เลือก 1–5 แท่ง · รวมตัวคูณจากความสูง" : "A 5×6 grid · pick one to five bars · heights decide the pay"}
       stage={
-        <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {/* the gauge wall: 30 slots, each revealing a bar of variable height */}
-          <div className="relative w-full max-w-[26rem] rounded-2xl border border-white/[0.07] bg-black/35 p-2.5">
+          <div className="relative w-full max-w-[34rem] rounded-2xl border border-white/[0.07] bg-black/35 p-2.5">
             {/* the 1.0× reference line, so a short bar reads as a loss at a glance */}
             <div className="pointer-events-none absolute inset-x-2.5 bottom-[3.4rem] z-10 border-t border-dashed border-gold/25" />
             <div className="pointer-events-none absolute bottom-[3.15rem] right-3 z-10 rounded bg-black/70 px-1 font-mono text-[8px] font-bold text-gold/50">1.0×</div>
@@ -265,7 +265,7 @@ export function BarsGame() {
                     disabled={!live || busy || opened}
                     aria-label={`Bar ${i + 1}`}
                     className={cn(
-                      "relative flex h-[7.6rem] items-end justify-center overflow-hidden rounded-md border-x border-b border-t transition-colors",
+                      "relative flex h-[3.5rem] sm:h-[4.5rem] items-end justify-center overflow-hidden rounded-md border-x border-b border-t transition-colors",
                       opened
                         ? good
                           ? "border-gold/40 bg-gold/[0.06]"
@@ -302,7 +302,7 @@ export function BarsGame() {
                         {mult.toFixed(2)}
                       </span>
                     ) : (
-                      <BarChart3 className={cn("relative z-10 mb-2 h-3 w-3", live ? "text-white/20" : "text-white/10")} />
+                      <span className="relative z-10 mb-1.5 font-mono text-[10px] text-white/30">{i + 1}</span>
                     )}
                   </button>
                 );
@@ -324,6 +324,17 @@ export function BarsGame() {
             <p className="text-xs text-white/35">{th ? "เลือกจำนวนแท่งแล้วกดเริ่ม" : "Choose how many bars, then start"}</p>
           )}
         </div>
+      }
+      below={
+        <ArcadeHistory
+          compact
+          rows={demo ? demoRounds : history}
+          th={th}
+          detail={(row) => {
+            const d = row.detail as { cells?: number } | null;
+            return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.cells ? ` · ${d.cells} ${th ? "แท่ง" : "bars"}` : ""}`;
+          }}
+        />
       }
       panel={
         <>
@@ -378,14 +389,6 @@ export function BarsGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory
-            rows={demo ? demoRounds : history}
-            th={th}
-            detail={(row) => {
-              const d = row.detail as { cells?: number } | null;
-              return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.cells ? ` · ${d.cells} ${th ? "แท่ง" : "bars"}` : ""}`;
-            }}
-          />
         </>
       }
     />

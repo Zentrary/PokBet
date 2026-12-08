@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth, useToast } from "@/components/providers";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
-import { useArcadeWallet, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, ArcadeHistory } from "@/components/arcade-ui";
+import { useArcadeWallet, ArcadeLayout, BalanceLine, ResultBanner, ArcadeHistory } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -209,11 +209,12 @@ export function SlideGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "รางเลื่อน" : "Carousel"}
       sub={th ? "วงล้อตัวคูณหมุนผ่านเข็ม · หยุดในโซนทองคือชนะ" : "A multiplier wheel spins past the needle · stop in the gold to win"}
       stage={
-        <div className="relative flex min-h-[27rem] flex-col items-center justify-center gap-4 px-3 py-5">
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        <div className="relative flex flex-col items-center justify-center gap-4 px-3 py-5">
+          <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="relative w-full max-w-[19rem] sm:max-w-[22rem] lg:max-w-[26rem] xl:max-w-[28rem]">
             {/* the wheel */}
@@ -335,6 +336,17 @@ export function SlideGame() {
           </p>
         </div>
       }
+      below={
+        <ArcadeHistory
+          compact
+          rows={demo ? demoRounds : history}
+          th={th}
+          detail={(row) => {
+            const d = row.detail as { stop?: number } | null;
+            return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.stop ? ` · ×${fmtMult(Number(d.stop))}` : ""}`;
+          }}
+        />
+      }
       panel={
         <>
           <Card className="flex flex-col gap-3 p-4">
@@ -366,14 +378,6 @@ export function SlideGame() {
             )}
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
-          <ArcadeHistory
-            rows={demo ? demoRounds : history}
-            th={th}
-            detail={(row) => {
-              const d = row.detail as { stop?: number } | null;
-              return `${fmt(row.stake_value)} → ${fmt(row.payout_value)}${d?.stop ? ` · ×${fmtMult(Number(d.stop))}` : ""}`;
-            }}
-          />
         </>
       }
     />

@@ -109,6 +109,7 @@ export function ArcadeLayout({
   fillStage = false,
   stickyStage = false,
   playModeDisabled = false,
+  compactLayout = false,
 }: {
   title: string;
   sub: string;
@@ -123,6 +124,8 @@ export function ArcadeLayout({
   /** Keep a compact stage visible while a very tall desktop betting panel scrolls. */
   stickyStage?: boolean;
   playModeDisabled?: boolean;
+  /** Content-sized frame for the ten new originals; never stretch the board to match history. */
+  compactLayout?: boolean;
 }) {
   const { lang } = useI18n();
   return (
@@ -143,28 +146,18 @@ export function ArcadeLayout({
           </div>
         </div>
         {/* Keep this width independent of a changing wallet so the stage doesn't jump after a result. */}
-        <div className="w-full lg:w-[34rem] lg:shrink-0">
+        <div className={cn("w-full lg:shrink-0", compactLayout ? "lg:w-[36rem]" : "lg:w-[34rem]")}>
           <PlayModeToggle th={lang === "th"} disabled={playModeDisabled} hideBalance={playModeDisabled} />
         </div>
       </div>
 
-      {/* CHANGED (Round 54): the two columns share one height on desktop — scoreboard-
-          tall stages no longer leave the bet column floating short with dead space
-          under the recent-rounds card. Mobile still stacks. */}
-      {/* CHANGED (Round 73): the stage stretches to the full height of the bet column and its
-          contents float in the middle, so the two columns always end on the same line — no card
-          shorter than its neighbour, and no dead band hanging under the stage. The history card
-          keeps a fixed 13rem so piling up rounds can never stretch the row. */}
-      <div className="mt-5 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Card className={cn("relative h-full p-0", stickyStage ? "overflow-clip" : "overflow-hidden")}>
-          <div className="flex h-full w-full flex-col">
-            <div className={cn("w-full", fillStage ? "flex flex-1" : stickyStage ? "lg:sticky lg:top-20" : "m-auto")}>{stage}</div>
+      <div className={cn("mt-5 grid gap-4", compactLayout ? "originals-layout items-start lg:grid-cols-[minmax(0,1fr)_320px]" : "items-stretch lg:grid-cols-[minmax(0,1fr)_360px]")}>
+        <Card className={cn("relative min-w-0 p-0", !compactLayout && "h-full", stickyStage ? "overflow-clip" : "overflow-hidden", compactLayout && "shadow-[0_16px_48px_-28px_#000]")}>
+          <div data-game-stage className={cn("flex w-full flex-col", !compactLayout && "h-full")}>
+            <div className={cn("w-full", compactLayout ? "originals-stage" : fillStage ? "flex flex-1" : stickyStage ? "lg:sticky lg:top-20" : "m-auto")}>{stage}</div>
           </div>
         </Card>
-        {/* CHANGED (Round 73): the bet column is sticky on desktop — with a tall stage (a 9-floor
-            tower, five loot-box reels) it follows the player down instead of ending in a bare
-            patch of background, and it keeps its own constant height so rounds never stretch it. */}
-        <div className="flex min-h-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start">{panel}</div>
+        <div data-game-controls className="flex min-h-0 min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start">{panel}</div>
       </div>
       {below && <div className="mt-4">{below}</div>}
       {mobileBar}
@@ -321,10 +314,12 @@ export function ArcadeHistory({
   rows,
   th,
   detail,
+  compact = false,
 }: {
   rows: (RoundRow | ArcadeHistoryRow)[];
   th: boolean;
   detail?: (row: RoundRow) => string;
+  compact?: boolean;
 }) {
   // CHANGED (Round 70): the card used to disappear the moment its list went empty, which made the
   // right-hand column collapse and the whole board reflow mid-play. An empty state keeps the
@@ -334,7 +329,7 @@ export function ArcadeHistory({
   // page height is identical before the first round and after fifty. The empty state is centred so
   // the box reads as "waiting" instead of as a hole in the layout.
   return (
-    <Card className="flex h-[13rem] w-full shrink-0 flex-col p-4">
+    <Card className={cn("flex w-full shrink-0 flex-col p-4", compact ? "h-36" : "h-[13rem]")}>
       <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
         <History className="h-3.5 w-3.5" />
         {th ? "รอบล่าสุด" : "Recent rounds"}
