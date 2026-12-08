@@ -1,4 +1,4 @@
-/** Local review only: user-supplied media must be prepared first. Supabase is mocked. */
+/** Website integration regression. Bundled game media is required; Supabase is mocked. */
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -276,7 +276,7 @@ try {
   );
   await missing.goto(base + "/games/aztec");
   await missing
-    .getByText("ยังไม่มีชุดภาพสำหรับทดสอบในเครื่องนี้", { exact: true })
+    .getByText("โหลดภาพเกมไม่สำเร็จ", { exact: true })
     .waitFor();
   assert.equal(
     await missing
@@ -287,7 +287,7 @@ try {
   await noOverflow(missing);
   await missing.close();
   console.log(
-    "Missing local media: honest installation notice, no pretend gameplay OK",
+    "Failed media load: visible error notice, no pretend gameplay OK",
   );
   const lobby = await create();
   await lobby.goto(base + "/games");

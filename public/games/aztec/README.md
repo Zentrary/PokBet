@@ -1,9 +1,14 @@
-# Independent Aztec demo — local media only
+# Treasures of Aztec — independent demo
 
-The independently written implementation lives in `src/components/games/aztec/`
-and `src/lib/aztec.ts`. This repository intentionally does not distribute the
-user-supplied PG SOFT artwork. The `media/` directory is gitignored.
+The game at `/games/aztec` uses independently written logic/UI. The optimized
+user-supplied images in `media/` are included at the site owner's request so a
+normal checkout/build has everything needed to load the demo. No preview flag
+or runtime Google Drive connection is required.
 
-See `docs/aztec-prototype.md` for local preparation, activation, scope and rights
-limitations. Downloadability and ownership of a downloaded copy do not by
-themselves establish permission to reuse it in a different published game.
+Artwork rights remain with their respective holders. The owner's supplied
+files and integration request are not represented as verified provider
+permission or an unrestricted asset license. No PG code, official outcomes,
+authorization or certification is claimed. Credits are demo-only.
+
+See `docs/aztec-prototype.md`. To regenerate images from the original supplied
+set, use `scripts/prepare-aztec-assets.py` with Pillow installed.

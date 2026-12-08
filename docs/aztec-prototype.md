@@ -1,4 +1,4 @@
-# Treasures of Aztec — independent local demo
+# Treasures of Aztec — independent website demo
 
 2026-12-08. Route `/games/aztec`. This is **not an official PG SOFT game**.
 
@@ -8,15 +8,21 @@ The owner supplied screenshots and authorized reading a Drive folder containing 
 
 24 relevant images were downloaded read-only into local scratch storage. No Drive files, permissions or sharing settings were changed. No provider website was scraped, and no provider endpoint, compiled runtime, hidden server API or protection bypass is used.
 
-**Rights are not established by a free download.** This implementation uses the user-supplied imagery for the requested review prototype, but does not assert permission to republish or commercially reuse it. It does not display invented provider authorization or certification. Obtain and review the actual applicable terms or permission before distributing the artwork or publicly launching a derivative game.
+**Rights are not established by a free download.** This implementation uses the user-supplied imagery at the site owner's explicit request to integrate it into the website, but does not assert verified provider permission or an unrestricted license. It does not display invented provider authorization or certification. Obtain and review the actual applicable terms or permission before distributing the artwork or publicly launching a derivative game.
 
-## Distribution boundary
+## Website integration and distribution
 
-- All provider artwork and derivatives are in **gitignored** `public/games/aztec/media/`. They are present in this review workspace, **not committed or pushed** to GitHub.
-- Only the independently authored code, asset-preparation script, tests and documentation are versioned. A clean checkout without the media displays an honest installation notice rather than pretending the provider game is available.
-- `NEXT_PUBLIC_AZTEC_REVIEW=1` explicitly enables the lobby entry. This flag is on in this workspace's ignored `.env.local`; the example/default is **off** for ordinary deployments. The direct route is marked `noindex,nofollow` and has no sitemap entry. These are review/discoverability settings, **not access control or a grant of copyright rights**.
-- The session preview is accessible to people who have its URL. Do not mistake it for a rights-cleared production release. No production deployment or live-money integration was performed.
-- Solara and every existing game remain separate and unchanged. The restored lottery navigation remains intact.
+The owner subsequently requested that the game be included in the normal website, not just the local preview. The implementation now:
+
+- Includes the **28 optimized WebP images and manifest** in version control under `public/games/aztec/media/`. Original downloads, PSDs and unrelated/localized source material remain out of Git.
+- Lists Treasures of Aztec unconditionally in the standard games catalogue, with a visible demo-only badge, and adds a bilingual entry to the game guide.
+- Removes the former `NEXT_PUBLIC_AZTEC_REVIEW` flag and media ignore rule. A clean checkout/build no longer needs separate media preparation, a Drive connection or preview environment variables. The old flag cannot hide the game.
+- Keeps an honest connection/load error screen for missing or failed image requests. It never pretends to be playable when loading fails.
+- Preserves `noindex,nofollow` on the independent prototype route and excludes it from the sitemap. This is not access control or a grant of rights.
+- Does **not** change the demo-only balance boundary, claim PG authorization or enable account settlement. No real-wallet integration or production deployment was performed by the code changes themselves.
+- Leaves Solara and the existing games, restored lottery navigation and admin cleanup unchanged.
+
+Artwork rights remain with the respective rights holders. Bundling files at the owner's direction is not represented as independently verified reuse permission. The independent implementation and its demo math are not PG's official game or certified outcomes.
 
 ## Implemented presentation
 
@@ -34,7 +40,7 @@ Thai/English menu sheets implement:
 - Free bonus preview, separately labelled in history, with no demo debit.
 - Fullscreen where permitted, native modal focus trapping/Escape, live result announcement, textual reel descriptions, reduced motion, asset-load failure handling and DOM rendering fallback without WebGL.
 
-Media is optimized to **29 local files / about 923 KB**. Font assets are local. Pixi is lazy loaded, DPR capped at 2, and hidden-tab rendering pauses. Production CSP is unchanged: static no-eval Pixi compatibility functions and worker-free decoding are used.
+Media is optimized to **29 bundled files / about 923 KB**. Font assets are local. Pixi is lazy loaded, DPR capped at 2, and hidden-tab rendering pauses. Production CSP is unchanged: static no-eval Pixi compatibility functions and worker-free decoding are used.
 
 ## Independent rules — NOT the original provider's math
 
@@ -56,8 +62,8 @@ The entire session, including bonus, is generated once before rendering. Final d
 
 ## Validation
 
-- `npm run test:aztec`: six passing test groups; 2,000 generated-board invariants plus 3,000 full-session invariants, unit-height conservation, unique IDs, logical-tile ways, top row, same-size gold-to-Wild transformation, survivor immutability, bonus limits/no retrigger, payout/cascade caps, determinism, bet formula and save parsing.
-- `npm run build`: passed; `/games/aztec` statically generated.
+- `npm run test:aztec`: nine passing test groups, including normal-catalogue/guide availability, all 28 valid WebP assets, and Git packaging checks; 2,000 generated-board invariants plus 3,000 full-session invariants, unit-height conservation, unique IDs, logical-tile ways, top row, same-size gold-to-Wild transformation, survivor immutability, bonus limits/no retrigger, payout/cascade caps, determinism, bet formula and save parsing.
+- `NEXT_PUBLIC_AZTEC_REVIEW=0 npm run build`: passed; `/games/aztec` statically generated and the lobby entry remained available with the obsolete preview flag explicitly off.
 - TypeScript and targeted ESLint: passed.
 - Production Chromium/SwiftShader browser suite: passed at 320×740, 390×844, 768×1024, 1024×900 and 1440×900. Verified Pixi under strict CSP, no horizontal overflow, cabinet fits viewport, centered bet choices, max/confirm math, sound toggle, menu/paytable/rules, seeded winning cascades and gold transforms, exact demo payout/history, natural 20-spin bonus without retriggers, ten-spin free preview, mid-round reload, English, disabled-WebGL DOM fallback, missing media and lobby entry. No uncaught browser errors, Pixi CSP violations or settlement/mutation RPCs.
 - Solara's complete production browser suite: passed.
@@ -81,22 +87,29 @@ Physical iOS/Android devices, audible soundtrack review and original-provider eq
 
 This is an internal design sanity check. It is **not theoretical RTP**, an independent assessment, a fairness certificate, a promise of player results or PG's game statistics. No RTP percentage is advertised in the UI.
 
-## Reproduce a local review
+## Run or rebuild
 
-1. Independently establish applicable asset permissions and obtain the original image set through authorized means. This repo intentionally does not include it.
-2. Install Pillow in a local Python environment, then run:
+A normal checkout now includes the optimized demo media:
 
-   ```sh
-   python scripts/prepare-aztec-assets.py /path/to/original-images
-   ```
+```sh
+npm ci
+npm run dev -- --hostname 0.0.0.0
+# Open /games and choose Treasures of Aztec, or visit /games/aztec.
+npm run test:aztec
+```
 
-   The script expects the original `treasures-of-aztec_…` filenames and the provided `treasure-of-aztec_maingame_en.jpg`; it converts, crops transparent padding and prepares decorative cabinet regions. It does not fetch or grant rights to any assets.
-3. Set `NEXT_PUBLIC_AZTEC_REVIEW=1` in the ignored local environment and restart/rebuild Next. Do not change ordinary production defaults as a substitute for permissions.
-4. Run `npm run dev -- --hostname 0.0.0.0`, visit `/games/aztec` or the lobby. Run `npm run test:aztec` for math tests.
-5. For strict-CSP browser QA, build/start on localhost:3001, install a Playwright browser (or set `BROWSER_EXECUTABLE_PATH`), then run:
+No preview flag or runtime Drive connection is required. For strict-CSP browser QA, build/start on localhost:3001, install a Playwright browser (or set `BROWSER_EXECUTABLE_PATH`), then run:
 
-   ```sh
-   TEST_BASE_URL=http://localhost:3001 npm run test:ui:aztec
-   ```
+```sh
+TEST_BASE_URL=http://localhost:3001 npm run test:ui:aztec
+```
+
+Only if regenerating the optimized media from the original supplied files, install Pillow and use:
+
+```sh
+python scripts/prepare-aztec-assets.py /path/to/original-images
+```
+
+The script expects the original `treasures-of-aztec_…` filenames and the provided `treasure-of-aztec_maingame_en.jpg`; it converts, crops transparent padding and prepares decorative cabinet regions. It does not fetch assets or grant any rights to them. Review the resulting images and manifest before committing.
 
 A real-wallet/provider-authorized release would be a separate project requiring rights, jurisdiction review, authoritative server outcomes, ledger/idempotency, reconnect/concurrency defenses, responsible-gaming controls, reviewed math, applicable testing/certification and independent QA. None is implied by this prototype.

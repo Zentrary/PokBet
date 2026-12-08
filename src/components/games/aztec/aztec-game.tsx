@@ -823,14 +823,14 @@ export function AztecGame() {
                   <Info />
                   <strong>
                     {t(
-                      "ยังไม่มีชุดภาพสำหรับทดสอบในเครื่องนี้",
-                      "LOCAL REVIEW MEDIA UNAVAILABLE",
+                      "โหลดภาพเกมไม่สำเร็จ",
+                      "GAME IMAGES COULD NOT BE LOADED",
                     )}
                   </strong>
                   <p>
                     {t(
-                      "ชุดภาพบุคคลที่สามไม่ได้ถูกเผยแพร่ไปกับโค้ด ต้องเตรียมไฟล์ที่มีสิทธิ์ใช้งานก่อน ดูเอกสาร aztec-prototype.md",
-                      "Third-party media is intentionally not distributed with this code. Prepare an authorized local asset set; see aztec-prototype.md.",
+                      "โปรดตรวจการเชื่อมต่อแล้วโหลดหน้านี้ใหม่ หากยังเล่นไม่ได้ สามารถกลับไปเลือกเกมอื่นได้",
+                      "Check your connection and reload this page. If the problem persists, return to the games lobby.",
                     )}
                   </p>
                   <Link href="/games">{t("กลับหน้าเกม", "Back to games")}</Link>
