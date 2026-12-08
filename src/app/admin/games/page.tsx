@@ -24,7 +24,9 @@ export default function AdminGames() {
   const [enabled, setEnabled] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    const keys = GAMES.filter((g) => g.category !== "boxes").map((g) => g.keys.find((k) => k.endsWith("_enabled"))).filter(Boolean) as string[];
+    const keys = GAMES.filter((g) => g.category !== "boxes")
+      .map((g) => g.keys.find((k) => k.endsWith("_enabled")))
+      .filter(Boolean) as string[];
     void supabase
       .from("tcg_settings")
       .select("key,value")
@@ -34,48 +36,74 @@ export default function AdminGames() {
         (data ?? []).forEach((row) => {
           map[row.key] = String(row.value) === "1" || row.value === true;
         });
-        setEnabled(map);
+        setEnabled((old) => ({ ...old, ...map }));
       });
+    for (const game of ["aztec", "solara"])
+      void supabase
+        .from(`tcg_${game}_config`)
+        .select("enabled")
+        .eq("id", true)
+        .single()
+        .then(({ data }) => {
+          if (data)
+            setEnabled((old) => ({
+              ...old,
+              [`${game}_enabled`]: data.enabled === true,
+            }));
+        });
   }, []);
 
   // CHANGED (Round 71): the plain icon-and-two-buttons card was the dullest thing in the back
   // office — every game now wears its own lobby artwork, the way the loot box cards do, with the
   // status badge on the picture and the actions sitting on the scrim underneath.
   const gameCard = (game: GameEntry) => {
-    const Icon = game.icon;
     const enabledKey = game.keys.find((k) => k.endsWith("_enabled"));
-    const isOn = enabledKey ? enabled[enabledKey] : undefined;
+    const isOn = ["aztec", "solara"].includes(game.id)
+      ? enabled[`${game.id}_enabled`]
+      : enabledKey
+        ? enabled[enabledKey]
+        : undefined;
     const cover = lobbyGames.find((g) => g.id === game.id);
     const image = cover?.image ?? game.image ?? "/games/lootbox.jpg";
     return (
-      <Card key={game.id} className="group relative overflow-hidden p-0 transition hover:border-white/25">
-        <div className="relative aspect-[16/9] overflow-hidden bg-[#191c21]">
+      <Card
+        key={game.id}
+        className="group relative overflow-hidden p-0 transition hover:border-white/25"
+      >
+        <div
+          data-admin-game-cover={game.id}
+          className="relative aspect-[16/9] overflow-hidden bg-[#191c21]"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={image}
             alt=""
             className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-            style={{ objectPosition: cover?.focus ?? game.focus ?? "center 50%" }}
+            style={{
+              objectPosition: cover?.focus ?? game.focus ?? "center 50%",
+            }}
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
-          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white/75 backdrop-blur">
-            <Icon className="h-3 w-3" />
-            {th ? game.label[0] : game.label[1]}
-          </span>
           {isOn !== undefined && (
             <span
               className={`absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 text-[11px] font-bold backdrop-blur ${
-                isOn ? "bg-emerald-500/20 text-emerald-200" : "bg-black/55 text-white/60"
+                isOn
+                  ? "bg-emerald-500/20 text-emerald-200"
+                  : "bg-black/55 text-white/60"
               }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-[3px] ${isOn ? "bg-emerald-400" : "bg-white/40"}`} />
+              <span
+                className={`h-1.5 w-1.5 rounded-[3px] ${isOn ? "bg-emerald-400" : "bg-white/40"}`}
+              />
               {isOn ? (th ? "เปิด" : "ON") : th ? "ปิด" : "OFF"}
             </span>
           )}
         </div>
         <div className="p-3.5">
-          <div className="font-display text-base font-extrabold text-white">{th ? game.label[0] : game.label[1]}</div>
+          <div className="font-display text-base font-extrabold text-white">
+            {th ? game.label[0] : game.label[1]}
+          </div>
           <div className="mt-3 flex items-center gap-2">
             <Link
               href={`/admin/games/${game.id}`}
@@ -97,23 +125,30 @@ export default function AdminGames() {
     );
   };
 
-  const sections: { category: GameEntry["category"]; title: string; sub: string }[] = [
+  const sections: {
+    category: GameEntry["category"];
+    title: string;
+    sub: string;
+  }[] = [
     {
       category: "cards",
       title: th ? "เกมการ์ด" : "Card games",
-      sub: th ? "เดิมพันด้วยการ์ดในคลังผู้เล่น" : "Staked with cards from player vaults",
+      sub: th
+        ? "เดิมพันด้วยการ์ดในคลังผู้เล่น"
+        : "Staked with cards from player vaults",
     },
     {
       category: "points",
       title: th ? "เกมพอยต์" : "Points games",
       sub: th ? "เดิมพันด้วยพอยต์ล้วน ๆ" : "Staked in points only",
     },
-
   ];
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-extrabold">{t("admin.games")}</h1>
+      <h1 className="font-display text-2xl font-extrabold">
+        {t("admin.games")}
+      </h1>
 
       <div className="mt-4 space-y-5">
         <AdminEconomyPanel />
@@ -126,19 +161,24 @@ export default function AdminGames() {
             <section key={section.category}>
               <div className="mb-3 flex items-end justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-base font-extrabold leading-none">{section.title}</h2>
+                  <h2 className="font-display text-base font-extrabold leading-none">
+                    {section.title}
+                  </h2>
                   <p className="mt-1 text-xs text-white/35">{section.sub}</p>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[12px] font-medium text-white/25">{list.length}</span>
+                  <span className="text-[12px] font-medium text-white/25">
+                    {list.length}
+                  </span>
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.map(gameCard)}</div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {list.map(gameCard)}
+              </div>
             </section>
           );
         })}
       </div>
-
     </div>
   );
 }
