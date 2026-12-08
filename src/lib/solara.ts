@@ -1,4 +1,5 @@
-/** Solara v1 — presentation prototype. Demo credits only; never a real-money RNG.
+/** Solara v1 — independent shared math, not a certified gaming RNG.
+ * Paid draws use server-side CSPRNG and atomic wallet settlement; browser draws are demo only.
  * All outcomes are drawn before playback. Rendering never changes a result.
  * Column-major 5 × 4 grid; matching left-to-right on 3+ consecutive reels.
  */
@@ -88,9 +89,28 @@ export function demoRandom(): number {
   crypto.getRandomValues(value);
   return value[0] / 0x100000000;
 }
-export function drawSymbol(reel: number, rng: () => number): SolaraSymbol {
+export type SolaraMathConfig = { scatterWeight: number; wildWeight: number };
+export const DEFAULT_MATH: SolaraMathConfig = {
+  scatterWeight: 1.3,
+  wildWeight: 2,
+};
+export function drawSymbol(
+  reel: number,
+  rng: () => number,
+  config = DEFAULT_MATH,
+): SolaraSymbol {
   // Wilds are restricted to reels 2–4, and do not substitute for Scatter.
-  const weights = [7, 9, 11, 18, 19, 20, 21, reel > 0 && reel < 4 ? 2 : 0, 1.3];
+  const weights = [
+    7,
+    9,
+    11,
+    18,
+    19,
+    20,
+    21,
+    reel > 0 && reel < 4 ? config.wildWeight : 0,
+    config.scatterWeight,
+  ];
   let draw = rng() * weights.reduce((a, b) => a + b, 0);
   for (let i = 0; i < weights.length; i++) {
     draw -= weights[i];
@@ -98,9 +118,9 @@ export function drawSymbol(reel: number, rng: () => number): SolaraSymbol {
   }
   return "scatter";
 }
-export function drawGrid(rng: () => number): SolaraGrid {
+export function drawGrid(rng: () => number, config = DEFAULT_MATH): SolaraGrid {
   return Array.from({ length: REELS }, (_, reel) =>
-    Array.from({ length: ROWS }, () => drawSymbol(reel, rng)),
+    Array.from({ length: ROWS }, () => drawSymbol(reel, rng, config)),
   );
 }
 export function evaluateGrid(grid: SolaraGrid): SolaraWin[] {
@@ -133,13 +153,14 @@ export function refillGrid(
   grid: SolaraGrid,
   removed: number[],
   rng: () => number,
+  config = DEFAULT_MATH,
 ): SolaraGrid {
   const set = new Set(removed);
   return grid.map((column, reel) => {
     const kept = column.filter((_, row) => !set.has(cellId(reel, row)));
     return [
       ...Array.from({ length: ROWS - kept.length }, () =>
-        drawSymbol(reel, rng),
+        drawSymbol(reel, rng, config),
       ),
       ...kept,
     ];
@@ -148,8 +169,9 @@ export function refillGrid(
 export function generateSpin(
   rng: () => number = demoRandom,
   bonus = false,
+  config = DEFAULT_MATH,
 ): SolaraSpin {
-  let grid = drawGrid(rng),
+  let grid = drawGrid(rng, config),
     pay = 0,
     scatters = 0,
     capped = false;
@@ -173,7 +195,7 @@ export function generateSpin(
       break;
     }
     if (!wins.length || i === MAX_CASCADES - 1) break;
-    grid = refillGrid(grid, cells, rng);
+    grid = refillGrid(grid, cells, rng, config);
   }
   return {
     steps,
@@ -187,11 +209,14 @@ export function generateSpin(
 export function generateSession(
   rng: () => number = demoRandom,
   bonusPreview = false,
+  config = DEFAULT_MATH,
 ): SolaraSession {
-  const spins: SolaraSpin[] = bonusPreview ? [] : [generateSpin(rng)];
+  const spins: SolaraSpin[] = bonusPreview
+    ? []
+    : [generateSpin(rng, false, config)];
   const awardedFreeSpins = bonusPreview ? FREE_SPINS : spins[0].freeSpins;
   for (let i = 0; i < awardedFreeSpins; i++)
-    spins.push(generateSpin(rng, true));
+    spins.push(generateSpin(rng, true, config));
   const raw = round(spins.reduce((a, s) => a + s.pay, 0));
   return {
     spins,

@@ -4,9 +4,9 @@ Added 2026-12-08. Entry: **Games → Solara · วิหารสุริยั
 
 ## Scope and safety boundary
 
-This is one original, playable presentation prototype, **demo credits only**. The lobby badge, game header, wallet labels, bonus preview, guide and rules say so. It does not use the account wallet, settlement RPCs, auth gating, admin payout settings or database migrations. The existing games and restored lottery navigation are unchanged.
+Solara is an original 5×4 presentation and math engine with isolated demo credits and optional **server-settled site-wallet play**. The current entry flow shows Demo / Site-wallet before entering. Site-wallet play ships disabled and still requires an active account aged 18+, server auth and atomic settlement; no browser result is trusted for real debits.
 
-A real-money release is explicitly out of scope. Client-side Web Crypto and a local save are not certified RNG, an authoritative wallet, anti-tamper protection or proof of fairness. Local demo credits are freely refillable and editable by the player; they have no cash value. Do not connect this client generator to real debits.
+The shared engine is not certified RNG/RTP or proof of fairness. Free demo refills/local saves never change the account wallet. The optional Node CSPRNG/SQL settlement and global audited admin controls were added in a later follow-up; see [slot-accounts-admin.md](slot-accounts-admin.md) for the installed database changes, exact configuration ranges and release gates. This does not establish legal, rights, jurisdiction or identity-verification clearance.
 
 ## Presentation
 

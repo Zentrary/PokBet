@@ -12,5 +12,6 @@ authorization or certification is claimed. Demo credits remain isolated. Optiona
 site-wallet play is server-settled and ships disabled pending migration, rights,
 legal and live-wallet verification; it must be explicitly enabled by an admin.
 
-See `docs/aztec-prototype.md`. To regenerate images from the original supplied
+See `docs/aztec-prototype.md` and `docs/slot-accounts-admin.md` for current
+account-entry behavior, migration installation status and release gates. To regenerate images from the original supplied
 set, use `scripts/prepare-aztec-assets.py` with Pillow installed.

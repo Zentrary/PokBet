@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { SlotEntryGate } from "@/components/games/slot-entry-gate";
 import { useAztecWallet } from "@/lib/use-aztec-wallet";
-import { WALLET_BETS } from "@/lib/aztec-wallet";
+import { WALLET_BETS, walletOutcome } from "@/lib/aztec-wallet";
 import { useGameFullscreen } from "@/lib/use-game-fullscreen";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -190,7 +191,6 @@ export function AztecGame() {
       "loading",
     ),
     [progress, setProgress] = useState(0),
-    [entered, setEntered] = useState(false),
     [renderer, setRenderer] = useState<"loading" | "webgl" | "fallback">(
       "loading",
     );
@@ -217,10 +217,7 @@ export function AztecGame() {
     [announcement, setAnnouncement] = useState("");
   const wager = amount(bet);
   const wallet = useAztecWallet();
-  const [legal, setLegal] = useState(false);
-  const [consentedRevision, setConsentedRevision] = useState<number | null>(
-    null,
-  );
+  const entered = wallet.selected;
   const displayCredits = wallet.real ? wallet.balance : credits;
   const records = wallet.real
     ? wallet.history.map((r) => ({
@@ -235,8 +232,7 @@ export function AztecGame() {
     : save.records;
   const paidReady =
     !!wallet.config?.enabled &&
-    legal &&
-    consentedRevision === wallet.config.revision &&
+    wallet.selected &&
     WALLET_BETS.includes(wager) &&
     wager <= wallet.config.max_stake;
   useBodyScrollLock(modal !== null);
@@ -428,7 +424,9 @@ export function AztecGame() {
     const unique = list.filter(
       (b, i) =>
         (i === 0 || amount(b) !== amount(list[i - 1])) &&
-        (!wallet.real || WALLET_BETS.includes(amount(b))),
+        (!wallet.real ||
+          (WALLET_BETS.includes(amount(b)) &&
+            amount(b) <= (wallet.config?.max_stake ?? 0))),
     );
     const index = unique.findIndex((b) => amount(b) === wager);
     setBet(unique[Math.max(0, Math.min(unique.length - 1, index + direction))]);
@@ -443,6 +441,8 @@ export function AztecGame() {
     )
       return;
     locked.current = true;
+    // Unlock within the spin gesture; optional audio must never block a settled wallet result.
+    void audio.current?.unlock();
     setBusy(true);
     setModal(null);
     setBigWin(false);
@@ -462,16 +462,15 @@ export function AztecGame() {
     let next: Save;
     try {
       if (wallet.real) {
-        const round = await wallet.play(
-          wager,
-          legal && consentedRevision === wallet.config?.revision,
-        );
+        const round = await wallet.play(wager);
         outcome = round.outcome;
         cost = round.bet;
         payout = round.payout;
         next = { version: 1, credits: round.balance, records: [] };
       } else {
-        outcome = generateSession(undefined, preview);
+        outcome = wallet.config
+          ? walletOutcome(wallet.config, undefined, preview)
+          : generateSession(undefined, preview);
         cost = preview ? 0 : wager;
         payout = Math.floor((wager * outcome.pay + 1e-9) * 100) / 100;
         const record: RecordEntry = {
@@ -504,7 +503,6 @@ export function AztecGame() {
     const finalBoard = outcome.spins.at(-1)!.steps.at(-1)!.board;
     let paid = 0;
     try {
-      await audio.current?.unlock();
       for (let spinIndex = 0; spinIndex < outcome.spins.length; spinIndex++) {
         if (signal.aborted) return;
         const isBonus = preview || spinIndex > 0;
@@ -676,6 +674,9 @@ export function AztecGame() {
       className={`aztec-root ${expanded ? "game-expanded" : ""} ${bonus ? "aztec-bonus" : ""}`}
       data-aztec-phase={phase}
     >
+      {assets === "ready" && (
+        <SlotEntryGate wallet={wallet} title="Treasures of Aztec" />
+      )}
       <div className="aztec-environment" aria-hidden="true" />
       <div className="aztec-exterior-tools">
         <Link href="/games" aria-label={t("กลับหน้าเกม", "Back to games")}>
@@ -812,7 +813,7 @@ export function AztecGame() {
             type="button"
             className="aztec-demo-mark"
             onClick={() => setModal("menu")}
-            aria-label={t("เลือกโหมดกระเป๋า", "Choose wallet mode")}
+            aria-label={t("ข้อมูลบัญชีที่เลือก", "Selected account details")}
           >
             {wallet.real ? "WALLET" : "DEMO"}
           </button>
@@ -971,16 +972,9 @@ export function AztecGame() {
                   <Link href="/games">{t("กลับหน้าเกม", "Back to games")}</Link>
                 </div>
               ) : assets === "ready" ? (
-                <button
-                  type="button"
-                  className="aztec-start"
-                  onClick={() => {
-                    setEntered(true);
-                    void audio.current?.unlock();
-                  }}
-                >
-                  {t("เริ่มทดลองเล่น", "ENTER DEMO")} <ChevronLeft />
-                </button>
+                <p>
+                  {t("เลือกบัญชีเพื่อเข้าเกม", "Choose an account to enter")}
+                </p>
               ) : (
                 <>
                   <div
@@ -1072,40 +1066,6 @@ export function AztecGame() {
           <div className="aztec-dialog-body">
             {modal === "menu" && (
               <div className="aztec-wallet">
-                <div className="aztec-wallet-mode">
-                  <button
-                    type="button"
-                    disabled={busy || !!wallet.pending}
-                    aria-pressed={!wallet.real}
-                    onClick={() => {
-                      wallet.setReal(false);
-                      setCredits(saveRef.current.credits);
-                      setLegal(false);
-                    }}
-                  >
-                    DEMO
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy || !wallet.profile || !!wallet.pending}
-                    aria-pressed={wallet.real}
-                    onClick={() => {
-                      wallet.setReal(true);
-                      setLegal(false);
-                      void wallet.reload();
-                    }}
-                  >
-                    SITE WALLET
-                  </button>
-                </div>
-                {!wallet.profile && (
-                  <small>
-                    {t(
-                      "เข้าสู่ระบบเพื่อเลือกกระเป๋าเว็บ",
-                      "Sign in to select site-wallet play",
-                    )}
-                  </small>
-                )}
                 {wallet.real && (
                   <>
                     <p className="aztec-wallet-notice">
@@ -1122,23 +1082,6 @@ export function AztecGame() {
                         "Whole-point stakes; payouts floor to whole points. Awarded bonuses are included in one stake.",
                       )}
                     </small>
-                    <label className="aztec-wallet-consent">
-                      <input
-                        type="checkbox"
-                        checked={
-                          legal && consentedRevision === wallet.config?.revision
-                        }
-                        disabled={busy || !!wallet.pending}
-                        onChange={(e) => {
-                          setLegal(e.target.checked);
-                          setConsentedRevision(wallet.config?.revision ?? null);
-                        }}
-                      />
-                      {t(
-                        "ฉันอายุ 18+ มีสิทธิ์เล่นตามกฎหมายพื้นที่ของฉัน และยืนยันใช้ยอดกระเป๋าจริง",
-                        "I am 18+, legally eligible in my location, and confirm using my real site-wallet balance.",
-                      )}
-                    </label>
                   </>
                 )}
                 <div className="aztec-avatar">
@@ -1344,9 +1287,7 @@ export function AztecGame() {
                           {Number(
                             (
                               p *
-                              (wallet.real
-                                ? (wallet.config?.payout_percent ?? 100) / 100
-                                : 1)
+                              ((wallet.config?.payout_percent ?? 100) / 100)
                             ).toFixed(6),
                           )}
                         </b>

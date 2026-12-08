@@ -23,8 +23,8 @@ async function create(width = 390, height = 844, engine = browser) {
     viewport: { width, height },
     reducedMotion: "reduce",
   });
-  await p.route("https://fonts.googleapis.com/**", r => r.abort());
-  await p.route("https://fonts.gstatic.com/**", r => r.abort());
+  await p.route("https://fonts.googleapis.com/**", (r) => r.abort());
+  await p.route("https://fonts.gstatic.com/**", (r) => r.abort());
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
     if (
@@ -52,9 +52,9 @@ async function create(width = 390, height = 844, engine = browser) {
 async function go(p) {
   await p.goto(base + "/games/aztec");
   await p
-    .getByRole("button", { name: "เริ่มทดลองเล่น", exact: true })
+    .getByRole("button", { name: /^บัญชีทดลอง/ })
     .waitFor({ timeout: 30000 });
-  await p.getByRole("button", { name: "เริ่มทดลองเล่น", exact: true }).click();
+  await p.getByRole("button", { name: /^บัญชีทดลอง/ }).click();
   await p
     .locator('[data-aztec-renderer]:not([data-aztec-renderer="loading"])')
     .waitFor({ timeout: 30000 });
@@ -133,10 +133,13 @@ try {
     await p
       .getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true })
       .click();
-    assert.equal(await p.locator("dialog").evaluate((e) => e.open), true);
+    assert.equal(
+      await p.locator("dialog.aztec-dialog").evaluate((e) => e.open),
+      true,
+    );
     assert.ok(
       await p
-        .locator("dialog")
+        .locator("dialog.aztec-dialog")
         .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
     );
     const centered = await p
@@ -158,11 +161,15 @@ try {
     assert.equal(await p.locator(".aztec-paytable > div").count(), 12);
     assert.ok(
       await p
-        .locator("dialog")
+        .locator("dialog.aztec-dialog")
         .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
     );
     await p.getByRole("button", { name: "กฎ", exact: true }).click();
-    assert.ok((await p.locator("dialog").innerText()).includes("ไม่ใช่ซอฟต์แวร์"));
+    assert.ok(
+      (await p.locator("dialog.aztec-dialog").innerText()).includes(
+        "ไม่ใช่ซอฟต์แวร์",
+      ),
+    );
     await p.keyboard.press("Escape");
     await p.close();
     console.log(
@@ -171,12 +178,16 @@ try {
   }
   const p = await create();
   await go(p);
-  await p.getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true }).click();
+  await p
+    .getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true })
+    .click();
   await p.getByRole("button", { name: "เดิมพันสูงสุด", exact: true }).click();
   assert.equal(await p.locator("[data-aztec-draft]").innerText(), "180.00");
   await p.getByRole("button", { name: "ยืนยัน", exact: true }).click();
   assert.equal(await p.locator("[data-aztec-bet]").innerText(), "180.00");
-  await p.getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true }).click();
+  await p
+    .getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true })
+    .click();
   await p
     .locator(".aztec-bet-wheels > div")
     .first()
@@ -242,15 +253,17 @@ try {
   const pending = await state(p);
   assert.equal(pending.records.length, 4);
   await p.reload();
-  await p.getByRole("button", { name: "เริ่มทดลองเล่น", exact: true }).waitFor();
+  await p.getByRole("button", { name: /^บัญชีทดลอง/ }).waitFor();
   assert.deepEqual(await state(p), pending);
-  await p.getByRole("button", { name: "เริ่มทดลองเล่น", exact: true }).click();
+  await p.getByRole("button", { name: /^บัญชีทดลอง/ }).click();
   await p.locator('[data-aztec-renderer="webgl"]').waitFor({ timeout: 30000 });
   await p.getByRole("button", { name: /^en$/i }).click();
   await p.getByRole("button", { name: "Game menu", exact: true }).click();
   await p.getByRole("button", { name: "Rules", exact: true }).click();
   assert.ok(
-    (await p.locator("dialog").innerText()).includes("No certified RTP/RNG"),
+    (await p.locator("dialog.aztec-dialog").innerText()).includes(
+      "No certified RTP/RNG",
+    ),
   );
   await p.close();
   console.log("Mid-round reload, persistent demo credits and English rules OK");
@@ -275,13 +288,9 @@ try {
     r.fulfill({ status: 404, body: "not installed" }),
   );
   await missing.goto(base + "/games/aztec");
-  await missing
-    .getByText("โหลดภาพเกมไม่สำเร็จ", { exact: true })
-    .waitFor();
+  await missing.getByText("โหลดภาพเกมไม่สำเร็จ", { exact: true }).waitFor();
   assert.equal(
-    await missing
-      .getByRole("button", { name: "เริ่มทดลองเล่น", exact: true })
-      .count(),
+    await missing.getByRole("button", { name: /^บัญชีทดลอง/ }).count(),
     0,
   );
   await noOverflow(missing);
@@ -295,9 +304,7 @@ try {
   assert.equal(await tile.count(), 1);
   assert.ok(!(await tile.innerText()).includes("ทดลองเล่นเท่านั้น"));
   await tile.click();
-  await lobby
-    .getByRole("button", { name: "เริ่มทดลองเล่น", exact: true })
-    .waitFor();
+  await lobby.getByRole("button", { name: /^บัญชีทดลอง/ }).waitFor();
   await lobby.close();
   assert.deepEqual(errors, [], "No uncaught page errors");
   assert.deepEqual(csp, [], "No Pixi CSP violations");

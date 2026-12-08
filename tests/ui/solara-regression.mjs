@@ -33,8 +33,8 @@ async function pageAt(width = 390, options = {}, engine = browser) {
     ...options,
   });
   const page = await context.newPage();
-  await page.route("https://fonts.googleapis.com/**", r => r.abort());
-  await page.route("https://fonts.gstatic.com/**", r => r.abort());
+  await page.route("https://fonts.googleapis.com/**", (r) => r.abort());
+  await page.route("https://fonts.gstatic.com/**", (r) => r.abort());
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (
@@ -65,6 +65,7 @@ async function pageAt(width = 390, options = {}, engine = browser) {
 }
 async function go(page) {
   await page.goto(`${baseURL}/games/solara`);
+  await page.getByRole("button", { name: /^บัญชีทดลอง/ }).click();
   await page
     .locator('[data-renderer]:not([data-renderer="loading"])')
     .waitFor({ timeout: 30000 });
@@ -124,15 +125,21 @@ try {
     await page
       .getByRole("button", { name: "กติกาและตารางจ่าย", exact: true })
       .click();
-    assert.equal(await page.locator("dialog").evaluate((e) => e.open), true);
+    assert.equal(
+      await page.locator("dialog.solara-dialog").evaluate((e) => e.open),
+      true,
+    );
     assert.equal(await page.locator(".solara-paytable > div").count(), 8);
     assert.ok(
       await page
-        .locator("dialog")
+        .locator("dialog.solara-dialog")
         .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
     );
     await page.keyboard.press("Escape");
-    assert.equal(await page.locator("dialog").evaluate((e) => e.open), false);
+    assert.equal(
+      await page.locator("dialog.solara-dialog").evaluate((e) => e.open),
+      false,
+    );
     await page.context().close();
     console.log(`Responsive Pixi + paytable: ${width}px OK`);
   }
@@ -178,7 +185,9 @@ try {
   );
 
   await page.getByRole("button", { name: /ชมโบนัส/, exact: false }).click();
-  await page.getByRole("button", { name: "เริ่มชมฟรีสปิน", exact: true }).click();
+  await page
+    .getByRole("button", { name: "เริ่มชมฟรีสปิน", exact: true })
+    .click();
   await settle(page);
   state = await saved(page);
   assert.equal(state.credits, 49950);
@@ -200,6 +209,7 @@ try {
   );
   await page.screenshot({ path: ".arena/solara-qa/win.png", fullPage: true });
   await page.reload();
+  await page.getByRole("button", { name: /^บัญชีทดลอง/ }).click();
   await page.locator('[data-renderer="webgl"]').waitFor({ timeout: 30000 });
   assert.deepEqual(await saved(page), state);
   console.log(
@@ -212,6 +222,7 @@ try {
   const pending = await saved(page);
   assert.equal(pending.records.length, 4);
   await page.reload();
+  await page.getByRole("button", { name: /^บัญชีทดลอง/ }).click();
   await page.locator('[data-renderer="webgl"]').waitFor({ timeout: 30000 });
   assert.deepEqual(await saved(page), pending);
   assert.equal(
@@ -224,7 +235,7 @@ try {
     .getByRole("button", { name: "Rules and paytable", exact: true })
     .click();
   assert.ok(
-    (await page.locator("dialog").innerText()).includes(
+    (await page.locator("dialog.solara-dialog").innerText()).includes(
       "No certified RNG or RTP claim",
     ),
   );
@@ -243,7 +254,9 @@ try {
     "fallback",
   );
   await draw(fallback, 0.8);
-  await fallback.getByRole("button", { name: "หมุนวงล้อ", exact: true }).click();
+  await fallback
+    .getByRole("button", { name: "หมุนวงล้อ", exact: true })
+    .click();
   await settle(fallback);
   assert.ok((await saved(fallback)).records[0].payout > 0);
   await noOverflow(fallback);
@@ -255,7 +268,7 @@ try {
   await lobby.goto(`${baseURL}/games`);
   const tile = lobby.locator('a[href="/games/solara"]');
   assert.equal(await tile.count(), 1);
-  assert.ok((await tile.innerText()).includes("ทดลองเล่น"));
+  assert.ok((await tile.innerText()).includes("Solara"));
   await tile.click();
   await lobby.locator('[data-renderer="webgl"]').waitFor({ timeout: 30000 });
   await lobby.context().close();

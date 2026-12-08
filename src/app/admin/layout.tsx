@@ -1,10 +1,28 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, Banknote, CreditCard, Database, Gamepad2, Gauge, Package, Receipt, Settings, ShieldAlert, Ticket, Truck, Users } from "lucide-react";
+import {
+  BarChart3,
+  Boxes,
+  Banknote,
+  CreditCard,
+  Database,
+  Gamepad2,
+  Gauge,
+  Menu,
+  X,
+  Package,
+  Receipt,
+  Settings,
+  ShieldAlert,
+  Ticket,
+  Truck,
+  Users,
+} from "lucide-react";
 import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
-import { Card } from "@/components/ui";
+import { Card, useBodyScrollLock } from "@/components/ui";
 
 const items = [
   { href: "/admin", icon: BarChart3, key: "admin.dash" },
@@ -22,22 +40,75 @@ const items = [
   { href: "/admin/lootbox", icon: Boxes, key: "nav.lootbox" },
 ] as const;
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { isStaff, loading, profile } = useAuth();
   const { t, lang } = useI18n();
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
+  useBodyScrollLock(menuOpen);
+  useEffect(() => {
+    if (menuOpen && !menu.current?.open) menu.current?.showModal();
+    if (!menuOpen && menu.current?.open) menu.current.close();
+  }, [menuOpen]);
+  const allItems = [
+    ...items,
+    { href: "/admin/settings", icon: Settings, key: "admin.settings" as const },
+  ];
+  const current = allItems.find(
+    (i) =>
+      pathname === i.href ||
+      (i.href !== "/admin" && pathname.startsWith(`${i.href}/`)),
+  );
+  const navigation = (mobile = false) => (
+    <nav aria-label={lang === "th" ? "เมนูหลังบ้าน" : "Backoffice navigation"}>
+      {allItems.map((i) => {
+        const active =
+          pathname === i.href ||
+          (i.href !== "/admin" && pathname.startsWith(`${i.href}/`));
+        return (
+          <Link
+            key={i.href}
+            href={i.href}
+            onClick={() => {
+              if (mobile) setMenuOpen(false);
+            }}
+            aria-current={active ? "page" : undefined}
+            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}
+          >
+            <i.icon className="h-4 w-4 shrink-0" />
+            {t(i.key)}
+          </Link>
+        );
+      })}
+    </nav>
+  );
 
-  if (loading) return <div className="p-10 text-sm text-white/40">{t("common.loading")}</div>;
+  if (loading)
+    return (
+      <div className="p-10 text-sm text-white/40">{t("common.loading")}</div>
+    );
 
   if (!isStaff)
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
         <ShieldAlert className="mx-auto h-10 w-10 text-red-400/60" />
-        <h1 className="mt-3 font-display text-xl font-bold">{lang === "th" ? "ไม่มีสิทธิ์เข้าถึง" : "Access denied"}</h1>
+        <h1 className="mt-3 font-display text-xl font-bold">
+          {lang === "th" ? "ไม่มีสิทธิ์เข้าถึง" : "Access denied"}
+        </h1>
         <p className="mt-2 text-sm text-white/45">
-          {lang === "th" ? "หน้านี้สำหรับแอดมินเท่านั้น กรุณาเข้าสู่ระบบด้วยบัญชีแอดมิน" : "Admin only. Sign in with an admin account."}
+          {lang === "th"
+            ? "หน้านี้สำหรับแอดมินเท่านั้น กรุณาเข้าสู่ระบบด้วยบัญชีแอดมิน"
+            : "Admin only. Sign in with an admin account."}
         </p>
-        <Link href="/login" className="mt-4 inline-block text-sm text-violet-300 underline">
+        <Link
+          href="/login"
+          className="mt-4 inline-block text-sm text-violet-300 underline"
+        >
           {t("nav.login")}
         </Link>
       </div>
@@ -46,52 +117,63 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 sm:px-6">
       <aside className="hidden w-52 shrink-0 lg:block">
-        <Card className="sticky top-20 p-2">
+        <Card className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-2">
           <div className="px-3 py-2 text-[11px] uppercase tracking-widest text-white/35">
             {lang === "th" ? "หลังบ้าน" : "Backoffice"} · {profile?.role}
           </div>
-          {items.map((i) => {
-            const active = pathname === i.href || (i.href !== "/admin" && pathname.startsWith(`${i.href}/`));
-            return (
-              <Link
-                key={i.href}
-                href={i.href}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
-                  active ? "bg-white/10 text-white" : "text-white/55 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                <i.icon className="h-4 w-4" />
-                {t(i.key)}
-              </Link>
-            );
-          })}
-          <Link
-            href="/admin/settings"
-            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition ${
-              pathname === "/admin/settings" ? "bg-white/10 text-white" : "text-white/55 hover:bg-white/5 hover:text-white"
-            }`}
-          >
-            <Settings className="h-4 w-4" />
-            {t("admin.settings")}
-          </Link>
+          {navigation()}
         </Card>
       </aside>
-
       <div className="min-w-0 flex-1">
-        <div className="no-scrollbar mb-4 flex gap-1 overflow-x-auto lg:hidden">
-          {[...items, { href: "/admin/settings", icon: Settings, key: "admin.settings" as const }].map((i) => (
-            <Link
-              key={i.href}
-              href={i.href}
-              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs ${
-                (pathname === i.href || (i.href !== "/admin" && pathname.startsWith(`${i.href}/`))) ? "bg-white/12 text-white" : "bg-white/5 text-white/55"
-              }`}
-            >
-              <i.icon className="h-3.5 w-3.5" />
-              {t(i.key)}
-            </Link>
-          ))}
+        <div className="sticky top-16 z-30 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#14120fed] px-4 py-3 backdrop-blur lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label={
+              lang === "th" ? "เปิดเมนูหลังบ้าน" : "Open backoffice menu"
+            }
+            aria-expanded={menuOpen}
+            aria-controls="admin-mobile-nav"
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-white/20 px-3 text-sm"
+          >
+            <Menu size={18} />
+            {lang === "th" ? "เมนูหลังบ้าน" : "Backoffice menu"}
+          </button>
+          <span className="truncate text-sm text-white/60">
+            {current ? t(current.key) : ""}
+          </span>
         </div>
+        <dialog
+          id="admin-mobile-nav"
+          ref={menu}
+          onCancel={() => setMenuOpen(false)}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMenuOpen(false);
+          }}
+          aria-labelledby="admin-nav-title"
+          className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(20rem,90vw)] max-w-none border-r border-white/15 bg-[#17140f] p-0 text-white shadow-2xl backdrop:bg-black/65"
+        >
+          <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+            <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <h2 id="admin-nav-title" className="font-bold">
+                {lang === "th" ? "เมนูหลังบ้าน" : "Backoffice menu"}
+              </h2>
+              <button
+                type="button"
+                aria-label={
+                  lang === "th" ? "ปิดเมนูหลังบ้าน" : "Close backoffice menu"
+                }
+                onClick={() => setMenuOpen(false)}
+                className="grid h-11 w-11 place-items-center"
+              >
+                <X size={22} />
+              </button>
+            </header>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+              {navigation(true)}
+            </div>
+          </div>
+        </dialog>
         {children}
       </div>
     </div>

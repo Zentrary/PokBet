@@ -5,7 +5,10 @@ import { AztecSettings } from "@/components/admin/aztec-settings";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Gem } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { SettingsForm, type SettingSection } from "@/components/admin/settings-form";
+import {
+  SettingsForm,
+  type SettingSection,
+} from "@/components/admin/settings-form";
 import { usePageTitle } from "@/components/page-title";
 import { Card } from "@/components/ui";
 import { GAMES } from "@/components/admin/games-registry";
@@ -26,20 +29,31 @@ export default function AdminGameSettings() {
   if (!game) {
     return (
       <div>
-        <Link href="/admin/games" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/55 transition hover:text-white">
-          <ArrowLeft className="h-3.5 w-3.5" /> {th ? "กลับไปหน้าเกม" : "Back to games"}
+        <Link
+          href="/admin/games"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/55 transition hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />{" "}
+          {th ? "กลับไปหน้าเกม" : "Back to games"}
         </Link>
-        <p className="mt-6 text-sm text-white/50">{th ? "ไม่พบเกมนี้" : "Game not found"}</p>
+        <p className="mt-6 text-sm text-white/50">
+          {th ? "ไม่พบเกมนี้" : "Game not found"}
+        </p>
       </div>
     );
   }
 
   const Icon = game.icon;
-  const sections: SettingSection[] = [{ id: `${game.id}-main`, label: ["", ""], keys: game.keys }];
+  const sections: SettingSection[] = [
+    { id: `${game.id}-main`, label: ["", ""], keys: game.keys },
+  ];
 
   return (
     <div>
-      <Link href="/admin/games" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/55 transition hover:text-white">
+      <Link
+        href="/admin/games"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/55 transition hover:text-white"
+      >
         <ArrowLeft className="h-3.5 w-3.5" /> {th ? "เกมทั้งหมด" : "All games"}
       </Link>
 
@@ -48,24 +62,31 @@ export default function AdminGameSettings() {
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70">
             <Icon className="h-5 w-5" />
           </span>
-          <h1 className="font-display text-xl font-extrabold">{th ? game.label[0] : game.label[1]}</h1>
+          <h1 className="font-display text-xl font-extrabold">
+            {th ? game.label[0] : game.label[1]}
+          </h1>
         </div>
         <Link
           href={game.route}
           className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/10 px-3 py-2 text-xs font-semibold text-white/65 transition hover:bg-white/[0.06] hover:text-white"
         >
-          <ExternalLink className="h-3.5 w-3.5" /> {th ? "เปิดหน้าเกม" : "Open game"}
+          <ExternalLink className="h-3.5 w-3.5" />{" "}
+          {th ? "เปิดหน้าเกม" : "Open game"}
         </Link>
       </div>
 
-      {game.id === "aztec" ? <AztecSettings /> : <SettingsForm
-        fields={game.fields}
-        sections={sections}
-        defaults={game.defaults}
-        groupSave={game.groupSave}
-        validate={game.validate}
-        stickySave
-      />}
+      {game.id === "aztec" || game.id === "solara" ? (
+        <AztecSettings key={game.id} game={game.id} />
+      ) : (
+        <SettingsForm
+          fields={game.fields}
+          sections={sections}
+          defaults={game.defaults}
+          groupSave={game.groupSave}
+          validate={game.validate}
+          stickySave
+        />
+      )}
 
       {/* CHANGED: loot boxes are content, and content has its own pages. This screen only
           carries the game settings, with one link into the box list — no second create flow. */}
@@ -76,9 +97,13 @@ export default function AdminGameSettings() {
               <Gem className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="font-display text-sm font-extrabold">{th ? "กล่องและไอเทม" : "Boxes and items"}</h2>
+              <h2 className="font-display text-sm font-extrabold">
+                {th ? "กล่องและไอเทม" : "Boxes and items"}
+              </h2>
               <p className="text-[12px] leading-4 text-white/45">
-                {th ? "สร้างกล่อง แก้ราคา และจัดการไอเทมในหน้าของตัวเอง" : "Create boxes, edit prices and manage items on their own pages."}
+                {th
+                  ? "สร้างกล่อง แก้ราคา และจัดการไอเทมในหน้าของตัวเอง"
+                  : "Create boxes, edit prices and manage items on their own pages."}
               </p>
             </div>
           </div>
@@ -86,7 +111,8 @@ export default function AdminGameSettings() {
             href="/admin/lootbox"
             className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/12 px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/[0.06] hover:text-white"
           >
-            {th ? "จัดการกล่องสุ่ม" : "Manage loot boxes"} <ArrowRight className="h-3.5 w-3.5" />
+            {th ? "จัดการกล่องสุ่ม" : "Manage loot boxes"}{" "}
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </Card>
       )}

@@ -43,7 +43,7 @@ export function parseWalletRequest(value: unknown): {
     !WALLET_BETS.includes(v.bet) ||
     typeof v.idem !== "string" ||
     !/^[a-zA-Z0-9_-]{16,100}$/.test(v.idem) ||
-    v.legal !== true ||
+    (v.legal !== undefined && v.legal !== true) ||
     !Number.isSafeInteger(v.revision) ||
     Number(v.revision) < 1
   )
@@ -56,7 +56,22 @@ export function parseWalletRequest(value: unknown): {
   };
 }
 export function parseWalletConfig(value: unknown): WalletConfig {
-  const c = value as WalletConfig | null;
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error("CONFIG_UNAVAILABLE");
+  const normalized = { ...value } as Record<string, unknown>;
+  for (const key of [
+    "revision",
+    "max_stake",
+    "payout_percent",
+    "scatter_weight",
+    "gold_chance",
+  ])
+    if (
+      typeof normalized[key] === "string" &&
+      /^\d+(\.\d+)?$/.test(normalized[key] as string)
+    )
+      normalized[key] = Number(normalized[key]);
+  const c = normalized as unknown as WalletConfig;
   if (
     !c ||
     !Number.isSafeInteger(c.revision) ||
@@ -82,8 +97,9 @@ export function parseWalletConfig(value: unknown): WalletConfig {
 export function walletOutcome(
   config: WalletConfig,
   rng?: () => number,
+  preview = false,
 ): Session {
-  const result = generateSession(rng, false, {
+  const result = generateSession(rng, preview, {
     scatterWeight: config.scatter_weight,
     goldChance: config.gold_chance,
   });

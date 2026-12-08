@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { SlotEntryGate } from "@/components/games/slot-entry-gate";
+import { useSlotWallet } from "@/lib/use-slot-wallet";
+import { parseSolaraConfig, solaraWalletOutcome } from "@/lib/solara-wallet";
+import type { SolaraSession } from "@/lib/solara";
 import { useGameFullscreen } from "@/lib/use-game-fullscreen";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -128,7 +132,26 @@ export function SolaraGame() {
   const [storageError, setStorageError] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const bet = BETS[betIndex];
+  const wallet = useSlotWallet<
+    ReturnType<typeof parseSolaraConfig>,
+    SolaraSession
+  >("solara", parseSolaraConfig);
+  const bet = wallet.pending?.bet ?? BETS[betIndex];
+  const displayCredits = wallet.real ? wallet.balance : credits;
+  const paidReady =
+    !!wallet.config?.enabled &&
+    wallet.eligible &&
+    bet <= wallet.config.max_stake;
+  const records = wallet.real
+    ? wallet.history.map((r) => ({
+        id: r.id,
+        at: r.at,
+        bet: r.bet,
+        cost: r.bet,
+        payout: r.payout,
+        bonus: r.outcome.awardedFreeSpins > 0,
+      }))
+    : save.records;
   useBodyScrollLock(modal !== null);
   const { expanded, toggle: fullscreen } = useGameFullscreen(root);
 
@@ -236,12 +259,16 @@ export function SolaraGame() {
   const play = async (previewBonus = false) => {
     if (
       locked.current ||
+      !wallet.selected ||
+      (wallet.real && (previewBonus || (!wallet.pending && !paidReady))) ||
       !hydrated ||
       renderer === "loading" ||
-      (!previewBonus && saveRef.current.credits < bet)
+      (!previewBonus && !wallet.pending && displayCredits < bet)
     )
       return;
     locked.current = true;
+    // Unlock within the spin gesture; optional audio must never block a settled wallet result.
+    void audio.current?.unlock();
     setModal(null);
     setBusy(true);
     setWin(0);
@@ -256,30 +283,47 @@ export function SolaraGame() {
     const { signal } = controller;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const speed = reduced ? 0.1 : fast ? 0.45 : 1;
-    const outcome = generateSession(demoRandom, previewBonus);
-    const cost = previewBonus ? 0 : bet;
-    const payout = Math.floor(bet * outcome.pay * 100) / 100;
+    let outcome: SolaraSession, cost: number, payout: number, next: SolaraSave;
+    try {
+      if (wallet.real) {
+        const round = await wallet.play(bet);
+        outcome = round.outcome;
+        cost = round.bet;
+        payout = round.payout;
+        next = { ...saveRef.current, credits: round.balance };
+      } else {
+        outcome = wallet.config
+          ? solaraWalletOutcome(wallet.config, demoRandom, previewBonus)
+          : generateSession(demoRandom, previewBonus);
+        cost = previewBonus ? 0 : bet;
+        payout = Math.floor(bet * outcome.pay * 100) / 100;
+        const record = {
+          id: crypto.randomUUID(),
+          at: new Date().toISOString(),
+          bet,
+          cost,
+          payout,
+          bonus: outcome.awardedFreeSpins > 0,
+        };
+        next = {
+          ...saveRef.current,
+          credits:
+            Math.round((saveRef.current.credits - cost + payout) * 100) / 100,
+          lastGrid: outcome.spins.at(-1)!.steps.at(-1)!.grid,
+          records: [record, ...saveRef.current.records].slice(0, 20),
+        };
+        persist(next);
+        setCredits(Math.round((next.credits - payout) * 100) / 100);
+      }
+    } catch (error) {
+      wallet.setError(
+        error instanceof Error ? error.message : "RESULT_UNKNOWN_RETRY",
+      );
+      locked.current = false;
+      setBusy(false);
+      return;
+    }
     const finalGrid = outcome.spins.at(-1)!.steps.at(-1)!.grid;
-    const record = {
-      id: crypto.randomUUID(),
-      at: new Date().toISOString(),
-      bet,
-      cost,
-      payout,
-      bonus: outcome.awardedFreeSpins > 0,
-    };
-    const next = {
-      ...saveRef.current,
-      credits:
-        Math.round((saveRef.current.credits - cost + payout) * 100) / 100,
-      lastGrid: finalGrid,
-      records: [record, ...saveRef.current.records].slice(0, 20),
-    };
-    // Commit the entire DEMO result atomically before playback. Reload/unmount can
-    // never spend twice or lose an already-drawn reward; visuals are not settlement.
-    persist(next);
-    setCredits(Math.round((next.credits - payout) * 100) / 100);
-    await audio.current?.unlock();
     let running = 0,
       bonusRunning = 0;
     try {
@@ -366,13 +410,13 @@ export function SolaraGame() {
       }
       if (signal.aborted) return;
       setWin(payout);
-      setCredits(next.credits);
+      if (!wallet.real) setCredits(next.credits);
       setPhase("settled");
       setStepWin(0);
       setAnnouncement(
         th
-          ? `จบรอบทดลอง ใช้ ${money(cost)} เครดิต ได้รับ ${money(payout)} เครดิต ยอดคงเหลือ ${money(next.credits)}`
-          : `Demo round complete. Cost ${money(cost)}, payout ${money(payout)}, balance ${money(next.credits)}.`,
+          ? `จบรอบ${wallet.real ? "กระเป๋าจริง" : "ทดลอง"} ใช้ ${money(cost)} เครดิต ได้รับ ${money(payout)} เครดิต ยอดคงเหลือ ${money(next.credits)}`
+          : `${wallet.real ? "Wallet" : "Demo"} round complete. Cost ${money(cost)}, payout ${money(payout)}, balance ${money(next.credits)}.`,
       );
       if (payout >= bet * 10) {
         setShowBigWin(true);
@@ -390,7 +434,7 @@ export function SolaraGame() {
         setRenderer("fallback");
         setGrid(finalGrid);
         setWin(payout);
-        setCredits(next.credits);
+        if (!wallet.real) setCredits(next.credits);
         setPhase("settled");
         setStepWin(0);
         setWonCells([]);
@@ -410,7 +454,7 @@ export function SolaraGame() {
   };
 
   const refill = () => {
-    if (locked.current) return;
+    if (locked.current || wallet.real) return;
     const next = {
       ...saveRef.current,
       credits: Math.max(INITIAL_CREDITS, saveRef.current.credits),
@@ -438,6 +482,19 @@ export function SolaraGame() {
       className={`solara ${expanded ? "game-expanded" : ""} ${bonusIndex !== null ? "solara-bonus" : ""}`}
       data-solara-phase={phase}
     >
+      {wallet.error && (
+        <div
+          className="absolute inset-x-3 bottom-3 z-40 rounded-lg border border-amber-400/40 bg-[#12252f] p-3 text-center text-xs text-amber-100"
+          role="alert"
+        >
+          {wallet.error} ·{" "}
+          {t(
+            "หากผลยังไม่ชัดเจน กดหมุนเพื่อกู้ผลเดิม ไม่หักซ้ำ",
+            "If the result is unknown, press spin to recover the same round without another charge.",
+          )}
+        </div>
+      )}
+      <SlotEntryGate wallet={wallet} title="Solara · Sun Temple" />
       <div className="solara-environment" aria-hidden="true" />
       <div className="solara-ambient" aria-hidden="true">
         <i />
@@ -454,7 +511,9 @@ export function SolaraGame() {
         </Link>
         <span className="solara-demo-pill">
           <i />
-          {t("ทดลองเล่น · ไม่ใช่เงินจริง", "DEMO · NO REAL MONEY")}
+          {wallet.real
+            ? t("บัญชีจริง · กระเป๋าเว็บ", "SITE WALLET · REAL POINTS")
+            : t("บัญชีทดลอง · ไม่ใช่เงินจริง", "DEMO · NO REAL MONEY")}
         </span>
         <div className="solara-top-actions">
           <button
@@ -664,17 +723,31 @@ export function SolaraGame() {
           <div className="solara-control-deck">
             <div className="solara-wallet-row">
               <div>
-                <span>{t("เครดิตทดลอง", "DEMO BALANCE")}</span>
-                <strong data-solara-credits>{money(credits)}</strong>
+                <span>
+                  {wallet.real
+                    ? t("กระเป๋าเว็บ (พอยต์)", "SITE WALLET (POINTS)")
+                    : t("เครดิตทดลอง", "DEMO BALANCE")}
+                </span>
+                <strong data-solara-credits>{money(displayCredits)}</strong>
               </div>
               <div className="solara-bet">
-                <span>{t("เดิมพันทดลอง", "DEMO BET")}</span>
+                <span>
+                  {wallet.real
+                    ? t("เดิมพัน (พอยต์)", "STAKE (POINTS)")
+                    : t("เดิมพันทดลอง", "DEMO BET")}
+                </span>
                 <div>
                   <strong>{money(bet)}</strong>
                   <div className="solara-bet-arrows">
                     <button
                       type="button"
-                      disabled={busy || betIndex === BETS.length - 1}
+                      disabled={
+                        busy ||
+                        !!wallet.pending ||
+                        betIndex === BETS.length - 1 ||
+                        (wallet.real &&
+                          BETS[betIndex + 1] > (wallet.config?.max_stake ?? 0))
+                      }
                       onClick={() => {
                         setBetIndex((i) => Math.min(BETS.length - 1, i + 1));
                         audio.current?.click();
@@ -685,7 +758,7 @@ export function SolaraGame() {
                     </button>
                     <button
                       type="button"
-                      disabled={busy || betIndex === 0}
+                      disabled={busy || !!wallet.pending || betIndex === 0}
                       onClick={() => {
                         setBetIndex((i) => Math.max(0, i - 1));
                         audio.current?.click();
@@ -713,7 +786,7 @@ export function SolaraGame() {
               <button
                 type="button"
                 className="solara-bonus-button"
-                disabled={busy || renderer === "loading"}
+                disabled={busy || renderer === "loading" || wallet.real}
                 onClick={() => setModal("bonus")}
               >
                 <span>✦</span>
@@ -725,7 +798,12 @@ export function SolaraGame() {
                 className={`solara-spin ${busy ? "is-busy" : ""}`}
                 onClick={() => void play()}
                 disabled={
-                  !hydrated || busy || renderer === "loading" || credits < bet
+                  !hydrated ||
+                  busy ||
+                  !wallet.selected ||
+                  renderer === "loading" ||
+                  (!wallet.pending &&
+                    (displayCredits < bet || (wallet.real && !paidReady)))
                 }
                 aria-label={t("หมุนวงล้อ", "Spin reels")}
               >
@@ -743,7 +821,11 @@ export function SolaraGame() {
                 className="solara-round-button"
                 onClick={() => setModal("history")}
                 disabled={busy}
-                aria-label={t("ประวัติทดลอง", "Demo history")}
+                aria-label={
+                  wallet.real
+                    ? t("ประวัติกระเป๋าเว็บ", "Wallet history")
+                    : t("ประวัติทดลอง", "Demo history")
+                }
               >
                 <History size={20} />
                 <span>{t("ประวัติ", "HISTORY")}</span>
@@ -769,7 +851,11 @@ export function SolaraGame() {
                   ? `${t("รางวัลสะสม", "BONUS TOTAL")} ${money(bonusTotal)}`
                   : t("ต้นฉบับโดย TCGBet", "AN ORIGINAL BY TCGBET")}
               </span>
-              <button type="button" onClick={refill} disabled={busy}>
+              <button
+                type="button"
+                disabled={busy || wallet.real}
+                onClick={refill}
+              >
                 <RotateCcw size={11} />
                 {t("เติมเครดิต", "REFILL")}
               </button>
@@ -777,14 +863,19 @@ export function SolaraGame() {
           </div>
           <p className="solara-demo-note">
             {t(
-              "เกมต้นแบบ · เครดิตไม่มีมูลค่า · ไม่หักยอดบัญชีจริง",
-              "PLAYABLE PROTOTYPE · NO CASH VALUE · REAL BALANCE UNTOUCHED",
+              wallet.real
+                ? "บัญชีจริง · เซิร์ฟเวอร์ตัดและจ่ายพอยต์เต็มจำนวน"
+                : "บัญชีทดลอง · เครดิตไม่มีมูลค่า · ไม่หักยอดบัญชีจริง",
+              wallet.real
+                ? "SITE WALLET · SERVER-SETTLED WHOLE POINTS"
+                : "DEMO · NO CASH VALUE · REAL BALANCE UNTOUCHED",
             )}
           </p>
-          {credits < bet && !busy && (
+          {!wallet.real && credits < bet && !busy && (
             <button
               className="solara-refill-notice"
               type="button"
+              disabled={busy || wallet.real}
               onClick={refill}
             >
               {t(
@@ -924,7 +1015,15 @@ export function SolaraGame() {
                       <b>{SYMBOL_NAMES[symbol][th ? 0 : 1]}</b>
                     </span>
                     {PAYTABLE[symbol].map((pay, i) => (
-                      <span key={i}>×{Number(pay.toFixed(5))}</span>
+                      <span key={i}>
+                        ×
+                        {Number(
+                          (
+                            pay *
+                            ((wallet.config?.payout_percent ?? 100) / 100)
+                          ).toFixed(8),
+                        )}
+                      </span>
                     ))}
                   </div>
                 ))}
@@ -979,11 +1078,15 @@ export function SolaraGame() {
             <>
               <p>
                 {t(
-                  "บันทึกเฉพาะ 20 รอบล่าสุดในเบราว์เซอร์นี้ เครดิตทดลองเท่านั้น",
-                  "The latest 20 rounds in this browser only. Demo credits have no cash value.",
+                  wallet.real
+                    ? "30 รอบล่าสุด · บัญชีจริง บันทึกบนเซิร์ฟเวอร์"
+                    : "บันทึกเฉพาะ 20 รอบล่าสุดในเบราว์เซอร์นี้ เครดิตทดลองเท่านั้น",
+                  wallet.real
+                    ? "Latest 30 server-settled wallet rounds"
+                    : "The latest 20 rounds in this browser only. Demo credits have no cash value.",
                 )}
               </p>
-              {save.records.length === 0 ? (
+              {records.length === 0 ? (
                 <div className="solara-empty">
                   {t(
                     "ยังไม่มีรอบทดลอง เริ่มสำรวจวิหารได้เลย",
@@ -992,7 +1095,7 @@ export function SolaraGame() {
                 </div>
               ) : (
                 <div className="solara-history">
-                  {save.records.map((record) => (
+                  {records.map((record) => (
                     <div key={record.id}>
                       <span>
                         {new Date(record.at).toLocaleTimeString(
@@ -1030,6 +1133,7 @@ export function SolaraGame() {
               <button
                 className="solara-dialog-primary"
                 type="button"
+                disabled={busy || wallet.real}
                 onClick={() => void play(true)}
               >
                 {t("เริ่มชมฟรีสปิน", "START FREE SPIN PREVIEW")}

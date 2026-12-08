@@ -1,5 +1,6 @@
+-- Replay-safe schema install: never reset existing settings, audit or balances.
 -- Independent Aztec wallet. Ships disabled. No changes to existing balances or games.
-create table public.tcg_aztec_config (
+create table if not exists public.tcg_aztec_config (
   id boolean primary key default true check (id),
   revision integer not null default 1 check (revision > 0),
   enabled boolean not null default false,
@@ -8,25 +9,27 @@ create table public.tcg_aztec_config (
   scatter_weight numeric not null default 2.4 check (scatter_weight between 0.5 and 3),
   gold_chance numeric not null default 0.055 check (gold_chance between 0.01 and 0.08)
 );
-insert into public.tcg_aztec_config(id) values(true);
+insert into public.tcg_aztec_config(id) values(true) on conflict (id) do nothing;
 alter table public.tcg_aztec_config enable row level security;
+drop policy if exists "aztec public config" on public.tcg_aztec_config;
 create policy "aztec public config" on public.tcg_aztec_config for select using (true);
 revoke all on public.tcg_aztec_config from public, anon, authenticated;
 grant select on public.tcg_aztec_config to anon, authenticated;
 grant all on public.tcg_aztec_config to service_role;
 
-create table public.tcg_aztec_config_audit (
+create table if not exists public.tcg_aztec_config_audit (
   id bigint generated always as identity primary key,
   actor_id uuid not null references auth.users(id),
   before_config jsonb not null, after_config jsonb not null,
   created_at timestamptz not null default now()
 );
 alter table public.tcg_aztec_config_audit enable row level security;
+drop policy if exists "aztec admin audit" on public.tcg_aztec_config_audit;
 create policy "aztec admin audit" on public.tcg_aztec_config_audit for select to authenticated using (public.tcg_is_admin());
 revoke all on public.tcg_aztec_config_audit from public, anon, authenticated;
 grant select on public.tcg_aztec_config_audit to authenticated;
 
-create function public.tcg_admin_aztec_config(p_revision integer, p_enabled boolean, p_max_stake integer, p_payout_percent integer, p_scatter_weight numeric, p_gold_chance numeric)
+create or replace function public.tcg_admin_aztec_config(p_revision integer, p_enabled boolean, p_max_stake integer, p_payout_percent integer, p_scatter_weight numeric, p_gold_chance numeric)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare old_config public.tcg_aztec_config; new_config public.tcg_aztec_config;
 begin
@@ -55,7 +58,7 @@ end $$;
 
 -- Only the authenticated server route can submit generated results. Player JWTs cannot.
 -- Debit + credit + durable response commit together; all exceptions roll them back.
-create function public.tcg_aztec_settle(p_uid uuid, p_idem text, p_bet bigint, p_revision integer, p_outcome jsonb)
+create or replace function public.tcg_aztec_settle(p_uid uuid, p_idem text, p_bet bigint, p_revision integer, p_outcome jsonb)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   cfg public.tcg_aztec_config; cached public.tcg_game_rounds;

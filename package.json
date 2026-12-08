@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:solara": "tsx --test tests/solara/math.test.ts",
+    "test:solara": "tsx --test tests/solara/*.test.ts",
     "test:ui:solara": "node tests/ui/solara-regression.mjs",
     "test:aztec": "tsx --test tests/aztec/*.test.ts",
     "test:ui:aztec": "node tests/ui/aztec-regression.mjs",
