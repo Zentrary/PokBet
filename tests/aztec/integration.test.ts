@@ -13,7 +13,7 @@ test("Aztec is in the normal games catalogue and bilingual guide without a previ
   const entries = games.filter((game) => game.id === "aztec");
   assert.equal(entries.length, 1);
   assert.equal(entries[0].href, "/games/aztec");
-  assert.equal(entries[0].demoOnly, true);
+  assert.notEqual(entries[0].demoOnly, true);
   assert.ok(existsSync(resolve(root, "public" + entries[0].image)));
   const guide = gameGuide.find((game) => game.id === "aztec");
   assert.ok(guide);

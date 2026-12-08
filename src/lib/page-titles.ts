@@ -76,7 +76,7 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/bars$/, th: "แท่งไม้วัด", en: "Bar Gauge" },
   { pattern: /^\/games\/packs$/, th: "ซองการ์ด", en: "Card Packs" },
   { pattern: /^\/games\/rps$/, th: "เป่ายิ้งฉุบต่อเนื่อง", en: "RPS Chain" },
-  { pattern: /^\/games\/aztec$/, th: "Treasures of Aztec · ต้นแบบทดลอง", en: "Treasures of Aztec · Independent demo" },
+  { pattern: /^\/games\/aztec$/, th: "Treasures of Aztec · ระบบอิสระ", en: "Treasures of Aztec · Independent game" },
   { pattern: /^\/games\/solara$/, th: "Solara · วิหารสุริยัน", en: "Solara · Sun Temple" },
   { pattern: /^\/games\/tome$/, th: "คัมภีร์สมุนไพร", en: "Herbal Tome" },
 

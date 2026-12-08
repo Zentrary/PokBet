@@ -33,6 +33,8 @@ async function pageAt(width = 390, options = {}, engine = browser) {
     ...options,
   });
   const page = await context.newPage();
+  await page.route("https://fonts.googleapis.com/**", r => r.abort());
+  await page.route("https://fonts.gstatic.com/**", r => r.abort());
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (

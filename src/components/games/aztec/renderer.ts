@@ -34,19 +34,19 @@ const names = [
   "frame",
 ];
 const colors: Record<SymbolId, number> = {
-  gold: 0xe1b16c,
-  mask: 0xd88479,
-  bird: 0xd77ab0,
-  serpent: 0xa48bc5,
-  jade: 0xa9bd7d,
-  flower: 0x91b6c7,
-  A: 0xcda182,
-  K: 0xb18ea7,
-  Q: 0xaaa0be,
-  J: 0x9eb0c6,
-  "10": 0xb3bb91,
-  wild: 0xf5c65f,
-  scatter: 0xdca656,
+  gold: 0xe9a323,
+  mask: 0xdb503b,
+  bird: 0xd449a0,
+  serpent: 0x7852bc,
+  jade: 0x65a447,
+  flower: 0x509bc5,
+  A: 0xd98b48,
+  K: 0xb469ab,
+  Q: 0x9b8ad0,
+  J: 0x6b9fcc,
+  "10": 0x91ae54,
+  wild: 0xffd24f,
+  scatter: 0xe0a02e,
 };
 const ease = (p: number) => 1 - (1 - p) ** 3;
 export class AztecRenderer {
@@ -112,8 +112,9 @@ export class AztecRenderer {
         .fill(colors[tile.symbol]),
     );
     const back = new Sprite(this.textures[`block${Math.min(tile.height, 4)}`]);
-    back.tint = colors[tile.symbol];
-    back.alpha = 0.4;
+    back.tint = 0xffffff;
+    back.alpha = 0.45;
+    back.blendMode = "multiply";
     back.width = CW - 3;
     back.height = height - 3;
     back.position.set(1.5, 1.5);
@@ -125,6 +126,13 @@ export class AztecRenderer {
     image.height = bound;
     image.position.set(CW / 2, height / 2);
     node.addChild(image);
+    if (tile.height > 1 && !tile.gold) {
+      node.addChild(
+        new Graphics()
+          .roundRect(2, 2, CW - 4, height - 4, 4)
+          .stroke({ color: 0xc7d9d8, width: 2.2, alpha: 0.95 }),
+      );
+    }
     if (tile.gold) {
       const frame = new Sprite(this.textures.frame);
       frame.width = CW - 1;
@@ -135,6 +143,18 @@ export class AztecRenderer {
       .roundRect(2, 2, CW - 4, height - 4, 5)
       .fill({ color: 0xffe6a3, alpha: 0.19 })
       .stroke({ color: 0xffdf87, width: 3 });
+    // Visual-only sparkles use tile IDs, never the outcome RNG.
+    for (let i = 0; i < 5; i++) {
+      const x = 5 + ((tile.id * 17 + i * 31) % Math.floor(CW - 10));
+      const sy = 5 + ((tile.id * 13 + i * 19) % Math.floor(height - 10));
+      glow.circle(x, sy, i % 2 ? 1.5 : 2.5).fill(0xffffd4);
+      glow
+        .moveTo(x - 4, sy)
+        .lineTo(x + 4, sy)
+        .moveTo(x, sy - 4)
+        .lineTo(x, sy + 4)
+        .stroke({ color: 0xffffff, width: 1 });
+    }
     glow.alpha = 0;
     node.addChild(glow);
     if (track) {
@@ -234,7 +254,7 @@ export class AztecRenderer {
       ms,
       (p) => {
         for (const [id, node] of this.cells) {
-          node.alpha = hit.has(id) ? 1 : 0.42;
+          node.alpha = hit.has(id) ? 1 : 0.64;
           this.glows.get(id)!.alpha = hit.has(id)
             ? 0.65 + Math.sin(p * Math.PI * 3) * 0.35
             : 0;
@@ -257,7 +277,10 @@ export class AztecRenderer {
       ms * 0.35,
       (p) => {
         for (const [id, c] of this.cells) {
-          if (remove.has(id)) c.alpha = 1 - p;
+          if (remove.has(id)) {
+            c.alpha = 1 - p;
+            c.scale.set(1 - p * 0.18);
+          }
           if (trans.has(id)) c.alpha = 0.5 + Math.sin(p * Math.PI) * 0.5;
         }
       },

@@ -10,7 +10,8 @@
     "test:solara": "tsx --test tests/solara/math.test.ts",
     "test:ui:solara": "node tests/ui/solara-regression.mjs",
     "test:aztec": "tsx --test tests/aztec/*.test.ts",
-    "test:ui:aztec": "node tests/ui/aztec-regression.mjs"
+    "test:ui:aztec": "node tests/ui/aztec-regression.mjs",
+    "test:ui:aztec-wallet": "node tests/ui/aztec-wallet-fullscreen.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
