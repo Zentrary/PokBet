@@ -11,6 +11,7 @@ import {
   Texture,
   type Spritesheet,
 } from "pixi.js";
+import { animateSlot, slotResolution } from "../slot-animation";
 import {
   ATTRACT_GRID,
   REELS,
@@ -32,15 +33,18 @@ const COLORS: Record<string, number> = {
 const easeOut = (v: number) => 1 - (1 - v) ** 3;
 const easeInOut = (v: number) =>
   v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
-const pause = () =>
-  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 /** Pixi owns all per-frame work; React sees only semantic stage transitions. */
 export class SolaraRenderer {
   private app = new Application();
   private root = new Container();
   private cells: Container[] = [];
-  private art: (Sprite | Text)[] = [];
+  private art: Sprite[] = [];
+  private spinLayer = new Container({ visible: false });
+  private strips: Container[] = [];
+  private stripArt: Sprite[][] = [];
+  private generated: Texture[] = [];
+  private resize: ResizeObserver | null = null;
   private highlights: Graphics[] = [];
   private textures: Record<string, Texture> = {};
   private grid: SolaraGrid = ATTRACT_GRID;
@@ -51,7 +55,7 @@ export class SolaraRenderer {
   private visibility = () => {
     if (this.disposed) return;
     if (document.hidden) this.app.ticker.stop();
-    else this.app.ticker.start();
+    else if (!this.reduced || this.playing) this.app.ticker.start();
   };
   private particles: {
     sprite: Graphics;
@@ -80,7 +84,12 @@ export class SolaraRenderer {
       height: HEIGHT,
       backgroundAlpha: 0,
       antialias: true,
-      resolution: Math.min(devicePixelRatio || 1, 2),
+      resolution: slotResolution(
+        host.clientWidth || WIDTH,
+        WIDTH,
+        devicePixelRatio,
+      ),
+      autoStart: false,
       autoDensity: true,
       preference: ["webgl"],
       powerPreference: "low-power",
@@ -91,6 +100,26 @@ export class SolaraRenderer {
     Assets.setPreferences({ preferWorkers: false });
     const sheet = await Assets.load<Spritesheet>("/games/solara/symbols.json");
     this.textures = { ...sheet.textures, wild: sheet.textures.sun };
+    // Rasterize letters once, not dozens of canvas text textures on every spin/cascade.
+    for (const symbol of ["A", "K", "Q", "J"]) {
+      const text = new Text({
+        text: symbol,
+        style: {
+          fontFamily: "Cinzel",
+          fontSize: 67,
+          fontWeight: "800",
+          fill: COLORS[symbol],
+          stroke: { color: 0x153435, width: 3 },
+          dropShadow: { color: 0x000000, alpha: 0.65, blur: 2, distance: 4 },
+        },
+      });
+      this.textures[symbol] = this.app.renderer.generateTexture({
+        target: text,
+        resolution: 1.5,
+      });
+      this.generated.push(this.textures[symbol]);
+      text.destroy();
+    }
     this.app.canvas.setAttribute("aria-hidden", "true");
     this.app.canvas.style.width = "100%";
     this.app.canvas.style.height = "100%";
@@ -122,6 +151,20 @@ export class SolaraRenderer {
     const mask = new Graphics().rect(0, 0, WIDTH, HEIGHT).fill(0xffffff);
     this.app.stage.addChild(mask);
     this.root.mask = mask;
+    const spinMask = new Graphics().rect(0, 0, WIDTH, HEIGHT).fill(0xffffff);
+    this.app.stage.addChild(this.spinLayer, spinMask);
+    this.spinLayer.mask = spinMask;
+    for (let reel = 0; reel < REELS; reel++) {
+      const strip = new Container({ x: reel * CELL });
+      this.spinLayer.addChild(strip);
+      this.strips.push(strip);
+      this.stripArt[reel] = Array.from({ length: ROWS * 4 }, () => {
+        const art = new Sprite(Texture.EMPTY);
+        art.anchor.set(0.5);
+        strip.addChild(art);
+        return art;
+      });
+    }
     this.setGrid(this.grid);
     for (let i = 0; i < 12; i++) {
       const mote = new Graphics()
@@ -139,7 +182,7 @@ export class SolaraRenderer {
       });
     }
     document.addEventListener("visibilitychange", this.visibility);
-    this.app.ticker.maxFPS = 60;
+    this.app.ticker.maxFPS = 30;
     this.app.ticker.add((ticker) => {
       if (document.hidden || this.reduced) return;
       this.idleTime += ticker.deltaMS / 1000;
@@ -156,38 +199,34 @@ export class SolaraRenderer {
             art.rotation = Math.sin(this.idleTime * 0.7 + i) * 0.025;
         });
     });
+    this.resize = new ResizeObserver(() => {
+      if (this.disposed) return;
+      const resolution = slotResolution(
+        host.clientWidth || WIDTH,
+        WIDTH,
+        devicePixelRatio,
+      );
+      if (Math.abs(this.app.renderer.resolution - resolution) < 0.01) return;
+      this.app.renderer.resolution = resolution;
+      this.app.renderer.resize(WIDTH, HEIGHT);
+      this.app.canvas.style.width = "100%";
+      this.app.canvas.style.height = "100%";
+      if (!this.app.ticker.started) this.app.render();
+    });
+    this.resize.observe(host);
+    if (!this.reduced) this.app.ticker.start();
+    else this.app.render();
     progress(1);
   }
   private makeSymbol(symbol: SolaraSymbol, id: number) {
-    this.art[id]?.destroy();
-    let art: Sprite | Text;
-    if (this.textures[symbol]) {
-      art = new Sprite(this.textures[symbol]);
-      art.anchor.set(0.5);
-      art.width = 109;
-      art.height = 109;
-      if (symbol === "wild" || symbol === "scatter") {
-        art.width = 116;
-        art.height = 116;
-      }
-    } else {
-      art = new Text({
-        text: symbol,
-        style: {
-          fontFamily: "Cinzel",
-          fontSize: 67,
-          fontWeight: "800",
-          fill: COLORS[symbol] ?? 0xf5da98,
-          stroke: { color: 0x153435, width: 3 },
-          dropShadow: { color: 0x000000, alpha: 0.65, blur: 2, distance: 4 },
-        },
-      });
-      art.anchor.set(0.5);
-    }
+    const art = this.art[id];
+    art.texture = this.textures[symbol];
+    const size = symbol === "wild" || symbol === "scatter" ? 116 : 109;
+    art.width = size;
+    art.height = size;
     art.position.set(CELL / 2, CELL / 2);
-    this.cells[id].addChild(art);
-    this.art[id] = art;
   }
+
   setGrid(grid: SolaraGrid) {
     if (this.disposed || !this.cells.length) return;
     this.grid = grid;
@@ -197,6 +236,7 @@ export class SolaraRenderer {
       ),
     );
     this.clearHighlights();
+    if (!this.app.ticker.started) this.app.render();
   }
   clearHighlights() {
     this.highlights.forEach((g) => {
@@ -212,17 +252,20 @@ export class SolaraRenderer {
     frame: (p: number) => void,
     signal: AbortSignal,
   ) {
-    const start = performance.now();
-    while (!this.disposed && !signal.aborted) {
-      const p = Math.min(
-        1,
-        (performance.now() - start) / (this.reduced ? Math.min(ms, 70) : ms),
+    this.app.ticker.maxFPS = 60;
+    try {
+      await animateSlot(
+        this.app,
+        this.reduced ? Math.min(ms, 70) : ms,
+        frame,
+        signal,
+        !this.reduced,
       );
-      frame(p);
-      if (p >= 1) return;
-      await pause();
+    } finally {
+      this.app.ticker.maxFPS = 30;
     }
   }
+
   async spin(
     grid: SolaraGrid,
     fast: boolean,
@@ -231,18 +274,11 @@ export class SolaraRenderer {
   ) {
     this.playing = true;
     this.clearHighlights();
-    // Real reel strips: masked moving symbol containers, not a CSS blur over the result.
-    const strips: Container[] = [];
-    const temp: Container[] = [];
+    // Reuse masked strips and sprite textures; no per-spin Text/GPU allocations.
+    this.spinLayer.visible = true;
+    const strips = this.strips;
     for (let reel = 0; reel < REELS; reel++) {
-      const strip = new Container({ x: reel * CELL });
-      const clip = new Graphics()
-        .rect(reel * CELL, 0, CELL, HEIGHT)
-        .fill(0xffffff);
-      this.app.stage.addChild(strip, clip);
-      strip.mask = clip;
-      strips.push(strip);
-      temp.push(clip);
+      strips[reel].y = 0;
       const sequence = [
         ...grid[reel],
         ...this.grid[(reel + 2) % REELS],
@@ -250,31 +286,18 @@ export class SolaraRenderer {
         ...this.grid[reel],
       ];
       sequence.forEach((symbol, index) => {
-        const art = this.textures[symbol]
-          ? new Sprite(this.textures[symbol])
-          : new Text({
-              text: symbol,
-              style: {
-                fontFamily: "Cinzel",
-                fontSize: 67,
-                fontWeight: "800",
-                fill: COLORS[symbol] ?? 0xf5da98,
-              },
-            });
-        art.anchor.set(0.5);
-        if (art instanceof Sprite) {
-          art.width = 109;
-          art.height = 109;
-        }
+        const art = this.stripArt[reel][index];
+        art.texture = this.textures[symbol];
+        art.width = 109;
+        art.height = 109;
         art.position.set(CELL / 2, index * CELL + CELL / 2 - ROWS * CELL * 3);
-        strip.addChild(art);
       });
       for (let row = 0; row < ROWS; row++)
         this.art[cellId(reel, row)].visible = false;
     }
     const stopped = new Set<number>();
     try {
-      const duration = fast ? 650 : 1450;
+      const duration = fast ? 450 : 1050;
       await this.tween(
         duration,
         (p) => {
@@ -291,8 +314,7 @@ export class SolaraRenderer {
         signal,
       );
     } finally {
-      strips.forEach((s) => s.destroy({ children: true }));
-      temp.forEach((s) => s.destroy());
+      this.spinLayer.visible = false;
       if (!this.disposed) {
         this.setGrid(grid);
         this.art.forEach((a) => {
@@ -306,7 +328,7 @@ export class SolaraRenderer {
     this.playing = true;
     const set = new Set(cells);
     await this.tween(
-      fast ? 260 : 650,
+      fast ? 210 : 440,
       (p) => {
         this.art.forEach((a, i) => {
           this.highlights[i].alpha = set.has(i)
@@ -337,7 +359,7 @@ export class SolaraRenderer {
     this.playing = true;
     const set = new Set(removed);
     await this.tween(
-      fast ? 130 : 260,
+      fast ? 100 : 160,
       (p) => {
         this.art.forEach((art, i) => {
           if (set.has(i)) {
@@ -355,20 +377,19 @@ export class SolaraRenderer {
       ),
     );
     this.setGrid(grid);
+    const distances = this.art.map((_, i) => {
+      const reel = Math.floor(i / ROWS),
+        row = i % ROWS,
+        missing = ROWS - survivors[reel].length;
+      return row < missing
+        ? (missing + 1) * CELL
+        : (row - survivors[reel][row - missing]) * CELL;
+    });
     await this.tween(
-      fast ? 200 : 420,
+      fast ? 160 : 280,
       (p) => {
         this.art.forEach((art, i) => {
-          const reel = Math.floor(i / ROWS),
-            row = i % ROWS;
-          const missing = removed.filter(
-            (n) => Math.floor(n / ROWS) === reel,
-          ).length;
-          const distance =
-            row < missing
-              ? (missing + 1) * CELL
-              : (row - survivors[reel][row - missing]) * CELL;
-          art.y = CELL / 2 - (1 - easeInOut(p)) * distance;
+          art.y = CELL / 2 - (1 - easeInOut(p)) * distances[i];
         });
       },
       signal,
@@ -379,6 +400,7 @@ export class SolaraRenderer {
     if (this.disposed) return;
     this.disposed = true;
     document.removeEventListener("visibilitychange", this.visibility);
+    this.resize?.disconnect();
     try {
       this.app.destroy(true, {
         children: true,
@@ -388,5 +410,7 @@ export class SolaraRenderer {
     } catch {
       /* init may have failed before a renderer existed */
     }
+    this.generated.forEach((texture) => texture.destroy(true));
+    this.generated = [];
   }
 }

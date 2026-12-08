@@ -500,7 +500,7 @@ export function AztecGame() {
         if (isBonus && (preview ? spinIndex === 0 : spinIndex === 1)) {
           setBonusIntro(true);
           audio.current?.bonus();
-          await delay(1900 * speed, signal);
+          await delay(1300 * speed, signal);
           if (signal.aborted) return;
           setBonusIntro(false);
         }
@@ -519,7 +519,7 @@ export function AztecGame() {
             signal,
             (r) => audio.current?.stop(r),
           );
-        else await delay(1250 * speed, signal);
+        else await delay(1050 * speed, signal);
         if (signal.aborted) return;
         setBoard(spin.steps[0].board);
         for (let stepIndex = 0; stepIndex < spin.steps.length; stepIndex++) {
@@ -543,10 +543,10 @@ export function AztecGame() {
           if (engine.current)
             await engine.current.win(
               ids,
-              reduced ? 70 : fast ? 250 : 650,
+              reduced ? 70 : fast ? 210 : 440,
               signal,
             );
-          else await delay(650 * speed, signal);
+          else await delay(440 * speed, signal);
           if (signal.aborted) return;
           const upcoming = spin.steps[stepIndex + 1];
           if (upcoming) {
@@ -556,16 +556,16 @@ export function AztecGame() {
                 upcoming.board,
                 step.removed,
                 step.transformed,
-                reduced ? 90 : fast ? 300 : 650,
+                reduced ? 90 : fast ? 240 : 440,
                 signal,
               );
-            else await delay(650 * speed, signal);
+            else await delay(440 * speed, signal);
             if (signal.aborted) return;
             setBoard(upcoming.board);
             setWinning([]);
           }
         }
-        if (outcome.spins.length > 1) await delay(300 * speed, signal);
+        if (outcome.spins.length > 1) await delay(160 * speed, signal);
       }
       if (signal.aborted) return;
       setPhase("settled");
