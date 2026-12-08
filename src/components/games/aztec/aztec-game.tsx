@@ -1,5 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AztecPanels, type AztecPanel } from "./aztec-panels";
+import { betChoices } from "@/lib/aztec-ui";
 import { SlotEntryGate } from "@/components/games/slot-entry-gate";
 import { useAztecWallet } from "@/lib/use-aztec-wallet";
 import { WALLET_BETS, walletOutcome } from "@/lib/aztec-wallet";
@@ -8,39 +11,27 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  Check,
-  ChevronLeft,
   Coins,
-  History,
   Info,
-  LogOut,
   Maximize2,
   Minimize2,
   Menu,
   Minus,
-  Music2,
   Plus,
   RotateCw,
   UserRound,
   Volume2,
   VolumeX,
-  X,
   Zap,
-  ChartNoAxesCombined,
 } from "lucide-react";
 import "@fontsource/noto-sans-thai/thai-400.css";
 import "@fontsource/noto-sans-thai/thai-600.css";
 import { useI18n } from "@/lib/i18n";
 import { useBodyScrollLock } from "@/components/ui";
 import {
-  COINS,
-  CAP,
   INITIAL,
-  MAX_EVALUATIONS,
   NAMES,
-  PAYING,
   SAVE_KEY,
-  TABLE,
   all,
   amount,
   attract,
@@ -56,7 +47,7 @@ import {
 import { SolaraAudio } from "../solara/audio";
 import type { AztecRenderer } from "./renderer";
 import "./aztec.css";
-type Modal = "menu" | "bet" | "rules" | "paytable" | "history" | "bonus" | null;
+type Modal = AztecPanel;
 const media = "/games/aztec/media/";
 const money = (n: number) =>
   n.toLocaleString("en-US", {
@@ -176,6 +167,13 @@ function Fallback({
   );
 }
 export function AztecGame() {
+  const router = useRouter();
+  const [autoRemaining, setAutoRemaining] = useState(0);
+  const autoRef = useRef(0);
+  const stopAuto = () => {
+    autoRef.current = 0;
+    setAutoRemaining(0);
+  };
   const { lang } = useI18n(),
     th = lang === "th",
     t = (a: string, b: string) => (th ? a : b);
@@ -363,18 +361,6 @@ export function AztecGame() {
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
   }, [sound, music]);
-  useEffect(() => {
-    if (modal !== "bet") return;
-    dialog.current
-      ?.querySelectorAll<HTMLElement>(".aztec-bet-wheels > div")
-      .forEach((wheel) => {
-        const selected = wheel.querySelector<HTMLElement>(".selected");
-        if (selected)
-          wheel.scrollTop =
-            selected.offsetTop -
-            (wheel.clientHeight - selected.offsetHeight) / 2;
-      });
-  }, [modal, draft]);
   const persist = (next: Save) => {
     saveRef.current = next;
     setSave(next);
@@ -385,7 +371,7 @@ export function AztecGame() {
     }
   };
   const openBet = () => {
-    if (locked.current || wallet.pending) return;
+    if (locked.current || !!wallet.pending || autoRef.current > 0) return;
     setDraft(bet);
     setModal("bet");
   };
@@ -408,7 +394,7 @@ export function AztecGame() {
   };
 
   const refill = () => {
-    if (locked.current || wallet.real) return;
+    if (locked.current || wallet.real || autoRef.current) return;
     const next = {
       ...saveRef.current,
       credits: Math.max(INITIAL, saveRef.current.credits),
@@ -417,19 +403,15 @@ export function AztecGame() {
     setCredits(next.credits);
   };
   const changeBet = (direction: number) => {
-    if (locked.current || wallet.pending) return;
-    const list = COINS.flatMap((coin) =>
-      Array.from({ length: 10 }, (_, n) => ({ coin, level: n + 1 })),
-    ).sort((a, b) => amount(a) - amount(b));
+    if (locked.current || !!wallet.pending || autoRef.current > 0) return;
+    const list = betChoices(wallet.real, wallet.config?.max_stake ?? 0);
     const unique = list.filter(
-      (b, i) =>
-        (i === 0 || amount(b) !== amount(list[i - 1])) &&
-        (!wallet.real ||
-          (WALLET_BETS.includes(amount(b)) &&
-            amount(b) <= (wallet.config?.max_stake ?? 0))),
+      (b, i) => i === 0 || amount(b) !== amount(list[i - 1]),
     );
     const index = unique.findIndex((b) => amount(b) === wager);
-    setBet(unique[Math.max(0, Math.min(unique.length - 1, index + direction))]);
+    const next =
+      unique[Math.max(0, Math.min(unique.length - 1, index + direction))];
+    if (next) setBet(next);
   };
   const play = async (preview = false) => {
     if (
@@ -492,6 +474,7 @@ export function AztecGame() {
         setCredits(Math.round((next.credits - payout) * 100) / 100);
       }
     } catch (error) {
+      stopAuto();
       wallet.setError(
         error instanceof Error ? error.message : "RESULT_UNKNOWN_RETRY",
       );
@@ -643,31 +626,54 @@ export function AztecGame() {
                 "สูงสุด 32,400 วิธี · ระบบอิสระเขียนใหม่",
                 "UP TO 32,400 WAYS · INDEPENDENT GAME",
               );
-  const labels = {
-    menu: wallet.real
-      ? t("กระเป๋าเว็บ", "Site wallet")
-      : t("กระเป๋าทดลอง", "Demo wallet"),
-    bet: t("ตัวเลือกเดิมพันทดลอง", "Demo bet options"),
-    rules: t("กติกาของต้นแบบ", "Prototype rules"),
-    paytable: t("ตารางจ่ายรางวัลทดลอง", "Demo paytable"),
-    history: t("ประวัติรอบทดลอง", "Demo history"),
-    bonus: t("ทดลองฟรีสปิน", "Free spin preview"),
+  // Always execute the newest render's play closure; settlement still uses its existing lock.
+  const playRef = useRef(play);
+  useEffect(() => {
+    playRef.current = play;
+  });
+  useEffect(() => {
+    if (!autoRemaining || busy) return;
+    const timer = setTimeout(() => {
+      if (
+        wallet.real ||
+        !!wallet.pending ||
+        displayCredits < wager ||
+        document.hidden ||
+        modal
+      ) {
+        autoRef.current = 0;
+        setAutoRemaining(0);
+        return;
+      }
+      if (!autoRef.current || locked.current) return;
+      autoRef.current -= 1;
+      setAutoRemaining(autoRef.current);
+      void playRef.current();
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [
+    autoRemaining,
+    busy,
+    wallet.real,
+    wallet.pending,
+    displayCredits,
+    wager,
+    modal,
+  ]);
+  useEffect(() => {
+    const hidden = () => {
+      if (document.hidden) {
+        autoRef.current = 0;
+        setAutoRemaining(0);
+      }
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => document.removeEventListener("visibilitychange", hidden);
+  }, []);
+  const openPanel = (panel: AztecPanel) => {
+    stopAuto();
+    setModal(panel);
   };
-  const tabs = [
-    {
-      id: "sound",
-      icon: sound ? Volume2 : VolumeX,
-      label: t("เสียง", "Sound"),
-    },
-    {
-      id: "paytable",
-      icon: ChartNoAxesCombined,
-      label: t("ตารางจ่าย", "Paytable"),
-    },
-    { id: "rules", icon: Info, label: t("กฎ", "Rules") },
-    { id: "history", icon: History, label: t("ประวัติ", "History") },
-    { id: "exit", icon: LogOut, label: t("ออก", "Exit") },
-  ];
   return (
     <div
       ref={root}
@@ -679,9 +685,13 @@ export function AztecGame() {
       )}
       <div className="aztec-environment" aria-hidden="true" />
       <div className="aztec-exterior-tools">
-        <Link href="/games" aria-label={t("กลับหน้าเกม", "Back to games")}>
+        <button
+          type="button"
+          onClick={() => openPanel("exit")}
+          aria-label={t("กลับหน้าเกม", "Back to games")}
+        >
           <ArrowLeft size={18} />
-        </Link>
+        </button>
         <span>
           {t(
             "ระบบอิสระ · ทดลอง / กระเป๋าเว็บ",
@@ -752,7 +762,7 @@ export function AztecGame() {
             <div className="aztec-bonus-intro">
               <Art name="scatter" />
               <span>{t("รับฟรีสปิน", "FREE SPINS AWARDED")}</span>
-              <strong>{outcomeBonusCount(bonus)}</strong>
+              <strong>{bonus?.total ?? 10}</strong>
               <small>{t("ตัวคูณเริ่มต้น ×2", "MULTIPLIERS START AT ×2")}</small>
             </div>
           )}
@@ -766,9 +776,7 @@ export function AztecGame() {
               <WinCount value={roundWin} />
               <small>
                 {t(
-                  wallet.real
-                    ? "พอยต์ · แตะเพื่อปิด"
-                    : "เครดิตทดลอง · แตะเพื่อปิด",
+                  wallet.real ? "พอยต์ · แตะเพื่อปิด" : "เครดิตทดลอง · แตะเพื่อปิด",
                   wallet.real
                     ? "POINTS · TAP TO CLOSE"
                     : "DEMO CREDITS · TAP TO CLOSE",
@@ -787,7 +795,9 @@ export function AztecGame() {
           <button
             className="aztec-bonus-link"
             aria-label={t("ชมโบนัสฟรี", "Free bonus preview")}
-            disabled={busy || renderer === "loading" || wallet.real}
+            disabled={
+              busy || autoRemaining > 0 || renderer === "loading" || wallet.real
+            }
             type="button"
             onClick={() => setModal("bonus")}
           >
@@ -799,7 +809,7 @@ export function AztecGame() {
         <div className="aztec-hud">
           <button
             type="button"
-            onClick={() => setModal("menu")}
+            onClick={() => openPanel("wallet")}
             aria-label={
               wallet.real
                 ? t("เปิดกระเป๋าเว็บ", "Open site wallet")
@@ -812,7 +822,7 @@ export function AztecGame() {
           <button
             type="button"
             className="aztec-demo-mark"
-            onClick={() => setModal("menu")}
+            onClick={() => openPanel("wallet")}
             aria-label={t("ข้อมูลบัญชีที่เลือก", "Selected account details")}
           >
             {wallet.real ? "WALLET" : "DEMO"}
@@ -820,7 +830,7 @@ export function AztecGame() {
           <button
             type="button"
             onClick={openBet}
-            disabled={busy}
+            disabled={busy || !!wallet.pending || autoRemaining > 0}
             aria-label={
               wallet.real
                 ? t("ตั้งค่าเดิมพันกระเป๋าเว็บ", "Set wallet bet")
@@ -845,7 +855,16 @@ export function AztecGame() {
           <button
             type="button"
             onClick={() => changeBet(-1)}
-            disabled={busy || wager <= 0.6}
+            disabled={
+              busy ||
+              autoRemaining > 0 ||
+              !!wallet.pending ||
+              wager <=
+                amount(
+                  betChoices(wallet.real, wallet.config?.max_stake ?? 0)[0] ??
+                    bet,
+                )
+            }
             aria-label={t("ลดเดิมพัน", "Decrease bet")}
           >
             <Minus />
@@ -854,39 +873,56 @@ export function AztecGame() {
             type="button"
             className={`aztec-spin ${busy ? "busy" : ""}`}
             disabled={
-              busy ||
+              (busy && !autoRemaining) ||
               !hydrated ||
               renderer === "loading" ||
               (!wallet.pending &&
                 (displayCredits < wager || (wallet.real && !paidReady)))
             }
-            onClick={() => void play()}
+            onClick={() => {
+              if (autoRemaining > 0) stopAuto();
+              else void play();
+            }}
             aria-label={
-              wallet.real
-                ? t("หมุนด้วยกระเป๋าเว็บ", "Spin with site wallet")
-                : t("หมุนวงล้อทดลอง", "Spin demo reels")
+              autoRemaining > 0
+                ? t("หยุดหมุนอัตโนมัติ", "Stop automatic spins")
+                : wallet.real
+                  ? t("หมุนด้วยกระเป๋าเว็บ", "Spin with site wallet")
+                  : t("หมุนวงล้อทดลอง", "Spin demo reels")
             }
           >
             <RotateCw />
             <span>
-              {busy
-                ? "…"
-                : wallet.pending
-                  ? t("กู้ผล", "RETRY")
-                  : t("หมุน", "SPIN")}
+              {autoRemaining > 0
+                ? t(`หยุด · ${autoRemaining}`, `STOP · ${autoRemaining}`)
+                : busy
+                  ? "…"
+                  : wallet.pending
+                    ? t("กู้ผล", "RETRY")
+                    : t("หมุน", "SPIN")}
             </span>
           </button>
           <button
             type="button"
             onClick={() => changeBet(1)}
-            disabled={busy || wager >= 180}
+            disabled={
+              busy ||
+              autoRemaining > 0 ||
+              !!wallet.pending ||
+              wager >=
+                amount(
+                  betChoices(wallet.real, wallet.config?.max_stake ?? 0).at(
+                    -1,
+                  ) ?? bet,
+                )
+            }
             aria-label={t("เพิ่มเดิมพัน", "Increase bet")}
           >
             <Plus />
           </button>
           <button
             type="button"
-            onClick={() => setModal("menu")}
+            onClick={() => openPanel("menu")}
             aria-label={t("เมนูเกม", "Game menu")}
           >
             <Menu />
@@ -906,10 +942,7 @@ export function AztecGame() {
           <span>
             {wallet.real
               ? t("กระเป๋าเว็บ · พอยต์จริง", "SITE WALLET · REAL POINTS")
-              : t(
-                  "เครดิตทดลอง · ไม่มีมูลค่าเงินจริง",
-                  "DEMO CREDITS · NO CASH VALUE",
-                )}
+              : t("เครดิตทดลอง · ไม่มีมูลค่าเงินจริง", "DEMO CREDITS · NO CASH VALUE")}
           </span>
           <button
             type="button"
@@ -958,10 +991,7 @@ export function AztecGame() {
                 <div className="aztec-missing">
                   <Info />
                   <strong>
-                    {t(
-                      "โหลดภาพเกมไม่สำเร็จ",
-                      "GAME IMAGES COULD NOT BE LOADED",
-                    )}
+                    {t("โหลดภาพเกมไม่สำเร็จ", "GAME IMAGES COULD NOT BE LOADED")}
                   </strong>
                   <p>
                     {t(
@@ -972,9 +1002,7 @@ export function AztecGame() {
                   <Link href="/games">{t("กลับหน้าเกม", "Back to games")}</Link>
                 </div>
               ) : assets === "ready" ? (
-                <p>
-                  {t("เลือกบัญชีเพื่อเข้าเกม", "Choose an account to enter")}
-                </p>
+                <p>{t("เลือกบัญชีเพื่อเข้าเกม", "Choose an account to enter")}</p>
               ) : (
                 <>
                   <div
@@ -1019,10 +1047,7 @@ export function AztecGame() {
       >
         {announcement}
       </div>
-      <div
-        className="sr-only"
-        aria-label={t("สัญลักษณ์ในวงล้อ", "Reel symbols")}
-      >
+      <div className="sr-only" aria-label={t("สัญลักษณ์ในวงล้อ", "Reel symbols")}>
         {board.columns.map((_, r) => (
           <p key={r}>
             {t("วงล้อ", "Reel")} {r + 1}:{" "}
@@ -1032,375 +1057,51 @@ export function AztecGame() {
           </p>
         ))}
       </div>
-      <dialog
-        ref={dialog}
-        className={`aztec-dialog ${modal === "bet" ? "bet-sheet" : ""}`}
-        onCancel={() => setModal(null)}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setModal(null);
+      <AztecPanels
+        modal={modal}
+        setModal={setModal}
+        dialogRef={dialog}
+        draft={draft}
+        setDraft={setDraft}
+        bet={bet}
+        balance={displayCredits}
+        records={records}
+        real={wallet.real}
+        maxStake={wallet.config?.max_stake ?? 0}
+        scale={wallet.config?.payout_percent ?? 100}
+        revision={wallet.config?.revision}
+        busy={busy}
+        pending={!!wallet.pending}
+        sound={sound}
+        music={music}
+        autoRemaining={autoRemaining}
+        onSound={() => void toggleSound()}
+        onMusic={() => void toggleMusic()}
+        onRefill={refill}
+        onBonus={() => void play(true)}
+        onConfirmBet={() => {
+          if (locked.current || !!wallet.pending || autoRef.current) return;
+          if (
+            !betChoices(wallet.real, wallet.config?.max_stake ?? 0).some(
+              (b) => b.coin === draft.coin && b.level === draft.level,
+            )
+          )
+            return;
+          setBet(draft);
+          setModal(null);
         }}
-        aria-labelledby="aztec-dialog-title"
-      >
-        <div className="aztec-dialog-content">
-          <header>
-            <button
-              type="button"
-              onClick={() =>
-                modal === "menu" || modal === "bet" || modal === "bonus"
-                  ? setModal(null)
-                  : setModal("menu")
-              }
-              aria-label={t("ย้อนกลับ", "Back")}
-            >
-              <ChevronLeft />
-            </button>
-            <h2 id="aztec-dialog-title">{labels[modal ?? "menu"]}</h2>
-            <button
-              type="button"
-              onClick={() => setModal(null)}
-              aria-label={t("ปิดหน้าต่าง", "Close dialog")}
-            >
-              <X />
-            </button>
-          </header>
-          <div className="aztec-dialog-body">
-            {modal === "menu" && (
-              <div className="aztec-wallet">
-                {wallet.real && (
-                  <>
-                    <p className="aztec-wallet-notice">
-                      {wallet.config
-                        ? `v${wallet.config.revision} · ${wallet.config.enabled ? "ON" : "OFF"} · PAYTABLE ${wallet.config.payout_percent}% (NOT RTP) · SCATTER ${wallet.config.scatter_weight} · GOLD ${wallet.config.gold_chance} · MAX ${wallet.config.max_stake}`
-                        : t(
-                            "ยังไม่เปิดระบบกระเป๋าเว็บ / โหลดค่าไม่สำเร็จ",
-                            "Site-wallet unavailable / configuration not loaded",
-                          )}
-                    </p>
-                    <small>
-                      {t(
-                        "ใช้พอยต์เต็มจำนวน รางวัลปัดลงเป็นพอยต์เต็ม รอบโบนัสรวมในการเดิมพันเดียว",
-                        "Whole-point stakes; payouts floor to whole points. Awarded bonuses are included in one stake.",
-                      )}
-                    </small>
-                  </>
-                )}
-                <div className="aztec-avatar">
-                  <UserRound />
-                </div>
-                <span>
-                  {wallet.real
-                    ? t("กระเป๋าเว็บ (พอยต์)", "SITE WALLET (POINTS)")
-                    : t("กระเป๋าเครดิตทดลอง", "DEMO CREDIT WALLET")}
-                </span>
-                <strong>{money(displayCredits)}</strong>
-                <small>
-                  {t(
-                    wallet.real
-                      ? "ตัดยอดและจ่ายรางวัลโดยเซิร์ฟเวอร์"
-                      : "ไม่มีมูลค่าเงินจริง · ไม่ใช่ยอดบัญชีของคุณ",
-                    wallet.real
-                      ? "SERVER-SETTLED WALLET POINTS"
-                      : "NO CASH VALUE · NOT YOUR ACCOUNT BALANCE",
-                  )}
-                </small>
-                <button
-                  type="button"
-                  onClick={refill}
-                  disabled={busy || wallet.real}
-                >
-                  <RotateCw size={15} />
-                  {t("เติมเครดิตฟรี", "FREE DEMO REFILL")}
-                </button>
-                <button type="button" onClick={toggleMusic}>
-                  <Music2 size={15} />
-                  {music
-                    ? t("ปิดเพลง", "MUSIC OFF")
-                    : t("เปิดเพลง", "MUSIC ON")}
-                </button>
-              </div>
-            )}
-            {modal === "bet" && (
-              <>
-                <div className="aztec-bet-headings">
-                  <span>{t("ขนาดเดิมพัน", "Coin size")}</span>
-                  <span>{t("ระดับเดิมพัน", "Level")}</span>
-                  <span>{t("เดิมพันหลัก", "Base")}</span>
-                  <span>{t("จำนวนเดิมพัน", "Total")}</span>
-                </div>
-                <div className="aztec-bet-wheels">
-                  <div>
-                    {COINS.map((coin) => (
-                      <button
-                        type="button"
-                        className={draft.coin === coin ? "selected" : ""}
-                        key={coin}
-                        onClick={() => setDraft((b) => ({ ...b, coin }))}
-                      >
-                        {coin.toFixed(2)}
-                      </button>
-                    ))}
-                  </div>
-                  <span>×</span>
-                  <div className="aztec-level-wheel">
-                    {Array.from({ length: 10 }, (_, i) => (
-                      <button
-                        type="button"
-                        className={draft.level === i + 1 ? "selected" : ""}
-                        key={i}
-                        onClick={() =>
-                          setDraft((b) => ({ ...b, level: i + 1 }))
-                        }
-                      >
-                        {i + 1}
-                      </button>
-                    ))}
-                  </div>
-                  <span>×</span>
-                  <b>20</b>
-                  <span>=</span>
-                  <strong data-aztec-draft>{money(amount(draft))}</strong>
-                </div>
-                <div className="aztec-bet-actions">
-                  <button
-                    type="button"
-                    onClick={() => setDraft({ coin: 0.9, level: 10 })}
-                  >
-                    {t("เดิมพันสูงสุด", "MAX BET")}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={
-                      wallet.real &&
-                      (!WALLET_BETS.includes(amount(draft)) ||
-                        amount(draft) > (wallet.config?.max_stake ?? 0))
-                    }
-                    onClick={() => {
-                      setBet(draft);
-                      setModal(null);
-                    }}
-                  >
-                    <Check size={16} />
-                    {t("ยืนยัน", "CONFIRM")}
-                  </button>
-                </div>
-                <p className="aztec-dialog-note">
-                  {t(
-                    wallet.real
-                      ? "ใช้กระเป๋าเว็บจริง · เดิมพันต้องเป็นพอยต์เต็มจำนวน"
-                      : "เฉพาะเครดิตทดลอง · ไม่มีการหักยอดบัญชีจริง",
-                    wallet.real
-                      ? "REAL SITE WALLET · WHOLE-POINT BETS ONLY"
-                      : "DEMO CREDITS ONLY · REAL BALANCE UNTOUCHED",
-                  )}
-                </p>
-              </>
-            )}
-            {modal === "rules" && (
-              <>
-                <h3>
-                  {t(
-                    "Treasures of Aztec — ต้นแบบอิสระ",
-                    "Treasures of Aztec — Independent prototype",
-                  )}
-                </h3>
-                <ul>
-                  <li>
-                    {t(
-                      "นี่คือระบบที่เขียนใหม่ ใช้ภาพที่ผู้ใช้จัดเตรียม ไม่ใช่ซอฟต์แวร์ ผลลัพธ์ หรือเกมทางการของ PG SOFT",
-                      "This is independently written game code using user-supplied artwork, not PG SOFT software, outcomes or an official game.",
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      "วงล้อหลัก 6 คอลัมน์ สูงคอลัมน์ละ 5 หน่วย สัญลักษณ์อาจกินพื้นที่ 1–3 หน่วย แต่แต่ละชิ้นนับเป็น 1 สัญลักษณ์ มีอีก 4 ช่องด้านบนสำหรับวงล้อ 2–5",
-                      "6 main reels, each 5 units high. Tiles occupy 1–3 units but count as one symbol. Reels 2–5 each include one top-row tile.",
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      "จับคู่ชนิดเดียวกันอย่างน้อย 3 วงล้อติดกันจากซ้าย นับวิธีจากจำนวนชิ้นที่ตรงกันในแต่ละวงล้อ รวมแถวบน จ่ายเฉพาะชุดที่ยาวที่สุดของแต่ละชนิด",
-                      "Match on 3+ consecutive reels from the left. Ways multiply matching tile counts including the top row. Only the longest run for each regular symbol pays.",
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      "สัญลักษณ์ชนะร่วงและเติมใหม่ กรอบทองที่ชนะเปลี่ยนเป็น WILD โดยคงขนาดเดิมก่อน WILD แทนชนิดทั่วไป ไม่แทน SCATTER และมีเฉพาะวงล้อ 2–5",
-                      "Wins tumble and refill. Winning gold-framed tiles become same-size WILDs first. WILD replaces regular symbols, not SCATTER, and appears only on reels 2–5.",
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      `สูงสุด ${MAX_EVALUATIONS} กระดานที่ประเมินต่อสปิน ตัวคูณ ×1 / ×2 / ×3 / ×5 รีเซ็ตเมื่อเริ่มสปินใหม่ กระดานสุดท้ายจ่ายแต่ไม่ร่วงต่อ`,
-                      `Up to ${MAX_EVALUATIONS} evaluations per spin; multipliers ×1 / ×2 / ×3 / ×5 reset each spin. The last evaluation pays without another tumble.`,
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      "SCATTER 4 ชิ้นพร้อมกันบนกระดานสปินหลักให้ 10 ฟรีสปิน เพิ่ม 2 ต่อชิ้นที่เกิน 4 สูงสุด 20 ฟรีสปิน ตัวคูณ ×2 / ×4 / ×6 / ×10 และไม่มีรีทริกเกอร์",
-                      "4 simultaneous base-spin SCATTERS award 10 free spins, +2 per extra Scatter up to 20. Free spins use ×2 / ×4 / ×6 / ×10 and do not retrigger.",
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      `รวมหนึ่งรอบและโบนัสไม่เกิน ${CAP.toLocaleString()}× เดิมพัน ปัดลง 2 ตำแหน่งตอนจบรอบ ไม่มี RTP/RNG ที่ผ่านการรับรอง และไม่อ้างว่าโอกาสเหมือนเกมต้นฉบับ`,
-                      `A round including bonus is capped at ${CAP.toLocaleString()}× bet. Demo payouts round down to 2 decimals; wallet payouts round down to whole points. No certified RTP/RNG or claim of original-game odds.`,
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      wallet.real
-                        ? "เซิร์ฟเวอร์สุ่มผล ตัดยอด และจ่ายรางวัลก่อนแอนิเมชัน หากเน็ตขาดให้กู้ผลด้วยคีย์เดิม ประวัติเก็บบนเซิร์ฟเวอร์ รางวัลปัดลงเป็นพอยต์เต็มจำนวน"
-                        : "ผลทั้งรอบถูกสุ่มและบันทึกเครดิตทดลองก่อนแอนิเมชัน รีโหลดแล้วดูเครดิตและประวัติได้ ไม่เล่นแอนิเมชันที่ค้างซ้ำ บันทึกในเบราว์เซอร์นี้ 30 รอบ",
-                      wallet.real
-                        ? "Server outcomes, debit and payout commit before animation. Retry an interrupted request with the same key. Wallet history is stored on the server; whole-point payouts round down."
-                        : "The entire outcome and demo settlement are saved before animation. Reload recovers balance/history without replaying interrupted animation. Latest 30 rounds in this browser only.",
-                    )}
-                  </li>
-                </ul>
-              </>
-            )}
-            {modal === "paytable" && (
-              <>
-                <p>
-                  {t(
-                    "ตารางของระบบทดลองนี้ ไม่ใช่ตารางทางการของ PG ตัวเลขคูณเดิมพันรวมต่อวิธี แล้วคูณตัวคูณการร่วง รางวัลหลายชนิดรวมกัน",
-                    "This prototype’s table, not PG’s official table. Values multiply total bet per way, then cascade multiplier. Simultaneous regular-symbol wins are added.",
-                  )}
-                </p>
-                <div className="aztec-paytable">
-                  <div>
-                    <span>{t("สัญลักษณ์", "Symbol")}</span>
-                    <b>3</b>
-                    <b>4</b>
-                    <b>5</b>
-                    <b>6</b>
-                  </div>
-                  {PAYING.map((s) => (
-                    <div key={s}>
-                      <span>
-                        <Art name={s} />
-                        <small>{NAMES[s][th ? 0 : 1]}</small>
-                      </span>
-                      {TABLE[s].map((p, i) => (
-                        <b key={i}>
-                          ×
-                          {Number(
-                            (
-                              p *
-                              ((wallet.config?.payout_percent ?? 100) / 100)
-                            ).toFixed(6),
-                          )}
-                        </b>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                <p className="aztec-dialog-note">
-                  {t(
-                    "SCATTER ให้ฟรีสปินเท่านั้น · WILD ไม่มีรางวัลแยก",
-                    "SCATTER awards free spins only · WILD has no separate payout",
-                  )}
-                </p>
-              </>
-            )}
-            {modal === "history" && (
-              <>
-                <p>
-                  {t(
-                    wallet.real
-                      ? "30 รอบกระเป๋าเว็บล่าสุด · บันทึกบนเซิร์ฟเวอร์"
-                      : "30 รอบล่าสุด · เครดิตทดลองในเบราว์เซอร์นี้เท่านั้น",
-                    wallet.real
-                      ? "Latest 30 server-settled wallet rounds"
-                      : "Latest 30 rounds · browser-local demo credits only",
-                  )}
-                </p>
-                <div className="aztec-history">
-                  {records.length === 0 ? (
-                    <p>{t("ยังไม่มีรอบทดลอง", "No demo rounds yet")}</p>
-                  ) : (
-                    records.map((r) => (
-                      <div key={r.id}>
-                        <span>
-                          {new Date(r.at).toLocaleTimeString(
-                            th ? "th-TH" : "en-GB",
-                            { hour: "2-digit", minute: "2-digit" },
-                          )}
-                          <small>
-                            {r.preview
-                              ? t("ชมโบนัสฟรี", "BONUS PREVIEW")
-                              : `${t("ใช้", "Cost")} ${money(r.cost)}`}
-                            {r.bonus > 0 ? ` · ${r.bonus} FS` : ""}
-                          </small>
-                        </span>
-                        <strong>
-                          {money(r.payout)}
-                          <small>
-                            {wallet.real
-                              ? "POINTS"
-                              : t("เครดิตที่ได้รับ", "DEMO PAYOUT")}
-                          </small>
-                        </strong>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </>
-            )}
-            {modal === "bonus" && (
-              <div className="aztec-bonus-preview">
-                <Art name="scatter" />
-                <h3>10 FREE SPINS</h3>
-                <p>
-                  {t(
-                    "ชมโบนัสฟรี ไม่หักเครดิตทดลอง ผลถูกบันทึกแยกในประวัติ ไม่ได้สะท้อนโอกาสเกิดโบนัสในการหมุนปกติ รางวัลเป็นเพียงเครดิตทดลอง",
-                    "Free bonus preview with no demo-credit cost, labelled separately in history. It does not represent normal bonus frequency. All prizes remain demo credits.",
-                  )}
-                </p>
-                <button
-                  type="button"
-                  disabled={busy || wallet.real}
-                  onClick={() => void play(true)}
-                >
-                  {t("เริ่มชมโบนัส", "START BONUS PREVIEW")}
-                </button>
-              </div>
-            )}
-          </div>
-          {modal !== "bet" && (
-            <nav
-              className="aztec-dialog-tabs"
-              aria-label={t("เมนูการตั้งค่าเกม", "Game settings")}
-            >
-              {tabs.map((tab) =>
-                tab.id === "exit" ? (
-                  <Link href="/games" key={tab.id}>
-                    <tab.icon />
-                    <span>{tab.label}</span>
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    key={tab.id}
-                    className={modal === tab.id ? "selected" : ""}
-                    onClick={() =>
-                      tab.id === "sound"
-                        ? void toggleSound()
-                        : setModal(tab.id as Modal)
-                    }
-                  >
-                    <tab.icon />
-                    <span>{tab.label}</span>
-                  </button>
-                ),
-              )}
-            </nav>
-          )}
-        </div>
-      </dialog>
+        onExit={() => {
+          stopAuto();
+          router.push("/games");
+        }}
+        onAuto={(count) => {
+          if (wallet.real || locked.current || wallet.pending) return;
+          autoRef.current = count;
+          setAutoRemaining(count);
+          setModal(null);
+        }}
+        onStopAuto={stopAuto}
+      />
     </div>
   );
-}
-function outcomeBonusCount(bonus: { index: number; total: number } | null) {
-  return bonus?.total ?? 10;
 }

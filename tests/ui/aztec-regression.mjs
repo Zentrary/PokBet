@@ -142,23 +142,17 @@ try {
         .locator("dialog.aztec-dialog")
         .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
     );
-    const centered = await p
-      .locator(".aztec-bet-wheels > div")
-      .evaluateAll((wheels) =>
-        wheels.map((w) => {
-          const b = w.querySelector(".selected").getBoundingClientRect(),
-            r = w.getBoundingClientRect();
-          return Math.abs((b.top + b.bottom - r.top - r.bottom) / 2) < 3;
-        }),
-      );
-    assert.ok(
-      centered.every(Boolean),
-      "Selected coin and level must line up at the center",
+    await p.waitForFunction(() =>
+      [...document.querySelectorAll(".aztec-bet-wheels > div")].every((w) => {
+        const b = w.querySelector(".selected").getBoundingClientRect(),
+          r = w.getBoundingClientRect();
+        return Math.abs((b.top + b.bottom - r.top - r.bottom) / 2) < 3;
+      }),
     );
     await p.keyboard.press("Escape");
     await p.getByRole("button", { name: "เมนูเกม", exact: true }).click();
     await p.getByRole("button", { name: "ตารางจ่าย", exact: true }).click();
-    assert.equal(await p.locator(".aztec-paytable > div").count(), 12);
+    assert.equal(await p.locator(".aztec-paycard").count(), 11);
     assert.ok(
       await p
         .locator("dialog.aztec-dialog")
@@ -167,7 +161,7 @@ try {
     await p.getByRole("button", { name: "กฎ", exact: true }).click();
     assert.ok(
       (await p.locator("dialog.aztec-dialog").innerText()).includes(
-        "ไม่ใช่ซอฟต์แวร์",
+        "ไม่ใช่เกมทางการ",
       ),
     );
     await p.keyboard.press("Escape");
@@ -178,24 +172,20 @@ try {
   }
   const p = await create();
   await go(p);
-  await p
-    .getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true })
-    .click();
+  await p.getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true }).click();
   await p.getByRole("button", { name: "เดิมพันสูงสุด", exact: true }).click();
   assert.equal(await p.locator("[data-aztec-draft]").innerText(), "180.00");
   await p.getByRole("button", { name: "ยืนยัน", exact: true }).click();
   assert.equal(await p.locator("[data-aztec-bet]").innerText(), "180.00");
-  await p
-    .getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true })
-    .click();
+  await p.getByRole("button", { name: "ตั้งค่าเดิมพันทดลอง", exact: true }).click();
   await p
     .locator(".aztec-bet-wheels > div")
     .first()
-    .getByRole("button", { name: "0.30", exact: true })
+    .getByRole("option", { name: "0.30", exact: true })
     .click();
   await p
-    .locator(".aztec-level-wheel")
-    .getByRole("button", { name: "2", exact: true })
+    .locator('[role="listbox"][aria-label="ระดับเดิมพัน"]')
+    .getByRole("option", { name: "2", exact: true })
     .click();
   await p.getByRole("button", { name: "ยืนยัน", exact: true }).click();
   assert.equal(await p.locator("[data-aztec-bet]").innerText(), "12.00");
@@ -221,7 +211,7 @@ try {
   await p.screenshot({ path: ".arena/aztec-qa/win.png", fullPage: true });
   await p.getByRole("button", { name: "เมนูเกม", exact: true }).click();
   await p.getByRole("button", { name: "ประวัติ", exact: true }).click();
-  assert.equal(await p.locator(".aztec-history > div").count(), 1);
+  assert.equal(await p.locator(".aztec-history-row").count(), 1);
   await p.keyboard.press("Escape");
   console.log(
     "Bet formula, winning cascades, gold-to-Wild sequence, exact payout/history OK",
@@ -262,7 +252,7 @@ try {
   await p.getByRole("button", { name: "Rules", exact: true }).click();
   assert.ok(
     (await p.locator("dialog.aztec-dialog").innerText()).includes(
-      "No certified RTP/RNG",
+      "No claim of provider math",
     ),
   );
   await p.close();

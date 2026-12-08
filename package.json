@@ -11,7 +11,8 @@
     "test:ui:solara": "node tests/ui/solara-regression.mjs",
     "test:aztec": "tsx --test tests/aztec/*.test.ts",
     "test:ui:aztec": "node tests/ui/aztec-regression.mjs",
-    "test:ui:aztec-wallet": "node tests/ui/aztec-wallet-fullscreen.mjs"
+    "test:ui:aztec-wallet": "node tests/ui/aztec-wallet-fullscreen.mjs",
+    "test:ui:aztec-interactions": "node tests/ui/aztec-interactions.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
