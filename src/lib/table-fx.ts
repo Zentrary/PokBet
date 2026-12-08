@@ -260,20 +260,24 @@ export function hopAlong(path: number[], t: number): { tile: number; hop: number
  * Seeded so the cloth does not shimmer on every re-render — a felt table that
  * re-randomises its grain each frame looks like static, not like cloth.
  */
+/** @param {number} count Speckle count. @param {number} seed Deterministic visual-only seed. @returns {{x:number,y:number,r:number,o:number}[]} Stable decorative points; never used by game math. */
+export function makeSpeckles(count: number, seed = 7) {
+  let state = seed;
+  const values: number[] = [];
+  for (let i = 0; i < count * 4; i++) {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    values.push(state / 4294967296);
+  }
+  return Array.from({ length: count }, (_, i) => ({
+    x: values[i * 4] * 100,
+    y: values[i * 4 + 1] * 100,
+    r: 0.25 + values[i * 4 + 2] * 0.85,
+    o: 0.04 + values[i * 4 + 3] * 0.16,
+  }));
+}
+
 export function useSpeckles(count: number, seed = 7) {
-  return useMemo(() => {
-    let s = seed;
-    const rnd = () => {
-      s = (s * 1664525 + 1013904223) % 4294967296;
-      return s / 4294967296;
-    };
-    return Array.from({ length: count }, () => ({
-      x: rnd() * 100,
-      y: rnd() * 100,
-      r: 0.25 + rnd() * 0.85,
-      o: 0.04 + rnd() * 0.16,
-    }));
-  }, [count, seed]);
+  return useMemo(() => makeSpeckles(count, seed), [count, seed]);
 }
 
 /* ------------------------------------------------------------------ */

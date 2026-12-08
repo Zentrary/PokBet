@@ -15,11 +15,14 @@
     "test:ui:aztec-interactions": "node tests/ui/aztec-interactions.mjs",
     "test:ui:slot-admin": "node tests/ui/slot-admin-design.mjs",
     "test:ui:slot-performance": "node tests/ui/slot-performance.mjs",
-    "test:ui:slot-start": "node tests/ui/slot-start-latency.mjs"
+    "test:ui:slot-start": "node tests/ui/slot-start-latency.mjs",
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/noto-sans-thai": "^5.3.1",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "@types/qrcode": "^1.5.6",
     "clsx": "^2.1.1",
@@ -36,16 +39,20 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
+    "@vitest/coverage-v8": "^2.1.9",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jsdom": "^25.0.1",
     "pg": "^8.23.1",
     "playwright": "1.65.2",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^2.1.9"
   }
 }
