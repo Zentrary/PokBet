@@ -132,9 +132,8 @@ export class AztecRenderer {
     this.app.canvas.setAttribute("aria-hidden", "true");
     host.appendChild(this.app.canvas);
     this.app.stage.addChild(this.layer, this.spinLayer);
-    const mask = new Graphics().rect(0, 0, W, H).fill(0xffffff);
-    this.app.stage.addChild(mask);
-    this.spinLayer.mask = mask;
+    // The reel clip is exactly the canvas viewport. Use framebuffer clipping,
+    // not an extra full-canvas stencil pass on every moving frame.
     for (let r = 0; r < 6; r++) {
       const strip = new Container();
       this.spinLayer.addChild(strip);
@@ -384,7 +383,7 @@ export class AztecRenderer {
       this.layer.addChild(this.column(board, r, true));
     this.prepareReels(board);
     if (!this.warmed) {
-      // Upload masked reel buffers before the ready state, not during the first click.
+      // Upload reel buffers before the ready state, not during the first click.
       this.warmed = true;
       this.layer.visible = false;
       this.spinLayer.visible = true;

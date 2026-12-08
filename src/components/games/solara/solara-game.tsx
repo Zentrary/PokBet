@@ -468,6 +468,7 @@ export function SolaraGame() {
       if (!signal.aborted) {
         setBusy(false);
         setBonusOverlay(false);
+        if (wallet.real) void wallet.reconcile();
       }
     }
   };

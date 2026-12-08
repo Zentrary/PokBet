@@ -9,11 +9,14 @@ import {
   Sprite,
   Text,
   Texture,
+  Rectangle,
   type Spritesheet,
 } from "pixi.js";
 import { animateSlot, loopSlot, slotResolution } from "../slot-animation";
+import { REEL_LOOP_MS, reelLoopOffset, reelStopOffset } from "../reel-motion";
 import {
   ATTRACT_GRID,
+  SYMBOLS,
   REELS,
   ROWS,
   cellId,
@@ -30,7 +33,6 @@ const COLORS: Record<string, number> = {
   Q: 0x77cbe3,
   J: 0xd9aa73,
 };
-const easeOut = (v: number) => 1 - (1 - v) ** 3;
 const easeInOut = (v: number) =>
   v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
 
@@ -45,26 +47,19 @@ export class SolaraRenderer {
   private stripArt: Sprite[][] = [];
   private generated: Texture[] = [];
   private resize: ResizeObserver | null = null;
-  private highlights: Graphics[] = [];
+  private highlights: Sprite[] = [];
+  private textureViews: Texture[] = [];
   private textures: Record<string, Texture> = {};
   private grid: SolaraGrid = ATTRACT_GRID;
   private disposed = false;
   private playing = false;
   private leadIn: (() => void) | null = null;
   private reduced = false;
-  private idleTime = 0;
   private visibility = () => {
     if (this.disposed) return;
     if (document.hidden) this.app.ticker.stop();
-    else if (!this.reduced || this.playing) this.app.ticker.start();
+    else if (this.playing) this.app.ticker.start();
   };
-  private particles: {
-    sprite: Graphics;
-    x: number;
-    y: number;
-    speed: number;
-    phase: number;
-  }[] = [];
 
   static async create(host: HTMLElement, onProgress: (n: number) => void) {
     const renderer = new SolaraRenderer();
@@ -84,7 +79,7 @@ export class SolaraRenderer {
       width: WIDTH,
       height: HEIGHT,
       backgroundAlpha: 0,
-      antialias: true,
+      antialias: false,
       resolution: slotResolution(
         host.clientWidth || WIDTH,
         WIDTH,
@@ -100,27 +95,7 @@ export class SolaraRenderer {
     // on the main thread instead of weakening the site-wide CSP.
     Assets.setPreferences({ preferWorkers: false });
     const sheet = await Assets.load<Spritesheet>("/games/solara/symbols.json");
-    this.textures = { ...sheet.textures, wild: sheet.textures.sun };
-    // Rasterize letters once, not dozens of canvas text textures on every spin/cascade.
-    for (const symbol of ["A", "K", "Q", "J"]) {
-      const text = new Text({
-        text: symbol,
-        style: {
-          fontFamily: "Cinzel",
-          fontSize: 67,
-          fontWeight: "800",
-          fill: COLORS[symbol],
-          stroke: { color: 0x153435, width: 3 },
-          dropShadow: { color: 0x000000, alpha: 0.65, blur: 2, distance: 4 },
-        },
-      });
-      this.textures[symbol] = this.app.renderer.generateTexture({
-        target: text,
-        resolution: 1.5,
-      });
-      this.generated.push(this.textures[symbol]);
-      text.destroy();
-    }
+    this.prepareTextures(sheet);
     this.app.canvas.setAttribute("aria-hidden", "true");
     this.app.canvas.style.width = "100%";
     this.app.canvas.style.height = "100%";
@@ -131,30 +106,28 @@ export class SolaraRenderer {
       for (let row = 0; row < ROWS; row++) {
         const id = cellId(reel, row);
         const cell = new Container({ x: reel * CELL, y: row * CELL });
-        const base = new Graphics()
-          .roundRect(2, 2, CELL - 4, CELL - 4, 6)
-          .fill({ color: (reel + row) % 2 ? 0x082d31 : 0x0b3739, alpha: 0.7 })
-          .stroke({ color: 0xcaa35b, alpha: 0.11, width: 1 });
-        const glow = new Graphics()
-          .roundRect(3, 3, CELL - 6, CELL - 6, 7)
-          .fill({ color: 0xf5c875, alpha: 0.14 })
-          .stroke({ color: 0xffdf87, width: 2 });
+        const base = new Sprite(
+          this.textures[(reel + row) % 2 ? "base:odd" : "base:even"],
+        );
+        const glow = new Sprite(this.textures.glow);
         glow.alpha = 0;
+        glow.visible = false;
         cell.addChild(base, glow);
         this.highlights[id] = glow;
         this.cells[id] = cell;
         this.root.addChild(cell);
         const placeholder = new Sprite(Texture.EMPTY);
+        // makeSymbol positions artwork at the cell centre; the default top-left
+        // anchor shifted every settled symbol half a cell and clipped the edges.
+        placeholder.anchor.set(0.5);
         cell.addChild(placeholder);
         this.art[id] = placeholder;
       }
     }
-    const mask = new Graphics().rect(0, 0, WIDTH, HEIGHT).fill(0xffffff);
-    this.app.stage.addChild(mask);
-    this.root.mask = mask;
-    const spinMask = new Graphics().rect(0, 0, WIDTH, HEIGHT).fill(0xffffff);
-    this.app.stage.addChild(this.spinLayer, spinMask);
-    this.spinLayer.mask = spinMask;
+    // Both layers fill the canvas viewport. Native framebuffer clipping already
+    // clips offscreen reel/cascade geometry; duplicate full-canvas stencil masks
+    // add passes/batch breaks without changing the visible clip.
+    this.app.stage.addChild(this.spinLayer);
     for (let reel = 0; reel < REELS; reel++) {
       const strip = new Container({ x: reel * CELL });
       this.spinLayer.addChild(strip);
@@ -167,46 +140,17 @@ export class SolaraRenderer {
       });
     }
     this.setGrid(this.grid);
-    // Compile/upload the masked strip path under the loading screen, before accepting spins.
+    // Compile/upload the strip path under the loading screen, before accepting spins.
     this.spinLayer.visible = true;
     this.art.forEach((art) => (art.visible = false));
     this.app.render();
     this.spinLayer.visible = false;
     this.art.forEach((art) => (art.visible = true));
     this.app.render();
-    for (let i = 0; i < 12; i++) {
-      const mote = new Graphics()
-        .circle(0, 0, i % 3 === 0 ? 1.6 : 0.8)
-        .fill(0xffdc88);
-      const x = (i * 173 + 31) % WIDTH,
-        y = (i * 97) % HEIGHT;
-      this.app.stage.addChild(mote);
-      this.particles.push({
-        sprite: mote,
-        x,
-        y,
-        speed: 8 + (i % 5),
-        phase: i * 1.7,
-      });
-    }
+    // The CSS ambient layer supplies decoration. Do not redraw a settled WebGL
+    // board continuously for particles/rotation, or interleave them with reels.
     document.addEventListener("visibilitychange", this.visibility);
-    this.app.ticker.maxFPS = 30;
-    this.app.ticker.add((ticker) => {
-      if (document.hidden || this.reduced) return;
-      this.idleTime += ticker.deltaMS / 1000;
-      for (const p of this.particles) {
-        p.sprite.x = p.x + Math.sin(this.idleTime * 0.4 + p.phase) * 12;
-        p.sprite.y =
-          (p.y - ((this.idleTime * p.speed) % HEIGHT) + HEIGHT) % HEIGHT;
-        p.sprite.alpha = 0.15 + Math.sin(this.idleTime + p.phase) ** 2 * 0.3;
-      }
-      if (!this.playing)
-        this.art.forEach((art, i) => {
-          const symbol = this.grid[Math.floor(i / ROWS)][i % ROWS];
-          if (symbol === "wild" || symbol === "scatter")
-            art.rotation = Math.sin(this.idleTime * 0.7 + i) * 0.025;
-        });
-    });
+    this.app.ticker.maxFPS = 60;
     this.resize = new ResizeObserver(() => {
       if (this.disposed) return;
       const resolution = slotResolution(
@@ -222,9 +166,83 @@ export class SolaraRenderer {
       if (!this.app.ticker.started) this.app.render();
     });
     this.resize.observe(host);
-    if (!this.reduced) this.app.ticker.start();
-    else this.app.render();
+    this.app.render();
     progress(1);
+  }
+  private prepareTextures(sheet: Spritesheet) {
+    // All symbols, cell backgrounds and highlights share one GPU source. Avoid
+    // breaking batches between letters, art and per-cell Graphics during cascades.
+    const atlas = new Container();
+    const frames: Array<{ name: string; frame: Rectangle }> = [];
+    const add = (name: string, node: Container) => {
+      const index = frames.length;
+      const x = 2 + (index % 8) * 124,
+        y = 2 + Math.floor(index / 8) * 124;
+      node.position.set(x, y);
+      atlas.addChild(node);
+      frames.push({ name, frame: new Rectangle(x, y, CELL, CELL) });
+    };
+    for (const symbol of SYMBOLS) {
+      const image = COLORS[symbol]
+        ? new Text({
+            text: symbol,
+            style: {
+              fontFamily: "Cinzel",
+              fontSize: 67,
+              fontWeight: "800",
+              fill: COLORS[symbol],
+              stroke: { color: 0x153435, width: 3 },
+              dropShadow: {
+                color: 0x000000,
+                alpha: 0.65,
+                blur: 2,
+                distance: 4,
+              },
+            },
+          })
+        : new Sprite(sheet.textures[symbol === "wild" ? "sun" : symbol]);
+      image.width = CELL;
+      image.height = CELL;
+      add(symbol, image);
+    }
+    for (const [name, color] of [
+      ["base:odd", 0x082d31],
+      ["base:even", 0x0b3739],
+    ] as const)
+      add(
+        name,
+        new Graphics()
+          .roundRect(2, 2, CELL - 4, CELL - 4, 6)
+          .fill({ color, alpha: 0.7 })
+          .stroke({ color: 0xcaa35b, alpha: 0.11, width: 1 }),
+      );
+    add(
+      "glow",
+      new Graphics()
+        .roundRect(3, 3, CELL - 6, CELL - 6, 7)
+        .fill({ color: 0xf5c875, alpha: 0.14 })
+        .stroke({ color: 0xffdf87, width: 2 }),
+    );
+    try {
+      const texture = this.app.renderer.generateTexture({
+        target: atlas,
+        frame: new Rectangle(0, 0, 1024, 256),
+        resolution: 1,
+        antialias: false,
+        textureSourceOptions: {
+          scaleMode: "linear",
+          autoGenerateMipmaps: false,
+        },
+      });
+      this.generated.push(texture);
+      for (const { name, frame } of frames) {
+        const view = new Texture({ source: texture.source, frame });
+        this.textures[name] = view;
+        this.textureViews.push(view);
+      }
+    } finally {
+      atlas.destroy({ children: true });
+    }
   }
   private makeSymbol(symbol: SolaraSymbol, id: number) {
     const art = this.art[id];
@@ -250,6 +268,7 @@ export class SolaraRenderer {
   clearHighlights() {
     this.highlights.forEach((g) => {
       g.alpha = 0;
+      g.visible = false;
     });
     this.art.forEach((a) => {
       a.alpha = 1;
@@ -268,10 +287,10 @@ export class SolaraRenderer {
         this.reduced ? Math.min(ms, 70) : ms,
         frame,
         signal,
-        !this.reduced,
+        false,
       );
     } finally {
-      this.app.ticker.maxFPS = 30;
+      this.app.ticker.maxFPS = 60;
     }
   }
 
@@ -303,27 +322,26 @@ export class SolaraRenderer {
     if (this.disposed || signal.aborted || this.leadIn) return;
     this.showReels();
     this.app.ticker.maxFPS = 60;
-    this.leadIn = loopSlot(
-      this.app,
-      (elapsed) => {
-        this.strips.forEach((strip, r) => {
-          strip.y = ((elapsed / 440) * (1 + r * 0.025) * HEIGHT) % HEIGHT;
-        });
-      },
-      signal,
-    );
+    const move = (elapsed: number) => {
+      this.strips.forEach((strip, r) => {
+        strip.y = reelLoopOffset(elapsed + 12, r, HEIGHT);
+      });
+    };
+    move(0);
+    this.app.render();
+    this.leadIn = loopSlot(this.app, move, signal);
   }
   cancelSpin(restore = true) {
     if (!this.leadIn) return;
     this.leadIn();
     this.leadIn = null;
+    this.app.ticker.stop();
     if (restore && !this.disposed) {
       this.playing = false;
       this.spinLayer.visible = false;
       this.art.forEach((art) => (art.visible = true));
       this.strips.forEach((strip) => (strip.y = 0));
-      this.app.ticker.maxFPS = 30;
-      if (this.reduced) this.app.ticker.stop();
+      this.app.ticker.maxFPS = 60;
       this.app.render();
     }
   }
@@ -355,10 +373,14 @@ export class SolaraRenderer {
         (p) => {
           for (let reel = 0; reel < REELS; reel++) {
             const t = Math.min(1, p / (0.64 + reel * 0.09));
-            strips[reel].y =
-              from[reel] +
-              easeOut(t) * (ROWS * CELL * 3 - from[reel]) +
-              Math.sin(t * Math.PI) * 14;
+            strips[reel].y = reelStopOffset(
+              from[reel],
+              HEIGHT * 3,
+              t,
+              continuing ? (HEIGHT / REEL_LOOP_MS) * (1 + reel * 0.025) : 0,
+              (this.reduced ? Math.min(duration, 70) : duration) *
+                (0.64 + reel * 0.09),
+            );
             if (t === 1 && !stopped.has(reel)) {
               stopped.add(reel);
               onStop(reel);
@@ -385,6 +407,7 @@ export class SolaraRenderer {
       fast ? 210 : 440,
       (p) => {
         this.art.forEach((a, i) => {
+          this.highlights[i].visible = set.has(i);
           this.highlights[i].alpha = set.has(i)
             ? 0.65 + Math.sin(p * Math.PI * 3) * 0.35
             : 0;
@@ -465,6 +488,8 @@ export class SolaraRenderer {
     } catch {
       /* init may have failed before a renderer existed */
     }
+    this.textureViews.forEach((texture) => texture.destroy(false));
+    this.textureViews = [];
     this.generated.forEach((texture) => texture.destroy(true));
     this.generated = [];
   }

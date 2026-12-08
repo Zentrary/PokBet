@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/providers";
 import { supabase } from "./supabase";
 export type SlotConfig = {
@@ -31,33 +31,57 @@ export function useSlotWallet<C extends SlotConfig, O>(
     [pending, setPending] = useState<Pending | null>(null);
   const [history, setHistory] = useState<SlotRound<O, C>[]>([]),
     [error, setError] = useState("");
-  const key = auth.profile ? `${game}_pending_${auth.profile.id}` : null;
+  const userId = auth.profile?.id;
+  const key = userId ? `${game}_pending_${userId}` : null;
+  const loadVersion = useRef(0);
+  const historyVersion = useRef(0);
   const reload = useCallback(async () => {
+    const version = ++loadVersion.current;
+    const historyAtStart = historyVersion.current;
     const { data, error: e } = await supabase
       .from(`tcg_${game}_config`)
       .select("*")
       .eq("id", true)
       .single();
+    if (version !== loadVersion.current) return;
     try {
       if (e) throw e;
       setConfig(parseConfig(data));
     } catch {
       setConfig(null);
     }
-    if (auth.profile) {
+    if (userId) {
       const rows = await supabase
         .from("tcg_game_rounds")
         .select("detail")
-        .eq("user_id", auth.profile.id)
+        .eq("user_id", userId)
         .eq("game", game)
         .order("created_at", { ascending: false })
         .limit(30);
-      setHistory((rows.data ?? []).map((r) => r.detail as SlotRound<O, C>));
-    }
-  }, [game, parseConfig, auth.profile]);
+      // An older history read must not erase a round received during playback.
+      if (
+        version === loadVersion.current &&
+        historyAtStart === historyVersion.current &&
+        !rows.error
+      )
+        setHistory((rows.data ?? []).map((r) => r.detail as SlotRound<O, C>));
+    } else setHistory([]);
+  }, [game, parseConfig, userId]);
+  const invalidateLoads = useCallback(() => {
+    loadVersion.current++;
+  }, []);
   useEffect(() => {
-    void Promise.resolve().then(reload);
-  }, [reload]);
+    let cancelled = false;
+    void Promise.resolve()
+      .then(() => {
+        if (!cancelled) return reload();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      invalidateLoads();
+    };
+  }, [reload, invalidateLoads]);
   useEffect(() => {
     if (auth.loading) return;
     let cancelled = false;
@@ -156,7 +180,9 @@ export function useSlotWallet<C extends SlotConfig, O>(
         localStorage.removeItem(key);
         setPending(null);
       }
-      await reload();
+      // Surface the error immediately; config/history availability cannot keep
+      // cosmetic reels or the UI lock waiting after a definitive API response.
+      void reload().catch(() => {});
       if (result.error === "CONFIG_CHANGED") setSelected(false);
       throw new Error(result.error ?? "RESULT_UNKNOWN_RETRY");
     }
@@ -164,10 +190,10 @@ export function useSlotWallet<C extends SlotConfig, O>(
     setPending(null);
     const round = result as SlotRound<O, C>;
     auth.setBalance(round.balance);
+    historyVersion.current++;
     setHistory((old) =>
       [round, ...old.filter((r) => r.id !== round.id)].slice(0, 30),
     );
-    void auth.refresh();
     return round;
   };
   return {
@@ -183,6 +209,8 @@ export function useSlotWallet<C extends SlotConfig, O>(
     error,
     setError,
     play,
+    // Reconcile once playback is over, not in the animation's critical path.
+    reconcile: () => auth.refresh().catch(() => {}),
     reload,
   };
 }

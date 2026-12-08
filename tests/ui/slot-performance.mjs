@@ -183,10 +183,10 @@ try {
       });
       assert.deepEqual(errors, []);
       report.push({ game, mode, durationMs: Date.now() - start, ...data });
-      if (game === "aztec" && !process.env.PERF_BASELINE) {
+      if (!process.env.PERF_BASELINE) {
         assert.ok(
-          data.maxDrawCalls < 12,
-          "Aztec draw-call budget per RAF bucket",
+          data.maxDrawCalls <= 4,
+          `${game} draw-call budget per RAF bucket`,
         );
         assert.equal(
           data.createdTextures,
@@ -210,6 +210,17 @@ try {
   const path = process.env.PERF_REPORT ?? ".arena/slots-performance.json";
   await writeFile(path, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify(report, null, 2));
+  // Opt-in device/runner acceptance gate. Persist evidence BEFORE failing; a
+  // resource-budget pass must never be reported as proof of frame-time smoothness.
+  if (process.env.PERF_MAX_P95_MS) {
+    const budget = Number(process.env.PERF_MAX_P95_MS);
+    assert.ok(Number.isFinite(budget) && budget > 0, "Valid frame-time budget");
+    for (const row of report)
+      assert.ok(
+        row.frames >= 20 && row.p95 <= budget,
+        `${row.game}/${row.mode}: p95=${row.p95}ms, samples=${row.frames}, budget=${budget}ms`,
+      );
+  }
 } finally {
   await browser.close();
 }

@@ -624,6 +624,7 @@ export function AztecGame() {
       if (!signal.aborted) {
         setBusy(false);
         setBonusIntro(false);
+        if (wallet.real) void wallet.reconcile();
       }
     }
   };

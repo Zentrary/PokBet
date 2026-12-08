@@ -3,6 +3,12 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const boundary = vi.hoisted(() => ({
+  reads: [] as string[],
+  configGate: null as Promise<void> | null,
+  historyGate: null as Promise<{
+    data: Array<{ detail: unknown }>;
+    error?: unknown;
+  }> | null,
   auth: {
     profile: {
       id: "00000000-0000-4000-8000-000000000001",
@@ -30,21 +36,28 @@ vi.mock("../../src/lib/supabase", () => ({
       }),
     },
     from: (table: string) => {
+      boundary.reads.push(table);
       const builder = {
         select: () => builder,
         eq: () => builder,
         order: () => builder,
-        single: async () => ({
-          data: {
-            revision: 1,
-            enabled: true,
-            max_stake: 180,
-            payout_percent: 100,
-            scatter_weight: 2.4,
-          },
-          error: null,
-        }),
-        limit: async () => ({ data: [], error: null }),
+        single: async () => {
+          if (boundary.configGate) await boundary.configGate;
+          return {
+            data: {
+              revision: 1,
+              enabled: true,
+              max_stake: 180,
+              payout_percent: 100,
+              scatter_weight: 2.4,
+            },
+            error: null,
+          };
+        },
+        limit: async () =>
+          boundary.historyGate
+            ? await boundary.historyGate
+            : { data: [], error: null },
       };
       if (
         !["tcg_aztec_config", "tcg_solara_config", "tcg_game_rounds"].includes(
@@ -72,6 +85,9 @@ describe("slot wallet client recovery — never replace an unknown financial key
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
+    boundary.reads = [];
+    boundary.configGate = null;
+    boundary.historyGate = null;
   });
   afterEach(() => {
     cleanup();
@@ -158,5 +174,89 @@ describe("slot wallet client recovery — never replace an unknown financial key
       fetchMock.mock.calls[0][1]?.body,
     );
     expect(hook.result.current.pending).toBeNull();
+  });
+  it("does not reload config/history when the same profile is refreshed, and reconciles only on request", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(round)));
+    const hook = renderHook(() => useSlotWallet("aztec", parse));
+    await waitFor(() => expect(hook.result.current.config).not.toBeNull());
+    await waitFor(() => expect(boundary.reads).toHaveLength(2));
+    boundary.auth.profile = { ...boundary.auth.profile };
+    hook.rerender();
+    await act(async () => {});
+    expect(boundary.reads).toHaveLength(2);
+    act(() => hook.result.current.chooseMode(true));
+    await act(async () => {
+      await hook.result.current.play(10);
+    });
+    expect(boundary.auth.refresh).not.toHaveBeenCalled();
+    expect(boundary.reads).toHaveLength(2);
+    await act(async () => {
+      await hook.result.current.reconcile();
+    });
+    expect(boundary.auth.refresh).toHaveBeenCalledTimes(1);
+    expect(boundary.reads).toHaveLength(2);
+  });
+
+  it("returns API failure while background config reload is still blocked, preserving the unknown key", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ error: "WALLET_UNAVAILABLE" }, { status: 503 }),
+        ),
+    );
+    const hook = renderHook(() => useSlotWallet("solara", parse));
+    await waitFor(() => expect(hook.result.current.config).not.toBeNull());
+    act(() => hook.result.current.chooseMode(true));
+    let release!: () => void;
+    boundary.configGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let settled = false;
+    let request!: Promise<unknown>;
+    act(() => {
+      request = hook.result.current.play(10).catch((error) => {
+        settled = true;
+        return error.message;
+      });
+    });
+    await waitFor(() => expect(settled).toBe(true));
+    expect(await request).toBe("WALLET_UNAVAILABLE");
+    expect(hook.result.current.pending).not.toBeNull();
+    expect(
+      localStorage.getItem(`solara_pending_${boundary.auth.profile.id}`),
+    ).not.toBeNull();
+    await act(async () => {
+      release();
+    });
+  });
+
+  it("does not let an older history response erase a newly settled round", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(round)));
+    const hook = renderHook(() => useSlotWallet("aztec", parse));
+    await waitFor(() => expect(hook.result.current.config).not.toBeNull());
+    act(() => hook.result.current.chooseMode(true));
+    let release!: (value: { data: Array<{ detail: unknown }> }) => void;
+    boundary.historyGate = new Promise((resolve) => {
+      release = resolve;
+    });
+    let reloading!: Promise<void>;
+    act(() => {
+      reloading = hook.result.current.reload();
+    });
+    await waitFor(() =>
+      expect(
+        boundary.reads.filter((v) => v === "tcg_game_rounds"),
+      ).toHaveLength(2),
+    );
+    await act(async () => {
+      await hook.result.current.play(10);
+    });
+    await act(async () => {
+      release({ data: [] });
+      await reloading;
+    });
+    expect(hook.result.current.history).toEqual([round]);
   });
 });
