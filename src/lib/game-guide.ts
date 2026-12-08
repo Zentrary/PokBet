@@ -60,10 +60,19 @@ const COVERS = {
   bars: { image: "/games/bars.jpg", focus: "center 50%" },
   packs: { image: "/games/packs.jpg", focus: "center 50%" },
   rps: { image: "/games/rps.jpg", focus: "center 50%" },
+  solara: { image: "/games/solara/cover.webp", focus: "center 50%" },
   tome: { image: "/games/tome.jpg", focus: "center 50%" },
 } as const;
 
 export const gameGuide: GuideEntry[] = [
+  {
+    id: "solara", title: "Solara · Sun Temple", href: "/games/solara", chapter: "points", cover: COVERS.solara,
+    summary: ["สล็อตต้นฉบับ 5×4 เล่นด้วยเครดิตทดลองเท่านั้น", "An original 5×4 slot using demo credits only."],
+    steps: [["เลือกเดิมพันทดลองแล้วกดหมุน", "Choose a demo bet and spin"], ["สัญลักษณ์เดียวกัน 3 วงล้อติดกันจากซ้ายให้รางวัลต่อวิธี", "Match on 3+ consecutive reels from the left; every way pays"], ["สัญลักษณ์ชนะร่วงต่อเนื่อง พร้อมตัวคูณ ×1 / ×2 / ×3 / ×5", "Winning symbols tumble with ×1 / ×2 / ×3 / ×5 multipliers"], ["SCATTER 3 ตัวพร้อมกันให้ฟรีสปิน 8 ครั้ง ไม่รีทริกเกอร์", "3 simultaneous SCATTERS award 8 free spins, with no retriggers"]],
+    note: ["เป็นเกมต้นแบบ ไม่มีมูลค่าเงินจริง ไม่มีการแก้ยอดบัญชีจริง", "A prototype with no cash value. Your real balance is never changed."],
+    details: [["WILD อยู่บนวงล้อ 2–4 แทนสัญลักษณ์ทั่วไป ฟรีสปินใช้ตัวคูณ ×2 / ×4 / ×6 / ×10", "WILD appears on reels 2–4 and replaces regular symbols. Free spins use ×2 / ×4 / ×6 / ×10."], ["สูงสุด 8 ชุดการประเมินต่อสปิน รางวัลรวมหนึ่งรอบรวมฟรีสปินไม่เกิน 2,000 เท่า ไม่อ้าง RTP หรือ RNG ที่ผ่านการรับรอง", "Up to 8 evaluations per spin. A round including free spins is capped at 2,000×. No certified RNG or RTP claim."], ["ปุ่มชมโบนัสเปิดตัวอย่างฟรีสปินโดยไม่หักเครดิต ไม่ได้สะท้อนโอกาสเกิดโบนัสตามปกติ", "Bonus preview costs no demo credits and does not represent the natural bonus frequency."]],
+    tips: [["เปิดกติกาในเกมเพื่อดูตารางจ่ายทั้งหมด", "Open the in-game rules for the full paytable"], ["ประวัติและเครดิตเก็บในเบราว์เซอร์นี้เท่านั้น เติมเครดิตทดลองได้ฟรี", "History and credits are stored in this browser only. Refills are free."]],
+  },
   {
     id: "upgrade",
     title: "Card Upgrade",

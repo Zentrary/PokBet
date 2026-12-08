@@ -18,6 +18,8 @@ export type GameEntry = {
   accent: "violet" | "gold" | "cyan" | "pink";
   /** what the round is staked with — drives the hub's shelves */
   category: "cards" | "points" | "boxes";
+  /** This game never reads or changes a real wallet. */
+  demoOnly?: boolean;
 };
 
 export const games: GameEntry[] = [
@@ -45,6 +47,7 @@ export const games: GameEntry[] = [
     accent: "cyan",
     category: "cards",
   },
+  { id: "solara", href: "/games/solara", image: "/games/solara/cover.webp", focus: "center 50%", accent: "gold", category: "points", demoOnly: true },
   {
     id: "crash",
     href: "/games/crash",

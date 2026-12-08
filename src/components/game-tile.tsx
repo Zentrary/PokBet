@@ -16,6 +16,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
   const th = lang === "th";
 
   const labels: Record<string, { tag: string; title: string; blurb: string }> = {
+    solara: { tag: th ? "สล็อตต้นฉบับ · ทดลองเล่น" : "ORIGINAL SLOT · DEMO", title: th ? "Solara · วิหารสุริยัน" : "Solara · Sun Temple", blurb: th ? "ทดลองฟรี · 1,024 วิธีชนะ สัญลักษณ์ร่วง และฟรีสปิน" : "Free demo · 1,024 ways, cascading relics and free spins." },
     fantan: { tag: th ? "พอยต์ · ฟานถัน" : "POINTS · FAN TAN", title: th ? "ฟานถัน" : "Fan Tan", blurb: th ? "ทายเศษลูกปัด 1–4" : "Predict the remaining beads." },
     horseracing: { tag: th ? "พอยต์ · แข่งม้า" : "POINTS · HORSE RACE", title: th ? "แข่งม้า" : "Horse race", blurb: th ? "เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก" : "Pick the horse to finish first." },
     upgrade: { tag: t("games.upgrade.tag"), title: t("games.upgrade.title"), blurb: t("games.upgrade.sub") },
@@ -248,6 +249,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
           `sm` up, where the cover already frames its subject on the right */}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/10" />
       <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/65 to-transparent sm:block" />
+      {game.demoOnly && <span className="absolute right-3 top-3 z-10 rounded-full border border-amber-200/30 bg-black/65 px-2.5 py-1 text-[10px] font-bold tracking-wider text-amber-100">{th ? "ทดลองเล่น" : "DEMO ONLY"}</span>}
       <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/10 group-hover:ring-white/20" />
 
       <div className="relative flex h-full flex-col justify-end p-5 sm:p-7">

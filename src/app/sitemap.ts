@@ -41,6 +41,7 @@ const GAME_SLUGS = [
   "packs",
   "rps",
   "tome",
+  "solara",
 ];
 
 /**
