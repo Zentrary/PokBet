@@ -1880,3 +1880,7 @@
     padding: 12px;
   }
 }
+
+/* The absolute host has its size from inset:0; isolate animated canvas painting. */
+.aztec-canvas { contain: strict; }
+.aztec-canvas canvas { transform: translateZ(0); }

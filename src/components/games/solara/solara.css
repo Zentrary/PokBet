@@ -1869,9 +1869,29 @@
   }
 }
 
-.solara.game-expanded, .solara:fullscreen {
-  position: fixed; inset: 0; z-index: 120; width: 100%;
-  height: 100dvh; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+.solara.game-expanded,
+.solara:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Keep scrolling/pinch zoom without a double-tap wait on the primary action. */
+.solara-spin {
+  touch-action: manipulation;
+}
+
+/* Bound canvas invalidation; decorative DOM must not repaint with each reel frame. */
+.solara-pixi {
+  contain: strict;
+}
+.solara-pixi canvas {
+  transform: translateZ(0);
 }
