@@ -18,37 +18,58 @@ import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
 
 /**
- * Moles. Seven holes, 1–6 of them hold a mole. Open a safe hole and the
- * multiplier climbs the published table; clear every safe hole and the round
- * pays automatically. Opening a mole ends it. Cashing out after at least one
- * safe hole pays; cashing out with none refunds the stake.
+ * Moles. Ten holes dug in a hexagon cluster inside a pit, 1–6 of them hold a
+ * mole. Whack a mole and the multiplier climbs the published table;
+ * whack bare dirt and the round is over. Clearing every mole pays the top rung
+ * automatically, and cashing out before that pays the rung you reached.
+ *
+ * CHANGED (Round 76): the field is a hexagon cluster of ten holes, not a 1–7
+ * strip. Three rows (3-4-3) stagger half a hole apart, so the board reads as a
+ * fairground whack-a-mole pit and each hole is twice the old size. The rung table was rebuilt for N = 10 at the
+ * same 98% return: rung(j) = 0.98 · C(10,j) / C(m,j), which now reaches 246.96×
+ * at five moles and 205.8× at four and six.
  */
 
-const HOLES = 7;
+const HOLES = 10;
 
 /**
- * Mirror of tcg_moles_multiplier, kept as the literal table rather than computed:
- * two cells sit on an exact half-cent (0.98 / P = 8.575 and 1.715) and JS rounds
- * those up where Postgres rounds to even, so a formula would disagree with the
- * server by one cent on the board. Seven holes, no replacement; the table is
- * 0.98 / P(clear k) so every cash-out strategy returns the same 98%.
+ * The ten holes, in three staggered rows inside the pit: 3 on top, 4 in the
+ * middle, 3 at the foot. That is a hexagon cluster — every hole keeps a gap
+ * from its neighbours, the whole figure is convex, and each hole can be more
+ * than twice the size a ring-and-plate layout allows (a plate in the middle
+ * forces the holes down to ~46px on a phone; this fits them at ~78px).
+ * Percentages: x of the pit width, y of the pit height.
  */
+const HOLE_ROWS: Array<{ y: number; xs: number[] }> = [
+  { y: 17, xs: [25, 50, 75] },
+  { y: 50, xs: [12.5, 37.5, 62.5, 87.5] },
+  { y: 83, xs: [25, 50, 75] },
+];
+const HOLE_POINTS = HOLE_ROWS.flatMap((row) => row.xs.map((x) => ({ x, y: row.y })));
+
+/** Hole width, as a percentage of the pit. */
+const HOLE_W = 23;
+/** The pit keeps a wide letterbox so the three rows read as one field. */
+const PIT_RATIO = 0.85;
+
 /**
  * Mirror of tcg_moles_multiplier, kept as the literal table rather than computed.
  *
- * The m holes you pick ARE the moles: whack one and it is a hit, whack bare dirt
- * and the round ends. The rung for the j-th hit is 0.98 * C(7,j) / C(m,j), so
- * P(reach j) = C(m,j)/C(7,j) and rung * P = 0.98 at every cash-out point. The
- * top rung is unchanged from the earlier build (34.3x at m = 3 and 4), so the
- * published caps still hold.
+ * The m holes you pick ARE the moles: whack a mole and the rung climbs, whack
+ * bare dirt and the round is gone. The rung for the j-th hit is
+ * 0.98 · C(10,j) / C(m,j), so P(reach j) = C(m,j)/C(10,j) and rung · P = 0.98
+ * at every cash-out point. Ten holes at the same 2% edge keep the game's return
+ * identical to the old seven-hole build while every rung gets easier to reach;
+ * the top rungs are written as literals because Postgres rounds numeric halves
+ * up where JS would round them to even.
  */
 const MOLES_TABLE: Record<number, number[]> = {
-  1: [6.86],
-  2: [3.43, 20.58],
-  3: [2.29, 6.86, 34.3],
-  4: [1.71, 3.43, 8.57, 34.3],
-  5: [1.37, 2.06, 3.43, 6.86, 20.58],
-  6: [1.14, 1.37, 1.71, 2.29, 3.43, 6.86],
+  1: [9.8],
+  2: [4.9, 44.1],
+  3: [3.27, 14.7, 117.6],
+  4: [2.45, 7.35, 29.4, 205.8],
+  5: [1.96, 4.41, 11.76, 41.16, 246.96],
+  6: [1.63, 2.94, 5.88, 13.72, 41.16, 205.8],
 };
 
 export function molesMultiplier(moles: number, hits: number): number {
@@ -122,8 +143,12 @@ export function MolesGame() {
     let timers: number[] = [];
     const showOne = () => {
       if (cancelled) return;
-      const hole = Math.floor(Math.random() * HOLES);
-      setPeek([hole]);
+      // Two at a time: ten holes is a wide field, and one lone mole reads as a
+      // decoration rather than a game waiting for the first whack.
+      const a = Math.floor(Math.random() * HOLES);
+      let b = Math.floor(Math.random() * HOLES);
+      if (b === a) b = (a + 3) % HOLES;
+      setPeek([a, b]);
       timers.push(window.setTimeout(() => {
         if (!cancelled) setPeek([]);
       }, 1250));
@@ -192,7 +217,14 @@ export function MolesGame() {
 
     if (demo) {
       demoWallet.spend(points);
-      const pool = Array.from({ length: HOLES }, (_, i) => i).sort(() => Math.random() - 0.5).slice(0, molesChoice);
+      // Fisher–Yates: a random comparator is not a uniform shuffle and browsers
+      // have changed its behaviour between engine versions.
+      const order = Array.from({ length: HOLES }, (_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      const pool = order.slice(0, molesChoice);
       setRoundId(`demo-${Date.now()}`);
       setMoles(molesChoice);
       setMoleHoles(null);
@@ -335,13 +367,19 @@ export function MolesGame() {
         <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center gap-4 px-3 py-5 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-          {/* the field: a slab of dug earth with seven holes in it */}
+          {/* CHANGED (Round 76): the field is a hexagon cluster of ten holes in a
+              dug-earth pit, not a row of seven dice. Every hole is sized from the pit
+              width (23%, so ~147px on a desktop card and ~78px on a 360px phone)
+              instead of a fixed 72px svg — that is what makes the desktop board
+              finally read at arm's length rather than as seven tokens in the middle
+              of a wide card. Rows: 3, 4, 3; the odd rows are inset half a hole, so
+              the figure keeps an even gap all the way round. */}
           <div
-            className="relative w-full max-w-[27rem]"
+            className="relative w-full max-w-[36rem] xl:max-w-[40rem]"
             style={{ transform: `translate(${shakeOffset.x}px, ${shakeOffset.y}px)` }}
           >
             <div
-              className="relative overflow-hidden rounded-[1.3rem] px-3 pb-4 pt-5"
+              className="relative overflow-hidden rounded-[1.6rem] px-2 pb-5 pt-6 sm:px-3 sm:pt-7"
               style={{
                 background:
                   "radial-gradient(120% 90% at 50% 0%, #6b4a2a 0%, #503620 40%, #3a2814 72%, #251a0c 100%)",
@@ -349,7 +387,7 @@ export function MolesGame() {
               }}
             >
               {/* clods and pebbles on the surface */}
-              {[...Array(26)].map((_, i) => {
+              {[...Array(34)].map((_, i) => {
                 const x = (i * 37) % 97;
                 const y = (i * 61) % 93;
                 const r = 0.6 + ((i * 13) % 9) / 6;
@@ -368,15 +406,15 @@ export function MolesGame() {
                 );
               })}
 
-              <div className="relative flex flex-wrap items-end justify-center gap-x-1 gap-y-1">
-                {Array.from({ length: HOLES }, (_, i) => {
-                  const hit = hits.includes(i);
-                  const isMole = Boolean(moleHoles?.includes(i)) || (!live && peek.includes(i));
-                  const isStruck = struck?.hole === i;
+              {/* the field: three staggered rows of holes */}
+              <div className="relative mx-auto w-full" style={{ aspectRatio: `1 / ${PIT_RATIO}` }}>
+                {HOLE_POINTS.map(({ x, y }, idx) => {
+                  const hit = hits.includes(idx);
+                  const isMole = Boolean(moleHoles?.includes(idx)) || (!live && peek.includes(idx));
+                  const isStruck = struck?.hole === idx;
                   const whacked = isStruck && struck?.kind === "mole";
                   const dirt = isStruck && struck?.kind === "miss";
                   const armed = live && !hit;
-                  // A mole that is up and not yet smacked is the thing to hit.
                   const up = isMole && !hit;
                   const state: "idle" | "mole" | "hit" | "miss" | "revealed" = whacked
                     ? "hit"
@@ -389,39 +427,78 @@ export function MolesGame() {
                           : "idle";
                   return (
                     <button
-                      key={i}
+                      key={idx}
                       type="button"
-                      onClick={() => void pick(i)}
+                      onClick={() => void pick(idx)}
                       disabled={!live || busy || hit}
-                      aria-label={`${th ? "หลุม" : "Hole"} ${i + 1}`}
+                      aria-label={`${th ? "หลุม" : "Hole"} ${idx + 1}`}
                       className={cn(
-                        "group relative flex w-[13%] min-w-[3.4rem] max-w-[4.1rem] flex-col items-center justify-end rounded-xl pb-1 pt-1 transition-transform",
-                        armed && "hover:-translate-y-0.5 active:translate-y-0.5",
+                        "group absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl p-0 transition-transform",
+                        armed && "hover:z-10 hover:brightness-110 active:scale-95",
                         hit && "opacity-60",
                       )}
+                      style={{
+                        left: `${x}%`,
+                        top: `${y}%`,
+                        width: `${HOLE_W}%`,
+                        aspectRatio: "120 / 103",
+                      }}
                     >
-                      {/* the whack target glows; empty holes stay quiet */}
                       {up && armed ? (
-                        <span className="pointer-events-none absolute inset-x-1 bottom-4 h-3 rounded-full bg-emerald-300/25 blur-[4px] fx-tap-pulse" />
+                        <span className="pointer-events-none absolute inset-x-[14%] bottom-[26%] h-[10%] rounded-full bg-emerald-300/30 blur-[5px] fx-tap-pulse" />
                       ) : null}
-                      <span className={cn(whacked && "animate-[mole-struck_300ms_ease-in_both]")}>
-                        <MoleHole state={state} size={72} uid={`h${i}`} />
+                      <span className={cn("block h-full w-full", whacked && "animate-[mole-struck_300ms_ease-in_both]")}>
+                        <MoleHole state={state} size={120} uid={`h${idx}`} className="h-full w-full" />
                       </span>
                       {hit && isMole ? (
-                        <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-black text-emerald-950 shadow">
+                        <span className="absolute right-[6%] top-[2%] flex h-[22%] min-h-4 w-[22%] min-w-4 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-black text-emerald-950 shadow">
                           ✓
                         </span>
                       ) : null}
                       {dirt ? (
-                        <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white shadow">
+                        <span className="absolute right-[6%] top-[2%] flex h-[22%] min-h-4 w-[22%] min-w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white shadow">
                           ✕
                         </span>
                       ) : null}
-                      <span className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-amber-200/30">{i + 1}</span>
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-[9px] font-bold uppercase tracking-[0.14em] text-amber-200/30 sm:text-[10px]">
+                        {idx + 1}
+                      </span>
                     </button>
                   );
                 })}
               </div>
+
+            </div>
+
+            {/* CHANGED (Round 76): the round's numbers live in one compact bar under
+                the pit — hits, the rung you are on and the rung the next mole pays.
+                The old meter repeated the panel and pushed the board off-centre. */}
+            <div className="mt-3 flex w-full items-center gap-2 rounded-xl border border-white/[0.07] bg-black/35 px-3 py-2">
+              <Shovel className="h-4 w-4 shrink-0 text-amber-300/70" />
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">
+                  {th ? "ทุบโดน" : "Hits"}{" "}
+                  <span className="font-mono text-[11px] text-white/70">
+                    {hits.length}/{hitsNeeded}
+                  </span>
+                </span>
+                <span className="flex items-center gap-2 font-mono text-[11px] font-bold">
+                  <span className="text-gold">×{fmtMult(mult)}</span>
+                  {live && hits.length > 0 && hits.length < hitsNeeded ? (
+                    <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-1.5 py-0.5 text-emerald-300">
+                      <ArrowUpRight className="h-3 w-3" />×{fmtMult(nextMult)}
+                    </span>
+                  ) : null}
+                </span>
+              </div>
+            </div>
+
+            {/* progress bar fills as the moles are cleared */}
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-gold transition-[width] duration-400"
+                style={{ width: `${hitsNeeded ? (hits.length / hitsNeeded) * 100 : 0}%` }}
+              />
             </div>
 
             {/* floating multiplier / payout over the field */}
@@ -438,30 +515,6 @@ export function MolesGame() {
                   {floaty}
                 </span>
               </div>
-            ) : null}
-          </div>
-
-          {/* the live meter under the field */}
-          <div className="flex w-full max-w-[27rem] items-center gap-2 rounded-xl border border-white/[0.07] bg-black/35 px-3 py-2">
-            <Shovel className="h-4 w-4 shrink-0 text-amber-300/70" />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">
-                  {th ? "ทุบโดน" : "Hit"} <span className="font-mono text-white/60">{hits.length}/{hitsNeeded}</span>
-                </span>
-                <span className="font-mono text-sm font-bold text-gold">×{fmtMult(mult)}</span>
-              </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-gold transition-[width] duration-400"
-                  style={{ width: `${hitsNeeded ? (hits.length / hitsNeeded) * 100 : 0}%` }}
-                />
-              </div>
-            </div>
-            {live && hits.length > 0 ? (
-              <span className="flex shrink-0 items-center gap-0.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                <ArrowUpRight className="h-3 w-3" />×{fmtMult(nextMult)}
-              </span>
             ) : null}
           </div>
         </div>

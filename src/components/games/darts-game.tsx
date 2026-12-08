@@ -144,7 +144,7 @@ export function DartsGame() {
         <div className="relative flex min-h-[27rem] flex-col items-center justify-center gap-3 px-3 py-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-          <div className="relative w-full max-w-[21rem]">
+          <div className="relative w-full max-w-[21rem] sm:max-w-[24rem] lg:max-w-[28rem] xl:max-w-[30rem]">
             <svg viewBox="0 0 100 100" className="w-full drop-shadow-[0_22px_44px_rgba(0,0,0,0.7)]">
               <defs>
                 <radialGradient id="dart-sheen" cx="0.34" cy="0.28" r="0.75">

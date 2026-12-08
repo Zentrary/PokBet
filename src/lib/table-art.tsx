@@ -354,18 +354,27 @@ export function MoleHole({
   state,
   size = 96,
   uid = "m",
+  className,
 }: {
   /** idle = nothing popping, mole = target showing, hit = struck, miss = struck an empty hole */
   state: "idle" | "mole" | "hit" | "miss" | "revealed";
   size?: number;
   /** unique suffix so several holes on one page keep separate gradients */
   uid?: string;
+  /** extra classes on the svg (e.g. `h-auto w-full` to size it from its parent) */
+  className?: string;
 }) {
   const showMole = state === "mole" || state === "hit" || state === "revealed";
   const dimmed = state === "revealed";
   const g = (n: string) => `mh-${n}-${uid}`;
   return (
-    <svg width={size} height={size * 0.86} viewBox="0 0 120 103" aria-hidden className="overflow-visible">
+    <svg
+      width={size}
+      height={size * 0.86}
+      viewBox="0 0 120 103"
+      aria-hidden
+      className={className ? `overflow-visible ${className}` : "overflow-visible"}
+    >
       <defs>
         <radialGradient id={g("throat")} cx="0.5" cy="0.3" r="0.72">
           <stop offset="0%" stopColor="#0a0603" />

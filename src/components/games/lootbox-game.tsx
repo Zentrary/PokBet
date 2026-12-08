@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Coins, FlaskConical, Gift, PackageOpen } from "lucide-react";
 import { ArcadeHistory, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -47,6 +47,21 @@ const SPIN_MS = 5800;
 // a full-width reel stacked top to bottom (labelled "กล่องที่ N") using the same ItemTile as a single
 // open — one box per row, exactly like opening one, and a little quicker to glide than 5.8s.
 const LANE_MS = 4600;
+
+// Tiles in each waiting reel. Enough to fill a wide desktop reel edge to edge
+// without building a full 50-tile strip for every box on the table.
+const PREVIEW_LEN = 14;
+
+/**
+ * A short, weighted reel used as the "waiting" board. One of these per chosen
+ * box means the board already reads as N boxes the moment the count changes —
+ * the reels only get their real 50-tile strips once the open starts.
+ */
+function idleStrip(items: LootItem[], len: number): LootItem[] {
+  const out: LootItem[] = [];
+  for (let i = 0; i < len; i++) out.push(weightedPick(items));
+  return out;
+}
 
 function weightedPick(items: LootItem[]): LootItem {
   const total = items.reduce((sum, i) => sum + i.weight, 0);
@@ -127,6 +142,11 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
   const [runId, setRunId] = useState(0);
   const [qty, setQty] = useState(1);
   const [banner, setBanner] = useState<{ won: boolean; text: string; sub?: string } | null>(null);
+  // The round that just settled, kept locally so "recent rounds" shows it the
+  // instant the reels stop. Real mode still reloads the server list, but that
+  // read can land late (or fail); this row is the player's own result, so the
+  // last round never reads as missing after a win.
+  const [localRound, setLocalRound] = useState<RoundRow | null>(null);
 
   const reelRef = useRef<HTMLDivElement | null>(null);
   const laneRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -137,6 +157,61 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
   const tickIdx = useRef(0);
   const operationKey = useRef<string | null>(null);
   const pendingBalance = useRef<number | undefined>(undefined);
+
+  /**
+   * Picking a different box count starts a fresh round. The previous banner,
+   * batch, landed reel and local history row all belong to the old count, so
+   * they are cleared together and the board drops straight back to the
+   * waiting state — the same way changing the stake clears a result elsewhere.
+   */
+  const resetBoard = useCallback(() => {
+    for (const stop of laneAudioStops.current) stop();
+    laneAudioStops.current = [];
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (laneTimer.current) window.clearTimeout(laneTimer.current);
+    setBanner(null);
+    setBatch([]);
+    setLanes([]);
+    setLaneOffsets([]);
+    setLaneLanded(false);
+    setLandedIdx(-1);
+    setOffset(0);
+    // The waiting board is built from `previewLanes`, so no strip work is needed here.
+  }, []);
+
+  /**
+   * The board always reads as `qty` boxes. While a batch lands it shows the real
+   * lanes; the rest of the time it shows one waiting reel per chosen box, so
+   * tapping ×3 puts three boxes on the table immediately instead of holding a
+   * single reel until the player presses open.
+   */
+  const previewLanes = useMemo(
+    () => Array.from({ length: qty }, () => idleStrip(items, PREVIEW_LEN)),
+    [qty, items],
+  );
+  const shownLanes = lanes.length > 0 ? lanes : previewLanes;
+  // The stacked "Box N" layout is the multi-box board. It also covers a batch
+  // that only partially settled (some RPC failed), so a lone landed row is not
+  // forced into the single-box reel layout with nothing to animate.
+  const laneBoard = shownLanes.length > 1 || (lanes.length > 0 && qty > 1);
+  const batchSpin = batch.length > 1;
+  const historyRows = useMemo(() => {
+    const rows = demo ? demoRounds : history;
+    if (!localRound) return rows;
+    const t = new Date(localRound.created_at).getTime();
+    const alreadyListed = rows.some((r) => {
+      const rt = new Date(r.created_at).getTime();
+      // 20s covers the RPC round trip plus any clock skew between this tab and
+      // the database; the stake/payout pair makes a same-time false match
+      // implausible.
+      return (
+        Math.abs(rt - t) < 20000 &&
+        Number(r.stake_value) === Number(localRound.stake_value) &&
+        Number(r.payout_value) === Number(localRound.payout_value)
+      );
+    });
+    return alreadyListed ? rows : [localRound, ...rows];
+  }, [localRound, demo, demoRounds, history]);
 
   const balance = demo ? demoWallet.balance : wallet;
   const price = box ? Number(box.price_points) : 0;
@@ -181,9 +256,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
     setItems(list);
     // idle reel: the pool on display, shuffled, waiting for the first open
     if (list.length > 0) {
-      const idle: LootItem[] = [];
-      for (let i = 0; i < STRIP_LEN; i++) idle.push(weightedPick(list));
-      setStrip(idle);
+      setStrip(idleStrip(list, STRIP_LEN));
       setOffset(0);
       setLandedIdx(-1);
 
@@ -223,6 +296,26 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               ? `+${fmt(won.value_points)} ${th ? "พอยต์เข้ากระเป๋า" : "points credited"}`
               : `${fmt(won.value_points)} ${th ? "พอยต์ · สุทธิ" : "points · net"} ${fmt(profit)}`,
       });
+      // The "recent rounds" card is filled from the server, which can read
+      // before the freshly committed row is visible. Keep the player's own
+      // result locally so the round they just played is always the first row;
+      // once the server list carries the same stake/payout it is dropped again
+      // (see `historyRows`), so nothing is ever counted twice.
+      setLocalRound(
+        wonItems.length === 1
+          ? ({
+              created_at: new Date().toISOString(),
+              won: payout >= stakeValue,
+              stake_value: stakeValue,
+              payout_value: payout,
+              detail: {
+                box_name: box ? boxName(box, th) : "",
+                qty: 1,
+                item: { name: won.name, rarity: won.rarity, value_points: won.value_points },
+              },
+            } as RoundRow)
+          : null,
+      );
       if (demo) {
         if (payout > 0) demoWallet.gain(payout);
         setDemoRounds((r) =>
@@ -375,8 +468,13 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
 
   const openBox = async () => {
     if (!canOpen || !box) return;
-    setBanner(null);
-    setBatch([]);
+    // The old result stays up until the new reels actually start (spinTo /
+    // spinBatch clear it), so the board never sits blank while the open RPCs
+    // are in flight. The previous batch's lanes are dropped now, though: the
+    // board should be showing `qty` waiting reels, not the last round's reels.
+    setLanes([]);
+    setLaneLanded(false);
+    setLandedIdx(-1);
     const runs = qty;
     if (demo) {
       // Demo: draw locally, then spend once for the whole batch.
@@ -424,7 +522,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
     operationKey.current = null;
     if (results.length === 0) return;
     pendingBalance.current = lastBalance;
-    if (results.length > 1) spinBatch(results, price * results.length);
+    if (runs > 1) spinBatch(results, price * results.length);
     else spinTo(results[0], price, results);
   };
 
@@ -484,72 +582,85 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                 </p>
               </div>
             )}
-            {/* For a batch, put the result beside its summary below the reels. */}
-            <ResultBanner className="px-3 pt-3" won={lanes.length > 1 ? null : banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+            {/* A batch result is repeated under its five drops (below); a single open shows it here. */}
+            <ResultBanner className="px-3 pt-3" won={batchSpin ? null : banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-            {/* CHANGED (Round 73): one full-width reel per box, stacked top to bottom and labelled
-                "กล่องที่ N" — no more half-size side-by-side lanes, so a 5-box batch reads exactly
-                like five single opens in a row. */}
-            {lanes.length > 1 ? (
-              <div className="relative px-3 pb-1 pt-4">
+            {/* The board is always one column of `qty` reels, top to bottom, labelled
+                "กล่องที่ N" — the same row whether the boxes are still waiting (a short
+                weighted strip) or spinning (the real 50-tile strip). Tapping ×5 therefore
+                puts five boxes on the table immediately instead of after the open. The
+                single-box layout keeps the old centre needle and soft edge mask. */}
+            <div className={cn("relative", laneBoard ? "px-3 pb-1 pt-4" : "mt-3")}>
+              {laneBoard ? (
                 <div className="flex flex-col gap-3">
-                  {lanes.map((strip, li) => (
-                    <div
-                      key={`${runId}-${li}`}
-                      ref={(el) => {
-                        laneRefs.current[li] = el;
-                      }}
-                      className={cn(
-                        "relative overflow-hidden rounded-xl border bg-black/30 transition-colors duration-300",
-                        laneLanded ? "border-white/20" : "border-white/[0.08]",
-                      )}
-                    >
-                      <span className="pointer-events-none absolute left-2.5 top-2 z-30 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white/70">
-                        {th ? `กล่องที่ ${li + 1}` : `Box ${li + 1}`}
-                      </span>
-                      <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[3px] -translate-x-1/2 bg-gradient-to-b from-gold via-amber-300 to-gold shadow-[0_0_16px_rgba(245,194,75,0.8)]" />
+                  {shownLanes.map((strip, li) => {
+                    const spinningThis = lanes.length > 0;
+                    return (
                       <div
-                        className="flex py-3 will-change-transform"
-                        style={{
-                          gap: TILE_GAP,
-                          transform: `translateX(${-(laneOffsets[li] ?? 0)}px)`,
-                          transition: laneOffsets[li] ? `transform ${LANE_MS}ms cubic-bezier(0.12,0.86,0.14,1)` : undefined,
+                        key={`${runId}-${li}-${lanes.length > 0 ? "live" : "idle"}`}
+                        ref={(el) => {
+                          laneRefs.current[li] = el;
                         }}
+                        className={cn(
+                          "relative overflow-hidden rounded-xl border bg-black/30 transition-colors duration-300",
+                          spinningThis && laneLanded ? "border-white/20" : "border-white/[0.08]",
+                        )}
                       >
-                        {strip.map((item, i) => (
-                          <ItemTile key={`${item.id}-${i}`} item={item} landed={laneLanded && i === WIN_INDEX} dim={laneLanded} />
-                        ))}
+                        <span className="pointer-events-none absolute left-2.5 top-2 z-30 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white/70">
+                          {th ? `กล่องที่ ${li + 1}` : `Box ${li + 1}`}
+                        </span>
+                        <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[3px] -translate-x-1/2 bg-gradient-to-b from-gold via-amber-300 to-gold shadow-[0_0_16px_rgba(245,194,75,0.8)]" />
+                        <div
+                          className="flex py-3 will-change-transform"
+                          style={{
+                            gap: TILE_GAP,
+                            transform: `translateX(${-((spinningThis ? laneOffsets[li] : 0) ?? 0)}px)`,
+                            transition:
+                              spinningThis && laneOffsets[li]
+                                ? `transform ${LANE_MS}ms cubic-bezier(0.12,0.86,0.14,1)`
+                                : undefined,
+                          }}
+                        >
+                          {strip.map((item, i) => (
+                            <ItemTile
+                              key={`${item.id}-${i}`}
+                              item={item}
+                              landed={spinningThis && laneLanded && i === WIN_INDEX}
+                              dim={spinningThis && laneLanded}
+                            />
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
-              </div>
-            ) : (
-            <div className="relative mt-3">
-              <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[3px] -translate-x-1/2 bg-gradient-to-b from-gold via-amber-300 to-gold shadow-[0_0_16px_rgba(245,194,75,0.8)]" />
-              <div className="pointer-events-none absolute inset-y-0 left-1/2 top-[-6px] z-20 -translate-x-1/2">
-                <div className="h-0 w-0 border-x-[7px] border-t-[9px] border-x-transparent border-t-gold" />
-              </div>
-              <div
-                ref={reelRef}
-                className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]"
-              >
-                <div
-                  className="flex py-3 will-change-transform"
-                  style={{ gap: TILE_GAP, transform: `translateX(${-offset}px)`, paddingLeft: 0 }}
-                >
-                  {strip.map((item, i) => (
-                    <ItemTile key={`${item.id}-${i}`} item={item} landed={i === landedIdx} dim={landedIdx >= 0} />
-                  ))}
-                  {strip.length === 0 && (
-                    <div className="flex h-[8.25rem] w-full items-center justify-center text-sm text-white/35">
-                      {itemsLoading ? (th ? "กำลังโหลดไอเทม…" : "Loading items…") : th ? "กล่องนี้ยังไม่มีไอเทม" : "This box has no items yet"}
+              ) : (
+                <>
+                  <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[3px] -translate-x-1/2 bg-gradient-to-b from-gold via-amber-300 to-gold shadow-[0_0_16px_rgba(245,194,75,0.8)]" />
+                  <div className="pointer-events-none absolute inset-y-0 left-1/2 top-[-6px] z-20 -translate-x-1/2">
+                    <div className="h-0 w-0 border-x-[7px] border-t-[9px] border-x-transparent border-t-gold" />
+                  </div>
+                  <div
+                    ref={reelRef}
+                    className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]"
+                  >
+                    <div
+                      className="flex py-3 will-change-transform"
+                      style={{ gap: TILE_GAP, transform: `translateX(${-offset}px)`, paddingLeft: 0 }}
+                    >
+                      {(lanes[0] ?? strip).map((item, i) => (
+                        <ItemTile key={`${item.id}-${i}`} item={item} landed={i === landedIdx} dim={landedIdx >= 0} />
+                      ))}
+                      {(lanes[0] ?? strip).length === 0 && (
+                        <div className="flex h-[8.25rem] w-full items-center justify-center text-sm text-white/35">
+                          {itemsLoading ? (th ? "กำลังโหลดไอเทม…" : "Loading items…") : th ? "กล่องนี้ยังไม่มีไอเทม" : "This box has no items yet"}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              </div>
+                  </div>
+                </>
+              )}
             </div>
-            )}
 
             {/* CHANGED (Round 70): every box in a multi-open gets its own row of the same size, so
                 opening 5 boxes at once shows all five drops instead of only the last spin. */}
@@ -598,7 +709,11 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                         <button
                           key={n}
                           type="button"
-                          onClick={() => setQty(n)}
+                          onClick={() => {
+                            if (spinning || n === qty) return;
+                            setQty(n);
+                            resetBoard();
+                          }}
                           disabled={spinning}
                           className={cn(
                             // 44px tall on touch screens: at py-1.5 these chips were 29px, well
@@ -660,7 +775,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               <ConfigWarning show={usingDefaults} th={th} />
             </Card>
             <ArcadeHistory
-              rows={demo ? demoRounds : history}
+              rows={historyRows}
               th={th}
               detail={(row) => {
                 const d = row.detail as { box_name?: string; qty?: number; item?: { name?: string; value_points?: number } } | null;
