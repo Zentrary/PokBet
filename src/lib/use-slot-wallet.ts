@@ -130,6 +130,7 @@ export function useSlotWallet<C extends SlotConfig, O>(
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Idempotency-Key": input.idem,
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify(input),

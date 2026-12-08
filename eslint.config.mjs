@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     ".arena/**",
+    "coverage/**",
     "next-env.d.ts",
   ]),
 ]);

@@ -104,10 +104,13 @@ export function VaultView() {
     [filtered, safePage],
   );
 
-  // every filter/search change restarts from the first page (no stale page)
-  useEffect(() => {
+  // Reset derived pagination during render so a filter change never paints a stale page.
+  const filterKey = JSON.stringify([status, tier, q]);
+  const [previousFilterKey, setPreviousFilterKey] = useState(filterKey);
+  if (previousFilterKey !== filterKey) {
+    setPreviousFilterKey(filterKey);
     setPage(1);
-  }, [status, tier, q]);
+  }
 
   const goToPage = (p: number) => {
     setPage(Math.min(Math.max(1, p), pageCount));

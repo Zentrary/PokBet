@@ -1,3 +1,4 @@
+import { requireIdempotencyKey, withIdempotency } from "@/lib/idempotency";
 import { randomInt } from "node:crypto";
 import { getSupabaseAdmin, userIdFromBearer } from "@/lib/supabase-admin";
 import {
@@ -50,48 +51,65 @@ export async function POST(request: Request) {
     const uid = token ? await userIdFromBearer(token) : null;
     if (!uid) return json({ error: "AUTH_REQUIRED" }, 401);
     const db = getSupabaseAdmin();
-    // Return the committed response before generating anything, even if settings changed.
-    const cached = await db
-      .from("tcg_game_rounds")
-      .select("detail,points_in")
-      .eq("user_id", uid)
-      .eq("game", "aztec")
-      .eq("idempotency_key", input.idem)
-      .maybeSingle();
-    if (cached.error) return json({ error: "WALLET_UNAVAILABLE" }, 503);
-    if (cached.data)
-      return cached.data.points_in === input.bet
-        ? json(cached.data.detail)
-        : json({ error: "IDEMPOTENCY_CONFLICT" }, 409);
-    const { data, error } = await db
-      .from("tcg_aztec_config")
-      .select("*")
-      .eq("id", true)
-      .single();
-    if (error) return json({ error: "CONFIG_UNAVAILABLE" }, 503);
-    const config = parseWalletConfig(data);
-    if (!config.enabled) return json({ error: "GAME_DISABLED" }, 403);
-    if (config.revision !== input.revision)
-      return json({ error: "CONFIG_CHANGED" }, 409);
-    if (input.bet > config.max_stake)
-      return json({ error: "INVALID_BET" }, 400);
-    const outcome = walletOutcome(
-      config,
-      () => randomInt(0, 2 ** 32) / 2 ** 32,
-    );
-    const settled = await db.rpc("tcg_aztec_settle", {
-      p_uid: uid,
-      p_idem: input.idem,
-      p_bet: input.bet,
-      p_revision: config.revision,
-      p_outcome: outcome,
-    });
-    if (settled.error) {
-      const code = knownErrors.find((c) => settled.error!.message.includes(c));
-      return json({ error: code ?? "WALLET_UNAVAILABLE" }, code ? 409 : 503);
+    let key: string;
+    try {
+      key = requireIdempotencyKey(request.headers.get("Idempotency-Key"));
+    } catch (error) {
+      return json(
+        {
+          error:
+            error instanceof Error ? error.message : "invalid_idempotency_key",
+        },
+        400,
+      );
     }
-    return json(settled.data);
-  } catch {
-    return json({ error: "WALLET_UNAVAILABLE" }, 503);
+    if (key !== input.idem.toLowerCase())
+      return json({ error: "IDEMPOTENCY_CONFLICT" }, 409);
+    const response = await withIdempotency(
+      db,
+      {
+        key,
+        scope: "spin:aztec",
+        userId: uid,
+        requestBody: { bet: input.bet, revision: input.revision },
+      },
+      async (attempt) => {
+        const { data, error } = await db
+          .from("tcg_aztec_config")
+          .select("*")
+          .eq("id", true)
+          .single();
+        if (error) throw new Error("CONFIG_UNAVAILABLE");
+        const config = parseWalletConfig(data);
+        if (!config.enabled) throw new Error("GAME_DISABLED");
+        if (config.revision !== input.revision)
+          throw new Error("CONFIG_CHANGED");
+        if (input.bet > config.max_stake) throw new Error("INVALID_BET");
+        const outcome = walletOutcome(
+          config,
+          () => randomInt(0, 2 ** 32) / 2 ** 32,
+        );
+        const settled = await db.rpc("tcg_slot_settle_idempotent", {
+          p_game: "aztec",
+          p_storage_key: attempt.storageKey,
+          p_attempt_id: attempt.attemptId,
+          p_uid: uid,
+          p_idem: key,
+          p_bet: input.bet,
+          p_revision: config.revision,
+          p_outcome: outcome,
+        });
+        if (settled.error) throw new Error(settled.error.message);
+        const result: unknown = settled.data;
+        return result;
+      },
+    );
+    return json(response.result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const code = [...knownErrors, "IDEMPOTENCY_IN_FLIGHT"].find((c) =>
+      message.includes(c),
+    );
+    return json({ error: code ?? "WALLET_UNAVAILABLE" }, code ? 409 : 503);
   }
 }
