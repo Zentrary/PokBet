@@ -983,3 +983,9 @@ h1, h2, h3, h4, .font-display {
 .originals-layout > .glass {
   background: radial-gradient(ellipse at top, #2a251e 0%, #191612 75%);
 }
+
+/* iOS gives date controls an intrinsic minimum width unless the native fields
+   and their grid item are both allowed to shrink. */
+.history-date-filters input[type="date"] { min-inline-size: 0; max-inline-size: 100%; width: 100%; }
+.history-date-filters input[type="date"]::-webkit-date-and-time-value { min-width: 0; text-align: left; }
+.history-date-filters input[type="date"]::-webkit-datetime-edit { min-width: 0; padding: 0; }

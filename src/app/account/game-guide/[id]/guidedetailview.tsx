@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, ListChecks, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
+import { GameGuideWalkthrough } from "@/components/game-guide-walkthrough";
 import { usePageTitle } from "@/components/page-title";
 
 export function GuideDetailView({ entry }: { entry: GuideEntry }) {
@@ -70,25 +71,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
         <span className="text-xs text-white/40">{newsletterFocus}</span>
       </div>
 
-      {/* steps */}
-      <section className="mt-8 rounded-2xl border border-white/10 bg-[#101218] p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <ListChecks className="h-5 w-5 text-gold/80" />
-          <h2 className="font-display text-lg font-bold text-white sm:text-xl">{t("guide.steps_title")}</h2>
-        </div>
-        <ol className="mt-4 space-y-3 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
-          {entry.steps.map(([thText, enText], i) => (
-            <li key={i} className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-black/25 p-3.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[13px] font-bold text-gold">
-                {i + 1}
-              </span>
-              {/* The numbered badge already counts the steps - a second "Step 1" label
-                  repeated the same number on every row. */}
-              <p className="text-sm leading-6 text-white/80">{th ? thText : enText}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <GameGuideWalkthrough id={entry.id} title={entry.title} th={th} />
 
       {/* note callout */}
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-400/25 bg-amber-500/[0.07] p-4">

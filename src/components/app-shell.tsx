@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Banknote, BookOpen, ChevronRight, Coins, History, Layers, LayoutDashboard, LogOut, Mail, Menu, Shield, UserRound, Volume2, VolumeX, Wallet, X } from "lucide-react";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/social-icons";
 import { useAuth } from "@/components/providers";
@@ -13,10 +13,16 @@ import { fmt } from "@/lib/utils";
 import { Button, setBodyScrollRestoreY, useBodyScrollLock } from "@/components/ui";
 import { Avatar } from "@/components/avatar";
 
+const subscribeHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const { profile, balance, isStaff, signOut } = useAuth();
   const pathname = usePathname();
+  const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
+  const slotOwnsSound = hydrated && /^\/games\/(aztec|solara)(?:\/|$)/.test(pathname);
   const [open, setOpen] = useState(false);
   const [drawerScrollY, setDrawerScrollY] = useState<number | undefined>();
   const sound = useSoundEnabled();
@@ -168,7 +174,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="font-mono tabular-nums">{fmt(balance)}</span>
               </Link>
             )}
-            <button
+            {!slotOwnsSound && <button
               aria-label="sound"
               aria-pressed={sound}
               onClick={() => {
@@ -184,7 +190,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="flex h-9 w-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/5 hover:text-white max-[359px]:hidden"
             >
               {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
+            </button>}
             <div className="flex overflow-hidden rounded-lg border border-white/12 text-xs">
               {(["th", "en"] as Lang[]).map((l) => (
                 <button

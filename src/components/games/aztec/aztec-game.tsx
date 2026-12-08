@@ -7,6 +7,8 @@ import { betChoices } from "@/lib/aztec-ui";
 import { SlotEntryGate } from "@/components/games/slot-entry-gate";
 import { useAztecWallet } from "@/lib/use-aztec-wallet";
 import { WALLET_BETS, walletOutcome } from "@/lib/aztec-wallet";
+import { useSoundEnabled } from "@/lib/use-sound-enabled";
+import { isSoundEnabled, setSoundEnabled } from "@/lib/sound";
 import { useGameFullscreen } from "@/lib/use-game-fullscreen";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -204,7 +206,6 @@ export function AztecGame() {
     [busy, setBusy] = useState(false),
     [phase, setPhase] = useState("idle"),
     [fast, setFast] = useState(false),
-    [sound, setSound] = useState(false),
     [music, setMusic] = useState(false);
   const [winning, setWinning] = useState<number[]>([]),
     [multiplier, setMultiplier] = useState(1),
@@ -235,6 +236,13 @@ export function AztecGame() {
     WALLET_BETS.includes(wager) &&
     wager <= wallet.config.max_stake;
   useBodyScrollLock(modal !== null);
+  const sound = useSoundEnabled();
+  const setSound = setSoundEnabled;
+  useEffect(() => {
+    audio.current?.setEnabled(sound);
+    if (sound) void audio.current?.unlock();
+    if (sound && music) audio.current?.startMusic();
+  }, [sound, music]);
   const { expanded, toggle: fullscreen } = useGameFullscreen(root);
   useEffect(() => {
     let cancelled = false;
@@ -309,6 +317,7 @@ export function AztecGame() {
       }
     });
     audio.current = new SolaraAudio();
+    audio.current.setEnabled(isSoundEnabled());
     return () => {
       cancelled = true;
       controller.abort();
@@ -964,18 +973,6 @@ export function AztecGame() {
               ? t("กระเป๋าเว็บ · พอยต์จริง", "SITE WALLET · REAL POINTS")
               : t("เครดิตทดลอง · ไม่มีมูลค่าเงินจริง", "DEMO CREDITS · NO CASH VALUE")}
           </span>
-          <button
-            type="button"
-            onClick={fullscreen}
-            aria-label={
-              expanded
-                ? t("ย่อหน้าจอเกม", "Shrink game")
-                : t("ขยายหน้าจอ", "Expand game")
-            }
-            aria-pressed={expanded}
-          >
-            {expanded ? <Minimize2 /> : <Maximize2 />}
-          </button>
         </div>
         {renderer === "fallback" && entered && (
           <div className="aztec-fallback-note">
