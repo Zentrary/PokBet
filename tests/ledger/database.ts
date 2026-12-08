@@ -12,7 +12,7 @@ export const migration = readFileSync(
 
 // This fixture reproduces the dependencies, then executes the REAL payout and
 // settlement functions and the entire new migration. No live database access.
-export async function database() {
+export async function database(options: { hardened?: boolean } = {}) {
   const db = new PGlite();
   await db.exec(`
     create role anon; create role authenticated; create role service_role;
@@ -50,7 +50,7 @@ export async function database() {
   ]) {
     await db.exec(readFileSync(`supabase/migrations/${name}`, "utf8"));
   }
-  await db.exec(migration);
+  if (options.hardened !== false) await db.exec(migration);
   await db.exec(
     "update tcg_aztec_config set enabled=true; update tcg_solara_config set enabled=true;",
   );
@@ -61,6 +61,8 @@ export function client(db: PGlite): SupabaseClient {
   // An HTTP-shaped adapter over real PostgreSQL; only the public RPC names
   // under test are allowed, and values are ALWAYS bound parameters.
   const allowed = new Set([
+    "tcg_aztec_settle",
+    "tcg_solara_settle",
     "tcg_idempotency_claim",
     "tcg_idempotency_finish",
     "tcg_slot_settle_idempotent",
@@ -68,6 +70,44 @@ export function client(db: PGlite): SupabaseClient {
     "tcg_adjust_wallet_atomic",
   ]);
   return {
+    from: (table: string) => {
+      if (
+        !["tcg_game_rounds", "tcg_aztec_config", "tcg_solara_config"].includes(
+          table,
+        )
+      )
+        throw new Error("UNEXPECTED_TEST_TABLE");
+      const filters: Array<[string, unknown]> = [];
+      const query = async () => {
+        try {
+          const result = await db.query(
+            `select * from ${table}${filters.length ? " where " + filters.map(([column], index) => `${column}=$${index + 1}`).join(" and ") : ""}`,
+            filters.map(([, value]) => value),
+          );
+          if (result.rows.length > 1) throw new Error("MULTIPLE_TEST_ROWS");
+          return { data: result.rows[0] ?? null, error: null };
+        } catch (error) {
+          return {
+            data: null,
+            error: {
+              message: error instanceof Error ? error.message : "unknown",
+            },
+          };
+        }
+      };
+      const builder = {
+        select: () => builder,
+        eq: (column: string, value: unknown) => {
+          if (!["id", "user_id", "game", "idempotency_key"].includes(column))
+            throw new Error("UNEXPECTED_TEST_COLUMN");
+          filters.push([column, value]);
+          return builder;
+        },
+        single: query,
+        maybeSingle: query,
+      };
+      return builder;
+    },
     rpc: async (name: string, args: Record<string, unknown>) => {
       if (!allowed.has(name)) throw new Error("UNEXPECTED_TEST_RPC");
       const keys = Object.keys(args);
