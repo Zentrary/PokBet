@@ -12,7 +12,9 @@
     "test:aztec": "tsx --test tests/aztec/*.test.ts",
     "test:ui:aztec": "node tests/ui/aztec-regression.mjs",
     "test:ui:aztec-wallet": "node tests/ui/aztec-wallet-fullscreen.mjs",
-    "test:ui:aztec-interactions": "node tests/ui/aztec-interactions.mjs"
+    "test:ui:aztec-interactions": "node tests/ui/aztec-interactions.mjs",
+    "test:ui:slot-admin": "node tests/ui/slot-admin-design.mjs",
+    "test:ui:slot-performance": "node tests/ui/slot-performance.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

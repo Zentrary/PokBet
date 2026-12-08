@@ -222,6 +222,16 @@ try {
         assert.ok(
           Math.abs(rect.width - w) < 2 && Math.abs(rect.height - h) < 2,
         );
+        await p.waitForFunction(() => {
+          const c = document.querySelector("canvas");
+          if (!c) return false;
+          const host = c.parentElement.getBoundingClientRect(),
+            rect = c.getBoundingClientRect();
+          return (
+            Math.abs(rect.width - host.width) < 2 &&
+            Math.abs(rect.height - host.height) < 2
+          );
+        });
         await p.screenshot({
           path: `.arena/aztec-wallet-qa/${game}-fullscreen-${w}.png`,
         });
@@ -437,11 +447,12 @@ try {
       saved = r.request().postDataJSON();
       return r.fulfill({ json: game === "aztec" ? config : solaraConfig });
     });
-    p.on("dialog", (d) => d.accept());
     await p.goto(base + "/admin/games/" + game);
     await p.getByLabel(/สเกลตารางจ่าย/).fill("80");
+    await p.getByRole("button", { name: /^บันทึก/ }).click();
     await p
-      .getByRole("button", { name: "บันทึกค่าและประวัติ", exact: true })
+      .getByRole("dialog", { name: "บันทึกการตั้งค่า?", exact: true })
+      .getByRole("button", { name: "ยืนยันบันทึก", exact: true })
       .click();
     await p.getByRole("status").filter({ hasText: "บันทึกแล้ว" }).waitFor();
     assert.equal(saved.p_payout_percent, 80);

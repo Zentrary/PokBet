@@ -38,7 +38,12 @@ export function SettingsForm({
   footer,
   validate,
   stickySave = false,
+  initialValues,
+  confirmBody,
 }: {
+  /** Already validated external config, e.g. versioned slot settings (never stored as generic keys). */
+  initialValues?: Record<string, string>;
+  confirmBody?: [string, string];
   fields: SettingField[];
   sections?: SettingSection[];
   defaults?: Record<string, string>;
@@ -64,6 +69,10 @@ export function SettingsForm({
     // Load the current values once on mount.
     if (loaded.current) return;
     loaded.current = true;
+    if(initialValues) {
+      void Promise.resolve().then(()=>{setValues({...initialValues});setOriginal({...initialValues});setLoading(false);});
+      return;
+    }
     void supabase
       .from("tcg_settings")
       .select("key,value")
@@ -87,7 +96,7 @@ export function SettingsForm({
         setOriginal(merged);
         setLoading(false);
       });
-  }, [defaults, fields]);
+  }, [defaults, fields, initialValues]);
 
   const changed = useMemo(
     () => fields.filter((f) => (values[f.key] ?? "") !== (original[f.key] ?? "")),
@@ -109,7 +118,7 @@ export function SettingsForm({
 
     const ok = await confirm({
       title: lang === "th" ? "บันทึกการตั้งค่า?" : "Save these settings?",
-      body:
+      body: confirmBody ? (th ? confirmBody[0] : confirmBody[1]) :
         lang === "th"
           ? "ค่าต่อไปนี้จะเปลี่ยนบนหน้าร้านทันทีหลังยืนยัน"
           : "These values go live on the storefront as soon as you confirm.",
@@ -123,24 +132,21 @@ export function SettingsForm({
     if (!ok) return;
 
     setBusy(true);
-    const fieldsForGroup = groupSave ? changed : [];
-    const plain = changed.filter((field) => !fieldsForGroup.includes(field));
-    const results = await Promise.all([
-      ...plain.map((field) => {
+    try {
+      const fieldsForGroup = groupSave ? changed : [];
+      const plain = changed.filter((field) => !fieldsForGroup.includes(field));
+      const results = await Promise.all(plain.map(field => {
         const raw = values[field.key] ?? "";
-        const value = field.type === "number" ? Number(raw || 0) : raw;
-        return supabase.rpc("tcg_admin_upsert_setting", { p_key: field.key, p_value: value });
-      }),
-    ]);
-    const groupResult = groupSave && fieldsForGroup.length ? await groupSave(fieldsForGroup, values) : null;
-    setBusy(false);
-    const err = results.find((r) => r.error)?.error ?? groupResult?.error;
-    if (err) {
-      push(err.message, "error");
-      return;
-    }
-    setOriginal({ ...values });
-    push(t("common.save"), "success");
+        return supabase.rpc("tcg_admin_upsert_setting", { p_key: field.key, p_value: field.type === "number" ? Number(raw || 0) : raw });
+      }));
+      const groupResult = groupSave && fieldsForGroup.length ? await groupSave(fieldsForGroup, values) : null;
+      const err = results.find(r=>r.error)?.error ?? groupResult?.error;
+      if(err) { push(err.message,"error");return; }
+      setOriginal({...values});push(t("common.save"),"success");
+    } catch(error) {
+      push(error instanceof Error ? error.message : (th?"บันทึกไม่สำเร็จ กรุณาลองใหม่":"Save failed. Please retry."),"error");
+    } finally { setBusy(false); }
+
   };
 
   if (loading) {
@@ -169,6 +175,8 @@ export function SettingsForm({
             <button
               key={o.value}
               type="button"
+              disabled={busy}
+              aria-pressed={active}
               onClick={() => setValues((v) => ({ ...v, [f.key]: o.value }))}
               className={cn(
                 "flex-1 rounded-[10px] border px-3 py-1.5 text-[12px] font-semibold transition",
@@ -206,6 +214,7 @@ export function SettingsForm({
       {lang === "th" ? f.label[0] : f.label[1]}
       <Input
         className="mt-1"
+        disabled={busy}
         type={f.type === "number" ? "number" : f.type === "time" ? "time" : "text"}
         min={f.min}
         max={f.max}
@@ -231,14 +240,14 @@ export function SettingsForm({
         )}
       >
         {changed.length > 0 && (
-          <Button variant="ghost" onClick={cancel} className="w-full sm:w-auto">
+          <Button variant="ghost" disabled={busy} onClick={cancel} className="w-full sm:w-auto">
             {th ? "ยกเลิก" : "Cancel"}
           </Button>
         )}
         <Button
           onClick={save}
           loading={busy}
-          disabled={!changed.length}
+          disabled={busy || !changed.length}
           className="w-full sm:w-auto"
         >
           <Save className="h-4 w-4" /> {t("common.save")}

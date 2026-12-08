@@ -5,9 +5,11 @@ import {
   Assets,
   Container,
   Graphics,
+  GraphicsContext,
   Sprite,
-  type Texture,
+  Texture,
 } from "pixi.js";
+import { animateSlot, slotResolution } from "../slot-animation";
 import { all, type Board, type SymbolId, type Tile } from "@/lib/aztec";
 const W = 720,
   H = 600,
@@ -49,19 +51,36 @@ const colors: Record<SymbolId, number> = {
   scatter: 0xe0a02e,
 };
 const ease = (p: number) => 1 - (1 - p) ** 3;
+class TileView extends Container {
+  image = new Sprite(Texture.EMPTY);
+  glow: Graphics;
+  constructor(glow: GraphicsContext) {
+    super();
+    this.glow = new Graphics({ context: glow });
+    this.addChild(this.image, this.glow);
+  }
+}
+
 export class AztecRenderer {
   private app = new Application();
   private textures: Record<string, Texture> = {};
   private layer = new Container();
+  private spinLayer = new Container({ visible: false });
+  private strips: Container[] = [];
   private cells = new Map<number, Container>();
   private glows = new Map<number, Graphics>();
   private board: Board | null = null;
+  private pool: TileView[] = [];
+  private composed = new Map<string, Texture>();
+  private effects = new Map<number, GraphicsContext>();
+  private resize: ResizeObserver | null = null;
+  private active = false;
   private dead = false;
   private ready = false;
   private visibility = () => {
     if (this.ready && !this.dead) {
       if (document.hidden) this.app.ticker.stop();
-      else this.app.ticker.start();
+      else if (this.active) this.app.ticker.start();
     }
   };
   static async create(host: HTMLElement, progress: (v: number) => void) {
@@ -81,7 +100,8 @@ export class AztecRenderer {
       preference: ["webgl"],
       backgroundAlpha: 0,
       antialias: true,
-      resolution: Math.min(devicePixelRatio || 1, 2),
+      resolution: slotResolution(host.clientWidth || W, W, devicePixelRatio),
+      autoStart: false,
       autoDensity: true,
       powerPreference: "low-power",
     });
@@ -96,72 +116,133 @@ export class AztecRenderer {
         progress(++loaded / names.length);
       }),
     );
+    await this.prepareTiles();
     this.app.canvas.style.cssText = "width:100%;height:100%;display:block";
     this.app.canvas.setAttribute("aria-hidden", "true");
     host.appendChild(this.app.canvas);
-    this.app.stage.addChild(this.layer);
+    this.app.stage.addChild(this.layer, this.spinLayer);
+    const mask = new Graphics().rect(0, 0, W, H).fill(0xffffff);
+    this.app.stage.addChild(mask);
+    this.spinLayer.mask = mask;
+    for (let r = 0; r < 6; r++) {
+      const strip = new Container();
+      this.spinLayer.addChild(strip);
+      this.strips.push(strip);
+    }
     this.app.ticker.maxFPS = 60;
+    this.resize = new ResizeObserver(() => {
+      if (this.dead) return;
+      const resolution = slotResolution(
+        host.clientWidth || W,
+        W,
+        devicePixelRatio,
+      );
+      if (Math.abs(this.app.renderer.resolution - resolution) < 0.01) return;
+      this.app.renderer.resolution = resolution;
+      this.app.renderer.resize(W, H);
+      this.app.canvas.style.width = "100%";
+      this.app.canvas.style.height = "100%";
+      if (!this.active) this.app.render();
+    });
+    this.resize.observe(host);
     document.addEventListener("visibilitychange", this.visibility);
   }
+  private async prepareTiles() {
+    // Bake multiply backgrounds, borders and symbol art once. Runtime tiles are batchable sprites.
+    for (let units = 1; units <= 3; units++) {
+      const height = units * UNIT;
+      for (const gold of [false, true]) {
+        for (const symbol of Object.keys(colors) as SymbolId[]) {
+          const node = new Container();
+          node.addChild(
+            new Graphics()
+              .roundRect(1, 1, CW - 2, height - 2, 4)
+              .fill(colors[symbol]),
+          );
+          const back = new Sprite(this.textures[`block${units}`]);
+          back.width = CW - 3;
+          back.height = height - 3;
+          back.position.set(1.5, 1.5);
+          back.alpha = 0.45;
+          back.blendMode = "multiply";
+          node.addChild(back);
+          const image = new Sprite(this.textures[symbol]);
+          image.anchor.set(0.5);
+          const bound = Math.min(CW - 6, height - 5);
+          image.width = bound;
+          image.height = bound;
+          image.position.set(CW / 2, height / 2);
+          node.addChild(image);
+          if (units > 1 && !gold)
+            node.addChild(
+              new Graphics()
+                .roundRect(2, 2, CW - 4, height - 4, 4)
+                .stroke({ color: 0xc7d9d8, width: 2.2, alpha: 0.95 }),
+            );
+          if (gold) {
+            const frame = new Sprite(this.textures.frame);
+            frame.width = CW - 1;
+            frame.height = height - 1;
+            node.addChild(frame);
+          }
+          this.composed.set(
+            `${symbol}:${units}:${gold}`,
+            this.app.renderer.generateTexture({ target: node, resolution: 1 }),
+          );
+          node.destroy({ children: true });
+        }
+        // Yield while loading, never in the spin hot path.
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+      }
+    }
+  }
   private tile(tile: Tile, y: number, track: boolean) {
-    const node = new Container({ y });
     const height = tile.height * UNIT;
-    node.addChild(
-      new Graphics()
-        .roundRect(1, 1, CW - 2, height - 2, 4)
-        .fill(colors[tile.symbol]),
-    );
-    const back = new Sprite(this.textures[`block${Math.min(tile.height, 4)}`]);
-    back.tint = 0xffffff;
-    back.alpha = 0.45;
-    back.blendMode = "multiply";
-    back.width = CW - 3;
-    back.height = height - 3;
-    back.position.set(1.5, 1.5);
-    node.addChild(back);
-    const image = new Sprite(this.textures[tile.symbol]);
-    image.anchor.set(0.5);
-    const bound = Math.min(CW - 6, height - 5);
-    image.width = bound;
-    image.height = bound;
-    image.position.set(CW / 2, height / 2);
-    node.addChild(image);
-    if (tile.height > 1 && !tile.gold) {
-      node.addChild(
-        new Graphics()
-          .roundRect(2, 2, CW - 4, height - 4, 4)
-          .stroke({ color: 0xc7d9d8, width: 2.2, alpha: 0.95 }),
-      );
+    let glow = this.effects.get(tile.height);
+    if (!glow) {
+      glow = new GraphicsContext()
+        .roundRect(2, 2, CW - 4, height - 4, 5)
+        .fill({ color: 0xffe6a3, alpha: 0.19 })
+        .stroke({ color: 0xffdf87, width: 3 });
+      for (let i = 0; i < 5; i++) {
+        const x = 5 + ((i * 31 + tile.height * 17) % (CW - 10)),
+          sy = 5 + ((i * 19 + tile.height * 13) % (height - 10));
+        glow
+          .circle(x, sy, i % 2 ? 1.5 : 2.5)
+          .fill(0xffffd4)
+          .moveTo(x - 4, sy)
+          .lineTo(x + 4, sy)
+          .moveTo(x, sy - 4)
+          .lineTo(x, sy + 4)
+          .stroke({ color: 0xffffff, width: 1 });
+      }
+      this.effects.set(tile.height, glow);
     }
-    if (tile.gold) {
-      const frame = new Sprite(this.textures.frame);
-      frame.width = CW - 1;
-      frame.height = height - 1;
-      node.addChild(frame);
-    }
-    const glow = new Graphics()
-      .roundRect(2, 2, CW - 4, height - 4, 5)
-      .fill({ color: 0xffe6a3, alpha: 0.19 })
-      .stroke({ color: 0xffdf87, width: 3 });
-    // Visual-only sparkles use tile IDs, never the outcome RNG.
-    for (let i = 0; i < 5; i++) {
-      const x = 5 + ((tile.id * 17 + i * 31) % Math.floor(CW - 10));
-      const sy = 5 + ((tile.id * 13 + i * 19) % Math.floor(height - 10));
-      glow.circle(x, sy, i % 2 ? 1.5 : 2.5).fill(0xffffd4);
-      glow
-        .moveTo(x - 4, sy)
-        .lineTo(x + 4, sy)
-        .moveTo(x, sy - 4)
-        .lineTo(x, sy + 4)
-        .stroke({ color: 0xffffff, width: 1 });
-    }
-    glow.alpha = 0;
-    node.addChild(glow);
+    const node = this.pool.pop() ?? new TileView(glow);
+    node.position.set(0, y);
+    node.scale.set(1);
+    node.alpha = 1;
+    node.image.texture = this.composed.get(
+      `${tile.symbol}:${tile.height}:${tile.gold}`,
+    )!;
+    node.glow.context = glow;
+    node.glow.alpha = 0;
     if (track) {
       this.cells.set(tile.id, node);
-      this.glows.set(tile.id, glow);
+      this.glows.set(tile.id, node.glow);
     }
     return node;
+  }
+  private recycleColumns(columns: Container[]) {
+    for (const column of columns) {
+      for (const node of column.removeChildren() as TileView[]) {
+        if (this.pool.length < 160) this.pool.push(node);
+        else node.destroy({ children: true });
+      }
+      column.destroy();
+    }
   }
   private column(board: Board, r: number, track: boolean) {
     const col = new Container({ x: r * CW });
@@ -176,27 +257,26 @@ export class AztecRenderer {
   setBoard(board: Board) {
     if (this.dead) return;
     this.board = board;
-    this.layer.removeChildren().forEach((c) => c.destroy({ children: true }));
+    this.recycleColumns(this.layer.removeChildren() as Container[]);
     this.cells.clear();
     this.glows.clear();
     for (let r = 0; r < 6; r++)
       this.layer.addChild(this.column(board, r, true));
+    if (!this.active) this.app.render();
   }
   private async tween(
     ms: number,
     fn: (p: number) => void,
     signal: AbortSignal,
   ) {
-    const start = performance.now();
-    while (!signal.aborted && !this.dead) {
-      const p = Math.min(1, (performance.now() - start) / ms);
-      fn(p);
-      if (p === 1) break;
-      await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => resolve()),
-      );
+    this.active = true;
+    try {
+      await animateSlot(this.app, ms, fn, signal, false);
+    } finally {
+      this.active = false;
     }
   }
+
   async spin(
     board: Board,
     fast: boolean,
@@ -205,11 +285,12 @@ export class AztecRenderer {
     onStop: (r: number) => void,
   ) {
     if (!this.board) return;
-    const temp: Container[] = [],
-      masks: Graphics[] = [];
+    const temp = this.strips;
     this.layer.visible = false;
+    this.spinLayer.visible = true;
     for (let r = 0; r < 6; r++) {
-      const strip = new Container();
+      const strip = temp[r];
+      strip.y = 0;
       const a = this.column(this.board, r, false),
         b = this.column(this.board, (r + 2) % 6, false),
         c = this.column(board, r, false);
@@ -217,16 +298,11 @@ export class AztecRenderer {
       b.y = -H;
       c.y = -2 * H;
       strip.addChild(a, b, c);
-      const mask = new Graphics().rect(r * CW, 0, CW, H).fill(0xffffff);
-      strip.mask = mask;
-      this.app.stage.addChild(strip, mask);
-      temp.push(strip);
-      masks.push(mask);
     }
     const stopped = new Set<number>();
     try {
       await this.tween(
-        reduced ? 80 : fast ? 650 : 1350,
+        reduced ? 80 : fast ? 450 : 1050,
         (p) => {
           temp.forEach((strip, r) => {
             const t = Math.min(1, p / (0.65 + r * 0.07));
@@ -241,8 +317,10 @@ export class AztecRenderer {
       );
     } finally {
       if (!this.dead) {
-        temp.forEach((c) => c.destroy({ children: true }));
-        masks.forEach((m) => m.destroy());
+        temp.forEach((strip) => {
+          this.recycleColumns(strip.removeChildren() as Container[]);
+        });
+        this.spinLayer.visible = false;
         this.layer.visible = true;
         this.setBoard(board);
       }
@@ -312,6 +390,7 @@ export class AztecRenderer {
     if (this.dead) return;
     this.dead = true;
     document.removeEventListener("visibilitychange", this.visibility);
+    this.resize?.disconnect();
     try {
       this.app.destroy(true, {
         children: true,
@@ -321,5 +400,10 @@ export class AztecRenderer {
     } catch {
       /* partial init */
     }
+    this.pool.forEach((node) => node.destroy({ children: true }));
+    this.pool = [];
+    this.composed.forEach((texture) => texture.destroy(true));
+    this.composed.clear();
+    this.effects.forEach((context) => context.destroy());
   }
 }

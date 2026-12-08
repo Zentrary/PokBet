@@ -334,7 +334,7 @@ export function SolaraGame() {
           setPhase("bonus");
           setBonusOverlay(true);
           audio.current?.bonus();
-          await delay(2000 * speed, signal);
+          await delay(1300 * speed, signal);
           if (signal.aborted) return;
           setBonusOverlay(false);
         }
@@ -360,7 +360,7 @@ export function SolaraGame() {
             engine.current = null;
             setRenderer("fallback");
           }
-        } else await delay(1200 * speed, signal);
+        } else await delay(1050 * speed, signal);
         if (signal.aborted) return;
         setGrid(spin.steps[0].grid);
         for (let stepIndex = 0; stepIndex < spin.steps.length; stepIndex++) {
@@ -387,7 +387,7 @@ export function SolaraGame() {
           audio.current?.win(stepIndex);
           if (engine.current)
             await engine.current.celebrate(step.cells, fast || reduced, signal);
-          else await delay(650 * speed, signal);
+          else await delay(440 * speed, signal);
           if (signal.aborted) return;
           const upcoming = spin.steps[stepIndex + 1];
           if (upcoming) {
@@ -399,14 +399,14 @@ export function SolaraGame() {
                 fast || reduced,
                 signal,
               );
-            else await delay(600 * speed, signal);
+            else await delay(440 * speed, signal);
             if (signal.aborted) return;
             setGrid(upcoming.grid);
             setWonCells([]);
           }
         }
         if (bonus) setBonusTotal(bonusRunning);
-        if (outcome.spins.length > 1) await delay(550 * speed, signal);
+        if (outcome.spins.length > 1) await delay(180 * speed, signal);
       }
       if (signal.aborted) return;
       setWin(payout);
@@ -602,10 +602,7 @@ export function SolaraGame() {
                 className="solara-reel-stage"
                 ref={stage}
                 data-renderer={renderer}
-                aria-label={t(
-                  "วงล้อ 5 คอลัมน์ 4 แถว",
-                  "Five reels and four rows",
-                )}
+                aria-label={t("วงล้อ 5 คอลัมน์ 4 แถว", "Five reels and four rows")}
               >
                 <div ref={host} className="solara-pixi" />
                 {renderer !== "webgl" && (
@@ -635,9 +632,7 @@ export function SolaraGame() {
                   <div className="solara-loader">
                     <div className="solara-loader-sun">✦</div>
                     <strong>SOLARA</strong>
-                    <span>
-                      {t("กำลังเปิดประตูวิหาร", "OPENING THE SANCTUARY")}
-                    </span>
+                    <span>{t("กำลังเปิดประตูวิหาร", "OPENING THE SANCTUARY")}</span>
                     <div className="solara-progress">
                       <i style={{ width: `${Math.max(8, progress)}%` }} />
                     </div>
@@ -656,9 +651,7 @@ export function SolaraGame() {
                 {bonusOverlay && (
                   <div className="solara-bonus-overlay">
                     <span>✦</span>
-                    <small>
-                      {t("ประตูสุริยันเปิดแล้ว", "THE SANCTUARY OPENS")}
-                    </small>
+                    <small>{t("ประตูสุริยันเปิดแล้ว", "THE SANCTUARY OPENS")}</small>
                     <strong>{FREE_SPINS}</strong>
                     <b>FREE SPINS</b>
                     <p>
