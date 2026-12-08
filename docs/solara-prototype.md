@@ -30,7 +30,7 @@ At least 3 simultaneous Scatters on any evaluated **base-spin** board award 8 fr
 
 The separate **bonus preview** costs zero demo credits, awards 8 preview free spins and is explicitly labelled in history. It does not represent the natural bonus frequency; preview prizes also remain demo-only.
 
-All outcomes, including any entire bonus, are drawn before playback. A single localStorage write saves the final balance, final grid and record **before** animation. Reloading/unmounting during animation therefore cannot double-spend or lose the already-generated result. Latest 20 rounds only, key `tcg_solara_demo_v1`; corrupt saves reset safely. Storage failure displays a warning. This is not cross-tab transaction isolation or server settlement.
+All outcomes, including any entire bonus, are drawn before result playback. A single localStorage write saves the final balance, final grid and record **before** result/reward animation. Cosmetic existing-art reel motion may begin before drawing/receiving the outcome; see [spin-start latency](slot-start-latency.md). Reloading/unmounting during animation therefore cannot double-spend or lose the already-generated result. Latest 20 rounds only, key `tcg_solara_demo_v1`; corrupt saves reset safely. Storage failure displays a warning. This is not cross-tab transaction isolation or server settlement.
 
 ### Reproducible diagnostic, not certification
 

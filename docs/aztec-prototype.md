@@ -58,7 +58,7 @@ These rules are explicitly disclosed in the game. This is not a recreation of PG
 
 Initial demo balance is 100,000, stored separately under `tcg_aztec_independent_demo_v1`. This demo mode never calls a settlement RPC or modifies the site wallet. The separate optional site-wallet mode is described below.
 
-The entire session, including bonus, is generated once before rendering. Final demo credits and history are persisted before animation. Reload/unmount therefore cannot debit twice or lose an already-generated demo award. Reload starts back at the introduction with recovered demo balance/history; it **does not replay** interrupted animation or restore that session's final grid. A storage failure displays a warning. Corrupt saves reset safely. Local credits are editable/free; this is not cross-tab isolation, anti-tamper protection or an authoritative gaming ledger.
+The entire session, including bonus, is generated once before result playback. Final demo credits and history are persisted before result/reward animation. Cosmetic existing-art reel motion may begin before drawing/receiving the outcome; see [spin-start latency](slot-start-latency.md). Reload/unmount therefore cannot debit twice or lose an already-generated demo award. Reload starts back at the introduction with recovered demo balance/history; it **does not replay** interrupted animation or restore that session's final grid. A storage failure displays a warning. Corrupt saves reset safely. Local credits are editable/free; this is not cross-tab isolation, anti-tamper protection or an authoritative gaming ledger.
 
 ## Validation
 

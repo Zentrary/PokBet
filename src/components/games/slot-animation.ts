@@ -48,3 +48,22 @@ export function animateSlot(
     app.ticker.start();
   });
 }
+
+/** Cosmetic lead-in only: repeat existing reel art while the authoritative result is in flight. */
+export function loopSlot(
+  app: Application,
+  frame: (elapsed: number) => void,
+  signal: AbortSignal,
+) {
+  if (signal.aborted) return () => {};
+  const start = performance.now();
+  const tick = () => frame(performance.now() - start);
+  const stop = () => {
+    app.ticker.remove(tick);
+    signal.removeEventListener("abort", stop);
+  };
+  signal.addEventListener("abort", stop, { once: true });
+  app.ticker.add(tick, undefined, UPDATE_PRIORITY.HIGH);
+  app.ticker.start();
+  return stop;
+}

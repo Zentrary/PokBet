@@ -92,3 +92,89 @@ test("one Pixi clock updates before render, cleans up on completion/abort/error"
   assert.equal(callbacks.size, 0);
   assert.equal(running, true);
 });
+
+test("lead-in repeats existing art until handed off and unregisters on abort", async (t) => {
+  let now = 0;
+  t.mock.method(performance, "now", () => now);
+  const callbacks = new Set<() => void>();
+  const app = {
+    ticker: {
+      add: (fn: () => void) => callbacks.add(fn),
+      remove: (fn: () => void) => callbacks.delete(fn),
+      start: () => {},
+    },
+  } as unknown as Application;
+  const { loopSlot } =
+    await import("../../src/components/games/slot-animation");
+  const signal = new AbortController(),
+    frames: number[] = [];
+  const stop = loopSlot(app, (elapsed) => frames.push(elapsed), signal.signal);
+  now = 25;
+  [...callbacks].forEach((fn) => fn());
+  now = 75;
+  [...callbacks].forEach((fn) => fn());
+  assert.deepEqual(frames, [25, 75]);
+  stop();
+  assert.equal(callbacks.size, 0);
+  loopSlot(app, () => {}, signal.signal);
+  signal.abort();
+  assert.equal(callbacks.size, 0);
+  loopSlot(app, () => assert.fail("aborted loop"), signal.signal);
+  assert.equal(callbacks.size, 0);
+});
+
+test("paint gate yields two animation frames and can be cancelled while hidden", async (t) => {
+  const { afterSlotPaint } =
+    await import("../../src/components/games/slot-paint");
+  const pending = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  const oldRAF = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "requestAnimationFrame",
+    ),
+    oldCancel = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "cancelAnimationFrame",
+    );
+  Object.defineProperty(globalThis, "requestAnimationFrame", {
+    configurable: true,
+    value: (cb: FrameRequestCallback) => {
+      pending.set(++id, cb);
+      return id;
+    },
+  });
+  Object.defineProperty(globalThis, "cancelAnimationFrame", {
+    configurable: true,
+    value: (key: number) => pending.delete(key),
+  });
+  t.after(() => {
+    if (oldRAF)
+      Object.defineProperty(globalThis, "requestAnimationFrame", oldRAF);
+    else Reflect.deleteProperty(globalThis, "requestAnimationFrame");
+    if (oldCancel)
+      Object.defineProperty(globalThis, "cancelAnimationFrame", oldCancel);
+    else Reflect.deleteProperty(globalThis, "cancelAnimationFrame");
+  });
+  let done = false;
+  const controller = new AbortController();
+  const gate = afterSlotPaint(controller.signal).then(() => {
+    done = true;
+  });
+  const first = pending.get(1)!;
+  pending.delete(1);
+  first(16);
+  await Promise.resolve();
+  assert.equal(done, false);
+  const second = pending.get(2)!;
+  pending.delete(2);
+  second(32);
+  await gate;
+  assert.equal(done, true);
+  assert.equal(pending.size, 0);
+  const aborted = afterSlotPaint(controller.signal);
+  controller.abort();
+  await aborted;
+  assert.equal(pending.size, 0);
+  await afterSlotPaint(controller.signal);
+  assert.equal(pending.size, 0);
+});

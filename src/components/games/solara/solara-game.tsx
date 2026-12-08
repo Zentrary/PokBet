@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { afterSlotPaint } from "../slot-paint";
 import { SlotEntryGate } from "@/components/games/slot-entry-gate";
 import { useSlotWallet } from "@/lib/use-slot-wallet";
 import { parseSolaraConfig, solaraWalletOutcome } from "@/lib/solara-wallet";
@@ -268,9 +269,10 @@ export function SolaraGame() {
       return;
     locked.current = true;
     // Unlock within the spin gesture; optional audio must never block a settled wallet result.
-    void audio.current?.unlock();
+    if (sound || music) void audio.current?.unlock();
     setModal(null);
     setBusy(true);
+    setPhase("spinning");
     setWin(0);
     setStepWin(0);
     setWonCells([]);
@@ -285,13 +287,28 @@ export function SolaraGame() {
     const speed = reduced ? 0.1 : fast ? 0.45 : 1;
     let outcome: SolaraSession, cost: number, payout: number, next: SolaraSave;
     try {
+      // Start cosmetic reels before waiting for auth/network or doing synchronous demo work.
+      // Only the existing server response may supply the eventual paid result.
+      if (!previewBonus && !reduced) engine.current?.beginSpin(signal);
+      const firstPaint = reduced ? Promise.resolve() : afterSlotPaint(signal);
       if (wallet.real) {
-        const round = await wallet.play(bet);
+        const [round] = await Promise.all([wallet.play(bet), firstPaint]);
+        if (signal.aborted) {
+          engine.current?.cancelSpin();
+          locked.current = false;
+          return;
+        }
         outcome = round.outcome;
         cost = round.bet;
         payout = round.payout;
         next = { ...saveRef.current, credits: round.balance };
       } else {
+        await firstPaint;
+        if (signal.aborted) {
+          engine.current?.cancelSpin();
+          locked.current = false;
+          return;
+        }
         outcome = wallet.config
           ? solaraWalletOutcome(wallet.config, demoRandom, previewBonus)
           : generateSession(demoRandom, previewBonus);
@@ -316,6 +333,8 @@ export function SolaraGame() {
         setCredits(Math.round((next.credits - payout) * 100) / 100);
       }
     } catch (error) {
+      engine.current?.cancelSpin();
+      setPhase("idle");
       wallet.setError(
         error instanceof Error ? error.message : "RESULT_UNKNOWN_RETRY",
       );
