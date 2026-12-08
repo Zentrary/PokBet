@@ -135,9 +135,7 @@ async function enter(p, game = "aztec", paid = false) {
   await p
     .getByRole("heading", { name: "เลือกบัญชีก่อนเข้าเกม", exact: true })
     .waitFor();
-  await p
-    .getByRole("button", { name: paid ? /^บัญชีจริง/ : /^บัญชีทดลอง/ })
-    .click();
+  await p.getByRole("button", { name: paid ? /^บัญชีจริง/ : /^บัญชีทดลอง/ }).click();
   await p.locator(renderer(game)).waitFor({ timeout: 30000 });
   assert.equal(
     await p.locator('input[type="checkbox"]').count(),
@@ -211,9 +209,7 @@ try {
       ]) {
         const p = await pageFor(w, h);
         await enter(p, game);
-        await p
-          .getByRole("button", { name: "เต็มหน้าจอ", exact: true })
-          .click();
+        await p.getByRole("button", { name: "เต็มหน้าจอ", exact: true }).click();
         const root = p.locator(game === "aztec" ? ".aztec-root" : ".solara");
         await p
           .locator(
@@ -232,9 +228,7 @@ try {
         await p
           .getByRole("button", { name: "ออกจากเต็มหน้าจอ", exact: true })
           .click();
-        await p
-          .getByRole("button", { name: "เต็มหน้าจอ", exact: true })
-          .click();
+        await p.getByRole("button", { name: "เต็มหน้าจอ", exact: true }).click();
         await p.keyboard.press("Escape");
         await p.waitForFunction(
           (selector) =>
@@ -267,6 +261,42 @@ try {
         });
       });
       await enter(p, game, true);
+      if (game === "aztec") {
+        await p
+          .getByRole("button", { name: "ตั้งค่าเดิมพันกระเป๋าเว็บ", exact: true })
+          .click();
+        const totals = await p
+          .getByRole("listbox", { name: "จำนวนเดิมพัน", exact: true })
+          .getByRole("option")
+          .allTextContents();
+        assert.ok(
+          totals.length > 0 &&
+            totals.every(
+              (n) =>
+                Number.isInteger(Number(n)) && Number(n) <= config.max_stake,
+            ),
+        );
+        await p.getByRole("button", { name: "เดิมพันสูงสุด", exact: true }).click();
+        assert.equal(
+          await p.locator("[data-aztec-draft]").innerText(),
+          config.max_stake.toFixed(2),
+        );
+        await p.keyboard.press("Escape");
+        assert.equal(await p.locator("[data-aztec-bet]").innerText(), "12.00");
+        await p.getByRole("button", { name: "เมนูเกม", exact: true }).click();
+        assert.equal(
+          await p
+            .getByRole("button", { name: "หมุนอัตโนมัติ", exact: true })
+            .isDisabled(),
+          true,
+        );
+        await p.keyboard.press("Escape");
+        assert.equal(
+          calls.length,
+          0,
+          "Opening wallet controls never settles a round",
+        );
+      }
       const key =
         game === "aztec"
           ? "tcg_aztec_independent_demo_v1"
@@ -329,9 +359,7 @@ try {
     }
     const native = await pageFor(1440, 900, false, false);
     await enter(native);
-    await native
-      .getByRole("button", { name: "เต็มหน้าจอ", exact: true })
-      .click();
+    await native.getByRole("button", { name: "เต็มหน้าจอ", exact: true }).click();
     await native.waitForFunction(() => !!document.fullscreenElement);
     await native
       .getByRole("button", { name: "ออกจากเต็มหน้าจอ", exact: true })
