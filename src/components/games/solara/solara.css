@@ -1,0 +1,1870 @@
+/* Solara has its own art direction. Nothing here restyles the existing games. */
+.solara {
+  --sun: #f4cd7c;
+  --jade: #7ce4c0;
+  --dark: #05242a;
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100svh - 64px);
+  overflow: hidden;
+  background: #03191e;
+  color: #ebdfbf;
+  font-family: "Noto Sans Thai", system-ui, sans-serif;
+  padding-bottom: 26px;
+}
+.solara * {
+  box-sizing: border-box;
+}
+.solara button,
+.solara a {
+  -webkit-tap-highlight-color: transparent;
+}
+.solara button {
+  cursor: pointer;
+}
+.solara button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.solara button:focus-visible,
+.solara a:focus-visible {
+  outline: 2px solid #ffe5a2;
+  outline-offset: 4px;
+}
+.solara button {
+  font-family: inherit;
+}
+.solara-environment {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(1, 16, 20, 0.25),
+      rgba(1, 20, 23, 0.15) 55%,
+      #031b20 100%
+    ),
+    url("/games/solara/temple.webp") center top/cover no-repeat;
+}
+.solara-environment:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 37%,
+    transparent 15%,
+    #00151944 55%,
+    #001217c9 100%
+  );
+}
+.solara-topbar {
+  position: relative;
+  z-index: 5;
+  max-width: 1520px;
+  margin: 0 auto;
+  min-height: 58px;
+  padding: 10px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.solara-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #c4d3c7;
+  font-size: 12px;
+  transition: color 0.2s;
+}
+.solara-back:hover {
+  color: #ffe5a2;
+}
+.solara-demo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border: 1px solid #dbbc742e;
+  border-radius: 20px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #e4d7b4;
+  background: #051e21a6;
+  backdrop-filter: blur(10px);
+}
+.solara-demo-pill > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #9bcbb6;
+  box-shadow: 0 0 8px #7ce4c033;
+}
+.solara-top-actions {
+  display: flex;
+  gap: 4px;
+}
+.solara-top-actions button {
+  border: 0;
+  background: #04262c66;
+  color: #d8d6bc;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.solara-top-actions button:hover {
+  background: #eac17022;
+}
+.solara-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 570px) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.solara-cabinet {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  align-self: start;
+  filter: drop-shadow(0 25px 35px #0006);
+}
+.solara-brand {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  padding: 8px 0 11px;
+}
+.solara-brand-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #e5c787b3;
+  font-family: "Cinzel", serif;
+  font-size: 8px;
+  letter-spacing: 0.33em;
+}
+.solara-brand-kicker > span {
+  width: 32px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c8a76b);
+}
+.solara-brand-kicker > span:last-child {
+  transform: rotate(180deg);
+}
+.solara-brand h1 {
+  font-family: "Cinzel", Georgia, serif !important;
+  font-size: clamp(46px, 5.1vw, 72px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.11em;
+  margin: 1px -8px 0 0;
+  color: #ffe7a9;
+  background: linear-gradient(
+    180deg,
+    #fff9dd 3%,
+    #f8dc94 34%,
+    #c58934 61%,
+    #ffe7a5 72%,
+    #a9661f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 #462b15) drop-shadow(0 0 22px #d8a84f55);
+}
+.solara-brand p {
+  margin: 1px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #efd4a0;
+  letter-spacing: 0.32em;
+  text-shadow: 0 2px 5px #000;
+}
+.solara-game-frame {
+  position: relative;
+  padding-top: 21px;
+}
+.solara-crown {
+  position: absolute;
+  top: 5px;
+  left: 11%;
+  right: 11%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #8d632f;
+  font-size: 9px;
+}
+.solara-crown:before,
+.solara-crown:after {
+  content: "";
+  height: 3px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #dcba6b, #6a4c27);
+  box-shadow: 0 2px 0 #201a13;
+}
+.solara-crown:after {
+  transform: rotate(180deg);
+}
+.solara-crown i {
+  width: 70px;
+  height: 14px;
+  background: linear-gradient(160deg, #fddea1, #9c6a2d);
+  clip-path: polygon(
+    0 100%,
+    10% 35%,
+    30% 52%,
+    50% 0,
+    70% 52%,
+    90% 35%,
+    100% 100%
+  );
+}
+.solara-ways {
+  position: relative;
+  z-index: 3;
+  width: 72%;
+  min-height: 37px;
+  margin: 0 auto -4px;
+  padding: 6px 15px;
+  text-align: center;
+  background: linear-gradient(180deg, #1a5d5b, #0d3a3f 65%, #082b30);
+  border: 2px solid #c5a266;
+  border-radius: 11px 11px 3px 3px;
+  box-shadow:
+    inset 0 1px 0 #8cdcc73b,
+    0 0 0 3px #3e3420,
+    0 -2px 16px #09292db3;
+  color: #e3d6b4;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.solara-ways > span {
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.03em;
+  margin-right: 5px;
+  color: #ffe6ac;
+}
+.solara-reel-surround {
+  position: relative;
+  padding: 10px;
+  background: linear-gradient(
+    125deg,
+    #ffe2a1 0%,
+    #91703c 7%,
+    #e9c079 18%,
+    #5d482d 33%,
+    #ac884d 50%,
+    #ffe0a0 64%,
+    #6c512b 83%,
+    #caa36a 100%
+  );
+  border-radius: 11px 11px 5px 5px;
+  box-shadow:
+    0 0 0 1px #e1be7e,
+    0 0 0 4px #382d1e,
+    0 0 0 5px #9e7c44,
+    inset 0 0 0 3px #201f17,
+    0 16px 28px #0008;
+}
+.solara-reel-surround:before,
+.solara-reel-surround:after {
+  content: "";
+  position: absolute;
+  top: 35px;
+  bottom: 35px;
+  width: 5px;
+  background: repeating-linear-gradient(
+    180deg,
+    #efcc83 0 4px,
+    #795529 4px 9px,
+    #ac8346 9px 13px
+  );
+  box-shadow: 0 0 3px #0006;
+}
+.solara-reel-surround:before {
+  left: 2px;
+}
+.solara-reel-surround:after {
+  right: 2px;
+}
+.solara-corner {
+  position: absolute;
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(
+    135deg,
+    #ffe7ac,
+    #aa7738 45%,
+    #6b4c28 48%,
+    #f8d492 53%,
+    #986c33 80%
+  );
+  border: 1px solid #e8c58a;
+  box-shadow: 0 2px 5px #0009;
+  clip-path: polygon(0 0, 100% 0, 100% 30%, 38% 30%, 38% 100%, 0 100%);
+  pointer-events: none;
+}
+.solara-corner.tl {
+  left: -6px;
+  top: -5px;
+}
+.solara-corner.tr {
+  right: -6px;
+  top: -5px;
+  transform: rotate(90deg);
+}
+.solara-corner.bl {
+  left: -6px;
+  bottom: -5px;
+  transform: rotate(-90deg);
+}
+.solara-corner.br {
+  right: -6px;
+  bottom: -5px;
+  transform: rotate(180deg);
+}
+.solara-reel-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5/4;
+  overflow: hidden;
+  border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 40%, #11464a, #05262c 80%);
+  box-shadow: inset 0 0 30px #000;
+  isolation: isolate;
+}
+.solara-reel-stage:after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid #0007;
+  box-shadow:
+    inset 0 10px 13px -10px #000,
+    inset 0 -10px 13px -10px #000;
+  background: linear-gradient(105deg, #b8e8ce08, transparent 40%, #ffd38a05);
+}
+.solara-pixi {
+  position: absolute;
+  inset: 0;
+}
+.solara-pixi canvas {
+  touch-action: pan-y;
+}
+.solara-multiplier-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #0d383a, #06282e);
+  padding: 7px 17px;
+  border: 1px solid #a6844a;
+  border-top: 0;
+  box-shadow:
+    0 0 0 3px #3c3020,
+    inset 0 0 10px #0006;
+  margin: 3px 11px 0;
+  border-radius: 0 0 17px 17px;
+}
+.solara-multiplier-bar > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+.solara-multiplier-bar span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 30px;
+  color: #879c8b;
+  font-family: "Cinzel", serif;
+  font-size: 21px;
+  font-weight: 700;
+  transition:
+    color 0.3s,
+    text-shadow 0.3s;
+}
+.solara-multiplier-bar .active span {
+  color: #ffdf92;
+  text-shadow: 0 0 13px #edbe6a88;
+}
+.solara-multiplier-bar .active:before {
+  content: "";
+  position: absolute;
+  inset: 0 7px;
+  background: radial-gradient(ellipse, #c4a25933, transparent 70%);
+}
+.solara-multiplier-bar i {
+  position: absolute;
+  right: -10px;
+  color: #7c8e774d;
+  font-style: normal;
+  font-size: 21px;
+  font-weight: 400;
+}
+.solara-message {
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 9px 8px 8px;
+  text-align: center;
+  background: linear-gradient(180deg, #04272e00, #04272eaa);
+  color: #ccd4b6;
+}
+.solara-message > span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #cbd5c1b3;
+}
+.solara-message > strong {
+  font-size: 12px;
+  letter-spacing: 0.015em;
+  font-weight: 600;
+  color: #edd7aa;
+}
+.solara-message > strong i {
+  color: #a88f61;
+  font-style: normal;
+  margin: 0 5px;
+}
+.solara-message > strong[data-solara-win]:not(:has(i)) {
+  font-family: "Cinzel", serif;
+  font-size: 25px;
+  line-height: 1.12;
+  color: #ffe3a0;
+  text-shadow: 0 0 17px #dca44e55;
+}
+.solara-control-deck {
+  position: relative;
+  border: 1px solid #b7996277;
+  border-top: 2px solid #c5a673;
+  border-radius: 8px 8px 20px 20px;
+  background: linear-gradient(
+    125deg,
+    #1a4c4e,
+    #0b333c 40%,
+    #0a2933 80%,
+    #16434a
+  );
+  box-shadow:
+    0 0 0 3px #04212a,
+    0 0 0 4px #97734377,
+    inset 0 1px 0 #a5d3c02b,
+    0 15px 35px #0008;
+  overflow: hidden;
+}
+.solara-control-deck:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0 35px,
+    #ffffff02 35px 36px
+  );
+  pointer-events: none;
+}
+.solara-wallet-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  padding: 11px 18px 9px;
+  background: #031f274d;
+  border-bottom: 1px solid #bb9a5b30;
+}
+.solara-wallet-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.solara-wallet-row > div:first-child {
+  border-right: 1px solid #c6b57630;
+  padding-right: 13px;
+}
+.solara-wallet-row > div:last-child {
+  padding-left: 16px;
+}
+.solara-wallet-row span {
+  color: #aac7bf;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+}
+.solara-wallet-row strong {
+  font-family: "Cinzel", serif;
+  font-size: 21px;
+  line-height: 1.35;
+  color: #f9e6b8;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.solara-bet > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.solara-bet-arrows {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.solara-bet-arrows button {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #d1b8793d;
+  border-radius: 5px;
+  background: #061f2b88;
+  color: #efd398;
+}
+.solara-bet-arrows button:hover {
+  background: #b29a5c22;
+}
+.solara-play-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+  padding: 12px 13px 13px;
+  min-height: 113px;
+}
+.solara-round-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 38px;
+  min-height: 50px;
+  border: 0;
+  background: transparent;
+  color: #b3cebd;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+.solara-round-button > svg {
+  padding: 8px;
+  box-sizing: content-box;
+  border: 1px solid #b5c2a624;
+  border-radius: 50%;
+  background: #001e2d5c;
+}
+.solara-round-button > span {
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  color: #a5beaf;
+}
+.solara-round-button:hover {
+  color: #ffe3a0;
+  transform: translateY(-1px);
+}
+.solara-round-button.selected {
+  color: #ffdd85;
+}
+.solara-round-button.selected > svg {
+  background: #ba924329;
+  border-color: #ddb76a88;
+}
+.solara-bonus-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 65px;
+  min-width: 80px;
+  padding: 3px 9px;
+  color: #f7dfab;
+  background: linear-gradient(145deg, #678f7629, #122e29);
+  border: 1px solid #bca46866;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 3px #152e27;
+}
+.solara-bonus-button > span {
+  color: #ecce83;
+  line-height: 1.1;
+  font-size: 17px;
+}
+.solara-bonus-button > b {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.solara-bonus-button > small {
+  font-size: 6px;
+  color: #bbd1b3;
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+}
+.solara-bonus-button:hover {
+  border-color: #f1d08b;
+  background: #41665055;
+}
+.solara-spin {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 94px;
+  height: 94px;
+  margin: -5px 5px 0;
+  color: #fff0b8;
+  background: radial-gradient(
+    circle at 40% 30%,
+    #ffdb6b 0%,
+    #e3a531 38%,
+    #ad5d15 70%,
+    #6b3311 100%
+  );
+  border: 3px solid #f1cd7c;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #67441e,
+    0 0 0 6px #dcb16a,
+    0 7px 0 6px #0c2528,
+    0 9px 16px #0009,
+    inset 0 0 0 5px #da922d,
+    inset 0 0 0 6px #ffe3a588,
+    0 0 28px #e1a44722;
+  transition:
+    filter 0.2s,
+    transform 0.15s;
+}
+.solara-spin > svg {
+  filter: drop-shadow(0 2px 0 #86410f);
+  margin-top: 1px;
+  transform: rotate(-35deg);
+}
+.solara-spin > span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-shadow: 0 1px 2px #5d310d;
+  margin-top: -2px;
+}
+.solara-spin:not(:disabled):hover {
+  filter: brightness(1.13);
+  transform: translateY(-1px);
+}
+.solara-spin:not(:disabled):active {
+  transform: translateY(3px);
+}
+.solara-spin.is-busy {
+  opacity: 0.9;
+  cursor: wait;
+}
+.solara-spin.is-busy > svg {
+  animation: solara-spin 1.3s linear infinite;
+}
+.solara-spin:disabled:not(.is-busy) {
+  filter: saturate(0.5);
+}
+.solara-deck-bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 29px;
+  padding: 4px 14px;
+  background: #021e28a6;
+  border-top: 1px solid #86b2a31a;
+  font-size: 7px;
+  letter-spacing: 0.05em;
+  color: #85a79c;
+}
+.solara-deck-bottom > button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: #acc2ab;
+  min-height: 24px;
+  font-size: 8px;
+}
+.solara-deck-bottom > span {
+  text-align: center;
+}
+.solara-demo-note {
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  color: #c7d5bf80;
+  text-align: center;
+  margin: 13px 0 0;
+}
+.solara-warning,
+.solara-refill-notice {
+  font-size: 11px;
+  color: #e4d5ae;
+  text-align: center;
+  display: block;
+  margin: 12px auto;
+  max-width: 95%;
+}
+.solara-refill-notice {
+  border: 1px solid #b99b62;
+  border-radius: 8px;
+  background: #123c3b;
+  padding: 10px;
+}
+.solara-lore {
+  padding: 0 0 0 9%;
+  align-self: center;
+  transform: translateY(-20px);
+}
+.solara-eyebrow {
+  font-family: "Cinzel", serif;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  color: #d2b374;
+}
+.solara-sun-glyph {
+  color: #e7c885;
+  font-size: 61px;
+  font-family: serif;
+  line-height: 1.5;
+  margin: 14px 0 20px;
+  opacity: 0.8;
+  text-shadow: 0 0 35px #dfad5955;
+}
+.solara-lore-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  color: #f0dab2;
+  text-shadow: 0 3px 18px #0009;
+}
+.solara-hairline {
+  margin: 23px 0;
+  width: 40px;
+  height: 1px;
+  background: #ceaa68;
+}
+.solara-lore p {
+  font-size: 12px;
+  color: #c5d0bdba;
+  line-height: 2;
+  white-space: pre-line;
+  font-weight: 400;
+  text-shadow: 0 1px 6px #000;
+}
+.solara-lore-bottom {
+  font-family: "Cinzel", serif;
+  margin-top: 55px;
+  font-size: 7px;
+  line-height: 2;
+  letter-spacing: 0.15em;
+  color: #b3c4a66b;
+}
+.solara-features {
+  padding: 0 9% 0 5%;
+  transform: translateY(12px);
+}
+.solara-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 34px;
+}
+.solara-feature > img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px #0008);
+  margin-left: -12px;
+}
+.solara-feature > div > span {
+  font-family: "Cinzel", serif;
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  color: #c4ae80;
+}
+.solara-feature h2 {
+  font-family: "Noto Sans Thai", sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 7px 0 6px;
+  color: #eed7ab;
+}
+.solara-feature p {
+  white-space: pre-line;
+  font-size: 11px;
+  line-height: 1.9;
+  color: #c0cbbb99;
+  margin: 0;
+}
+.solara-side-rules {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: #d6bd85;
+  border: 0;
+  border-bottom: 1px solid #a38c5544;
+  background: transparent;
+  padding: 9px 0;
+}
+.solara-side-rules > span {
+  font-size: 18px;
+}
+.solara-side-footer {
+  border-top: 1px solid #b8a76a24;
+  margin-top: 35px;
+  padding-top: 14px;
+  color: #a5bba16b;
+  font-family: "Cinzel", serif;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+.solara-side-footer p {
+  font-family: "Noto Sans Thai", sans-serif;
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  margin-top: 6px;
+}
+.solara-floating-win {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 40%;
+  text-align: center;
+  font-family: "Cinzel", serif;
+  font-size: clamp(27px, 5vw, 46px);
+  font-weight: 900;
+  color: #fff0b1;
+  text-shadow:
+    0 3px 0 #814b1a,
+    0 0 20px #ce8a24,
+    0 7px 28px #000;
+  animation: solara-win-float 0.65s ease-out both;
+}
+.solara-loader,
+.solara-bonus-overlay,
+.solara-big-win {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 0;
+  padding: 16px;
+  background: radial-gradient(ellipse, #16504cfa, #021e28fc);
+  color: #f5d794;
+}
+.solara-loader-sun {
+  font-size: 45px;
+  color: #f5cd79;
+  animation: solara-breathe 2s ease-in-out infinite;
+}
+.solara-loader > strong {
+  font-family: "Cinzel", serif;
+  font-size: 30px;
+  letter-spacing: 0.15em;
+  margin: 10px 0;
+}
+.solara-loader > span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #becfbb;
+}
+.solara-progress {
+  height: 3px;
+  width: 45%;
+  background: #bdcba323;
+  margin: 20px 0 8px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.solara-progress > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #96702b, #f8d68b);
+  transition: width 0.3s;
+}
+.solara-loader > small {
+  font-size: 9px;
+  color: #b5c6ac;
+}
+.solara-bonus-overlay {
+  background: radial-gradient(ellipse, #225f41ed, #03232ff5);
+  animation: solara-overlay-in 0.5s ease-out;
+}
+.solara-bonus-overlay > span,
+.solara-big-win > span {
+  font-size: 36px;
+  line-height: 1;
+  color: #ffdb7c;
+  text-shadow: 0 0 30px #ffce66;
+}
+.solara-bonus-overlay > small {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  margin-top: 10px;
+}
+.solara-bonus-overlay > strong {
+  font-family: "Cinzel", serif;
+  font-size: 100px;
+  line-height: 1.1;
+  color: #ffe7a1;
+  text-shadow:
+    0 4px 0 #906528,
+    0 0 30px #bda04d55;
+}
+.solara-bonus-overlay > b {
+  font-family: "Cinzel", serif;
+  font-size: 23px;
+  letter-spacing: 0.1em;
+}
+.solara-bonus-overlay > p {
+  font-size: 8px;
+  color: #bfd1ac;
+  margin-top: 12px;
+}
+.solara-big-win {
+  background: radial-gradient(ellipse, #23534aeb, #001c29f2);
+  animation: solara-overlay-in 0.5s ease-out;
+  cursor: pointer !important;
+}
+.solara-big-win > small {
+  font-family: "Cinzel", serif;
+  font-size: clamp(16px, 3vw, 26px);
+  letter-spacing: 0.05em;
+  margin: 15px 0;
+}
+.solara-big-win > strong {
+  font-family: "Cinzel", serif;
+  font-weight: 900;
+  font-size: clamp(28px, 5vw, 54px);
+  line-height: 1.3;
+  color: #ffe6a1;
+  text-shadow:
+    0 3px 0 #7a4819,
+    0 0 28px #d4ad4566;
+}
+.solara-big-win > b {
+  font-size: 11px;
+  font-weight: 400;
+  color: #b6cfb3;
+  margin-top: 5px;
+}
+.solara-big-win > em {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  font-style: normal;
+  margin-top: 23px;
+  color: #d5d8ba99;
+}
+.solara-bonus .solara-reel-surround {
+  box-shadow:
+    0 0 0 1px #ffe2a1,
+    0 0 0 4px #4f3d1e,
+    0 0 0 5px #d4ac58,
+    0 0 40px #e1b34e33;
+}
+.solara-bonus .solara-ways {
+  background: linear-gradient(#658052, #1c4e39);
+  color: #f4e9b4;
+}
+.solara-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.solara-ambient > i {
+  position: absolute;
+  bottom: 12%;
+  left: 10%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffce6b;
+  box-shadow: 0 0 9px #efc375;
+  opacity: 0;
+  animation: solara-embers 10s linear infinite;
+}
+.solara-ambient > i:nth-child(2) {
+  left: 22%;
+  animation-delay: 3s;
+  animation-duration: 14s;
+}
+.solara-ambient > i:nth-child(3) {
+  left: 75%;
+  animation-delay: 1s;
+  animation-duration: 12s;
+}
+.solara-ambient > i:nth-child(4) {
+  left: 88%;
+  animation-delay: 6s;
+}
+.solara-ambient > i:nth-child(5) {
+  left: 34%;
+  animation-delay: 8s;
+  animation-duration: 16s;
+}
+.solara-ambient > i:nth-child(6) {
+  left: 67%;
+  animation-delay: 4s;
+  animation-duration: 13s;
+}
+.solara-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 2px;
+}
+.solara-fallback > div {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 2px;
+  min-width: 0;
+}
+.solara-fallback > div > div {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: #0b393b80;
+  border: 1px solid #c7a45a16;
+  border-radius: 4px;
+  min-height: 0;
+}
+.solara-fallback img {
+  display: block;
+  width: 97%;
+  height: 97%;
+  object-fit: contain;
+}
+.solara-rune {
+  font-family: "Cinzel", serif;
+  font-size: clamp(25px, 5vw, 65px);
+  font-weight: 900;
+  color: #79d7b5;
+  text-shadow:
+    0 3px 0 #10322b,
+    0 6px 12px #0009;
+  line-height: 1;
+}
+.solara-rune.rune-K {
+  color: #cba4ec;
+}
+.solara-rune.rune-Q {
+  color: #78ccdf;
+}
+.solara-rune.rune-J {
+  color: #dab17b;
+}
+.solara-fallback .is-winning {
+  border-color: #f6ce77;
+  background: #bc944438;
+  box-shadow: inset 0 0 13px #efc56a44;
+}
+.solara-fallback.is-spinning > div {
+  animation: solara-fallback-spin 0.22s ease-in-out infinite alternate;
+  filter: blur(2px);
+}
+.solara-fallback.is-spinning > div:nth-child(even) {
+  animation-delay: 0.1s;
+}
+.solara-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(540px, calc(100vw - 28px));
+  max-height: 85svh;
+  margin: auto;
+  border: 1px solid #d4b1718c;
+  border-radius: 16px;
+  padding: 0;
+  background: linear-gradient(145deg, #143f3f, #041e29 70%);
+  color: #e4dfc7;
+  box-shadow:
+    0 0 0 4px #0b2727,
+    0 35px 100px #000a;
+  font-family: "Noto Sans Thai", sans-serif;
+  overscroll-behavior: contain;
+}
+.solara-dialog::backdrop {
+  background: #001016c9;
+  backdrop-filter: blur(7px);
+}
+.solara-dialog-inner {
+  padding: 28px 25px;
+  position: relative;
+}
+.solara-dialog h2 {
+  font-family: "Noto Sans Thai", sans-serif;
+  font-size: 23px;
+  font-weight: 600;
+  margin: 12px 30px 15px 0;
+  color: #f1daa8;
+  letter-spacing: 0;
+}
+.solara-dialog p,
+.solara-dialog li {
+  font-size: 12px;
+  line-height: 1.95;
+  color: #c2d2c4;
+}
+.solara-dialog ul {
+  padding-left: 17px;
+  margin: 20px 0;
+}
+.solara-dialog li {
+  margin: 9px 0;
+  padding-left: 3px;
+}
+.solara-dialog-close {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  display: grid;
+  place-items: center;
+  background: #ffffff09;
+  border: 1px solid #d6bf792d;
+  color: #e3d7b5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.solara-dialog-primary {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  margin: 20px 0 10px;
+  border: 1px solid #ffe0a0;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #edc875, #bd8a3e);
+  color: #2c2618;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 0 #6e5128;
+}
+.solara-paytable {
+  margin: 18px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: #a1bc9a14;
+  border: 1px solid #bbbd8b19;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.solara-paytable > div {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, 1fr);
+  align-items: center;
+  padding: 6px 10px;
+  background: #06282e;
+}
+.solara-paytable > div > span {
+  text-align: right;
+  font-size: 10px;
+  color: #e8d49d;
+  min-width: 0;
+}
+.solara-paytable > div > span:first-child {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  text-align: left;
+  color: #ced9c5;
+}
+.solara-paytable img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.solara-paytable .solara-rune {
+  width: 34px;
+  text-align: center;
+  font-size: 26px;
+}
+.solara-paytable b {
+  font-size: 9px;
+  font-weight: 400;
+}
+.solara-paytable > div.solara-paytable-head {
+  background: #244841;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.solara-paytable-head > span {
+  color: #c6d9bd !important;
+  font-size: 10px !important;
+}
+.solara-table-note {
+  display: block;
+  color: #a8bfac !important;
+  font-size: 9px !important;
+  text-align: center;
+  line-height: 1.8;
+}
+.solara-disclaimer {
+  padding: 13px;
+  border-radius: 8px;
+  background: #071f2b;
+  border: 1px solid #c8b77c29;
+  font-size: 11px;
+  line-height: 1.9;
+  color: #dcceaa;
+}
+.solara-empty {
+  padding: 35px 0;
+  text-align: center;
+  color: #c1d1bc;
+  font-size: 12px;
+}
+.solara-history {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #b3be8e22;
+  margin-top: 20px;
+}
+.solara-history > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #b3be8e22;
+}
+.solara-history > div > span {
+  font-size: 12px;
+  color: #ccdabf;
+}
+.solara-history strong {
+  text-align: right;
+  color: #f0d69c;
+  font-size: 14px;
+  font-weight: 600;
+}
+.solara-history small {
+  display: block;
+  font-size: 9px;
+  font-weight: 400;
+  margin-top: 3px;
+  color: #9eb5a5;
+}
+.solara-preview-art {
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.solara-preview-art img {
+  height: 150px;
+  width: 150px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px #e0ba5422);
+}
+@keyframes solara-spin {
+  to {
+    transform: rotate(325deg);
+  }
+}
+@keyframes solara-breathe {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+@keyframes solara-win-float {
+  from {
+    opacity: 0;
+    transform: translateY(13px) scale(0.85);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-25px) scale(1);
+  }
+}
+@keyframes solara-overlay-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes solara-embers {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 0.5;
+  }
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(35px, -500px);
+  }
+}
+@keyframes solara-fallback-spin {
+  to {
+    transform: translateY(7px);
+  }
+}
+@media (min-width: 1600px) {
+  .solara-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 610px) minmax(0, 1fr);
+    max-width: 1550px;
+    gap: 60px;
+  }
+  .solara-brand h1 {
+    font-size: 76px;
+  }
+  .solara-brand {
+    padding-top: 12px;
+  }
+  .solara-topbar {
+    min-height: 65px;
+  }
+}
+@media (max-width: 1199px) {
+  .solara-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 540px) minmax(0, 1fr);
+    gap: 25px;
+    padding: 0 22px;
+  }
+  .solara-lore {
+    padding-left: 0;
+  }
+  .solara-lore-title {
+    font-size: 23px;
+  }
+  .solara-features {
+    padding-right: 0;
+  }
+  .solara-feature > img {
+    height: 80px;
+    width: 80px;
+  }
+  .solara-feature h2 {
+    font-size: 14px;
+  }
+  .solara-feature p {
+    font-size: 10px;
+  }
+  .solara-side-footer {
+    display: none;
+  }
+  .solara-lore-bottom {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .solara-layout {
+    display: block;
+    max-width: 580px;
+    padding: 0 15px;
+  }
+  .solara-lore,
+  .solara-features {
+    display: none;
+  }
+  .solara-topbar {
+    padding: 9px 20px;
+  }
+  .solara-brand h1 {
+    font-size: 65px;
+  }
+  .solara-environment {
+    background-position: center top;
+  }
+  .solara-brand {
+    padding-top: 0;
+  }
+  .solara-topbar {
+    min-height: 51px;
+  }
+}
+@media (max-width: 600px) {
+  .solara {
+    padding-bottom: 19px;
+    min-height: calc(100svh - 64px);
+  }
+  .solara-layout {
+    padding: 0 13px;
+    max-width: 465px;
+  }
+  .solara-topbar {
+    padding: 7px 13px;
+    gap: 5px;
+    min-height: 43px;
+  }
+  .solara-back {
+    font-size: 9px;
+    gap: 5px;
+  }
+  .solara-back svg {
+    width: 13px;
+  }
+  .solara-demo-pill {
+    font-size: 8px;
+    padding: 5px 7px;
+    gap: 5px;
+    letter-spacing: 0;
+  }
+  .solara-demo-pill > i {
+    width: 4px;
+    height: 4px;
+  }
+  .solara-top-actions {
+    gap: 0;
+  }
+  .solara-top-actions button {
+    width: 27px;
+    height: 27px;
+  }
+  .solara-top-actions svg {
+    width: 14px;
+  }
+  .solara-brand {
+    padding-bottom: 6px;
+  }
+  .solara-brand h1 {
+    font-size: clamp(40px, 12.3vw, 58px);
+  }
+  .solara-brand-kicker {
+    font-size: 6px;
+    letter-spacing: 0.25em;
+    gap: 8px;
+  }
+  .solara-brand-kicker > span {
+    width: 22px;
+  }
+  .solara-brand p {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    margin-top: 0;
+  }
+  .solara-game-frame {
+    padding-top: 16px;
+  }
+  .solara-crown {
+    top: 3px;
+  }
+  .solara-crown i {
+    height: 11px;
+  }
+  .solara-ways {
+    min-height: 29px;
+    padding: 3px 8px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    border-width: 1px;
+    width: 76%;
+  }
+  .solara-ways > span {
+    font-size: 15px;
+  }
+  .solara-reel-surround {
+    padding: 7px;
+    box-shadow:
+      0 0 0 1px #dcb572,
+      0 0 0 3px #382d1e,
+      0 0 0 4px #9e7c44,
+      inset 0 0 0 2px #201f17;
+  }
+  .solara-reel-surround:before,
+  .solara-reel-surround:after {
+    width: 3px;
+  }
+  .solara-corner {
+    height: 24px;
+    width: 24px;
+  }
+  .solara-corner.tl,
+  .solara-corner.bl {
+    left: -4px;
+  }
+  .solara-corner.tr,
+  .solara-corner.br {
+    right: -4px;
+  }
+  .solara-multiplier-bar {
+    padding: 3px 9px;
+    margin-left: 8px;
+    margin-right: 8px;
+    gap: 8px;
+  }
+  .solara-multiplier-bar span {
+    height: 27px;
+    font-size: 18px;
+    width: 35px;
+  }
+  .solara-multiplier-bar i {
+    font-size: 18px;
+    right: -8px;
+  }
+  .solara-message {
+    min-height: 51px;
+    padding: 8px 3px 6px;
+    gap: 1px;
+  }
+  .solara-message > span {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .solara-message > strong {
+    font-size: 10px;
+  }
+  .solara-message > strong[data-solara-win]:not(:has(i)) {
+    font-size: 21px;
+  }
+  .solara-wallet-row {
+    padding: 9px 12px 8px;
+  }
+  .solara-wallet-row > div:last-child {
+    padding-left: 11px;
+  }
+  .solara-wallet-row span {
+    font-size: 8px;
+    letter-spacing: 0.02em;
+  }
+  .solara-wallet-row strong {
+    font-size: 18px;
+  }
+  .solara-bet-arrows {
+    gap: 3px;
+  }
+  .solara-bet-arrows button {
+    height: 23px;
+    width: 22px;
+  }
+  .solara-play-row {
+    gap: 4px;
+    padding: 10px 8px 11px;
+    min-height: 100px;
+  }
+  .solara-spin {
+    width: 78px;
+    height: 78px;
+    border-width: 2px;
+    margin: -2px 5px 0;
+    box-shadow:
+      0 0 0 3px #67441e,
+      0 0 0 5px #dcb16a,
+      0 5px 0 5px #0c2528,
+      0 8px 12px #0008,
+      inset 0 0 0 4px #da922d,
+      inset 0 0 0 5px #ffe3a588,
+      0 0 20px #e1a44722;
+  }
+  .solara-spin > svg {
+    width: 36px;
+    height: 36px;
+  }
+  .solara-spin > span {
+    font-size: 9px;
+  }
+  .solara-round-button {
+    min-width: 31px;
+    gap: 4px;
+    min-height: 45px;
+  }
+  .solara-round-button > svg {
+    width: 17px;
+    height: 17px;
+    padding: 7px;
+  }
+  .solara-round-button > span {
+    font-size: 6px;
+  }
+  .solara-bonus-button {
+    min-width: 61px;
+    min-height: 58px;
+    padding: 3px 5px;
+  }
+  .solara-bonus-button > b {
+    font-size: 10px;
+  }
+  .solara-bonus-button > small {
+    font-size: 5px;
+  }
+  .solara-deck-bottom {
+    padding: 3px 10px;
+    min-height: 26px;
+    font-size: 6px;
+    letter-spacing: 0;
+  }
+  .solara-deck-bottom > button {
+    font-size: 7px;
+  }
+  .solara-deck-bottom svg {
+    width: 10px;
+  }
+  .solara-demo-note {
+    font-size: 8px;
+    margin-top: 11px;
+    letter-spacing: 0;
+  }
+  .solara-floating-win {
+    font-size: 31px;
+  }
+  .solara-bonus-overlay > strong {
+    font-size: 76px;
+  }
+  .solara-bonus-overlay > b {
+    font-size: 20px;
+  }
+  .solara-bonus-overlay > small {
+    font-size: 11px;
+  }
+  .solara-big-win > small {
+    font-size: 18px;
+  }
+  .solara-big-win > strong {
+    font-size: 36px;
+  }
+  .solara-environment {
+    background-size: auto 100%;
+    background-position: center top;
+  }
+  .solara-dialog-inner {
+    padding: 25px 16px;
+  }
+  .solara-dialog h2 {
+    font-size: 20px;
+  }
+  .solara-paytable > div {
+    padding: 5px 6px;
+  }
+  .solara-paytable b {
+    font-size: 8px;
+  }
+  .solara-paytable > div > span {
+    font-size: 9px;
+  }
+  .solara-paytable img {
+    width: 27px;
+    height: 27px;
+  }
+  .solara-paytable .solara-rune {
+    width: 27px;
+    font-size: 23px;
+  }
+  .solara-paytable > div > span:first-child {
+    gap: 3px;
+  }
+}
+@media (max-width: 359px) {
+  .solara-back > span {
+    display: none;
+  }
+  .solara-topbar {
+    min-height: 39px;
+  }
+  .solara-top-actions button {
+    width: 25px;
+  }
+  .solara-layout {
+    padding: 0 10px;
+  }
+  .solara-spin {
+    width: 67px;
+    height: 67px;
+    margin: 0 4px;
+  }
+  .solara-spin > svg {
+    width: 30px;
+    height: 30px;
+  }
+  .solara-play-row {
+    min-height: 88px;
+    padding: 10px 5px;
+  }
+  .solara-bonus-button {
+    min-width: 54px;
+    min-height: 52px;
+  }
+  .solara-round-button > span {
+    font-size: 5px;
+  }
+  .solara-round-button > svg {
+    padding: 6px;
+  }
+  .solara-wallet-row strong {
+    font-size: 16px;
+  }
+  .solara-bet-arrows button {
+    width: 19px;
+    height: 21px;
+  }
+  .solara-deck-bottom > span {
+    font-size: 5px;
+  }
+  .solara-deck-bottom {
+    padding: 3px 7px;
+  }
+  .solara-demo-note {
+    font-size: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solara *,
+  .solara *:before,
+  .solara *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .solara-ambient {
+    display: none;
+  }
+}
+.solara:fullscreen {
+  overflow-y: auto;
+  min-height: 100svh;
+}
+.solara:fullscreen .solara-layout {
+  padding-bottom: 25px;
+}
+/* Keep the entire cabinet legible above the fold on ordinary laptop screens. */
+@media (min-width: 981px) and (max-height: 1000px) {
+  .solara-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px) minmax(0, 1fr);
+    max-width: 1320px;
+    gap: 48px;
+  }
+  .solara-brand {
+    padding: 0 0 5px;
+  }
+  .solara-brand h1 {
+    font-size: 56px;
+  }
+  .solara-brand p {
+    font-size: 11px;
+  }
+  .solara-brand-kicker {
+    font-size: 7px;
+  }
+  .solara-game-frame {
+    padding-top: 15px;
+  }
+  .solara-ways {
+    min-height: 30px;
+    padding: 3px 12px;
+  }
+  .solara-ways > span {
+    font-size: 15px;
+  }
+  .solara-multiplier-bar {
+    padding: 3px 12px;
+  }
+  .solara-multiplier-bar span {
+    font-size: 19px;
+    height: 28px;
+  }
+  .solara-message {
+    min-height: 51px;
+    padding: 6px;
+  }
+  .solara-wallet-row {
+    padding: 8px 15px;
+  }
+  .solara-wallet-row strong {
+    font-size: 19px;
+  }
+  .solara-play-row {
+    min-height: 100px;
+    padding: 10px 10px 12px;
+  }
+  .solara-spin {
+    width: 80px;
+    height: 80px;
+  }
+  .solara-spin > svg {
+    width: 36px;
+    height: 36px;
+  }
+  .solara-bonus-button {
+    min-height: 59px;
+    min-width: 70px;
+  }
+}
+@media (min-width: 981px) and (max-height: 940px) {
+  .solara-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 410px) minmax(0, 1fr);
+  }
+  .solara-topbar {
+    min-height: 45px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .solara-brand h1 {
+    font-size: 49px;
+  }
+  .solara-brand p {
+    font-size: 10px;
+  }
+  .solara-brand-kicker {
+    font-size: 6px;
+  }
+  .solara-reel-surround {
+    padding: 8px;
+  }
+  .solara-demo-note {
+    margin-top: 10px;
+  }
+  .solara-feature {
+    margin-bottom: 22px;
+  }
+  .solara-feature > img {
+    width: 78px;
+    height: 78px;
+  }
+}
