@@ -91,6 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/packs", label: t("nav.packs") },
     { href: "/games", label: t("nav.games") },
     { href: "/lootbox", label: t("nav.lootbox") },
+    { href: "/lottery", label: t("nav.lottery") },
     { href: "/live", label: t("nav.live") },
     { href: "/leaderboard", label: t("nav.leaderboard") },
   ];
