@@ -369,6 +369,8 @@
   filter: brightness(1.1);
 }
 .aztec-spin {
+  /* Keep panning/pinch zoom; no double-tap wait on the primary action. */
+  touch-action: manipulation;
   position: relative;
   display: flex;
   flex-direction: column;

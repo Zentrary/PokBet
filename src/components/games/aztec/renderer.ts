@@ -8,8 +8,10 @@ import {
   GraphicsContext,
   Sprite,
   Texture,
+  Rectangle,
 } from "pixi.js";
 import { animateSlot, loopSlot, slotResolution } from "../slot-animation";
+import { REEL_LOOP_MS, reelLoopOffset, reelStopOffset } from "../reel-motion";
 import { all, type Board, type SymbolId, type Tile } from "@/lib/aztec";
 const W = 720,
   H = 600,
@@ -53,10 +55,10 @@ const colors: Record<SymbolId, number> = {
 const ease = (p: number) => 1 - (1 - p) ** 3;
 class TileView extends Container {
   image = new Sprite(Texture.EMPTY);
-  glow: Graphics;
-  constructor(glow: GraphicsContext) {
+  glow: Sprite;
+  constructor(glow: Texture) {
     super();
-    this.glow = new Graphics({ context: glow });
+    this.glow = new Sprite(glow);
     this.addChild(this.image, this.glow);
   }
 }
@@ -68,9 +70,11 @@ export class AztecRenderer {
   private spinLayer = new Container({ visible: false });
   private strips: Container[] = [];
   private cells = new Map<number, Container>();
-  private glows = new Map<number, Graphics>();
+  private glows = new Map<number, Sprite>();
   private board: Board | null = null;
   private pool: TileView[] = [];
+  private columnPool: Container[] = [];
+  private atlas: Texture | null = null;
   private composed = new Map<string, Texture>();
   private effects = new Map<number, GraphicsContext>();
   private resize: ResizeObserver | null = null;
@@ -101,7 +105,7 @@ export class AztecRenderer {
       height: H,
       preference: ["webgl"],
       backgroundAlpha: 0,
-      antialias: true,
+      antialias: false,
       resolution: slotResolution(host.clientWidth || W, W, devicePixelRatio),
       autoStart: false,
       autoDensity: true,
@@ -119,6 +123,11 @@ export class AztecRenderer {
       }),
     );
     await this.prepareTiles();
+    // Upper bound: 34 board tiles + three 36-tile cosmetic strips.
+    // Reserve beyond that bound before accepting input; gameplay only reuses views.
+    for (let i = 0; i < 160; i++)
+      this.pool.push(new TileView(this.composed.get("glow:1")!));
+    for (let i = 0; i < 24; i++) this.columnPool.push(new Container());
     this.app.canvas.style.cssText = "width:100%;height:100%;display:block";
     this.app.canvas.setAttribute("aria-hidden", "true");
     host.appendChild(this.app.canvas);
@@ -150,7 +159,15 @@ export class AztecRenderer {
     document.addEventListener("visibilitychange", this.visibility);
   }
   private async prepareTiles() {
-    // Bake multiply backgrounds, borders and symbol art once. Runtime tiles are batchable sprites.
+    // ONE shared atlas source: individual render-texture sources and invisible
+    // complex Graphics used to split the sprite batch on almost every tile.
+    const atlas = new Container();
+    const frames: Array<{ key: string; frame: Rectangle }> = [];
+    const width = 2048,
+      padding = 2;
+    let x = padding,
+      y = padding,
+      rowHeight = 0;
     for (let units = 1; units <= 3; units++) {
       const height = units * UNIT;
       for (const gold of [false, true]) {
@@ -187,11 +204,19 @@ export class AztecRenderer {
             frame.height = height - 1;
             node.addChild(frame);
           }
-          this.composed.set(
-            `${symbol}:${units}:${gold}`,
-            this.app.renderer.generateTexture({ target: node, resolution: 1 }),
-          );
-          node.destroy({ children: true });
+          if (x + CW + padding > width) {
+            x = padding;
+            y += rowHeight + padding * 2;
+            rowHeight = 0;
+          }
+          node.position.set(x, y);
+          atlas.addChild(node);
+          frames.push({
+            key: `${symbol}:${units}:${gold}`,
+            frame: new Rectangle(x, y, CW, height),
+          });
+          x += CW + padding * 2;
+          rowHeight = Math.max(rowHeight, height);
         }
         // Yield while loading, never in the spin hot path.
         await new Promise<void>((resolve) =>
@@ -199,18 +224,56 @@ export class AztecRenderer {
         );
       }
     }
+    // Highlights are atlas sprites too. Complex per-cell Graphics interrupted
+    // batching even after base tiles shared a source, especially on winning frames.
+    for (let units = 1; units <= 3; units++) {
+      const height = units * UNIT;
+      if (x + CW + padding > width) {
+        x = padding;
+        y += rowHeight + padding * 2;
+        rowHeight = 0;
+      }
+      const glow = new Graphics({ context: this.effect(units) });
+      glow.position.set(x, y);
+      atlas.addChild(glow);
+      frames.push({
+        key: `glow:${units}`,
+        frame: new Rectangle(x, y, CW, height),
+      });
+      x += CW + padding * 2;
+      rowHeight = Math.max(rowHeight, height);
+    }
+    try {
+      this.atlas = this.app.renderer.generateTexture({
+        target: atlas,
+        frame: new Rectangle(0, 0, width, y + rowHeight + padding),
+        resolution: 1,
+        antialias: false,
+        textureSourceOptions: {
+          scaleMode: "linear",
+          autoGenerateMipmaps: false,
+        },
+      });
+      for (const { key, frame } of frames)
+        this.composed.set(
+          key,
+          new Texture({ source: this.atlas.source, frame }),
+        );
+    } finally {
+      atlas.destroy({ children: true });
+    }
   }
-  private tile(tile: Tile, y: number, track: boolean) {
-    const height = tile.height * UNIT;
-    let glow = this.effects.get(tile.height);
+  private effect(units: number) {
+    const height = units * UNIT;
+    let glow = this.effects.get(units);
     if (!glow) {
       glow = new GraphicsContext()
         .roundRect(2, 2, CW - 4, height - 4, 5)
         .fill({ color: 0xffe6a3, alpha: 0.19 })
         .stroke({ color: 0xffdf87, width: 3 });
       for (let i = 0; i < 5; i++) {
-        const x = 5 + ((i * 31 + tile.height * 17) % (CW - 10)),
-          sy = 5 + ((i * 19 + tile.height * 13) % (height - 10));
+        const x = 5 + ((i * 31 + units * 17) % (CW - 10)),
+          sy = 5 + ((i * 19 + units * 13) % (height - 10));
         glow
           .circle(x, sy, i % 2 ? 1.5 : 2.5)
           .fill(0xffffd4)
@@ -220,17 +283,22 @@ export class AztecRenderer {
           .lineTo(x, sy + 4)
           .stroke({ color: 0xffffff, width: 1 });
       }
-      this.effects.set(tile.height, glow);
+      this.effects.set(units, glow);
     }
-    const node = this.pool.pop() ?? new TileView(glow);
+    return glow;
+  }
+  private tile(tile: Tile, y: number, track: boolean) {
+    const node = this.pool.pop();
+    if (!node) throw new Error("AZTEC_TILE_POOL_EXHAUSTED");
     node.position.set(0, y);
     node.scale.set(1);
     node.alpha = 1;
     node.image.texture = this.composed.get(
       `${tile.symbol}:${tile.height}:${tile.gold}`,
     )!;
-    node.glow.context = glow;
+    node.glow.texture = this.composed.get(`glow:${tile.height}`)!;
     node.glow.alpha = 0;
+    node.glow.visible = false;
     if (track) {
       this.cells.set(tile.id, node);
       this.glows.set(tile.id, node.glow);
@@ -240,15 +308,23 @@ export class AztecRenderer {
   private recycleColumns(columns: Container[]) {
     for (const column of columns) {
       for (const node of column.removeChildren() as TileView[]) {
-        if (this.pool.length < 160) this.pool.push(node);
-        else node.destroy({ children: true });
+        this.pool.push(node);
       }
-      column.destroy();
+      this.columnPool.push(column);
     }
   }
   private column(board: Board, r: number, track: boolean) {
-    const col = new Container({ x: r * CW });
+    const col = this.columnPool.pop();
+    if (!col) throw new Error("AZTEC_COLUMN_POOL_EXHAUSTED");
+    col.position.set(r * CW, 0);
     if (board.top[r]) col.addChild(this.tile(board.top[r]!, 0, track));
+    else if (!track && board.columns[r][0]) {
+      // The settled outer top cells are ornamental stones. Fill that space in
+      // cosmetic strips only, so an empty band does not scroll through the reel.
+      col.addChild(
+        this.tile({ ...board.columns[r][0], height: 1, gold: false }, 0, false),
+      );
+    }
     let y = UNIT;
     for (const t of board.columns[r]) {
       col.addChild(this.tile(t, y, track));
@@ -262,7 +338,7 @@ export class AztecRenderer {
       this.recycleColumns(strip.removeChildren() as Container[]);
       strip.y = 0;
       const a = this.column(board, r, false),
-        b = this.column(board, (r + 2) % 6, false),
+        b = this.column(board, r, false),
         c = this.column(board, r, false);
       b.x = c.x = r * CW;
       b.y = -H;
@@ -275,15 +351,15 @@ export class AztecRenderer {
     this.active = true;
     this.layer.visible = false;
     this.spinLayer.visible = true;
-    this.leadIn = loopSlot(
-      this.app,
-      (elapsed) => {
-        this.strips.forEach((strip, r) => {
-          strip.y = ((elapsed / 440) * (1 + r * 0.025) * H) % H;
-        });
-      },
-      signal,
-    );
+    const move = (elapsed: number) => {
+      this.strips.forEach((strip, r) => {
+        strip.y = reelLoopOffset(elapsed + 12, r, H);
+      });
+    };
+    // Submit the first moving frame in the gesture, before React/auth/storage.
+    move(0);
+    this.app.render();
+    this.leadIn = loopSlot(this.app, move, signal);
   }
   cancelSpin(restore = true) {
     if (!this.leadIn) return;
@@ -355,13 +431,20 @@ export class AztecRenderer {
     }
     const from = temp.map((strip) => strip.y);
     const stopped = new Set<number>();
+    const duration = reduced ? 80 : fast ? 450 : 1050;
     try {
       await this.tween(
-        reduced ? 80 : fast ? 450 : 1050,
+        duration,
         (p) => {
           temp.forEach((strip, r) => {
             const t = Math.min(1, p / (0.65 + r * 0.07));
-            strip.y = from[r] + ease(t) * (H * 2 - from[r]);
+            strip.y = reelStopOffset(
+              from[r],
+              H * 2,
+              t,
+              continuing ? (H / REEL_LOOP_MS) * (1 + r * 0.025) : 0,
+              duration * (0.65 + r * 0.07),
+            );
             if (t === 1 && !stopped.has(r)) {
               stopped.add(r);
               onStop(r);
@@ -385,6 +468,7 @@ export class AztecRenderer {
       (p) => {
         for (const [id, node] of this.cells) {
           node.alpha = hit.has(id) ? 1 : 0.64;
+          this.glows.get(id)!.visible = hit.has(id);
           this.glows.get(id)!.alpha = hit.has(id)
             ? 0.65 + Math.sin(p * Math.PI * 3) * 0.35
             : 0;
@@ -455,8 +539,12 @@ export class AztecRenderer {
     }
     this.pool.forEach((node) => node.destroy({ children: true }));
     this.pool = [];
-    this.composed.forEach((texture) => texture.destroy(true));
+    this.columnPool.forEach((column) => column.destroy());
+    this.columnPool = [];
+    this.composed.forEach((texture) => texture.destroy(false));
     this.composed.clear();
+    this.atlas?.destroy(true);
+    this.atlas = null;
     this.effects.forEach((context) => context.destroy());
   }
 }

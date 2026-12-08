@@ -74,6 +74,9 @@ async function pageFor(
   const p = await browser.newPage({
     viewport: { width, height },
     reducedMotion: "no-preference",
+    deviceScaleFactor: Number(process.env.SLOT_TEST_DPR ?? 1),
+    hasTouch: process.env.SLOT_TEST_TOUCH === "1",
+    isMobile: process.env.SLOT_TEST_TOUCH === "1" && width < 600,
   });
   p.on("pageerror", (e) => errors.push(e.message));
   await p.route("https://fonts.googleapis.com/**", (r) => r.abort());
@@ -130,6 +133,10 @@ const renderer = (game) =>
     : '[data-renderer]:not([data-renderer="loading"])';
 const spin = (p, game) =>
   p.locator(game === "aztec" ? ".aztec-spin" : ".solara-spin");
+const activateSpin = (p, game) =>
+  process.env.SLOT_TEST_TOUCH === "1"
+    ? spin(p, game).tap()
+    : spin(p, game).click();
 async function enter(p, game = "aztec", paid = false) {
   await p.goto(base + "/games/" + game);
   await p
@@ -238,7 +245,11 @@ async function sampleClicks(p, game) {
         if (button.disabled) return;
         const before = capture().slice(),
           at = performance.now();
-        window.__startTest = { at, first: null, samples: 0 };
+        window.__startTest = {
+          at,
+          first: null,
+          samples: 0,
+        };
         const check = () => {
           const now = capture();
           let changed = 0;
@@ -251,8 +262,9 @@ async function sampleClicks(p, game) {
             )
               changed++;
           window.__startTest.samples++;
-          if (changed > 24 && window.__startTest.first === null)
+          if (changed > 24 && window.__startTest.first === null) {
             window.__startTest.first = performance.now() - at;
+          }
           if (performance.now() - at < 1500) requestAnimationFrame(check);
         };
         requestAnimationFrame(check);
@@ -286,12 +298,14 @@ async function checkMotion(p, game, label) {
   );
   if (!process.env.LATENCY_BASELINE)
     assert.ok(
-      result.first !== null && result.first < 650,
+      result.first !== null && result.first < (game === "aztec" ? 200 : 650),
       `${game}/${label} visible reel movement must precede delayed response: ${JSON.stringify(result)}`,
     );
 }
 try {
-  for (const game of ["aztec", "solara"]) {
+  for (const game of (process.env.SLOT_TEST_GAMES ?? "aztec,solara").split(
+    ",",
+  )) {
     for (const [width, turbo] of [
       [390, false],
       [390, true],
@@ -331,7 +345,7 @@ try {
       await enter(p, game, true);
       if (turbo) await p.getByRole("button", { name: /หมุนเร็ว/ }).click();
       await sampleClicks(p, game);
-      await spin(p, game).click();
+      await activateSpin(p, game);
       await checkMotion(
         p,
         game,
@@ -389,7 +403,7 @@ try {
           },
         });
       });
-      await spin(p, game).click();
+      await activateSpin(p, game);
       await checkMotion(p, game, `demo-${round === 0 ? "cold" : "repeat"}`);
       await settled(p, game);
     }
@@ -428,7 +442,7 @@ try {
     });
     await enter(failure, game, true);
     await sampleClicks(failure, game);
-    await spin(failure, game).click();
+    await activateSpin(failure, game);
     await checkMotion(failure, game, "lost-response");
     releaseFailure();
     await failure
@@ -450,7 +464,7 @@ try {
         .innerText(),
       "1,000.00",
     );
-    await spin(failure, game).click();
+    await activateSpin(failure, game);
     await checkMotion(failure, game, "same-key-retry");
     assert.deepEqual(requests[1], requests[0]);
     releaseFailure();
