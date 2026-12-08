@@ -18,24 +18,24 @@ export function LoginView() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
-    const raw = identifier.trim();
-    let email = raw;
-    if (!raw.includes("@")) {
-      // username login — resolve it to the account email first
-      const { data } = await supabase.rpc("tcg_resolve_email", { p_identifier: raw });
-      email = typeof data === "string" ? data : "";
-      if (!email) {
-        setBusy(false);
-        push(lang === "th" ? "ไม่พบบัญชีนี้ — ตรวจสอบชื่อผู้ใช้หรืออีเมล" : "No account found — check the username or email", "error");
-        return;
-      }
-    }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) {
-      push(lang === "th" ? "รหัสผ่านไม่ถูกต้องหรือบัญชีนี้ไม่ได้ใช้งาน" : "Incorrect password or account not active", "error");
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: identifier.trim(),
+        password,
+      });
+      if (error) throw error;
+    } catch {
+      push(
+        lang === "th"
+          ? "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือไม่สามารถเข้าสู่ระบบได้"
+          : "Unable to sign in. Check your email and password.",
+        "error",
+      );
       return;
+    } finally {
+      setBusy(false);
     }
     push(lang === "th" ? "เข้าสู่ระบบสำเร็จ" : "Signed in", "success");
     router.push("/");
@@ -45,26 +45,45 @@ export function LoginView() {
     <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
       <div className="mb-6 text-center">
         <SiteBrand />
-        <h1 className="mt-3 font-display text-2xl font-extrabold">{t("nav.login")}</h1>
+        <h1 className="mt-3 font-display text-2xl font-extrabold">
+          {t("nav.login")}
+        </h1>
       </div>
       <Card className="p-6">
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs text-white/50">
-              {lang === "th" ? "อีเมลหรือชื่อผู้ใช้" : "Email or username"}
+            <label
+              htmlFor="login-email"
+              className="mb-1 block text-xs text-white/50"
+            >
+              {lang === "th" ? "อีเมล" : "Email"}
             </label>
             <Input
-              type="text"
+              id="login-email"
+              type="email"
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder={lang === "th" ? "you@email.com หรือ collector01" : "you@email.com or collector01"}
-              autoComplete="username"
+              placeholder="you@email.com"
+              autoComplete="email"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-white/50">{t("auth.password")}</label>
-            <Input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoComplete="current-password" />
+            <label
+              htmlFor="login-password"
+              className="mb-1 block text-xs text-white/50"
+            >
+              {t("auth.password")}
+            </label>
+            <Input
+              id="login-password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="current-password"
+            />
           </div>
           <Button type="submit" className="w-full" loading={busy}>
             {t("auth.login")}
@@ -72,13 +91,18 @@ export function LoginView() {
         </form>
         <div className="mt-4 text-center text-xs text-white/40">
           {t("auth.none")}{" "}
-          <Link href="/register" className="text-gold hover:text-[#edbb4a] underline">
+          <Link
+            href="/register"
+            className="text-gold hover:text-[#edbb4a] underline"
+          >
             {t("nav.register")}
           </Link>
         </div>
       </Card>
       <p className="mt-4 text-center text-[12px] leading-relaxed text-white/35">
-        {lang === "th" ? "หากเข้าสู่ระบบไม่ได้ ติดต่อทีมงานได้ที่ support@tcg.bet" : "Trouble signing in? Contact support@tcg.bet"}
+        {lang === "th"
+          ? "เพื่อความเป็นส่วนตัว กรุณาเข้าสู่ระบบด้วยอีเมล หากมีปัญหาติดต่อ support@tcg.bet"
+          : "For your privacy, sign in with your email. Need help? Contact support@tcg.bet"}
       </p>
     </div>
   );
