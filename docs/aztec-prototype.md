@@ -1,4 +1,4 @@
-# Treasures of Aztec — independent website demo
+# Treasures of Aztec — independent website game
 
 2026-12-08. Route `/games/aztec`. This is **not an official PG SOFT game**.
 
@@ -15,12 +15,12 @@ The owner supplied screenshots and authorized reading a Drive folder containing 
 The owner subsequently requested that the game be included in the normal website, not just the local preview. The implementation now:
 
 - Includes the **28 optimized WebP images and manifest** in version control under `public/games/aztec/media/`. Original downloads, PSDs and unrelated/localized source material remain out of Git.
-- Lists Treasures of Aztec unconditionally in the standard games catalogue, with a visible demo-only badge, and adds a bilingual entry to the game guide.
+- Lists Treasures of Aztec unconditionally in the standard games catalogue, with demo and (when configured) wallet play, and adds a bilingual entry to the game guide.
 - Removes the former `NEXT_PUBLIC_AZTEC_REVIEW` flag and media ignore rule. A clean checkout/build no longer needs separate media preparation, a Drive connection or preview environment variables. The old flag cannot hide the game.
 - Keeps an honest connection/load error screen for missing or failed image requests. It never pretends to be playable when loading fails.
 - Preserves `noindex,nofollow` on the independent prototype route and excludes it from the sitemap. This is not access control or a grant of rights.
-- Does **not** change the demo-only balance boundary, claim PG authorization or enable account settlement. No real-wallet integration or production deployment was performed by the code changes themselves.
-- Leaves Solara and the existing games, restored lottery navigation and admin cleanup unchanged.
+- Adds an explicitly selected site-wallet mode as described below. It ships disabled and does not activate real wagering or deploy/apply a database migration by itself. No PG authorization is claimed.
+- Adds the same native/full-viewport fullscreen control to Solara; its demo economy and the other games, restored lottery navigation and admin cleanup are unchanged.
 
 Artwork rights remain with the respective rights holders. Bundling files at the owner's direction is not represented as independently verified reuse permission. The independent implementation and its demo math are not PG's official game or certified outcomes.
 
@@ -38,7 +38,7 @@ Thai/English menu sheets implement:
 - Coin size × level × 20 bet editor; centered selectable columns, max bet and confirm. Four coin sizes (0.03, 0.10, 0.30, 0.90), levels 1–10, total demo bets 0.60–180.00; default 12.00.
 - The prototype's paytable, complete rules, 30-round local history, exit to lobby.
 - Free bonus preview, separately labelled in history, with no demo debit.
-- Fullscreen where permitted, native modal focus trapping/Escape, live result announcement, textual reel descriptions, reduced motion, asset-load failure handling and DOM rendering fallback without WebGL.
+- Native fullscreen plus fixed full-viewport fallback on iPhone/denied iframes, native modal focus trapping/Escape, live result announcement, textual reel descriptions, reduced motion, asset-load failure handling and DOM rendering fallback without WebGL.
 
 Media is optimized to **29 bundled files / about 923 KB**. Font assets are local. Pixi is lazy loaded, DPR capped at 2, and hidden-tab rendering pauses. Production CSP is unchanged: static no-eval Pixi compatibility functions and worker-free decoding are used.
 
@@ -51,12 +51,12 @@ These rules are explicitly disclosed in the game. This is not a recreation of PG
 - Wilds appear only in columns 2–5, replace regular symbols, not Scatter, and have no separate payout. Winning gold-framed tiles turn into same-size Wilds and survive that evaluation. Other winning tiles are removed once, even if shared across wins, and replacements enter above surviving tiles.
 - Up to eight evaluated boards per spin, counting the initial board. Base cascade multipliers 1/2/3/5, staying at 5. The final evaluation pays without another tumble.
 - Four simultaneous Scatters on any evaluated base-spin board award 10 free spins, plus two for each extra Scatter, capped at 20 free spins. Free spins reset multipliers to 2/4/6/10 each spin and **do not retrigger**.
-- Total round, including bonus, capped at 2,000× bet. Final payout rounded down to two decimals. The in-game paytable uses the same data as the evaluator.
+- Total round, including bonus, capped at 2,000× bet. Demo payout rounds down to two decimals; wallet payout rounds down to whole points. The in-game paytable uses the same data as the evaluator.
 - Bonus preview is ten zero-cost free spins, not an assertion of natural bonus frequency.
 
 ### Demo isolation and interruption behavior
 
-Initial demo balance is 100,000, stored separately under `tcg_aztec_independent_demo_v1`. No real wallet, account balance, settlement RPC, migration, admin payout control or auth-gated wager is involved.
+Initial demo balance is 100,000, stored separately under `tcg_aztec_independent_demo_v1`. This demo mode never calls a settlement RPC or modifies the site wallet. The separate optional site-wallet mode is described below.
 
 The entire session, including bonus, is generated once before rendering. Final demo credits and history are persisted before animation. Reload/unmount therefore cannot debit twice or lose an already-generated demo award. Reload starts back at the introduction with recovered demo balance/history; it **does not replay** interrupted animation or restore that session's final grid. A storage failure displays a warning. Corrupt saves reset safely. Local credits are editable/free; this is not cross-tab isolation, anti-tamper protection or an authoritative gaming ledger.
 
@@ -113,3 +113,32 @@ python scripts/prepare-aztec-assets.py /path/to/original-images
 The script expects the original `treasures-of-aztec_…` filenames and the provided `treasure-of-aztec_maingame_en.jpg`; it converts, crops transparent padding and prepares decorative cabinet regions. It does not fetch assets or grant any rights to them. Review the resulting images and manifest before committing.
 
 A real-wallet/provider-authorized release would be a separate project requiring rights, jurisdiction review, authoritative server outcomes, ledger/idempotency, reconnect/concurrency defenses, responsible-gaming controls, reviewed math, applicable testing/certification and independent QA. None is implied by this prototype.
+
+
+## Site-wallet mode and global configuration (2026-12-08)
+
+- The game always enters demo initially, except when recovering an unresolved wallet request. Guests cannot select wallet mode. The wallet menu shows public revision, enable state, paytable scale, scatter weight, gold probability and stake cap, and asks for 18+/local eligibility/real-balance consent. This checkbox is **not** a substitute for licensing, identity/age verification or jurisdiction controls.
+- `POST /api/games/aztec` requires a verified bearer token, a legal confirmation, a strict whole-point bet allowlist, an idempotency key and the public configuration revision. Request streams are bounded to 2 KB. Browser-supplied seeds, payout, outcome, user IDs and bonus-preview requests are rejected.
+- Node `crypto.randomInt` drives the independent engine on the server. No seed or future results are sent before settlement. This is not a certified or externally audited RNG/math product.
+- `20261209130000_aztec_wallet.sql` installs a singleton RLS-protected config and audited admin RPC, and a **service-role-only** settlement RPC. It ships with `enabled=false`. `/admin/games/aztec` uses optimistic revision checks to prevent overwriting another admin's settings.
+- Config parameters are **global**, never user-specific: paytable scale 50–100% (NOT RTP), SCATTER symbol weight 0.5–3 (lower generally means rarer bonuses), eligible gold-frame probability 0.01–0.08, and maximum stake 1–180 points. Changing these affects the distribution and return; no advertised theoretical RTP is inferred from these knobs. Actual drop probabilities depend on the normalized symbol weights. The cap and integer rounding also affect return.
+- Config values and revision are snapshotted in each stored round. The settlement transaction locks the config for sharing; if an admin changed the revision between drawing and settling, it rejects **without charging**, rather than recalculating the same round under different rules. There is no reroll-until-target-return code.
+- The DB takes a user-level advisory lock, replays the durable result first, checks active account/age, enable/revision/stake/daily limit, locks the wallet, debits, credits via the shared payout helper, and writes both ledger and game history in one transaction. Any failure rolls everything back. Paid awarded free spins are included in that one stake and payout.
+- The site wallet uses integer `balance_points`. Only whole-point amounts from the existing coin × level × 20 editor are legal paid bets; fractional bets remain demo-only. Total wallet reward is `floor(bet × serverSession.pay)` once per round, at most 2,000×. Free bonus previews and free refills are unavailable in wallet mode.
+- The client saves the pending request **before** sending it and refuses a new stake if that storage write fails. A failed network response retains the same key; reload offers RETRY, never a fresh draw. A replay returns the original committed result even if the game is now disabled or settings changed. Demo saves/refills never mutate the real wallet. Server history is separate from browser-local demo history.
+- Native Fullscreen API is preferred. Denied/unsupported calls keep a fixed `100dvh` viewport fallback with safe-area padding, scroll lock, exit control and Escape. Both Aztec and Solara use it. This hides the site's surrounding UI, not iOS browser chrome or device system UI. Mobile Safari behavior is simulated by denying the API in Chromium; physical iPhone verification remains a launch check.
+
+### Installation / launch gate
+
+1. Review/approve artwork distribution rights and applicable gambling law, age/identity, jurisdiction and responsible-play requirements. None are established by this PR.
+2. Apply the migration using the site's normal reviewed database release process. Configure the existing server-only `SUPABASE_SERVICE_ROLE_KEY`; never expose it in a `NEXT_PUBLIC_*` variable.
+3. In staging, verify existing wallet/ledger schemas, provider permissions and ledger consistency, concurrent/replayed requests, interrupted requests, config changes, kill switch and history. Reconcile the final integer payout independently and run long-run math/risk validation for **every** approved parameter set. Default math was not certified.
+4. Only after those checks may an authorized admin enable site-wallet play. No production migration, real charge, enabling action or deployment is performed automatically by these changes. Solara is still demo-only.
+
+### Added regression coverage
+
+`npm run test:aztec` includes actual Postgres execution in PGlite using minimal auth/wallet fixtures plus the existing payout helper. It checks replay (including concurrent duplicate requests), exact ledger balances, failed-payout rollback, eligibility/limits, revision mismatch, kill-switch recovery, admin audit and privilege denial. It is not a test against the production Supabase project or a full production-schema migration rehearsal.
+
+`npm run test:ui:aztec-wallet` uses **mocked** auth/wallet traffic: portrait/desktop/landscape viewport fallback, native Chromium fullscreen, exit/Escape, explicit consent, lost response + reload recovery with the identical key, and demo-save isolation. Existing Aztec, Solara and originals regression suites remain available. No live funds are used by these tests.
+
+Validation for this change: production build, TypeScript and scoped ESLint passed; Aztec math/integration/HTTP/Postgres tests passed (13 groups), Solara math passed (8 groups). Aztec and Solara production browser regressions passed at 320/390/768/1024/1440 widths. The wallet/fullscreen mock suite passed native fullscreen, viewport fallback at 390×844, 1440×900 and 844×390, reload recovery, disabled configuration, renewed consent after a revision change and admin save. Existing originals regression passed all 50 board-size cases plus moles/navigation/lootbox/admin checks. UI suites were run serially after concurrent SwiftShader runs reached the tool timeout; remote font routes are aborted in the Solara harness to avoid network hangs. No production database was queried or migrated, and no wallet funds were used.

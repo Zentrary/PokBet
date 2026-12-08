@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useGameFullscreen } from "@/lib/use-game-fullscreen";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -76,7 +77,14 @@ function SymbolArt({ symbol }: { symbol: SolaraSymbol }) {
   const name = ASSET[symbol];
   // Original, locally hosted game art. Images are decorative; the table has labels.
   return name ? (
-    <Image width={192} height={192} unoptimized src={`/games/solara/${name}.webp`} alt="" draggable={false} />
+    <Image
+      width={192}
+      height={192}
+      unoptimized
+      src={`/games/solara/${name}.webp`}
+      alt=""
+      draggable={false}
+    />
   ) : (
     <span className={`solara-rune rune-${symbol}`}>{symbol}</span>
   );
@@ -122,6 +130,7 @@ export function SolaraGame() {
   const dialog = useRef<HTMLDialogElement>(null);
   const bet = BETS[betIndex];
   useBodyScrollLock(modal !== null);
+  const { expanded, toggle: fullscreen } = useGameFullscreen(root);
 
   useEffect(() => {
     let stored: SolaraSave;
@@ -222,14 +231,6 @@ export function SolaraGame() {
       audio.current?.setEnabled(true);
       audio.current?.startMusic();
     } else audio.current?.stopMusic();
-  };
-  const fullscreen = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await root.current?.requestFullscreen();
-    } catch {
-      /* The embedded preview or iOS may not permit fullscreen. */
-    }
   };
 
   const play = async (previewBonus = false) => {
@@ -434,7 +435,7 @@ export function SolaraGame() {
   return (
     <div
       ref={root}
-      className={`solara ${bonusIndex !== null ? "solara-bonus" : ""}`}
+      className={`solara ${expanded ? "game-expanded" : ""} ${bonusIndex !== null ? "solara-bonus" : ""}`}
       data-solara-phase={phase}
     >
       <div className="solara-environment" aria-hidden="true" />
@@ -470,7 +471,12 @@ export function SolaraGame() {
           <button
             type="button"
             onClick={fullscreen}
-            aria-label={t("เต็มหน้าจอ", "Fullscreen")}
+            aria-label={
+              expanded
+                ? t("ออกจากเต็มหน้าจอ", "Exit fullscreen")
+                : t("เต็มหน้าจอ", "Fullscreen")
+            }
+            aria-pressed={expanded}
           >
             <Maximize2 size={16} />
           </button>
@@ -537,7 +543,10 @@ export function SolaraGame() {
                 className="solara-reel-stage"
                 ref={stage}
                 data-renderer={renderer}
-                aria-label={t("วงล้อ 5 คอลัมน์ 4 แถว", "Five reels and four rows")}
+                aria-label={t(
+                  "วงล้อ 5 คอลัมน์ 4 แถว",
+                  "Five reels and four rows",
+                )}
               >
                 <div ref={host} className="solara-pixi" />
                 {renderer !== "webgl" && (
@@ -567,7 +576,9 @@ export function SolaraGame() {
                   <div className="solara-loader">
                     <div className="solara-loader-sun">✦</div>
                     <strong>SOLARA</strong>
-                    <span>{t("กำลังเปิดประตูวิหาร", "OPENING THE SANCTUARY")}</span>
+                    <span>
+                      {t("กำลังเปิดประตูวิหาร", "OPENING THE SANCTUARY")}
+                    </span>
                     <div className="solara-progress">
                       <i style={{ width: `${Math.max(8, progress)}%` }} />
                     </div>
@@ -586,7 +597,9 @@ export function SolaraGame() {
                 {bonusOverlay && (
                   <div className="solara-bonus-overlay">
                     <span>✦</span>
-                    <small>{t("ประตูสุริยันเปิดแล้ว", "THE SANCTUARY OPENS")}</small>
+                    <small>
+                      {t("ประตูสุริยันเปิดแล้ว", "THE SANCTUARY OPENS")}
+                    </small>
                     <strong>{FREE_SPINS}</strong>
                     <b>FREE SPINS</b>
                     <p>

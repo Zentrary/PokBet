@@ -47,7 +47,7 @@ export const games: GameEntry[] = [
     accent: "cyan",
     category: "cards",
   },
-  { id: "aztec", href: "/games/aztec", image: "/games/aztec/media/portrait.webp", focus: "center 37%", accent: "gold", category: "points", demoOnly: true },
+  { id: "aztec", href: "/games/aztec", image: "/games/aztec/media/portrait.webp", focus: "center 37%", accent: "gold", category: "points" },
   { id: "solara", href: "/games/solara", image: "/games/solara/cover.webp", focus: "center 50%", accent: "gold", category: "points", demoOnly: true },
   {
     id: "crash",

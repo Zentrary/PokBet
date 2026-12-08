@@ -1350,3 +1350,33 @@
 .aztec-bet-wheels > div {
   padding: 74px 0;
 }
+
+/* Saturated teal lacquer, metallic blocks and blue/gold celebration panel. */
+.aztec-machine { background: linear-gradient(180deg, #169da5, #00616f 60%, #003e58); }
+.aztec-header > strong { background: linear-gradient(110deg, #488c51, #0b7770); color: #fff4c0; }
+.aztec-dom-tile { background-blend-mode: luminosity; border-color: #3d240e; box-shadow: inset 0 0 0 1px #fff5c55c, inset 0 -2px 4px #24180d66; }
+.aztec-dom-tile > img { filter: saturate(1.16) contrast(1.06); }
+.aztec-dom-tile.gold-frame { box-shadow: inset 0 0 0 2px #fff0a3, inset 0 0 12px #ffc400; }
+.aztec-big-win { border: 3px solid #ffcd54; outline: 2px solid #91611e; background: radial-gradient(ellipse at 50% 40%, #1ddfffef, #0578bbf5 53%, #062c64fa); box-shadow: inset 0 0 0 5px #0b5489, inset 0 0 30px #50e8ff, 0 0 55px #1ab9ff88; }
+.aztec-big-win > strong { color: #ffe15b; text-shadow: 2px 3px #743709, -1px -1px #ffffc6, 0 0 20px #ffd64c88; }
+.aztec-root.game-expanded, .aztec-root:fullscreen {
+  position: fixed; inset: 0; z-index: 120; width: 100%;
+  height: 100dvh; min-height: 0;
+  padding: calc(40px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.aztec-root.game-expanded .aztec-machine, .aztec-root:fullscreen .aztec-machine {
+  width: min(100%, calc((100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 1.775));
+}
+.aztec-root.game-expanded .aztec-exterior-tools { top: calc(4px + env(safe-area-inset-top, 0px)); }
+.aztec-wallet-mode { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 8px; background: #063640; color: #f8dda3; font-size: 12px; }
+.aztec-wallet-mode button { border: 1px solid #c99f4f; border-radius: 6px; padding: 5px 10px; }
+.aztec-wallet-mode button[aria-pressed="true"] { background: #d7ac52; color: #172725; }
+.aztec-wallet-notice { padding: 6px; background: #092635; color: #ffe3ac; font-size: 11px; text-align: center; }
+.aztec-root > .aztec-wallet-notice { position: absolute; z-index: 8; left: 8px; right: 8px; bottom: 2px; border: 1px solid #b88332; border-radius: 6px; }
+.aztec-wallet-consent { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 8px; max-width: 420px; text-align: left; }
+.aztec-wallet-consent input { margin-top: 3px; }
+.aztec-dom-tile { background-blend-mode: normal; }
+.aztec-dom-texture { position: absolute; inset: 0; background-size: 100% 100%; mix-blend-mode: multiply; opacity: .45; pointer-events: none; }
+.aztec-dom-tile.silver-frame:not(.gold-frame) { border: 2px solid #c7d9d8; box-shadow: inset 0 0 0 1px #5d777f, inset 0 0 7px #daeafa77; }
+.aztec-dom-tile.winning:after { content: "✦"; position: absolute; inset: 0; color: #ffffbd; font-size: 8cqw; text-shadow: 0 0 12px #fff8b8; animation: aztec-sparkle .55s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes aztec-sparkle { from { opacity: .25; transform: scale(.7) rotate(-15deg); } to { opacity: .95; transform: scale(1.15) rotate(15deg); } }

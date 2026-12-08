@@ -293,7 +293,7 @@ try {
   await lobby.goto(base + "/games");
   const tile = lobby.locator('a[href="/games/aztec"]');
   assert.equal(await tile.count(), 1);
-  assert.ok((await tile.innerText()).includes("ทดลองเล่น"));
+  assert.ok(!(await tile.innerText()).includes("ทดลองเล่นเท่านั้น"));
   await tile.click();
   await lobby
     .getByRole("button", { name: "เริ่มทดลองเล่น", exact: true })

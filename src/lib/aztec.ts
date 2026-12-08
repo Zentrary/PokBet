@@ -1,4 +1,4 @@
-/** Independent DEMO implementation. Not PG's code, reel strips, RNG, odds or RTP. */
+/** Independent math shared by demo and server playback. Not provider code or certified RTP. */
 export const REELS = 6,
   UNITS = 5,
   MAX_EVALUATIONS = 8,
@@ -90,7 +90,16 @@ export function random() {
   crypto.getRandomValues(a);
   return a[0] / 2 ** 32;
 }
-export function symbol(reel: number, rng: () => number): SymbolId {
+export type MathConfig = { scatterWeight: number; goldChance: number };
+export const DEFAULT_MATH: MathConfig = {
+  scatterWeight: 2.4,
+  goldChance: 0.055,
+};
+export function symbol(
+  reel: number,
+  rng: () => number,
+  config = DEFAULT_MATH,
+): SymbolId {
   const weights = [
     6,
     7,
@@ -104,7 +113,7 @@ export function symbol(reel: number, rng: () => number): SymbolId {
     16,
     17,
     reel > 0 && reel < 5 ? 1.6 : 0,
-    2.4,
+    config.scatterWeight,
   ];
   let n = rng() * weights.reduce((a, b) => a + b, 0);
   for (let i = 0; i < weights.length; i++) {
@@ -118,14 +127,19 @@ function tile(
   height: number,
   rng: () => number,
   next: () => number,
+  config = DEFAULT_MATH,
 ): Tile {
-  const s = symbol(reel, rng);
+  const s = symbol(reel, rng, config);
   return {
     id: next(),
     symbol: s,
     height,
     gold:
-      reel > 0 && reel < 5 && s !== "scatter" && s !== "wild" && rng() < 0.055,
+      reel > 0 &&
+      reel < 5 &&
+      s !== "scatter" &&
+      s !== "wild" &&
+      rng() < config.goldChance,
   };
 }
 function fill(
@@ -133,21 +147,28 @@ function fill(
   units: number,
   rng: () => number,
   next: () => number,
+  config = DEFAULT_MATH,
 ): Tile[] {
   const result: Tile[] = [];
   let left = units;
   while (left) {
     const height = Math.min(left, rng() < 0.76 ? 1 : rng() < 0.75 ? 2 : 3);
-    result.push(tile(reel, height, rng, next));
+    result.push(tile(reel, height, rng, next, config));
     left -= height;
   }
   return result;
 }
-export function makeBoard(rng: () => number, next: () => number): Board {
+export function makeBoard(
+  rng: () => number,
+  next: () => number,
+  config = DEFAULT_MATH,
+): Board {
   return {
-    columns: Array.from({ length: REELS }, (_, r) => fill(r, UNITS, rng, next)),
+    columns: Array.from({ length: REELS }, (_, r) =>
+      fill(r, UNITS, rng, next, config),
+    ),
     top: Array.from({ length: REELS }, (_, r) =>
-      r > 0 && r < 5 ? tile(r, 1, rng, next) : null,
+      r > 0 && r < 5 ? tile(r, 1, rng, next, config) : null,
     ),
   };
 }
@@ -192,6 +213,7 @@ export function cascade(
   transformed: number[],
   rng: () => number,
   next: () => number,
+  config = DEFAULT_MATH,
 ): Board {
   const remove = new Set(removed),
     wild = new Set(transformed);
@@ -201,12 +223,22 @@ export function cascade(
     columns: board.columns.map((col, r) => {
       const kept = col.filter((t) => !remove.has(t.id)).map(convert);
       return [
-        ...fill(r, UNITS - kept.reduce((n, t) => n + t.height, 0), rng, next),
+        ...fill(
+          r,
+          UNITS - kept.reduce((n, t) => n + t.height, 0),
+          rng,
+          next,
+          config,
+        ),
         ...kept,
       ];
     }),
     top: board.top.map((t, r) =>
-      t ? (remove.has(t.id) ? tile(r, 1, rng, next) : convert(t)) : null,
+      t
+        ? remove.has(t.id)
+          ? tile(r, 1, rng, next, config)
+          : convert(t)
+        : null,
     ),
   };
 }
@@ -214,8 +246,9 @@ export function generateSpin(
   rng: () => number,
   next: () => number,
   bonus = false,
+  config = DEFAULT_MATH,
 ): Spin {
-  let board = makeBoard(rng, next),
+  let board = makeBoard(rng, next, config),
     pay = 0,
     scatter = 0;
   const steps: Step[] = [];
@@ -241,7 +274,7 @@ export function generateSpin(
     );
     steps.push({ board, wins, removed, transformed, multiplier, pay: award });
     if (!wins.length || pay >= CAP || n === MAX_EVALUATIONS - 1) break;
-    board = cascade(board, removed, transformed, rng, next);
+    board = cascade(board, removed, transformed, rng, next, config);
   }
   return {
     steps,
@@ -253,12 +286,14 @@ export function generateSpin(
 export function generateSession(
   rng: () => number = random,
   preview = false,
+  config = DEFAULT_MATH,
 ): Session {
   let id = 0;
   const next = () => ++id,
-    spins: Spin[] = preview ? [] : [generateSpin(rng, next)];
+    spins: Spin[] = preview ? [] : [generateSpin(rng, next, false, config)];
   const freeSpins = preview ? 10 : spins[0].freeSpins;
-  for (let n = 0; n < freeSpins; n++) spins.push(generateSpin(rng, next, true));
+  for (let n = 0; n < freeSpins; n++)
+    spins.push(generateSpin(rng, next, true, config));
   const raw = round(spins.reduce((a, s) => a + s.pay, 0));
   return { spins, pay: Math.min(CAP, raw), freeSpins, capped: raw >= CAP };
 }

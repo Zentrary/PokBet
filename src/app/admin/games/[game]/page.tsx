@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AztecSettings } from "@/components/admin/aztec-settings";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Gem } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -57,14 +58,14 @@ export default function AdminGameSettings() {
         </Link>
       </div>
 
-      <SettingsForm
+      {game.id === "aztec" ? <AztecSettings /> : <SettingsForm
         fields={game.fields}
         sections={sections}
         defaults={game.defaults}
         groupSave={game.groupSave}
         validate={game.validate}
         stickySave
-      />
+      />}
 
       {/* CHANGED: loot boxes are content, and content has its own pages. This screen only
           carries the game settings, with one link into the box list — no second create flow. */}
