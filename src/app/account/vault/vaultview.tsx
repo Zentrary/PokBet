@@ -51,6 +51,15 @@ export function VaultView() {
   const [page, setPage] = useState(1);
   const gridRef = useRef<HTMLDivElement>(null);
   const [shipOpen, setShipOpen] = useState(false);
+  const [shippingAvailable, setShippingAvailable] = useState<boolean | null>(null);
+  const shippingNotice = lang === "th" ? "ขณะนี้ยังไม่เปิดให้บริการจัดส่งสินค้าจริง" : "Physical delivery is currently unavailable.";
+  const openShipping = async () => {
+    const { data, error } = await supabase.rpc("tcg_shipping_available");
+    const available = !error && data === true;
+    setShippingAvailable(available);
+    if (!available) { push(shippingNotice, "error"); return; }
+    setShipOpen(true);
+  };
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [addressId, setAddressId] = useState<string>("");
   const [form, setForm] = useState({ recipient: "", phone: "", line1: "", subdistrict: "", district: "", province: "", postcode: "" });
@@ -298,6 +307,12 @@ export function VaultView() {
     });
     setBusy(false);
     if (error) {
+      if (error.message.includes("SHIPPING_UNAVAILABLE")) {
+        setShippingAvailable(false);
+        setShipOpen(false);
+        push(shippingNotice, "error");
+        return;
+      }
       push(error.message.includes("INSUFFICIENT") ? (lang === "th" ? "พอยต์ไม่พอสำหรับค่าส่ง" : "Not enough points for shipping") : error.message, "error");
       return;
     }
@@ -451,6 +466,7 @@ export function VaultView() {
         </div>
       )}
 
+      {shippingAvailable === false && <p role="status" className="mt-4 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-sm text-amber-200">{shippingNotice}</p>}
       {selected.size > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0a0b10f2] px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3">
@@ -477,7 +493,7 @@ export function VaultView() {
               <Button variant="gold" size="sm" onClick={buyback} loading={busy}>
                 <Coins className="h-4 w-4" /> {t("vault.sell")} (+{fmt(selectedNet)})
               </Button>
-              <Button size="sm" onClick={() => setShipOpen(true)} disabled={busy}>
+              <Button size="sm" onClick={() => void openShipping()} disabled={busy}>
                 <Truck className="h-4 w-4" /> {t("vault.ship")}
               </Button>
             </div>

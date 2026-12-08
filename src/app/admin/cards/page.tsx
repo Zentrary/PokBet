@@ -278,7 +278,6 @@ export default function AdminCards() {
                 <div className="mt-1 flex items-center gap-1">
                   {c.image_status === "missing" && <Badge className="border-red-400/30 bg-red-500/10 px-1.5 py-0 text-[10px] text-red-300">{th ? "พักไว้ · ไม่มีรูป" : "parked · no image"}</Badge>}
                   {c.is_chase && <Star className="h-3 w-3 text-gold" />}
-                  {c.buyback_override && <Badge className="border-violet-400/30 bg-violet-500/10 px-1.5 py-0 text-[10px] text-violet-200">{th ? "ตั้งเอง" : "override"}</Badge>}
                 </div>
               </div>
             </button>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ListChecks, Lightbulb } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { gameGuide, type GuideEntry } from "@/lib/game-guide";
 
@@ -24,7 +24,7 @@ export function GameGuideView() {
       </Link>
 
       {/* ===== hero ===== */}
-      <header className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#101218] p-6 sm:p-8">
+      <header data-guide-hero className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#101218] p-6 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/[0.09] blur-3xl" />
           <div className="absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-cyan-500/[0.07] blur-3xl" />
@@ -39,19 +39,6 @@ export function GameGuideView() {
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/60 sm:text-base sm:leading-7">
             {t("guide.subtitle")}
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1.5 text-xs font-semibold text-gold">
-              {gameGuide.length} {t("guide.games_count")}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-white/70">
-              <ListChecks className="h-3.5 w-3.5" />
-              {th ? "ขั้นตอนทีละขั้น" : "Step by step"}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-white/70">
-              <Lightbulb className="h-3.5 w-3.5" />
-              {th ? "สำหรับผู้เริ่มต้น" : "For beginners"}
-            </span>
-          </div>
         </div>
       </header>
 
@@ -94,10 +81,6 @@ export function GameGuideView() {
                             <h3 className="font-display text-xl font-semibold leading-tight text-white sm:text-2xl">
                               {entry.title}
                             </h3>
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/80 backdrop-blur-sm">
-                              {t("guide.read_guide")}
-                              <ArrowRight className="h-3 w-3" />
-                            </span>
                           </div>
                         </div>
                       </Link>

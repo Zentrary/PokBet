@@ -7,6 +7,7 @@ import { useToast } from "@/components/providers";
 import { useConfirm } from "@/components/confirm";
 import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Input, Modal, Select, Skeleton } from "@/components/ui";
+import { SettingsForm, type SettingField } from "@/components/admin/settings-form";
 import { fmt } from "@/lib/utils";
 
 type Ship = {
@@ -21,6 +22,13 @@ type Ship = {
   username?: string;
   items?: { vault_item_id: string; card_name: string; image_small: string | null }[];
 };
+
+const shippingDefaults = { shipping_enabled: "0" };
+const shippingFields: SettingField[] = [{
+  key: "shipping_enabled", type: "toggle", label: ["เปิดรับคำขอจัดส่ง", "Accept shipping requests"],
+  hint: ["ปิด = ไม่รับคำขอใหม่ แต่ยังจัดการพัสดุเดิมได้", "Off pauses new requests; existing shipments can still be fulfilled."],
+  options: [{ value: "1", label: ["เปิดใช้งาน", "Enabled"] }, { value: "0", label: ["ปิดชั่วคราว", "Disabled"] }],
+}];
 
 export default function AdminShipping() {
   const { t, lang } = useI18n();
@@ -107,6 +115,7 @@ export default function AdminShipping() {
 
   return (
     <div>
+      <Card className="mb-5 p-4"><SettingsForm defaults={shippingDefaults} fields={shippingFields} /></Card>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="font-display text-2xl font-extrabold">{t("admin.shipping")}</h1>

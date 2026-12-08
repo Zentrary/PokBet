@@ -194,14 +194,14 @@ export function HistoryView() {
             <option value="out">{th ? "ใช้อย่างเดียว" : "Money out"}</option>
           </Select>
         </div>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <label className="flex min-w-0 flex-col gap-1 text-[12px] text-white/45 sm:min-w-0 sm:flex-row sm:items-center sm:gap-1.5">
+        <div className="history-date-filters mt-2 grid min-w-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <label className="flex w-full min-w-0 max-w-full flex-col gap-1 overflow-hidden text-[12px] text-white/45 sm:w-auto sm:flex-row sm:items-center sm:gap-1.5">
             <span className="shrink-0">{th ? "จากวันที่" : "From"}</span>
-            <Input type="date" className="h-9 w-full min-w-0 text-xs sm:w-40" value={from} onChange={(e) => setFromF(e.target.value)} />
+            <Input type="date" className="block h-10 w-full min-w-0 max-w-full appearance-none box-border text-xs sm:w-40" value={from} onChange={(e) => setFromF(e.target.value)} />
           </label>
-          <label className="flex min-w-0 flex-col gap-1 text-[12px] text-white/45 sm:min-w-0 sm:flex-row sm:items-center sm:gap-1.5">
+          <label className="flex w-full min-w-0 max-w-full flex-col gap-1 overflow-hidden text-[12px] text-white/45 sm:w-auto sm:flex-row sm:items-center sm:gap-1.5">
             <span className="shrink-0">{th ? "ถึงวันที่" : "To"}</span>
-            <Input type="date" className="h-9 w-full min-w-0 text-xs sm:w-40" value={to} onChange={(e) => setToF(e.target.value)} />
+            <Input type="date" className="block h-10 w-full min-w-0 max-w-full appearance-none box-border text-xs sm:w-40" value={to} onChange={(e) => setToF(e.target.value)} />
           </label>
           <Button variant="ghost" size="sm" className="min-h-10 w-full sm:w-auto" onClick={() => setAsc((v) => !v)}>
             <ArrowUpDown className="h-3.5 w-3.5" /> {asc ? (th ? "เก่าสุดก่อน" : "Oldest first") : (th ? "ล่าสุดก่อน" : "Newest first")}

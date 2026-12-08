@@ -6,6 +6,8 @@ import { SlotEntryGate } from "@/components/games/slot-entry-gate";
 import { useSlotWallet } from "@/lib/use-slot-wallet";
 import { parseSolaraConfig, solaraWalletOutcome } from "@/lib/solara-wallet";
 import type { SolaraSession } from "@/lib/solara";
+import { useSoundEnabled } from "@/lib/use-sound-enabled";
+import { isSoundEnabled, setSoundEnabled } from "@/lib/sound";
 import { useGameFullscreen } from "@/lib/use-game-fullscreen";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -119,7 +121,6 @@ export function SolaraGame() {
   );
   const [progress, setProgress] = useState(0);
   const [fast, setFast] = useState(false);
-  const [sound, setSound] = useState(false);
   const [music, setMusic] = useState(false);
   const [modal, setModal] = useState<Modal>(null);
   const [wonCells, setWonCells] = useState<number[]>([]);
@@ -154,6 +155,13 @@ export function SolaraGame() {
       }))
     : save.records;
   useBodyScrollLock(modal !== null);
+  const sound = useSoundEnabled();
+  const setSound = setSoundEnabled;
+  useEffect(() => {
+    audio.current?.setEnabled(sound);
+    if (sound) void audio.current?.unlock();
+    if (sound && music) audio.current?.startMusic();
+  }, [sound, music]);
   const { expanded, toggle: fullscreen } = useGameFullscreen(root);
 
   useEffect(() => {
@@ -171,6 +179,7 @@ export function SolaraGame() {
       setHydrated(true);
     });
     audio.current = new SolaraAudio();
+    audio.current.setEnabled(isSoundEnabled());
     return () => {
       playback.current?.abort();
       audio.current?.destroy();
