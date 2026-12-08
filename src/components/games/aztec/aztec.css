@@ -1,0 +1,1352 @@
+.aztec-root {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100svh - 64px);
+  min-height: 480px;
+  overflow: hidden;
+  background: #241a16;
+  color: #eee5cc;
+  font-family: "Noto Sans Thai", system-ui, sans-serif;
+}
+.aztec-root * {
+  box-sizing: border-box;
+}
+.aztec-root button {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.aztec-root button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.aztec-root button:focus-visible,
+.aztec-root a:focus-visible {
+  outline: 2px solid #ffe4a3;
+  outline-offset: 3px;
+}
+.aztec-root button,
+.aztec-root a {
+  touch-action: manipulation;
+}
+.aztec-environment {
+  position: absolute;
+  inset: -5px;
+  z-index: -2;
+  background:
+    linear-gradient(#0d171a1a, #0d151629),
+    url("/games/aztec/media/background.webp") center/cover;
+  filter: blur(2px);
+}
+.aztec-environment:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 30%,
+    #04131922 95%
+  );
+}
+.aztec-exterior-tools {
+  position: absolute;
+  z-index: 3;
+  left: 15px;
+  right: 15px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.aztec-exterior-tools > a,
+.aztec-exterior-tools > button {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #fff2;
+  border-radius: 50%;
+  background: #0e171aa1;
+  color: #e8dec5;
+  backdrop-filter: blur(7px);
+}
+.aztec-exterior-tools > span {
+  position: absolute;
+  left: 48px;
+  color: #ece7cd8c;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 5px #000;
+  max-width: calc(50vw - 300px);
+}
+.aztec-machine {
+  position: relative;
+  width: min(100%, calc((100svh - 64px) / 1.775));
+  height: auto;
+  flex-shrink: 0;
+  container-type: inline-size;
+  box-shadow: 0 0 50px #0007;
+  background: linear-gradient(180deg, #4f8589, #254e62);
+  overflow: hidden;
+  isolation: isolate;
+}
+.aztec-local-badge {
+  position: relative;
+  height: 5cqw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ecd8a7;
+  font-size: 1.65cqw;
+  letter-spacing: 0.08em;
+  background: #081c28e8;
+  border-bottom: 1px solid #e0b86d38;
+}
+.aztec-header {
+  height: 10.5cqw;
+  position: relative;
+  background: url("/games/aztec/media/header.webp") center bottom/100% 100%
+    no-repeat;
+}
+.aztec-header > strong {
+  position: absolute;
+  left: 25.5%;
+  right: 25.5%;
+  top: 26%;
+  height: 62%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Noto Sans Thai", serif;
+  font-style: italic;
+  font-size: 4.8cqw;
+  line-height: 1;
+  white-space: nowrap;
+  font-weight: 700;
+  color: #fff0b6;
+  background: linear-gradient(110deg, #648d78, #376e6c);
+  border-radius: 4px;
+  text-shadow: 0 2px 2px #233b30;
+  box-shadow: inset 0 0 7px #c7e0bc66;
+}
+.aztec-board {
+  position: relative;
+  aspect-ratio: 1.2;
+  background: #25413b;
+  isolation: isolate;
+  overflow: hidden;
+  border-left: 1px solid #7d6038;
+  border-right: 1px solid #7d6038;
+}
+.aztec-canvas {
+  position: absolute;
+  inset: 0;
+}
+.aztec-board:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 3px 6px #0007,
+    inset 0 -3px 6px #0005;
+  pointer-events: none;
+  z-index: 3;
+}
+.aztec-stone {
+  position: absolute;
+  top: 0;
+  width: 16.6667%;
+  height: 16.6667%;
+  object-fit: fill;
+  z-index: 2;
+  pointer-events: none;
+}
+.aztec-stone.left {
+  left: 0;
+}
+.aztec-stone.right {
+  right: 0;
+}
+.aztec-engine-loader {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: #173e46ed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #f3d189;
+  font-size: 2.8cqw;
+}
+.aztec-engine-loader svg {
+  animation: aztec-spin 1.5s linear infinite;
+}
+.aztec-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 11.5cqw;
+  padding: 1.6cqw 4.5cqw;
+  background: linear-gradient(#267e88, #074e64);
+  color: #ffe8a9;
+  text-align: center;
+  font-size: 3.05cqw;
+  line-height: 1.35;
+  font-weight: 600;
+  font-style: italic;
+  text-shadow: 0 2px 2px #243132;
+  border: 1.4cqw solid transparent;
+  border-image: linear-gradient(
+      150deg,
+      #ffdd74,
+      #a65e16 35%,
+      #ffe392 48%,
+      #92511b 65%,
+      #f2b83e
+    )
+    12;
+  box-shadow:
+    inset 0 0 0 1px #98d6ce,
+    0 -3px 0 #90602d;
+  z-index: 3;
+}
+.aztec-multiplier-panel {
+  position: relative;
+  height: 23cqw;
+  background: url("/games/aztec/media/chassis.webp") center center/100% 100%
+    no-repeat;
+  border-bottom: 1px solid #398791;
+  box-shadow: inset 0 -3px 0 #587985;
+}
+.aztec-multiplier {
+  position: absolute;
+  top: 1%;
+  left: 37%;
+  right: 37%;
+  height: 71%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 1cqw;
+  font-family: Georgia, "Noto Sans Thai", serif;
+  font-size: 12cqw;
+  line-height: 1;
+  font-weight: 700;
+  color: #ffe069;
+  text-shadow:
+    2px 2px 0 #974014,
+    -1px -1px 0 #fff5b3,
+    0 0 9px #d98f25;
+  background: linear-gradient(#17666b, #174b59);
+  clip-path: polygon(0 0, 100% 0, 88% 75%, 65% 100%, 35% 100%, 12% 75%);
+}
+.aztec-bonus-link {
+  position: absolute;
+  bottom: 1cqw;
+  left: 29%;
+  right: 29%;
+  padding: 1cqw 0.5cqw;
+  background: #0b3349ba;
+  border: 1px solid #e8c67d70;
+  color: #f2dbaa;
+  border-radius: 20px;
+  font-size: 1.9cqw;
+  letter-spacing: 0.04em;
+  min-height: 4.7cqw;
+}
+.aztec-bonus-link:disabled {
+  opacity: 0.8 !important;
+}
+.aztec-bonus .aztec-header > strong {
+  background: linear-gradient(#8d7e37, #655323);
+  color: #fff5be;
+}
+.aztec-bonus .aztec-status {
+  background: linear-gradient(#a67923, #5c441b);
+}
+.aztec-bonus .aztec-environment {
+  background-image:
+    linear-gradient(#0d171a1a, #0d151629),
+    url("/games/aztec/media/bonus-background.webp");
+}
+.aztec-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8cqw;
+  height: 10cqw;
+  padding: 1cqw 1.5cqw;
+  background: linear-gradient(#65a2b7, #417b98);
+  border-top: 1px solid #c3dbe755;
+  border-bottom: 1px solid #3b5762;
+  box-shadow: inset 0 1px 5px #83c3d0;
+}
+.aztec-hud > button {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 5cqw;
+  padding: 1cqw 2.4cqw;
+  height: 7.1cqw;
+  background: linear-gradient(#315c73, #284a5e);
+  color: #f3da9b;
+  box-shadow: inset 0 1px 2px #b5d5da2e;
+  font-size: 3.15cqw;
+  font-variant-numeric: tabular-nums;
+}
+.aztec-hud > button > svg {
+  width: 4cqw;
+  height: 4cqw;
+  flex-shrink: 0;
+  color: #e8cb8f;
+}
+.aztec-hud > button:disabled {
+  opacity: 0.75;
+}
+.aztec-demo-mark {
+  height: 6.9cqw;
+  display: grid;
+  place-items: center;
+  padding: 0 3cqw;
+  border: 1px solid #b4c9c822;
+  border-radius: 5cqw;
+  color: #a1b9bf9c;
+  background: #213b5099;
+  font-size: 2.2cqw;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.aztec-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 1cqw;
+  padding: 2cqw 3cqw;
+  height: 26cqw;
+  background:
+    linear-gradient(180deg, #568da590, #315e7a88),
+    url("/games/aztec/media/controls.webp") center/cover no-repeat;
+  border-bottom: 1px solid #a4bfbb2b;
+}
+.aztec-controls > button:not(.aztec-spin) {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 11cqw;
+  height: 11cqw;
+  border: 0;
+  border-radius: 50%;
+  background: #14394d99;
+  color: #e0e9df;
+  box-shadow: inset 0 1px 1px #d0e0d51f;
+}
+.aztec-controls > button:not(.aztec-spin) svg {
+  width: 6cqw;
+  height: 6cqw;
+  stroke-width: 2;
+}
+.aztec-controls > button.active {
+  color: #ffdf8a;
+  background: #8d6d3f55;
+  box-shadow: 0 0 0 1px #ffda8377;
+}
+.aztec-controls > button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.aztec-spin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 22cqw;
+  height: 22cqw;
+  border: 1.2cqw solid #ffd173;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 45% 30%,
+    #ff8f3a,
+    #eb5227 45%,
+    #b52f1b 80%
+  );
+  box-shadow:
+    inset 0 0 0 0.65cqw #9d3617,
+    inset 0 0 0 1.6cqw #f5ac37,
+    0 0 0 0.8cqw #8f5c23,
+    0 0 0 1.2cqw #e7bc71,
+    0 1.5cqw 2cqw #132d46aa,
+    0 -0.6cqw 1.1cqw #fff7ae88;
+  color: #ffe76e;
+  transition: transform 0.15s;
+}
+.aztec-spin > svg {
+  height: 12.5cqw;
+  width: 12.5cqw;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 2px 1px #a34f12);
+}
+.aztec-spin > span {
+  position: absolute;
+  bottom: 2.7cqw;
+  font-size: 1.65cqw;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  color: #ffeab0;
+  text-shadow: 0 1px 2px #8c250d;
+}
+.aztec-spin:not(:disabled):active {
+  transform: translateY(1cqw);
+}
+.aztec-spin.busy {
+  opacity: 0.85 !important;
+}
+.aztec-spin.busy svg {
+  animation: aztec-spin 1s linear infinite;
+}
+.aztec-bottom {
+  height: 7.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+  padding: 0 3.5cqw;
+  background: linear-gradient(#294b67, #19384f);
+  color: #b5cbcb88;
+  font-size: 1.7cqw;
+  letter-spacing: 0.025em;
+}
+.aztec-bottom > button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #d7e2d5;
+  width: 6cqw;
+  height: 6cqw;
+}
+.aztec-bottom svg {
+  width: 3.4cqw;
+  height: 3.4cqw;
+}
+.aztec-fallback-note {
+  position: absolute;
+  top: 5.1cqw;
+  right: 0.5cqw;
+  z-index: 8;
+  font-size: 1.6cqw;
+  background: #132a32cc;
+  border-radius: 8px;
+  padding: 1px 5px;
+  color: #ded5b3;
+  pointer-events: none;
+}
+.aztec-storage-note {
+  position: absolute;
+  bottom: 7cqw;
+  left: 5%;
+  right: 5%;
+  z-index: 9;
+  background: #4e301ef2;
+  border: 1px solid #d5a969;
+  font-size: 2.5cqw;
+  text-align: center;
+  padding: 7px;
+  border-radius: 5px;
+}
+.aztec-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr 5fr;
+  z-index: 0;
+}
+.aztec-dom-top,
+.aztec-dom-main {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  min-height: 0;
+}
+.aztec-dom-top > div,
+.aztec-dom-main > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.aztec-dom-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border: 1px solid #0009;
+  border-radius: 3px;
+  background-size: 100% 100%;
+  background-blend-mode: soft-light;
+  box-shadow: inset 0 0 3px #0006;
+}
+.aztec-dom-tile > img {
+  position: absolute;
+  width: 98%;
+  height: 100%;
+  max-height: 15.5cqw;
+  object-fit: contain;
+  inset: 0;
+  margin: auto;
+}
+.aztec-dom-tile.gold-frame {
+  border: 2px solid #ffcf65;
+  box-shadow: inset 0 0 6px #f3bd67aa;
+}
+.aztec-dom-tile.winning {
+  filter: brightness(1.35);
+  box-shadow: inset 0 0 0 2px #ffe27c;
+}
+.aztec-fallback.spinning .aztec-dom-main > div {
+  animation: aztec-quick-drop 0.18s ease-in-out infinite alternate;
+  filter: blur(2px);
+}
+.aztec-fallback.spinning .aztec-dom-main > div:nth-child(even) {
+  animation-delay: 0.1s;
+}
+.aztec-bonus-intro,
+.aztec-big-win {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse, #936423ee, #152d32f5);
+  color: #ffe4a0;
+  padding: 5cqw;
+}
+.aztec-bonus-intro > img {
+  width: 25cqw;
+  height: 25cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px #f8b94c77);
+}
+.aztec-bonus-intro > span {
+  font-size: 5cqw;
+  font-weight: 600;
+}
+.aztec-bonus-intro > strong {
+  font-family: Georgia, "Noto Sans Thai", serif;
+  font-size: 24cqw;
+  line-height: 1.2;
+  color: #ffedb6;
+  text-shadow:
+    0 3px 0 #875e24,
+    0 0 20px #f4c35855;
+}
+.aztec-bonus-intro > small {
+  font-size: 2.6cqw;
+}
+.aztec-big-win {
+  border: 0;
+  cursor: pointer !important;
+  background: radial-gradient(ellipse, #a77126eb, #18333bf2);
+}
+.aztec-big-win > span {
+  font-size: 6cqw;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.aztec-big-win > strong {
+  font-family: Georgia, "Noto Sans Thai", serif;
+  font-size: 12cqw;
+  line-height: 1.4;
+  font-weight: 700;
+  text-shadow:
+    0 3px 0 #72411b,
+    0 0 25px #eeb54466;
+}
+.aztec-big-win > small {
+  font-size: 2.5cqw;
+  letter-spacing: 0.06em;
+}
+.aztec-splash {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  background:
+    linear-gradient(0deg, #061d2df2 0%, transparent 38%, #18354a11 70%),
+    url("/games/aztec/media/portrait.webp") center/cover no-repeat;
+  overflow: hidden;
+}
+.aztec-splash:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 20%, #ffdf7830, transparent 55%);
+}
+.aztec-logo {
+  position: relative;
+  width: 87%;
+  height: auto;
+  max-height: 55cqw;
+  object-fit: contain;
+  margin-top: 7cqw;
+  filter: drop-shadow(0 2px 4px #33260bb3);
+}
+.aztec-splash-copy {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: #ffeab1;
+  font-size: 2.7cqw;
+  margin-top: -3cqw;
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 2px 0 #382113,
+    0 0 8px #000,
+    1px 0 1px #2a1510,
+    -1px 0 1px #2a1510;
+}
+.aztec-splash-copy > strong {
+  display: block;
+  white-space: pre-line;
+  font-size: 4.4cqw;
+  line-height: 1.65;
+  font-weight: 600;
+  margin-top: 2.3cqw;
+  color: #fff0a1;
+  text-shadow:
+    0 2px 1px #48290e,
+    0 0 5px #442d10,
+    2px 0 #442d10,
+    -2px 0 #442d10;
+}
+.aztec-character {
+  position: absolute;
+  z-index: 1;
+  bottom: 29cqw;
+  left: 31%;
+  width: 42%;
+  height: 63cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px #151c1d88);
+  animation: aztec-character-breathe 4s ease-in-out infinite;
+}
+.aztec-splash-bottom {
+  position: absolute;
+  z-index: 3;
+  left: 7%;
+  right: 7%;
+  bottom: 4.5cqw;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2cqw;
+}
+.aztec-start {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5cqw;
+  padding: 3cqw 8cqw;
+  border: 1px solid #ffe8a7;
+  border-radius: 8px;
+  background: linear-gradient(#ffe2a0, #dcaa52);
+  box-shadow:
+    0 4px 0 #735029,
+    0 0 25px #d8ba6244;
+  color: #423222;
+  font-weight: 600;
+  font-size: 3.6cqw;
+  letter-spacing: 0.08em;
+  min-height: 11cqw;
+}
+.aztec-start svg {
+  width: 4.5cqw;
+  transform: rotate(180deg);
+}
+.aztec-loading-bar {
+  width: 72%;
+  height: 3cqw;
+  border: 2px solid #172235;
+  background: #060b15;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px #c0bfb222;
+}
+.aztec-loading-bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#edf5ee, #7cbce1, #9bcaea);
+  transition: width 0.2s;
+}
+.aztec-splash-bottom > p {
+  font-size: 2.4cqw;
+  color: #d9e7df;
+  margin: 0;
+}
+.aztec-splash-notice {
+  border-top: 1px solid #b9cfbd26;
+  padding-top: 3cqw;
+  width: 100%;
+  font-size: 1.8cqw;
+  white-space: pre-line;
+  line-height: 1.9;
+  color: #d3decd9c;
+  letter-spacing: 0.01em;
+  margin-top: 2cqw;
+}
+.aztec-missing {
+  padding: 15px;
+  border: 1px solid #d3b67966;
+  background: #142633f5;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #d5dbc9;
+  max-width: 100%;
+}
+.aztec-missing > svg {
+  margin: 0 auto 10px;
+  color: #f4c879;
+}
+.aztec-missing strong {
+  display: block;
+  color: #ffe2a5;
+  font-size: 14px;
+}
+.aztec-missing p {
+  line-height: 1.8;
+  font-size: 11px;
+  margin: 8px 0;
+}
+.aztec-missing a {
+  display: inline-block;
+  color: #e6c17a;
+  text-decoration: underline;
+  margin-top: 10px;
+}
+.aztec-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(480px, calc(100vw - 20px));
+  margin: auto auto max(12px, calc((100svh - 850px) / 2));
+  max-height: calc(100svh - 90px);
+  padding: 0;
+  border: 0;
+  border-radius: 17px 17px 4px 4px;
+  background: #292934;
+  color: #e9e7e3;
+  box-shadow: 0 25px 90px #0006;
+  font-family: "Noto Sans Thai", sans-serif;
+  overscroll-behavior: contain;
+}
+.aztec-dialog::backdrop {
+  background: #080a1177;
+}
+.aztec-dialog-content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100svh - 90px);
+}
+.aztec-dialog header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 17px 15px;
+  min-height: 69px;
+  background: #32333f;
+}
+.aztec-dialog h2 {
+  margin: 0 !important;
+  color: #f2f0eb;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-align: center;
+  font-family: "Noto Sans Thai", sans-serif !important;
+  font-weight: 600;
+}
+.aztec-dialog header button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  color: #f1f0eb;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.aztec-dialog header svg {
+  height: 25px;
+  width: 25px;
+}
+.aztec-dialog-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 24px;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #61616e #2a2a36;
+}
+.aztec-dialog-body p,
+.aztec-dialog li {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #bbbcc5;
+}
+.aztec-dialog h3 {
+  font-family: "Noto Sans Thai", sans-serif !important;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f1efe8;
+  text-align: center;
+  margin: 3px 0 20px;
+  letter-spacing: 0;
+}
+.aztec-dialog ul {
+  list-style: disc;
+  padding-left: 19px;
+  margin: 0;
+}
+.aztec-dialog li {
+  padding-left: 3px;
+  margin: 0 0 16px;
+}
+.aztec-dialog button:focus-visible,
+.aztec-dialog a:focus-visible {
+  outline: 2px solid #f8c376;
+  outline-offset: 3px;
+}
+.aztec-dialog button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.aztec-dialog button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.aztec-dialog-tabs {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 5px;
+  background: #333440;
+  padding: 22px 14px 20px;
+  flex-shrink: 0;
+  min-height: 113px;
+}
+.aztec-dialog-tabs > button,
+.aztec-dialog-tabs > a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  color: #999aa6;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.aztec-dialog-tabs svg {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 11px;
+  background: #494a55;
+  border-radius: 50%;
+  color: #efefed;
+}
+.aztec-dialog-tabs .selected {
+  color: #f8bd62;
+}
+.aztec-dialog-tabs .selected svg {
+  background: #56493e;
+  color: #fac56e;
+}
+.aztec-wallet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 0 15px;
+  gap: 8px;
+  text-align: center;
+}
+.aztec-avatar {
+  display: grid;
+  place-items: center;
+  border: 5px solid #23242e;
+  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  background: #353743;
+  margin: -7px 0 15px;
+  color: #b0b1bb;
+}
+.aztec-avatar svg {
+  width: 36px;
+  height: 36px;
+  fill: #b0b1bb;
+  stroke-width: 0;
+}
+.aztec-wallet > span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffbf66;
+  margin-top: 3px;
+}
+.aztec-wallet > strong {
+  font-family: system-ui, sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  color: #ffc16b;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.aztec-wallet > small {
+  font-size: 9px;
+  color: #9698a6;
+  margin: 5px 0 15px;
+}
+.aztec-wallet > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 15px;
+  min-width: 170px;
+  border: 1px solid #f5bd6b4d;
+  border-radius: 20px;
+  background: #36343b;
+  color: #e3c393;
+  font-size: 11px;
+  min-height: 34px;
+}
+.aztec-dialog-note {
+  font-size: 10px !important;
+  text-align: center;
+  color: #a5a5ae !important;
+  margin: 18px 0 0;
+  line-height: 1.7 !important;
+}
+.aztec-bet-headings {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1.25fr;
+  align-items: center;
+  gap: 5px;
+  color: #999aa7;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  padding: 1px 0 20px;
+}
+.aztec-bet-headings > span:last-child {
+  color: #edbc72;
+}
+.aztec-bet-wheels {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.3fr 0.2fr 1fr 0.2fr 0.7fr 0.2fr 1.3fr;
+  gap: 5px;
+  align-items: center;
+  height: 188px;
+  color: #aeb1ba;
+  text-align: center;
+}
+.aztec-bet-wheels:before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: calc(50% - 23px);
+  left: -10px;
+  right: -10px;
+  height: 46px;
+  border-radius: 24px;
+  background: #393a47;
+  pointer-events: none;
+}
+.aztec-bet-wheels > div {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  max-height: 100%;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent);
+  padding: 8px 0;
+}
+.aztec-bet-wheels > div::-webkit-scrollbar {
+  display: none;
+}
+.aztec-bet-wheels button {
+  position: relative;
+  flex-shrink: 0;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: #8d8e9d;
+  font-family: system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.aztec-bet-wheels button.selected {
+  color: #f4f2f3;
+  font-weight: 700;
+  text-shadow: 0 0 10px #ffffff22;
+  background: #4a4a5744;
+  border-radius: 15px;
+}
+.aztec-bet-wheels > span,
+.aztec-bet-wheels > b,
+.aztec-bet-wheels > strong {
+  position: relative;
+  z-index: 1;
+}
+.aztec-bet-wheels > span {
+  font-size: 17px;
+  color: #a3a5af;
+}
+.aztec-bet-wheels > b {
+  font-family: system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  color: #e7e5e7;
+}
+.aztec-bet-wheels > strong {
+  color: #f5be6b;
+  font-family: system-ui, sans-serif;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.aztec-bet-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 31px;
+}
+.aztec-bet-actions > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 30px;
+  min-height: 47px;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  color: #f5bd68;
+  border: 1px solid #f5bd68;
+}
+.aztec-bet-actions > button:first-child {
+  flex: 1.2;
+}
+.aztec-bet-actions > button:last-child {
+  flex: 2.8;
+  background: #f8bf6c;
+  color: #34313b;
+}
+.aztec-bet-actions > button:last-child:hover {
+  background: #ffd494;
+}
+.aztec-paytable {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #a3a3ac22;
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 20px 0 0;
+}
+.aztec-paytable > div {
+  display: grid;
+  grid-template-columns: 1.8fr repeat(4, 1fr);
+  gap: 4px;
+  align-items: center;
+  padding: 5px 9px;
+  background: #32333f;
+  border-bottom: 1px solid #aaaaaf12;
+  min-height: 39px;
+}
+.aztec-paytable > div:nth-child(odd) {
+  background: #30313c;
+}
+.aztec-paytable > div:first-child {
+  background: #3a3a46;
+  min-height: 35px;
+  font-size: 10px;
+}
+.aztec-paytable span {
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #b6b6c0;
+}
+.aztec-paytable img {
+  width: 33px;
+  height: 33px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.aztec-paytable small {
+  font-size: 8px;
+}
+.aztec-paytable b {
+  font-size: 10px;
+  font-weight: 400;
+  text-align: right;
+  color: #e4c18c;
+  font-variant-numeric: tabular-nums;
+}
+.aztec-history {
+  border-top: 1px solid #aaaaaa22;
+  margin-top: 15px;
+}
+.aztec-history > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #aaaaaa22;
+}
+.aztec-history span {
+  font-size: 12px;
+  color: #dedde2;
+}
+.aztec-history small {
+  display: block;
+  font-size: 9px;
+  color: #9295a3;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.aztec-history strong {
+  text-align: right;
+  font-size: 17px;
+  font-weight: 600;
+  color: #f4c27b;
+}
+.aztec-bonus-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.aztec-bonus-preview > img {
+  width: 115px;
+  height: 115px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px #eeb33a33);
+  margin: 5px 0 20px;
+}
+.aztec-bonus-preview h3 {
+  color: #f7cb80;
+  font-size: 25px;
+  letter-spacing: 0.02em;
+}
+.aztec-bonus-preview button {
+  padding: 13px 25px;
+  border: 0;
+  border-radius: 25px;
+  background: #f6be6c;
+  color: #353139;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 19px 0 5px;
+  min-width: 90%;
+}
+@keyframes aztec-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes aztec-character-breathe {
+  50% {
+    transform: translateY(-1cqw) rotate(0.5deg);
+  }
+}
+@keyframes aztec-quick-drop {
+  to {
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 700px) {
+  .aztec-exterior-tools {
+    left: 7px;
+    right: 7px;
+    top: 7px;
+  }
+  .aztec-exterior-tools > span {
+    display: none;
+  }
+  .aztec-exterior-tools > a,
+  .aztec-exterior-tools > button {
+    width: 27px;
+    height: 27px;
+    background: #0b263355;
+    border-color: #c6d9cc22;
+  }
+  .aztec-exterior-tools svg {
+    width: 14px;
+  }
+  .aztec-dialog {
+    width: min(480px, calc(100vw - 14px));
+    margin-bottom: 7px;
+    max-height: calc(100svh - 78px);
+  }
+  .aztec-dialog-content {
+    max-height: calc(100svh - 78px);
+  }
+  .aztec-dialog-body {
+    padding: 21px 19px;
+  }
+  .aztec-dialog-tabs {
+    padding: 18px 9px 17px;
+    min-height: 102px;
+  }
+  .aztec-dialog h2 {
+    font-size: 16px;
+  }
+  .aztec-dialog header {
+    min-height: 62px;
+    padding: 14px 12px;
+  }
+  .aztec-dialog li,
+  .aztec-dialog-body p {
+    font-size: 11px;
+  }
+  .aztec-paytable > div {
+    padding: 5px;
+    gap: 2px;
+  }
+  .aztec-paytable b {
+    font-size: 9px;
+  }
+  .aztec-paytable small {
+    font-size: 7px;
+  }
+  .aztec-dialog-tabs > button,
+  .aztec-dialog-tabs > a {
+    font-size: 9px;
+  }
+  .aztec-bet-wheels {
+    height: 170px;
+    gap: 2px;
+  }
+  .aztec-bet-wheels > strong {
+    font-size: 22px;
+  }
+  .aztec-bet-wheels button {
+    font-size: 19px;
+  }
+  .aztec-bet-headings {
+    font-size: 9px;
+  }
+  .aztec-bet-actions > button {
+    font-size: 12px;
+    padding: 11px 7px;
+  }
+}
+@media (max-width: 359px) {
+  .aztec-dialog-body {
+    padding: 18px 14px;
+  }
+  .aztec-dialog header {
+    min-height: 55px;
+    padding: 12px 9px;
+  }
+  .aztec-dialog h2 {
+    font-size: 14px;
+  }
+  .aztec-dialog-tabs svg {
+    width: 18px;
+    height: 18px;
+    padding: 9px;
+  }
+  .aztec-dialog-tabs {
+    min-height: 93px;
+    padding: 16px 5px;
+  }
+  .aztec-wallet > strong {
+    font-size: 30px;
+  }
+  .aztec-bet-wheels > strong {
+    font-size: 20px;
+  }
+  .aztec-bet-wheels > b {
+    font-size: 19px;
+  }
+  .aztec-bet-headings {
+    font-size: 8px;
+  }
+  .aztec-paytable span {
+    gap: 2px;
+  }
+  .aztec-paytable img {
+    width: 27px;
+    height: 27px;
+  }
+  .aztec-paytable b {
+    font-size: 8px;
+  }
+  .aztec-paytable small {
+    font-size: 6px;
+  }
+  .aztec-bet-actions {
+    gap: 7px;
+  }
+  .aztec-bet-actions > button {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aztec-root *,
+  .aztec-root *:before,
+  .aztec-root *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.aztec-root:fullscreen {
+  height: 100svh;
+}
+.aztec-root:fullscreen .aztec-machine {
+  width: min(100%, calc(100svh / 1.775));
+}
+
+/* Enough scroll padding centers every selected wheel value, including the ends. */
+.aztec-bet-wheels > div {
+  padding: 74px 0;
+}
