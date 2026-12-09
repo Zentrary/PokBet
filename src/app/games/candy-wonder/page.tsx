@@ -15,6 +15,7 @@ import { GameController, type ControllerHost } from "@/features/candy-wonder/lib
 import { useFsm, useGame } from "@/features/candy-wonder/lib/fsm";
 import { audio } from "@/features/candy-wonder/lib/audio-manager";
 import { validateModel } from "@/features/candy-wonder/lib/math-model";
+import { useI18n } from "@/lib/i18n";
 
 const GameCanvas = dynamic(() => import("@/features/candy-wonder/components/GameCanvas"), {
   ssr: false,
@@ -32,6 +33,8 @@ export default function CandyWonderPage() {
   const controllerRef = useRef<GameController | null>(null);
   const hostRef = useRef<ControllerHost | null>(null);
   const [booted, setBooted] = useState(false);
+  const { lang } = useI18n();
+  const th = lang === "th";
   const phase = useFsm((s) => s.phase);
   const busy = phase !== "IDLE";
   const autoSpins = useGame((s) => s.autoSpins);
@@ -146,7 +149,7 @@ export default function CandyWonderPage() {
       busy={busy}
       booted={booted}
     >
-      <GameCanvas onReady={onReady} onBoot={onBoot} />
+      <GameCanvas onReady={onReady} onBoot={onBoot} th={th} />
     </SlotUI>
   );
 }

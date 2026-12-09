@@ -4,6 +4,7 @@ import { afterSlotPaint } from "../slot-paint";
 import { useRouter } from "next/navigation";
 import { AztecPanels, type AztecPanel } from "./aztec-panels";
 import { betChoices } from "@/lib/aztec-ui";
+import { SlotLocaleSwitch } from "@/components/slot/slot-shell";
 import { SlotEntryGate } from "@/components/games/slot-entry-gate";
 import { useAztecWallet } from "@/lib/use-aztec-wallet";
 import { WALLET_BETS, walletOutcome } from "@/lib/aztec-wallet";
@@ -739,6 +740,8 @@ export function AztecGame() {
         >
           {expanded ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
         </button>
+        {/* Same locale switch, same corner, as the other three slots. */}
+        <SlotLocaleSwitch compact />
       </div>
       <section
         className="aztec-machine"
