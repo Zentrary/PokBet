@@ -37,14 +37,23 @@ import {
   type JackpotKey,
   type RtpVariantKey,
 } from "../lib/math-model";
-import { MISSIONS, spinCost, useFsm, useGame } from "../lib/fsm";
+import { MISSIONS, MIN_BET, MAX_BET, normalizeBet, spinCost, useFsm, useGame } from "../lib/fsm";
 import { audio } from "../lib/audio-manager";
 import { Modals } from "./Modals";
 
-const BET_STEPS = [0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 20, 50, 100, 200];
+/**
+ * Whole-point stakes only — the wallet has no fractional points, so the ladder starts at 1.
+ * (Previously 0.1 / 0.2 / 0.5, which let the deck show a stake the balance could not represent.)
+ */
+const BET_STEPS = [1, 2, 3, 5, 10, 20, 30, 50, 75, 100, 150, 200];
 
 function money(value: number): string {
   return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/** Whole points, no decimals — the site wallet has no fractional points. */
+function points(value: number): string {
+  return Math.round(value).toLocaleString("en-US");
 }
 
 export interface SlotUIProps {
@@ -145,7 +154,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
 
   const stepBet = useCallback(
     (dir: 1 | -1) => {
-      const index = BET_STEPS.findIndex((step) => step >= bet - 1e-9);
+      const index = BET_STEPS.findIndex((step) => step >= normalizeBet(bet));
       const next = Math.max(0, Math.min(BET_STEPS.length - 1, (index === -1 ? BET_STEPS.length - 1 : index) + dir));
       setBet(BET_STEPS[next]);
       audio.play("click");
@@ -400,7 +409,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
           <div className="flex items-center gap-1">
             <button
               onClick={() => stepBet(-1)}
-              disabled={busy}
+              disabled={busy || bet <= MIN_BET}
               aria-label="Decrease bet"
               className="grid h-7 w-7 place-items-center rounded-md bg-white/70 text-[#7a1240] disabled:opacity-40 md:h-8 md:w-8"
             >
@@ -410,11 +419,11 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
               onClick={() => setBetSheet((v) => !v)}
               className="min-w-14 rounded-md bg-white/70 px-1.5 py-1 font-mono text-[11px] font-black text-[#7a1240] md:px-3 md:text-sm"
             >
-              {money(bet)}
+              {points(bet)}
             </button>
             <button
               onClick={() => stepBet(1)}
-              disabled={busy}
+              disabled={busy || bet >= MAX_BET}
               aria-label="Increase bet"
               className="grid h-7 w-7 place-items-center rounded-md bg-white/70 text-[#7a1240] disabled:opacity-40 md:h-8 md:w-8"
             >
