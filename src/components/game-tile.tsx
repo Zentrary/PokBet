@@ -35,6 +35,13 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
         : th ? "ทดลองฟรี 10,000 เครดิต · 20 เส้นจ่าย · ไม่ใช้พอยต์จริง" : "10,000 free demo credits · 20 paylines · no real points used.",
     },
     aztec: { tag: th ? "ต้นแบบอิสระ · ทดลองเล่น" : "INDEPENDENT PROTOTYPE · DEMO", title: "Treasures of Aztec", blurb: th ? "ระบบที่เขียนใหม่ · ใช้ภาพที่ผู้ใช้จัดเตรียม ไม่ใช่เกมทางการของ PG" : "Independently rebuilt demo with user-supplied art. Not an official PG game." },
+    "candy-wonder": {
+      tag: th ? "สล็อต · ทดลองเล่น" : "SLOT · DEMO",
+      title: th ? "แคนดี้ วันเดอร์แลนด์" : "Candy Wonderland",
+      blurb: th
+        ? "6×5 สแกตเทอร์เพย์ · สัญลักษณ์ร่วง · ไวลด์คูณ · ฟรีสปิน 4 เหรียญขึ้นไป"
+        : "6×5 scatter pays · cascading reels · multiplier wilds · free spins at 4+ coins.",
+    },
     solara: { tag: th ? "สล็อตต้นฉบับ · ทดลองเล่น" : "ORIGINAL SLOT · DEMO", title: th ? "Solara · วิหารสุริยัน" : "Solara · Sun Temple", blurb: th ? "ทดลองฟรี · 1,024 วิธีชนะ สัญลักษณ์ร่วง และฟรีสปิน" : "Free demo · 1,024 ways, cascading relics and free spins." },
     fantan: { tag: th ? "พอยต์ · ฟานถัน" : "POINTS · FAN TAN", title: th ? "ฟานถัน" : "Fan Tan", blurb: th ? "ทายเศษลูกปัด 1–4" : "Predict the remaining beads." },
     horseracing: { tag: th ? "พอยต์ · แข่งม้า" : "POINTS · HORSE RACE", title: th ? "แข่งม้า" : "Horse race", blurb: th ? "เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก" : "Pick the horse to finish first." },

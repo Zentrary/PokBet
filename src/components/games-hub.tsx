@@ -10,6 +10,7 @@ export function GamesHub() {
 
   const [featured, ...rest] = games;
   const cardShelf = rest.filter((g) => g.category === "cards");
+  const slotShelf = rest.filter((g) => g.category === "slots");
   const pointShelf = rest.filter((g) => g.category === "points");
 
   const shelf = (title: string, list: typeof rest, withHeading = true) =>
@@ -63,7 +64,8 @@ export function GamesHub() {
         ))}
       </div>
 
-      {/* CHANGED: the slots shelf was removed with both slot cabinets. */}
+      {/* ── slots ───────────────────────────────────────────────────────── */}
+      {shelf(th ? "สล็อต" : "Slots", slotShelf)}
 
       {/* ── points games ─────────────────────────────────────────────────── */}
       {shelf(
