@@ -7,7 +7,9 @@ test("Aztec Gold has exactly one reachable demo entry with a bundled cover", () 
   expect(entries).toHaveLength(1);
   const [entry] = entries;
   expect(entry.href).toBe("/games/aztec-gold");
-  expect(entry.category).toBe("points");
+  // The slot games live on their own shelf; this assertion used to pin "points", which the
+  // shelf regroup moved on purpose.
+  expect(entry.category).toBe("slots");
   expect(entry.demoOnly).toBe(true);
   expect(existsSync(`src/app${entry.href}/page.tsx`)).toBe(true);
   expect(existsSync(`public${entry.image}`)).toBe(true);

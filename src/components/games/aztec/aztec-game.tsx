@@ -710,7 +710,7 @@ export function AztecGame() {
       data-aztec-phase={phase}
     >
       {assets === "ready" && (
-        <SlotEntryGate wallet={wallet} title="Treasures of Aztec" />
+        <SlotEntryGate wallet={wallet} title={t("สมบัติแห่งแอซเทก", "Treasures of Aztec")} />
       )}
       <div className="aztec-environment" aria-hidden="true" />
       <div className="aztec-exterior-tools">
@@ -742,10 +742,10 @@ export function AztecGame() {
       </div>
       <section
         className="aztec-machine"
-        aria-label="Treasures of Aztec — independent game"
+        aria-label={t("สมบัติแห่งแอซเทก — ระบบอิสระ", "Treasures of Aztec — independent game")}
       >
         <h1 className="sr-only">
-          Treasures of Aztec —{" "}
+          {t("สมบัติแห่งแอซเทก", "Treasures of Aztec")} —{" "}
           {t("ต้นแบบทดลองอิสระ", "Independent demo prototype")}
         </h1>
         <div className="aztec-local-badge">

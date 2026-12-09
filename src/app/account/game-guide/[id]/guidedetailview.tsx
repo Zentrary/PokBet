@@ -11,7 +11,9 @@ import { usePageTitle } from "@/components/page-title";
 export function GuideDetailView({ entry }: { entry: GuideEntry }) {
   const { t, lang } = useI18n();
   const th = lang === "th";
-  usePageTitle(th ? `คู่มือเกม: ${entry.title}` : `Game guide: ${entry.title}`);
+  // Thai locale prefers the Thai name where the game defines one.
+  const title = (th && entry.titleTh) || entry.title;
+  usePageTitle(th ? `คู่มือเกม: ${title}` : `Game guide: ${title}`);
 
   const cover = entry.cover;
   const chapterEntries = gameGuide.filter((item) => item.chapter === entry.chapter && item.id !== entry.id).slice(0, 3);
@@ -50,7 +52,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
               {t(`guide.chapter.${entry.chapter}`)}
             </div>
             <h1 className="mt-1.5 font-display text-3xl font-extrabold leading-tight text-white sm:text-5xl">
-              {entry.title}
+              {title}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-white/75 sm:text-base sm:leading-7">
               {entry.summary[th ? 0 : 1]}
@@ -65,13 +67,13 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
           href={entry.href}
           className="inline-flex h-12 items-center gap-2 rounded-[10px] border border-gold/50 bg-gradient-to-b from-gold/30 to-gold/10 px-6 text-sm font-bold text-gold shadow-[0_10px_30px_-12px_rgba(224,168,46,0.55)] transition hover:from-gold/40 hover:to-gold/20"
         >
-          {t("guide.open_game")}: {entry.title}
+          {t("guide.open_game")}: {title}
           <ArrowRight className="h-4 w-4" />
         </Link>
         <span className="text-xs text-white/40">{newsletterFocus}</span>
       </div>
 
-      <GameGuideWalkthrough id={entry.id} title={entry.title} th={th} />
+      <GameGuideWalkthrough id={entry.id} title={title} th={th} />
 
       {/* note callout */}
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-400/25 bg-amber-500/[0.07] p-4">

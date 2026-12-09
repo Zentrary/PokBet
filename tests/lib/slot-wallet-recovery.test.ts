@@ -179,22 +179,25 @@ describe("slot wallet client recovery — never replace an unknown financial key
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(round)));
     const hook = renderHook(() => useSlotWallet("aztec", parse));
     await waitFor(() => expect(hook.result.current.config).not.toBeNull());
-    await waitFor(() => expect(boundary.reads).toHaveLength(2));
+    // The site-wide real-play gate adds one `tcg_settings` read on mount; this test is about the
+    // slot's own config/history reads not repeating, so count only those tables.
+    const slotReads = () => boundary.reads.filter((t) => t !== "tcg_settings");
+    await waitFor(() => expect(slotReads()).toHaveLength(2));
     boundary.auth.profile = { ...boundary.auth.profile };
     hook.rerender();
     await act(async () => {});
-    expect(boundary.reads).toHaveLength(2);
+    expect(slotReads()).toHaveLength(2);
     act(() => hook.result.current.chooseMode(true));
     await act(async () => {
       await hook.result.current.play(10);
     });
     expect(boundary.auth.refresh).not.toHaveBeenCalled();
-    expect(boundary.reads).toHaveLength(2);
+    expect(slotReads()).toHaveLength(2);
     await act(async () => {
       await hook.result.current.reconcile();
     });
     expect(boundary.auth.refresh).toHaveBeenCalledTimes(1);
-    expect(boundary.reads).toHaveLength(2);
+    expect(slotReads()).toHaveLength(2);
   });
 
   it("returns API failure while background config reload is still blocked, preserving the unknown key", async () => {

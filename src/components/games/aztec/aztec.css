@@ -291,11 +291,17 @@
   box-shadow: inset 0 1px 5px #83c3d0;
 }
 .aztec-hud > button {
+  position: relative;
   min-width: 0;
   flex: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* The value sits in the middle of the oval. `space-between` used to pin the icon to the far
+     left and the number to the far right, so the amount never looked centred the way it does in
+     the reference cabinet. The icons are now absolute edge ornaments and the label owns the
+     centre. */
+  justify-content: center;
+  text-align: center;
   gap: 1cqw;
   white-space: nowrap;
   border: 0;
@@ -309,18 +315,32 @@
   font-variant-numeric: tabular-nums;
 }
 .aztec-hud > button > svg {
+  position: absolute;
+  top: 50%;
   width: 4cqw;
   height: 4cqw;
   flex-shrink: 0;
+  transform: translateY(-50%);
   color: #e8cb8f;
+  pointer-events: none;
+}
+/* Balance pill: person on the left, coins on the right, numerals dead centre. */
+.aztec-hud > button > svg:first-child {
+  left: 2.4cqw;
+}
+.aztec-hud > button > svg:last-child {
+  right: 2.4cqw;
 }
 .aztec-hud > button:disabled {
   opacity: 0.75;
 }
 .aztec-demo-mark {
   height: 6.9cqw;
-  display: grid;
-  place-items: center;
+  /* Same centring rule as the value pills: the DEMO / WALLET caption was hugging the oval's edge. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   padding: 0 3cqw;
   border: 1px solid #b4c9c822;
   border-radius: 5cqw;

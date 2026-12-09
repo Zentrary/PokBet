@@ -13,6 +13,7 @@ import {
   realRelease,
 } from "@/lib/slot/operator-config";
 import { readOperator, slotDatabase } from "@/lib/slot/server-config";
+import { slotsRealPlayOpen as readSlotsRealPlayGate } from "@/lib/slot/real-play-gate";
 import {
   checkRate,
   demoSession,
@@ -22,6 +23,11 @@ import {
   sharedMeters,
   signState,
 } from "@/lib/slot/server-session";
+
+/** Re-exported for the route: identical fail-safe semantics as every other slot. */
+const slotsRealPlayOpen = (db: ReturnType<typeof slotDatabase>) =>
+  readSlotsRealPlayGate(db as never);
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
@@ -94,7 +100,8 @@ function failure(error: unknown) {
 export async function GET(req: NextRequest) {
   try {
     const { config, available } = await readOperator();
-    const realEnabled = available && realRelease(config);
+    const realEnabled =
+      available && realRelease(config) && (await slotsRealPlayOpen(slotDatabase()));
     if (req.nextUrl.searchParams.get("wallet") === "1") {
       if (!realEnabled) throw Error("REAL_PLAY_LOCKED");
       const { db, uid } = await player(req);
