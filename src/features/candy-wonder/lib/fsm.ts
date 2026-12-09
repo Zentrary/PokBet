@@ -295,6 +295,22 @@ function seedEntry(index: number, multiplier: number): LeaderboardEntry {
 }
 
 const START_BALANCE = 10_000;
+
+/**
+ * The site has no fractional points, so a wager is always a whole number of points.
+ *
+ * These bounds are the single source of truth for the deck, the persisted balance and the admin
+ * form; the previous decimal steps (0.1 / 0.2 / 0.5) let a player stake a fraction of a point that
+ * the wallet could never represent.
+ */
+export const MIN_BET = 1;
+export const MAX_BET = 200;
+
+/** Rounds any incoming wager to a legal whole-point stake. */
+export function normalizeBet(bet: number): number {
+  if (!Number.isFinite(bet)) return MIN_BET;
+  return Math.max(MIN_BET, Math.min(MAX_BET, Math.round(bet)));
+}
 const STORAGE_KEY = "candy-wonder:v1";
 
 function initialJackpots(): JackpotState {
@@ -318,7 +334,7 @@ function tierFor(x: number): GameStore["lastTier"] {
 
 export const useGame = create<GameStore>((set, get) => ({
   balance: START_BALANCE,
-  bet: 2,
+  bet: MIN_BET,
   ante: false,
   variant: "standard",
   turbo: false,
@@ -356,7 +372,7 @@ export const useGame = create<GameStore>((set, get) => ({
   lastFeatures: [],
 
   setBet: (bet) => {
-    const clamped = Math.max(0.1, Math.min(200, Math.round(bet * 100) / 100));
+    const clamped = normalizeBet(bet);
     set({ bet: clamped });
     get().persist();
   },
@@ -555,7 +571,7 @@ export const useGame = create<GameStore>((set, get) => ({
       const xp = typeof saved.xp === "number" ? saved.xp : 0;
       set({
         balance: typeof saved.balance === "number" ? saved.balance : START_BALANCE,
-        bet: typeof saved.bet === "number" ? saved.bet : 2,
+        bet: typeof saved.bet === "number" ? normalizeBet(saved.bet) : MIN_BET,
         ante: Boolean(saved.ante),
         variant: saved.variant ?? "standard",
         soundOn: saved.soundOn ?? true,
@@ -602,11 +618,11 @@ export const useGame = create<GameStore>((set, get) => ({
 
 /** Convenience for UI: the price of the next paid spin. */
 export function spinCost(state: Pick<GameStore, "bet" | "ante">): number {
-  return state.ante ? Math.round(state.bet * 1.25 * 100) / 100 : state.bet;
+  return state.ante ? Math.round(state.bet * 1.25) : state.bet;
 }
 
 export function buyCost(bet: number): number {
-  return Math.round(bet * FEATURE_BUY_COST_X * 100) / 100;
+  return Math.round(normalizeBet(bet) * FEATURE_BUY_COST_X);
 }
 
 /** Only these features count toward the "features" tag chips in the history table. */

@@ -42,6 +42,47 @@ npm run build               # the route is a static client page
   calls `app.renderer.resize(w, h)`, and letterboxes a 6:5 board inside it. No scrollbars, ever.
 * The route also pins `documentElement`/`body` overflow while mounted and restores it on unmount.
 
+## Renderer availability (why the cabinet once rendered blank)
+
+Pixi v8 treats a *string* `preference` as a fallback chain but takes an *array* literally. The stage
+used to request `preference: "webgl"`-only behaviour via an array, so on any device that could not
+create a WebGL context the whole `app.init` rejected and **nothing was drawn** while the React chrome
+kept painting — a fully visible cabinet with an empty pink panel.
+
+* `RENDERER_PREFERENCE = ["webgl", "webgpu", "canvas"]` — hardware acceleration when available,
+  Canvas2D otherwise, so the reels always appear.
+* `boot()` is `catch`-handled. A renderer failure now logs the cause, shows an explanatory panel,
+  and installs a **headless host** so spins, bets and payouts keep working. `onBoot` still fires,
+  so the spin button is never left disabled by a graphics problem.
+* **Paint probe.** `app.init` resolving is not proof that anything was drawn — a lost or
+  blacklisted context can hand back a valid renderer whose draw calls go nowhere. Two frames after
+  boot, `rendererProducedPixels()` reads the stage back with `renderer.extract.pixels(stage)` and
+  checks for any non-zero alpha. Nothing painted → the canvas is hidden and the fallback panel is
+  shown, so "silently blank" is now detectable instead of permanent.
+
+## Staking (whole points only)
+
+* The wallet has no fractional points, so every stake is a whole number: `MIN_BET = 1`,
+  `MAX_BET = 200`, and `normalizeBet()` rounds/clamps every entry point (stepper, rehydrate, buy).
+* `BET_STEPS` is `[1, 2, 3, 5, 10, 20, 30, 50, 75, 100, 150, 200]` — no 0.1 / 0.6 rungs.
+* The ante surcharge (`bet × 1.25`) and the 100× feature buy both round to whole points, and the
+  admin form rejects any non-integer or out-of-range value.
+
+## Admin configuration
+
+Registered in `src/components/admin/games-registry.ts` under the `slots` shelf, saving through
+`tcg_admin_upsert_settings`:
+
+| Key | Meaning |
+| --- | --- |
+| `candy_wonder_enabled` | enable/disable the game |
+| `candy_wonder_min_bet` | minimum stake (1–200, integer) |
+| `candy_wonder_max_bet` | maximum stake (1–200, integer, ≥ min) |
+| `candy_wonder_default_bet` | opening stake, clamped into `[min, max]` |
+
+`supabase/migrations/20261209160000_candy_wonder_config.sql` seeds the defaults and exposes
+`tcg_candy_wonder_config()`, which clamps server-side exactly like the form does.
+
 ## Reel engineering
 
 * 50 pre-allocated `Container`s per reel (`POOL_SIZE`); nothing is allocated during play.

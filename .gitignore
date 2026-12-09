@@ -15,6 +15,7 @@
 
 # Local agent scratch files
 /.arena/
+/.tmpprobe/
 
 # next.js
 /.next/

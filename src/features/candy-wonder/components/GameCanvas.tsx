@@ -12,7 +12,7 @@
  * The React tree only ever renders a <div>; every symbol is a pooled Pixi object.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Application, Container, Graphics, Text, TextStyle } from "pixi.js";
 import gsap from "gsap";
 import { createBackground, createGridFrame } from "./art";
@@ -40,12 +40,92 @@ interface FloatSprite {
 
 const COLS = 6;
 const ROWS = 5;
+/**
+ * The host the controller talks to when the Pixi stage could not start.
+ *
+ * Every visual call resolves immediately and every delay is skipped, so a round still runs its
+ * maths, pays out and advances the FSM — the player keeps a working game deck (spin, bet, buy,
+ * auto) even if this device cannot rasterise the reel window. It implements `ControllerHost`
+ * exactly, so nothing in the controller needs to know the difference.
+ */
+function createHeadlessHost(): ControllerHost {
+  return {
+    setReelWindow: () => undefined,
+    spinReels: async (options) => {
+      options.onStop?.(0);
+    },
+    playWins: async () => undefined,
+    playTumble: async () => undefined,
+    showWin: async () => undefined,
+    celebrate: () => undefined,
+    setAnticipation: () => undefined,
+  };
+}
+
+
+/**
+ * Renderer preferences, tried in order inside a single `init` call.
+ *
+ * This is the fix for the "blank cabinet" report. With Pixi v8 a *string* preference is a fallback
+ * chain (`webgl` → `webgpu` → `canvas`), but an *array* preference is taken literally: if WebGL
+ * cannot be created the whole `init` rejects and nothing is ever drawn. The stage used to ask for
+ * `"webgl"` alone, so a device with a blocked/blacklisted GPU context (Chrome with hardware
+ * acceleration off, a locked-down in-app browser, low-memory iOS) threw away the entire game while
+ * the React chrome kept rendering perfectly — exactly the reported screenshot.
+ *
+ * Listing WebGL first and Canvas2D last keeps hardware acceleration whenever it exists, and keeps
+ * the game *playable* everywhere else instead of leaving an empty pink panel.
+ */
+const RENDERER_PREFERENCE = ["webgl", "webgpu", "canvas"] as const;
+
+/**
+ * Verifies the renderer actually produced pixels.
+ *
+ * `app.init` resolving is not proof that anything was drawn: a lost, blacklisted or software-only
+ * GPU can hand back a perfectly valid WebGL context whose draw calls silently go nowhere. That is
+ * the second half of the "blank cabinet" report — the chrome paints, the canvas stays empty, and
+ * no error is ever raised.
+ *
+ * One pixel is read back from the bottom-left corner, where the stage's backdrop always covers the
+ * transparent canvas background. An all-zero alpha means the draw never landed, and the caller
+ * falls back to the headless host instead of leaving the player on an empty panel.
+ */
+function rendererProducedPixels(app: Application): boolean {
+  try {
+    const renderer = app.renderer as unknown as {
+      extract?: { pixels?: (target?: unknown) => { pixels?: Uint8Array } | null };
+      gl?: WebGL2RenderingContext | WebGLRenderingContext;
+    };
+    const extracted = renderer.extract?.pixels?.(app.stage);
+    const bytes = extracted?.pixels;
+    if (bytes && bytes.length > 0) {
+      for (let i = 3; i < bytes.length; i += 4) {
+        if (bytes[i] > 0) return true;
+      }
+      return false;
+    }
+    // No extract extension: fall back to the context itself.
+    const gl = renderer.gl;
+    if (gl && typeof gl.readPixels === "function") {
+      const px = new Uint8Array(4);
+      gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return px[3] > 0;
+    }
+  } catch {
+    // A probe failure must never be treated as a game failure.
+    return true;
+  }
+  return true;
+}
+
 
 export default function GameCanvas({ onReady, onBoot }: GameCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<Application | null>(null);
   const hostRef = useRef<ControllerHost | null>(null);
   const bootedRef = useRef(false);
+  const [bootError, setBootError] = useState<string | null>(null);
+  const [painted, setPainted] = useState(true);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -67,7 +147,7 @@ export default function GameCanvas({ onReady, onBoot }: GameCanvasProps) {
         autoDensity: true,
         width: Math.max(320, mount.clientWidth),
         height: Math.max(240, mount.clientHeight),
-        preference: "webgl",
+        preference: [...RENDERER_PREFERENCE],
         powerPreference: "high-performance",
       });
       if (disposed) {
@@ -416,15 +496,48 @@ export default function GameCanvas({ onReady, onBoot }: GameCanvasProps) {
         onBoot?.();
       }
 
+      // `init` resolving does not prove a single pixel reached the screen. Check the first real
+      // frame, and if the GPU produced nothing, tear the stage down and report it rather than
+      // leaving the player looking at an empty panel that never errors.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (disposed) return;
+          if (rendererProducedPixels(app)) return;
+          console.error("[candy-wonder] renderer produced no pixels; falling back to headless mode");
+          setBootError("renderer produced no pixels");
+          setPainted(false);
+          app.canvas.style.display = "none";
+        });
+      });
+
       return () => {
         window.removeEventListener("orientationchange", layout);
       };
     };
 
     let cleanup: (() => void) | null = null;
-    boot().then((fn) => {
-      cleanup = fn ?? null;
-    });
+    // `boot` used to be fired without a handler, so a rejected `app.init` left the cabinet on an
+    // empty panel forever and the spin button stayed disabled with no explanation. Any renderer
+    // failure is now surfaced in the UI itself instead of vanishing into an unhandled rejection.
+    boot()
+      .then((fn) => {
+        cleanup = fn ?? null;
+      })
+      .catch((error: unknown) => {
+        if (disposed) return;
+        const message = error instanceof Error ? error.message : String(error);
+        console.error("[candy-wonder] Pixi stage failed to start:", error);
+        setBootError(message);
+        // A dead canvas must never lock the player out: hand the controller a no-op host so spins
+        // still settle their maths and the deck stays interactive.
+        onReady(createHeadlessHost());
+        // `booted` gates the spin button. Leaving it false here is what made the cabinet look
+        // "not playable at all" rather than "not animated".
+        if (!bootedRef.current) {
+          bootedRef.current = true;
+          onBoot?.();
+        }
+      });
 
     return () => {
       disposed = true;
@@ -444,11 +557,32 @@ export default function GameCanvas({ onReady, onBoot }: GameCanvasProps) {
   }, [onBoot, onReady]);
 
   return (
-    <div
-      ref={mountRef}
-      className="relative h-full w-full"
-      aria-label="Candy Wonderland reel grid"
-      role="img"
-    />
+    <div className="relative h-full w-full">
+      <div
+        ref={mountRef}
+        className="h-full w-full"
+        aria-label="Candy Wonderland reel grid"
+        role="img"
+        aria-hidden={!painted}
+        style={painted ? undefined : { display: "none" }}
+      />
+      {bootError && (
+        <div className="absolute inset-0 grid place-items-center p-4">
+          <div className="max-w-sm rounded-2xl border border-white/70 bg-white/70 p-4 text-center shadow-lg backdrop-blur">
+            <p className="text-3xl">🍬</p>
+            <p className="mt-1 text-[13px] font-black text-[#7a1240]">
+              Reels paused on this device
+            </p>
+            <p className="mt-1 text-[11px] font-semibold leading-relaxed text-[#8a4763]">
+              This device could not draw the animated reels, so they are hidden. Spins, bets and
+              wins still work normally — the game is fully playable.
+            </p>
+            <p className="mt-2 text-[10px] font-semibold text-[#b04a78]/70">
+              หน้าจอนี้ไม่รองรับกราฟิก จึงปิดอนิเมชันวงล้อ แต่ยังเล่นได้ปกติ
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

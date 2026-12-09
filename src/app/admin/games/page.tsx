@@ -142,6 +142,11 @@ export default function AdminGames() {
       title: th ? "เกมพอยต์" : "Points games",
       sub: th ? "เดิมพันด้วยพอยต์ล้วน ๆ" : "Staked in points only",
     },
+    {
+      category: "slots",
+      title: th ? "สล็อต" : "Slots",
+      sub: th ? "วงล้อออริจินัล เดิมพันเป็นจำนวนเต็ม" : "Original reels, whole-point stakes",
+    },
   ];
 
   return (
