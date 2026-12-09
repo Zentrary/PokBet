@@ -309,6 +309,7 @@ const dict = {
   "guide.games_count": ["เกมทั้งหมด", "games"],
   "guide.chapter.cards": ["เกมการ์ด", "Card games"],
   "guide.chapter.points": ["เกมเดิมพันพอยต์", "Point games"],
+  "guide.chapter.slots": ["สล็อต", "Slots"],
   "guide.chapter.collection": ["กล่องสุ่ม", "Loot boxes"],
   "guide.chapter.lottery": ["หวย", "Lottery"],
   "guide.chapter.game_plural": ["เกม", "games"],

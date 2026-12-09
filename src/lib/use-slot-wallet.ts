@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/providers";
 import { supabase } from "./supabase";
+import { useSlotRealPlayGate } from "./use-slot-real-play";
 export type SlotConfig = {
   revision: number;
   enabled: boolean;
@@ -123,7 +124,13 @@ export function useSlotWallet<C extends SlotConfig, O>(
     !!auth.profile &&
     auth.profile.status === "active" &&
     (auth.profile.age ?? 0) >= 18;
+  const realPlay = useSlotRealPlayGate();
   const chooseMode = (paid: boolean) => {
+    // Defence in depth: the entry dialog disables the button, but a stale component or a keyboard
+    // shortcut must not slip into points play while the operator has the site-wide gate closed.
+    // While the read is still in flight the choice is allowed through, because the settlement API
+    // re-checks the gate server-side and refuses the round if it is shut.
+    if (paid && !realPlay.loading && !realPlay.allowed) return;
     if (pending || !restored || (paid && (!eligible || !config?.enabled)))
       return;
     setReal(paid);

@@ -10,7 +10,9 @@ export type GuideEntry = {
   id: string;
   title: string;
   href: string;
-  chapter: "cards" | "points" | "collection" | "lottery";
+  chapter: "cards" | "points" | "slots" | "collection" | "lottery";
+  /** Thai title, shown when the visitor is on the Thai locale. */
+  titleTh?: string;
   cover: { image: string; focus: string };
   summary: [string, string];
   /** step-by-step playing instructions — rendered as a numbered list */
@@ -67,7 +69,7 @@ const COVERS = {
 
 export const gameGuide: GuideEntry[] = [
   {
-    id: "aztec", title: "Treasures of Aztec", href: "/games/aztec", chapter: "points", cover: COVERS.aztec,
+    id: "aztec", title: "Treasures of Aztec", titleTh: "สมบัติแห่งแอซเทก", href: "/games/aztec", chapter: "slots", cover: COVERS.aztec,
     summary: ["สล็อตที่เขียนใหม่ เลือกทดลองหรือกระเป๋าเว็บเมื่อเปิดให้บริการ ไม่ใช่เกมทางการของ PG", "Independent slot with demo and site-wallet modes when enabled. Not an official PG game."],
     steps: [["เลือกขนาดเดิมพันและระดับ แล้วกดยืนยัน", "Choose a coin size and level, then confirm"], ["จับคู่ชนิดเดียวกันอย่างน้อย 3 วงล้อจากซ้าย รวมช่องด้านบน", "Match on 3+ consecutive reels from the left, including the top cells"], ["กรอบทองที่ชนะเปลี่ยนเป็น WILD สัญลักษณ์ชนะอื่นร่วงและเติมใหม่", "Winning gold frames turn into WILD; other winning symbols tumble and refill"], ["SCATTER 4 ชิ้นพร้อมกันบนกระดานสปินหลักให้ 10 ฟรีสปิน", "4 simultaneous base-spin SCATTERS award 10 free spins"]],
     note: ["โหมดทดลองไม่ใช้เงินจริง โหมดกระเป๋าเว็บใช้พอยต์จริงและต้องยืนยันสิทธิ์ก่อนเล่น ตารางจ่ายปรับได้แบบค่ากลาง ไม่ใช่ RTP ที่รับรอง", "Demo does not touch real funds. Site-wallet mode spends real points and requires eligibility confirmation. Global paytable settings are disclosed, not certified RTP."],
@@ -75,7 +77,7 @@ export const gameGuide: GuideEntry[] = [
     tips: [["เปิดเมนูในเกมเพื่อดูตารางจ่าย กติกา ประวัติ และเติมเครดิตฟรี", "Open the game menu for the paytable, rules, history and free demo refills"], ["ชมโบนัสฟรีได้ โดยบันทึกแยกจากรอบปกติ ไม่สะท้อนโอกาสเกิดโบนัสจริง", "A free bonus preview is labelled separately and does not represent normal bonus frequency"]],
   },
   {
-    id: "solara", title: "Solara · Sun Temple", href: "/games/solara", chapter: "points", cover: COVERS.solara,
+    id: "solara", title: "Solara", titleTh: "วิหารสุริยัน", href: "/games/solara", chapter: "slots", cover: COVERS.solara,
     summary: ["สล็อตต้นฉบับ 5×4 เลือกบัญชีทดลองหรือกระเป๋าเว็บก่อนเข้าเกม", "An original 5×4 slot. Choose demo or site-wallet mode before entering."],
     steps: [["เลือกเดิมพันทดลองแล้วกดหมุน", "Choose a demo bet and spin"], ["สัญลักษณ์เดียวกัน 3 วงล้อติดกันจากซ้ายให้รางวัลต่อวิธี", "Match on 3+ consecutive reels from the left; every way pays"], ["สัญลักษณ์ชนะร่วงต่อเนื่อง พร้อมตัวคูณ ×1 / ×2 / ×3 / ×5", "Winning symbols tumble with ×1 / ×2 / ×3 / ×5 multipliers"], ["SCATTER 3 ตัวพร้อมกันให้ฟรีสปิน 8 ครั้ง ไม่รีทริกเกอร์", "3 simultaneous SCATTERS award 8 free spins, with no retriggers"]],
     note: ["บัญชีทดลองไม่ใช้ยอดจริง บัญชีจริงเปิดให้เล่นเมื่อแอดมินเปิดระบบและบัญชีผ่านเกณฑ์อายุ/สถานะ รางวัลปัดลงเป็นพอยต์เต็มจำนวน", "Demo never spends real points. Site-wallet mode requires admin activation and an eligible account. Wallet rewards floor to whole points."],

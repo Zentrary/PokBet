@@ -203,9 +203,9 @@ const fishEconomyNumbers = (): CasinoNumberSpec[] => [
 ];
 
 export const GAMES: GameEntry[] = [
-  { id: "solara", category: "points", label: ["Solara · วิหารสุริยัน", "Solara · Sun Temple"], route: "/games/solara", icon: Sparkles, keys: [], fields: [], defaults: {} },
-  { id: "aztec-gold", category: "points", label: ["Aztec Gold", "Aztec Gold"], route: "/games/aztec-gold", image: "/games/aztec-gold/cover.svg", icon: Sparkles, keys: ["aztec_gold_enabled"], fields: [], defaults: {} },
-  { id: "aztec", category: "points", label: ["Treasures of Aztec", "Treasures of Aztec"], route: "/games/aztec", icon: Sparkles, keys: [], fields: [], defaults: {} },
+  { id: "solara", category: "slots", label: ["วิหารสุริยัน", "Solara"], route: "/games/solara", icon: Sparkles, keys: [], fields: [], defaults: {} },
+  { id: "aztec-gold", category: "slots", label: ["Aztec Gold", "Aztec Gold"], route: "/games/aztec-gold", image: "/games/aztec-gold/cover.svg", icon: Sparkles, keys: ["aztec_gold_enabled"], fields: [], defaults: {} },
+  { id: "aztec", category: "slots", label: ["สมบัติแห่งแอซเทก", "Treasures of Aztec"], route: "/games/aztec", icon: Sparkles, keys: [], fields: [], defaults: {} },
   // Candy Wonderland: a client-side demo slot, so its knobs are local game settings rather than
   // server-settled odds. Whole points only — the wallet has no fractional denominations.
   {

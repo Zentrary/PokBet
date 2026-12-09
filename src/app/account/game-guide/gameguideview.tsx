@@ -9,6 +9,7 @@ import { gameGuide, type GuideEntry } from "@/lib/game-guide";
 const chapters: { id: GuideEntry["chapter"]; th: string; en: string }[] = [
   { id: "cards", th: "เกมการ์ด", en: "Card games" },
   { id: "points", th: "เกมเดิมพันพอยต์", en: "Point games" },
+  { id: "slots", th: "สล็อต", en: "Slots" },
   { id: "collection", th: "กล่องสุ่ม", en: "Loot boxes" },
   { id: "lottery", th: "หวย", en: "Lottery" },
 ];
@@ -61,12 +62,14 @@ export function GameGuideView() {
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {entries.map((entry) => {
                   const cover = entry.cover;
+                  // Games that carry a Thai name show it on the Thai locale; the rest fall back.
+                  const title = (th && entry.titleTh) || entry.title;
                   return (
                     <article
                       key={entry.id}
                       className="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#101218] transition-colors hover:border-white/20"
                     >
-                      <Link href={`/account/game-guide/${entry.id}`} className="block" aria-label={entry.title}>
+                      <Link href={`/account/game-guide/${entry.id}`} className="block" aria-label={title}>
                         <div className="relative aspect-[16/10] overflow-hidden bg-[#090b10] sm:aspect-[16/10]">
                           <Image
                             src={cover.image}
@@ -79,7 +82,7 @@ export function GameGuideView() {
                           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
                           <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2 sm:inset-x-5 sm:bottom-4">
                             <h3 className="font-display text-xl font-semibold leading-tight text-white sm:text-2xl">
-                              {entry.title}
+                              {title}
                             </h3>
                           </div>
                         </div>

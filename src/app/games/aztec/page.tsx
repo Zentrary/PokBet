@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AztecGame } from "@/components/games/aztec/aztec-game";
 export const metadata: Metadata = {
-  title: "Treasures of Aztec · Independent game",
+  title: "สมบัติแห่งแอซเทก · Treasures of Aztec",
   description:
     "ระบบเกมอิสระ มีโหมดทดลองและกระเป๋าเว็บเมื่อเปิดให้บริการ ไม่ใช่เกมทางการของ PG SOFT",
   robots: { index: false, follow: false },

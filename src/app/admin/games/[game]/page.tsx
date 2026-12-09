@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AztecGoldSettings } from "@/components/admin/aztec-gold-settings";
 import { AztecSettings } from "@/components/admin/aztec-settings";
+import { SlotRealPlayPanel } from "@/components/admin/slot-real-play-panel";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Gem } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -75,6 +76,12 @@ export default function AdminGameSettings() {
           {th ? "เปิดหน้าเกม" : "Open game"}
         </Link>
       </div>
+
+      {game.category === "slots" && (
+        <div className="mt-5">
+          <SlotRealPlayPanel />
+        </div>
+      )}
 
       {game.id === "aztec-gold" ? <AztecGoldSettings /> : game.id === "aztec" || game.id === "solara" ? (
         <AztecSettings key={game.id} game={game.id} />

@@ -9,6 +9,7 @@ export default defineConfig({
       "tests/ledger/**/*.test.ts",
       "tests/security/**/*.test.ts",
       "tests/candy-wonder/**/*.test.ts",
+      "tests/slots/**/*.test.ts",
     ],
     environment: "node",
     maxWorkers: 1,

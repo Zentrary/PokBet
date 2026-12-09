@@ -523,7 +523,7 @@ export function SolaraGame() {
           )}
         </div>
       )}
-      <SlotEntryGate wallet={wallet} title="Solara · Sun Temple" />
+      <SlotEntryGate wallet={wallet} title={t("วิหารสุริยัน", "Solara")} />
       <div className="solara-environment" aria-hidden="true" />
       <div className="solara-ambient" aria-hidden="true">
         <i />

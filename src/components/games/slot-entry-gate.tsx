@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useBodyScrollLock } from "@/components/ui";
 import type { SlotConfig } from "@/lib/use-slot-wallet";
+import { useSlotRealPlayGate } from "@/lib/use-slot-real-play";
 type GateWallet = {
   selected: boolean;
   restored: boolean;
@@ -25,6 +26,10 @@ export function SlotEntryGate({
 }) {
   const { lang } = useI18n();
   const th = lang === "th";
+  // The operator can close points-staked play for every slot at once while the games are still
+  // being stabilised. Demo stays open; the real account is refused with an explicit notice.
+  const realPlay = useSlotRealPlayGate();
+  const realBlocked = !realPlay.loading && !realPlay.allowed;
   const dialog = useRef<HTMLDialogElement>(null);
   const open = !wallet.selected;
   useBodyScrollLock(open);
@@ -70,7 +75,8 @@ export function SlotEntryGate({
             !wallet.restored ||
             wallet.loading ||
             !wallet.eligible ||
-            !wallet.config?.enabled
+            !wallet.config?.enabled ||
+            realBlocked
           }
           onClick={() => wallet.chooseMode(true)}
           className="min-h-16 rounded-xl border border-amber-300/50 bg-amber-300/15 p-3 text-left font-bold text-amber-100 hover:bg-amber-300/25 disabled:opacity-40"
@@ -84,7 +90,11 @@ export function SlotEntryGate({
         </button>
       </div>
       <p role="status" className="mt-3 text-xs leading-relaxed text-white/65">
-        {wallet.loading || !wallet.restored
+        {realBlocked
+          ? th
+            ? "เกมสล็อตยังไม่พร้อมให้เล่นด้วยบัญชีจริงในขณะนี้ — กรุณาใช้บัญชีทดลองไปก่อน"
+            : "Slot play with a real account is not ready yet. Please use the demo account for now."
+          : wallet.loading || !wallet.restored
           ? th
             ? "กำลังตรวจบัญชี…"
             : "Checking account…"

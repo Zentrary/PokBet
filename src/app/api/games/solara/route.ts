@@ -2,6 +2,7 @@ import { requireIdempotencyKey } from "@/lib/idempotency";
 import { settleSlotWallet } from "@/lib/slot-wallet-server";
 import { randomInt } from "node:crypto";
 import { getSupabaseAdmin, userIdFromBearer } from "@/lib/supabase-admin";
+import { slotsRealPlayOpen } from "@/lib/slot/real-play-gate";
 import {
   parseSolaraConfig,
   parseSolaraRequest,
@@ -82,6 +83,9 @@ export async function POST(request: Request) {
         if (error) throw new Error("CONFIG_UNAVAILABLE");
         const config = parseSolaraConfig(data);
         if (!config.enabled) throw new Error("GAME_DISABLED");
+        // Global slot gate: the operator can close points play for every slot at once. Checked
+        // here, inside the settlement path, so a stale client config cannot buy a round.
+        if (!(await slotsRealPlayOpen(db))) throw new Error("REAL_PLAY_LOCKED");
         if (config.revision !== input.revision)
           throw new Error("CONFIG_CHANGED");
         if (input.bet > config.max_stake) throw new Error("INVALID_BET");
