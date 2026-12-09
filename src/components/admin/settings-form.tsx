@@ -236,13 +236,7 @@ export function SettingsForm({
       <div
         className={cn(
           "z-20 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end",
-          /*
-           * The save bar sticks *inside the content column* (the rail and the header are fixed),
-           * and it must not bleed past the column edges — the old `-mx-1` plus a 68px offset made
-           * it look detached from the panel it saves, and on iPad it could slide out of place
-           * entirely. `top-0` is correct here because the column itself scrolls.
-           */
-          stickySave && "sticky top-0 z-30 mt-4 rounded-xl border border-white/[0.07] bg-[#0a0c13]/90 px-2 py-2 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.9)] backdrop-blur-md",
+          stickySave && "sticky top-[68px] mt-4 -mx-1 rounded-xl border border-white/[0.07] bg-[#0a0c13]/85 px-2 py-2 backdrop-blur-md",
         )}
       >
         {changed.length > 0 && (

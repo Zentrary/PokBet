@@ -45,7 +45,7 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { isStaff, loading } = useAuth();
+  const { isStaff, loading, profile } = useAuth();
   const { t, lang } = useI18n();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -115,24 +115,17 @@ export default function AdminLayout({
     );
 
   return (
-    /*
-     * The desktop shell is a two-pane viewport: the rail is locked and only the content column
-     * scrolls. Previously the whole page scrolled, so on an iPad every long settings form dragged
-     * the navigation with it and buttons appeared to float away from the panels they belonged to.
-     * `max-w-7xl` still centres the pair, but the height is now bounded by the sticky site header
-     * (h-16) so the rail can be genuinely stable.
-     */
-    <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:h-[calc(100dvh-4rem)] lg:overflow-hidden">
-      <aside className="hidden w-52 shrink-0 lg:block lg:self-start">
-        <Card className="max-h-[calc(100dvh-4rem-4rem)] overflow-y-auto overscroll-contain p-2">
+    <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 sm:px-6">
+      <aside className="hidden w-52 shrink-0 lg:block">
+        <Card className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-2">
           <div className="px-3 py-2 text-[11px] uppercase tracking-widest text-white/35">
-            {lang === "th" ? "หลังบ้าน" : "Backoffice"}
+            {lang === "th" ? "หลังบ้าน" : "Backoffice"} · {profile?.role}
           </div>
           {navigation()}
         </Card>
       </aside>
-      <div className="min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain">
-        <div className="sticky top-0 z-30 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#14120fed] px-4 py-3 backdrop-blur lg:hidden">
+      <div className="min-w-0 flex-1">
+        <div className="sticky top-16 z-30 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#14120fed] px-4 py-3 backdrop-blur lg:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
