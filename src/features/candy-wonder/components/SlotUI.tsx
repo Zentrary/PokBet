@@ -8,6 +8,7 @@
  * fixed-position dialog with its own internal scroll area.
  */
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Gift,
@@ -17,6 +18,7 @@ import {
   Plus,
   Settings2,
   Sparkles,
+  ArrowLeft,
   RotateCw as SpinIcon,
   Trophy,
   Volume2,
@@ -38,8 +40,6 @@ import {
 import { MISSIONS, MIN_BET, MAX_BET, normalizeBet, spinCost, useFsm, useGame } from "../lib/fsm";
 import { audio } from "../lib/audio-manager";
 import { Modals } from "./Modals";
-import { SlotShell } from "@/components/slot/slot-shell";
-import { useI18n } from "@/lib/i18n";
 
 /**
  * Whole-point stakes only — the wallet has no fractional points, so the ladder starts at 1.
@@ -84,8 +84,6 @@ function SessionBadge() {
 }
 
 export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children }: SlotUIProps) {
-  const { lang } = useI18n();
-  const th = lang === "th";
   const phase = useFsm((s) => s.phase);
   const balance = useGame((s) => s.balance);
   const bet = useGame((s) => s.bet);
@@ -200,47 +198,33 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
   }).length;
 
   return (
-    // The cabinet used to be `fixed inset-0`, covering the site header and footer, which is why
-    // opening Candy Wonderland felt like leaving the website. It now sits inside `SlotShell` — the
-    // same back control, title, locale switch and wallet chip the other three slots use — so the
-    // only thing that changes between slots is the art and the reels.
-    <SlotShell
-      title={th ? "แคนดี้ วันเดอร์แลนด์" : "Candy Wonderland"}
-      tagline={`${RTP_VARIANTS[variant as RtpVariantKey]?.label ?? "96.50%"} · ${
-        th ? "สแกตเตอร์จ่าย" : "Scatter pays"
-      }`}
-      badges={
-        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/60">
-          {th ? "2,000 เท่า สูงสุด" : "MAX 2,000x"}
-        </span>
-      }
-      actions={
-        <>
-          <button
-            type="button"
-            onClick={() => {
-              toggleSound();
-              audio.unlock();
-            }}
-            aria-label={soundOn ? (th ? "ปิดเสียง" : "Mute sound") : th ? "เปิดเสียง" : "Unmute sound"}
-            className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/75 transition hover:bg-white/[0.14] hover:text-white"
+    // `fixed inset-0` is deliberate: the site shell renders a sticky header and a footer around
+    // this route, and an in-flow 100dvh cabinet would be clipped by both. Fixed positioning makes
+    // the cabinet the whole viewport without touching the shared AppShell.
+    <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full max-w-[100vw] flex-col overflow-hidden bg-gradient-to-b from-sky-200 to-pink-200 text-[#4a2b4a] select-none">
+      {/* ---------------------------------------------------------------- top bar (60px) */}
+      <header className="relative z-20 flex h-[60px] w-full shrink-0 items-center gap-2 border-b border-white/60 bg-white/35 px-2 backdrop-blur-md sm:px-4">
+        <div className="flex shrink-0 items-center gap-1.5">
+          {/* The cabinet covers the site header, so it ships its own way back to the lobby. */}
+          <Link
+            href="/games"
+            aria-label="Back to games"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/55 text-[#7a1240] transition hover:bg-white/85"
           >
-            {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => openModal("settings")}
-            aria-label={th ? "ตั้งค่าและตารางจ่าย" : "Settings and paytable"}
-            className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/75 transition hover:bg-white/[0.14] hover:text-white"
-          >
-            <Settings2 className="h-4 w-4" />
-          </button>
-        </>
-      }
-    >
-      <div className="flex h-full min-h-0 flex-col overflow-hidden bg-gradient-to-b from-sky-200 to-pink-200 text-[#4a2b4a] select-none">
-        {/* ---------------------------------------------------------------- jackpot ticker */}
-        <div className="relative z-20 flex w-full shrink-0 items-center justify-center gap-1 border-b border-white/60 bg-white/35 px-2 py-1 backdrop-blur-md sm:gap-2">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-pink-400 to-fuchsia-500 text-lg shadow-lg shadow-pink-500/30">
+            🍭
+          </span>
+          <div className="hidden leading-none sm:block">
+            <p className="font-black tracking-tight text-[#7a1240]">Candy Wonderland</p>
+            <p className="text-[10px] font-semibold text-[#9b5de5]">
+              {RTP_VARIANTS[variant as RtpVariantKey]?.label ?? "96.50%"} · Scatter Pays
+            </p>
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:gap-2">
           {jackpotList.map((jackpot) => (
             <div
               key={jackpot.key}
@@ -254,23 +238,44 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
               </span>
             </div>
           ))}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
           <div
             className={`hidden items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black sm:flex ${
               mode === "free" || mode === "buy" ? "bg-fuchsia-500 text-white" : "bg-white/60 text-[#7a1240]"
             }`}
-            title={th ? "ต้องได้สแกตเตอร์ 4 ตัวเพื่อฟรีสปิน" : "Scatters needed for free spins: 4"}
+            title="Scatters needed for free spins: 4"
           >
             <span>🪙 {Math.min(9, scatters)}/4</span>
             <span className="capitalize">{mode}</span>
           </div>
+          <button
+            onClick={() => {
+              toggleSound();
+              audio.unlock();
+            }}
+            aria-label={soundOn ? "Mute sound" : "Unmute sound"}
+            className="grid h-9 w-9 place-items-center rounded-lg bg-white/50 text-[#7a1240] transition hover:bg-white/80"
+          >
+            {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
+          <button
+            onClick={() => openModal("settings")}
+            aria-label="Settings and paytable"
+            className="grid h-9 w-9 place-items-center rounded-lg bg-white/50 text-[#7a1240] transition hover:bg-white/80"
+          >
+            <Settings2 className="h-4 w-4" />
+          </button>
         </div>
+      </header>
 
       {/* -------------------------------------------------------------- middle row */}
       <div className="relative flex min-h-0 flex-1 items-stretch gap-2 px-2 py-2 sm:px-3">
         {/* left sidebar: avatars / live feed */}
         <aside className="hidden w-44 shrink-0 flex-col gap-2 md:flex xl:w-52">
           <div className="flex items-center gap-1.5 rounded-xl bg-white/45 px-2 py-1.5 text-[11px] font-black uppercase tracking-wider text-[#7a1240]">
-            <Sparkles className="h-3.5 w-3.5" /> {th ? "ล็อบบี้แคนดี้" : "Candy lobby"}
+            <Sparkles className="h-3.5 w-3.5" /> Candy Lobby
           </div>
           <div className="flex-1 space-y-1.5 overflow-y-auto rounded-xl bg-white/30 p-1.5 [scrollbar-width:none]">
             {leaderboard.map((entry, index) => (
@@ -310,9 +315,9 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
           {isFreeRun && (
             <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center">
               <div className="rounded-full border border-white/70 bg-gradient-to-r from-fuchsia-500 to-pink-500 px-4 py-1 text-center shadow-lg">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/80">{th ? "ฟรีสปิน" : "Free Spins"}</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/80">Free Spins</p>
                 <p className="font-mono text-sm font-black text-white">
-                  {freeSpinsLeft} {th ? "ครั้ง" : "left"} · {money(freeSpinsTotalWin)}
+                  {freeSpinsLeft} left · {money(freeSpinsTotalWin)}
                 </p>
               </div>
             </div>
@@ -320,7 +325,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
 
           {spotlight && (
             <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-white/70 px-3 py-0.5 text-[10px] font-bold text-[#7a1240] shadow">
-              {th ? "สปอตไลต์" : "Spotlight"}: {SYMBOLS[spotlight.symbol as keyof typeof SYMBOLS]?.name ?? spotlight.symbol} ×{spotlight.multiplier}
+              Spotlight: {SYMBOLS[spotlight.symbol as keyof typeof SYMBOLS]?.name ?? spotlight.symbol} ×{spotlight.multiplier}
             </div>
           )}
 
@@ -330,7 +335,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
                 lastTier === "epic" || lastTier === "max" ? "text-fuchsia-600" : "text-amber-500"
               }`}
             >
-              {lastTier.toUpperCase()} {th ? "ชนะ" : "WIN"} {money(lastWin)}
+              {lastTier.toUpperCase()} WIN {money(lastWin)}
             </div>
           )}
         </section>
@@ -346,7 +351,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
             className="group flex flex-col items-center gap-1 rounded-xl border border-amber-200 bg-gradient-to-b from-amber-300 to-orange-400 px-2 py-3 text-[#4a2b00] shadow-lg shadow-orange-500/25 transition hover:brightness-105 disabled:opacity-50"
           >
             <Gift className="h-6 w-6" />
-            <span className="text-[11px] font-black uppercase tracking-wide">{th ? "ซื้อฟรีสปิน" : "Buy Free Spins"}</span>
+            <span className="text-[11px] font-black uppercase tracking-wide">Buy Free Spins</span>
             <span className="rounded-full bg-[#4a2b00]/85 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-100">
               {FEATURE_BUY_COST_X}× = {money(bet * FEATURE_BUY_COST_X)}
             </span>
@@ -358,7 +363,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
             className="relative flex items-center gap-2 rounded-xl border border-white/70 bg-white/50 px-2 py-2 text-left text-[11px] font-bold text-[#7a1240] transition hover:bg-white/75"
           >
             <Trophy className="h-4 w-4 text-fuchsia-500" />
-            <span className="flex-1">{th ? "ภารกิจรายวัน" : "Daily Missions"}</span>
+            <span className="flex-1">Daily Missions</span>
             {missionDone > 0 && (
               <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-fuchsia-500 text-[10px] font-black text-white">
                 {missionDone}
@@ -398,14 +403,14 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
         {/* left cluster */}
         <div className="flex shrink-0 flex-col gap-1">
           <div className="rounded-lg bg-[#4a2b4a]/85 px-2 py-1 text-right md:px-3">
-            <p className="text-[8px] font-bold uppercase tracking-wider text-pink-200">{th ? "ยอดคงเหลือ" : "Balance"}</p>
+            <p className="text-[8px] font-bold uppercase tracking-wider text-pink-200">Balance</p>
             <p className="font-mono text-xs font-black text-white tabular-nums md:text-sm">{money(balance)}</p>
           </div>
           <div className="flex items-center gap-1">
             <button
               onClick={() => stepBet(-1)}
               disabled={busy || bet <= MIN_BET}
-              aria-label={th ? "ลดเดิมพัน" : "Decrease bet"}
+              aria-label="Decrease bet"
               className="grid h-7 w-7 place-items-center rounded-md bg-white/70 text-[#7a1240] disabled:opacity-40 md:h-8 md:w-8"
             >
               <Minus className="h-3.5 w-3.5" />
@@ -419,7 +424,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
             <button
               onClick={() => stepBet(1)}
               disabled={busy || bet >= MAX_BET}
-              aria-label={th ? "เพิ่มเดิมพัน" : "Increase bet"}
+              aria-label="Increase bet"
               className="grid h-7 w-7 place-items-center rounded-md bg-white/70 text-[#7a1240] disabled:opacity-40 md:h-8 md:w-8"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -432,7 +437,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
           <button
             onClick={handleSpin}
             disabled={!canSpin}
-            aria-label={th ? "หมุน" : "Spin"}
+            aria-label="Spin"
             className={`relative grid h-14 w-14 place-items-center rounded-full border-4 shadow-xl transition active:scale-95 disabled:cursor-not-allowed md:h-20 md:w-20 ${
               canSpin
                 ? "border-white bg-gradient-to-br from-fuchsia-500 via-pink-500 to-rose-500 shadow-pink-500/40 hover:brightness-110"
@@ -449,7 +454,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
               onClick={() => setAutoSheet((v) => !v)}
               className="rounded-md bg-white/60 px-1.5 py-0.5 text-[9px] font-bold text-[#7a1240] md:text-[10px]"
             >
-              {th ? "ออโต้" : "AUTO"} {autoSpins > 0 ? autoSpins : ""}
+              AUTO {autoSpins > 0 ? autoSpins : ""}
             </button>
             <button
               onClick={() => {
@@ -460,7 +465,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
                 turbo ? "bg-amber-400 text-[#4a2b00]" : "bg-white/60 text-[#7a1240]"
               }`}
             >
-              <Zap className="h-2.5 w-2.5" /> {th ? "เร็ว" : "TURBO"}
+              <Zap className="h-2.5 w-2.5" /> TURBO
             </button>
             <button
               onClick={() => {
@@ -480,21 +485,21 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
         {/* right cluster */}
         <div className="flex shrink-0 flex-col items-end gap-1">
           <div className="rounded-lg bg-white/70 px-2 py-1 text-right">
-            <p className="text-[8px] font-bold uppercase tracking-wider text-[#b04a78]">{th ? "ชนะล่าสุด" : "Last win"}</p>
+            <p className="text-[8px] font-bold uppercase tracking-wider text-[#b04a78]">Last win</p>
             <p className="font-mono text-xs font-black text-[#7a1240] tabular-nums md:text-sm">{money(lastWin)}</p>
           </div>
           <div className="flex items-center gap-1">
             <button
               onClick={() => openModal("paytable")}
               className="grid h-7 w-7 place-items-center rounded-md bg-white/60 text-[#7a1240] md:h-8 md:w-8"
-              aria-label={th ? "ตารางจ่าย" : "Paytable"}
+              aria-label="Paytable"
             >
               <Info className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => openModal("missions")}
               className="relative grid h-7 w-7 place-items-center rounded-md bg-white/60 text-[#7a1240] md:h-8 md:w-8"
-              aria-label={th ? "ภารกิจ" : "Missions"}
+              aria-label="Missions"
             >
               <Trophy className="h-3.5 w-3.5" />
               {missionDone > 0 && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-fuchsia-500" />}
@@ -503,7 +508,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
               onClick={() => openModal("buy")}
               disabled={busy}
               className="grid h-7 w-7 place-items-center rounded-md bg-amber-400 text-[#4a2b00] disabled:opacity-40 md:h-8 md:w-8"
-              aria-label={th ? "ซื้อฟีเจอร์" : "Buy feature"}
+              aria-label="Buy feature"
             >
               <Gift className="h-3.5 w-3.5" />
             </button>
@@ -515,7 +520,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
           <>
             <button className="fixed inset-0 z-40 cursor-default" aria-hidden onClick={() => setBetSheet(false)} />
             <div className="absolute bottom-[86px] left-2 z-50 w-56 rounded-xl border border-white/70 bg-white/95 p-2 shadow-2xl md:bottom-[126px] md:left-4">
-              <p className="mb-1 px-1 text-[10px] font-black uppercase tracking-wider text-[#b04a78]">{th ? "เลือกเดิมพัน" : "Select bet"}</p>
+              <p className="mb-1 px-1 text-[10px] font-black uppercase tracking-wider text-[#b04a78]">Select bet</p>
               <div className="grid grid-cols-4 gap-1">
                 {BET_STEPS.map((step) => (
                   <button
@@ -534,7 +539,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
                 ))}
               </div>
               <label className="mt-2 flex items-center justify-between rounded-md bg-[#f6eef8] px-2 py-1 text-[10px] font-bold text-[#7a1240]">
-                <span>{th ? "เดิมพันแอนตี้ (+25%)" : "Ante bet (+25%)"}</span>
+                <span>Ante bet (+25%)</span>
                 <input
                   type="checkbox"
                   checked={ante}
@@ -551,7 +556,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
           <>
             <button className="fixed inset-0 z-40 cursor-default" aria-hidden onClick={() => setAutoSheet(false)} />
             <div className="absolute bottom-[86px] left-1/2 z-50 w-52 -translate-x-1/2 rounded-xl border border-white/70 bg-white/95 p-2 shadow-2xl md:bottom-[126px]">
-              <p className="mb-1 px-1 text-[10px] font-black uppercase tracking-wider text-[#b04a78]">{th ? "สปินอัตโนมัติ" : "Auto spins"}</p>
+              <p className="mb-1 px-1 text-[10px] font-black uppercase tracking-wider text-[#b04a78]">Auto spins</p>
               <div className="grid grid-cols-4 gap-1">
                 {[10, 25, 50, 100].map((count) => (
                   <button
@@ -628,13 +633,12 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
         wheel={{ spinning: wheelSpinning, slice: wheelSlice }}
       />
 
-        {/* free spins award table is surfaced in the buy/missions modal footer */}
-        <span className="sr-only">
-          Free spins: 4 scatters {FREE_SPINS_AWARDED[4]}, 5 scatters {FREE_SPINS_AWARDED[5]}, 6 scatters {FREE_SPINS_AWARDED[6]}.
-          Available RTP variants: {Object.values(RTP_VARIANTS).map((v) => `${v.label}`).join(", ")}.
-          Selected variant: {RTP_VARIANTS[variant as RtpVariantKey]?.label}.
-        </span>
-      </div>
-    </SlotShell>
+      {/* free spins award table is surfaced in the buy/missions modal footer */}
+      <span className="sr-only">
+        Free spins: 4 scatters {FREE_SPINS_AWARDED[4]}, 5 scatters {FREE_SPINS_AWARDED[5]}, 6 scatters {FREE_SPINS_AWARDED[6]}.
+        Available RTP variants: {Object.values(RTP_VARIANTS).map((v) => `${v.label}`).join(", ")}.
+        Selected variant: {RTP_VARIANTS[variant as RtpVariantKey]?.label}.
+      </span>
+    </div>
   );
 }

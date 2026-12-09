@@ -582,7 +582,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
 
       <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         {/* box settings */}
-        <Card className="p-4 lg:sticky lg:top-0">
+        <Card className="p-4 lg:sticky lg:top-20">
           <h2 className="font-display text-sm font-extrabold">{th ? "ตั้งค่ากล่อง" : "Box settings"}</h2>
           <p className="mt-0.5 text-[12px] leading-4 text-white/40">
             {th ? "ชื่อ ราคา และภาพปกที่ผู้เล่นเห็นในหน้ากล่อง" : "The name, price and cover players see on the box."}
