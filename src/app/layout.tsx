@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/app-shell";
+import { SiteFavicon } from "@/components/site-favicon";
 import { PageTitleProvider } from "@/components/page-title";
 import { SITE_URL } from "@/lib/site";
 
@@ -105,6 +106,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-[100vh] min-h-[100dvh] antialiased">
         <Providers>
+          {/* Applies the admin-configured favicon (Admin → Settings → ไอคอนเว็บ); renders nothing. */}
+          <SiteFavicon />
           <PageTitleProvider>
             <AppShell>{children}</AppShell>
           </PageTitleProvider>

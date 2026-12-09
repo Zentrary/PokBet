@@ -15,6 +15,17 @@ const editable: SettingField[] = [
     folder: "brand",
     hint: ["เว้นว่าง = หัวเว็บแสดงแค่ตัวอักษร TCGBet", "Empty = the header shows the TCGBet wordmark only"],
   },
+  // CHANGED (2026-12-09): the browser-tab icon is now editable like the other brand images.
+  {
+    key: "favicon_url",
+    label: ["ไอคอนเว็บ (favicon)", "Site icon (favicon)"],
+    type: "image",
+    folder: "brand",
+    hint: [
+      "ไอคอนบนแท็บเบราว์เซอร์ · เว้นว่าง = ใช้ไอคอนเริ่มต้นของเว็บ",
+      "Browser tab icon · empty = use the site's default icon",
+    ],
+  },
   {
     key: "card_back_url",
     label: ["รูปหลังการ์ด", "Card back image"],

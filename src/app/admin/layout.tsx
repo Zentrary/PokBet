@@ -45,7 +45,7 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { isStaff, loading, profile } = useAuth();
+  const { isStaff, loading } = useAuth();
   const { t, lang } = useI18n();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -118,8 +118,9 @@ export default function AdminLayout({
     <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 sm:px-6">
       <aside className="hidden w-52 shrink-0 lg:block">
         <Card className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-2">
+          {/* CHANGED (2026-12-09): drop the "· ADMIN" role suffix — the owner wants just "หลังบ้าน". */}
           <div className="px-3 py-2 text-[11px] uppercase tracking-widest text-white/35">
-            {lang === "th" ? "หลังบ้าน" : "Backoffice"} · {profile?.role}
+            {lang === "th" ? "หลังบ้าน" : "Backoffice"}
           </div>
           {navigation()}
         </Card>
