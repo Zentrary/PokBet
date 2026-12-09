@@ -23,6 +23,8 @@
     "test:aztec-gold": "vitest run tests/lib/aztec-gold*.test.ts tests/security/aztec-gold*.test.ts",
     "test:ui:aztec-gold": "node tests/ui/aztec-gold.mjs",
     "simulate:aztec-gold": "tsx scripts/simulate-aztec-gold.ts",
+    "test:candy": "vitest run tests/candy-wonder",
+    "simulate:candy": "tsx scripts/simulate-rtp.ts",
     "test:ui:aztec-gold-admin": "node tests/ui/aztec-gold-admin.mjs"
   },
   "dependencies": {
@@ -30,10 +32,13 @@
     "@fontsource/noto-sans-thai": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
+    "@types/howler": "^2.2.12",
     "@types/qrcode": "^1.5.6",
     "aztec-pixi": "npm:pixi.js@8.1.8",
     "clsx": "^2.1.1",
     "framer-motion": "11.18.2",
+    "gsap": "^3.12.5",
+    "howler": "^2.2.4",
     "lucide-react": "^1.83.0",
     "motion": "^14.14.0",
     "next": "16.4.6",
