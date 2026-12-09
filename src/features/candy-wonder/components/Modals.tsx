@@ -79,7 +79,7 @@ function Shell({
   }, [close]);
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#3b1030]/55 p-2 backdrop-blur-sm sm:p-6">
+    <div className="fixed inset-0 z-[85] flex items-center justify-center bg-[#3b1030]/55 p-2 backdrop-blur-sm sm:p-6">
       <button className="absolute inset-0 cursor-default" aria-hidden onClick={close} />
       <div
         role="dialog"

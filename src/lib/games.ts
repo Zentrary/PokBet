@@ -17,7 +17,7 @@ export type GameEntry = {
   /** banner accent, used for the play button glow and the status dot */
   accent: "violet" | "gold" | "cyan" | "pink";
   /** what the round is staked with — drives the hub's shelves */
-  category: "cards" | "points" | "boxes";
+  category: "cards" | "points" | "boxes" | "slots";
   /** Show a demo badge by default; gated games may replace it after server release approval. */
   demoOnly?: boolean;
 };
@@ -58,6 +58,15 @@ export const games: GameEntry[] = [
   },
   { id: "aztec", href: "/games/aztec", image: "/games/aztec/media/portrait.webp", focus: "center 37%", accent: "gold", category: "points" },
   { id: "solara", href: "/games/solara", image: "/games/solara/cover.webp", focus: "center 50%", accent: "gold", category: "points" },
+  {
+    id: "candy-wonder",
+    href: "/games/candy-wonder",
+    image: "/games/candy-wonder/cover.svg",
+    focus: "center 42%",
+    accent: "pink",
+    category: "slots",
+    demoOnly: true,
+  },
   {
     id: "crash",
     href: "/games/crash",

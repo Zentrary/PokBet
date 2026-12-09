@@ -8,6 +8,7 @@
  * fixed-position dialog with its own internal scroll area.
  */
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Gift,
@@ -17,6 +18,7 @@ import {
   Plus,
   Settings2,
   Sparkles,
+  ArrowLeft,
   RotateCw as SpinIcon,
   Trophy,
   Volume2,
@@ -187,10 +189,21 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
   }).length;
 
   return (
-    <div className="flex h-[100dvh] w-full max-w-[100vw] flex-col overflow-hidden bg-gradient-to-b from-sky-200 to-pink-200 text-[#4a2b4a] select-none">
+    // `fixed inset-0` is deliberate: the site shell renders a sticky header and a footer around
+    // this route, and an in-flow 100dvh cabinet would be clipped by both. Fixed positioning makes
+    // the cabinet the whole viewport without touching the shared AppShell.
+    <div className="fixed inset-0 z-[70] flex h-[100dvh] w-full max-w-[100vw] flex-col overflow-hidden bg-gradient-to-b from-sky-200 to-pink-200 text-[#4a2b4a] select-none">
       {/* ---------------------------------------------------------------- top bar (60px) */}
       <header className="relative z-20 flex h-[60px] w-full shrink-0 items-center gap-2 border-b border-white/60 bg-white/35 px-2 backdrop-blur-md sm:px-4">
         <div className="flex shrink-0 items-center gap-1.5">
+          {/* The cabinet covers the site header, so it ships its own way back to the lobby. */}
+          <Link
+            href="/games"
+            aria-label="Back to games"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/55 text-[#7a1240] transition hover:bg-white/85"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
           <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-pink-400 to-fuchsia-500 text-lg shadow-lg shadow-pink-500/30">
             🍭
           </span>
@@ -570,7 +583,7 @@ export function SlotUI({ onSpin, onBuy, onGamble, onPick, busy, booted, children
       {/* toast */}
       {toast && (
         <div
-          className={`pointer-events-none fixed left-1/2 top-[68px] z-[60] -translate-x-1/2 rounded-full px-4 py-1.5 text-xs font-black shadow-xl ${
+          className={`pointer-events-none fixed left-1/2 top-[68px] z-[75] -translate-x-1/2 rounded-full px-4 py-1.5 text-xs font-black shadow-xl ${
             toast.tone === "win"
               ? "bg-amber-400 text-[#4a2b00]"
               : toast.tone === "level"
