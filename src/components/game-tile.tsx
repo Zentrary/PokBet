@@ -16,6 +16,13 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
   const th = lang === "th";
 
   const labels: Record<string, { tag: string; title: string; blurb: string }> = {
+    "aztec-gold": {
+      tag: th ? "สล็อตต้นฉบับ · ทดลองเล่น" : "ORIGINAL SLOT · DEMO",
+      title: "Aztec Gold",
+      blurb: th
+        ? "ทดลองฟรี 10,000 เครดิต · 20 เส้นจ่าย · ไม่ใช้พอยต์จริง"
+        : "10,000 free demo credits · 20 paylines · no real points used.",
+    },
     aztec: { tag: th ? "ต้นแบบอิสระ · ทดลองเล่น" : "INDEPENDENT PROTOTYPE · DEMO", title: "Treasures of Aztec", blurb: th ? "ระบบที่เขียนใหม่ · ใช้ภาพที่ผู้ใช้จัดเตรียม ไม่ใช่เกมทางการของ PG" : "Independently rebuilt demo with user-supplied art. Not an official PG game." },
     solara: { tag: th ? "สล็อตต้นฉบับ · ทดลองเล่น" : "ORIGINAL SLOT · DEMO", title: th ? "Solara · วิหารสุริยัน" : "Solara · Sun Temple", blurb: th ? "ทดลองฟรี · 1,024 วิธีชนะ สัญลักษณ์ร่วง และฟรีสปิน" : "Free demo · 1,024 ways, cascading relics and free spins." },
     fantan: { tag: th ? "พอยต์ · ฟานถัน" : "POINTS · FAN TAN", title: th ? "ฟานถัน" : "Fan Tan", blurb: th ? "ทายเศษลูกปัด 1–4" : "Predict the remaining beads." },

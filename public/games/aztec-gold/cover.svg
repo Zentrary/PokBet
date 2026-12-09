@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <linearGradient id="night" x2="1200" y2="750" gradientUnits="userSpaceOnUse"><stop stop-color="#04100e"/><stop offset="1" stop-color="#104335"/></linearGradient>
+    <linearGradient id="gold" x1="700" y1="160" x2="980" y2="570" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0aa"/><stop offset=".5" stop-color="#dbb34e"/><stop offset="1" stop-color="#775322"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#f7d369" stop-opacity=".24"/><stop offset="1" stop-color="#f7d369" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#night)" d="M0 0h1200v750H0z"/>
+  <circle cx="870" cy="330" r="400" fill="url(#light)"/>
+  <path d="M0 620h390v-65h100v-70h105v-70h105v-75h190v75h105v70h105v70h100v65h100v130H0Z" fill="#18372b" stroke="#b89443" stroke-opacity=".32" stroke-width="4"/>
+  <g transform="translate(865 325)" stroke="url(#gold)">
+    <circle r="195" stroke-width="12"/><circle r="173" stroke-width="3"/>
+    <path d="m0-222 26 39H-26Zm0 444 26-39H-26ZM-222 0l39-26v52Zm444 0-39-26v52ZM-157-157l46 9-37 37Zm314 314-46-9 37-37ZM157-157l-9 46-37-37ZM-157 157l9-46 37 37Z" fill="url(#gold)" stroke-width="3"/>
+    <path d="m0-135 117 65-20 130L0 143-97 60-117-70Z" fill="#0a2a21" stroke-width="10"/>
+    <path d="m-83-48 65 10-20 45-38-10Zm166 0L18-38 38 7l38-10Z" fill="url(#gold)" stroke-width="3"/>
+    <path d="m0-33-20 64h40ZM-48 60h96l-17 37h-62Z" fill="url(#gold)" stroke-width="3"/>
+    <path d="M-70-100h140M-140 0h-25M140 0h25M0-145v-20M0 155v10" stroke-width="8"/>
+  </g>
+  <g stroke="#cfa950" stroke-opacity=".5" stroke-width="3"><path d="M35 115V35h80M1085 35h80v80M35 635v80h80M1085 715h80v-80"/><path d="M50 125V50h75M1075 50h75v75M50 625v75h75M1075 700h75v-75"/></g>
+  <path d="M140 110h340M140 125h230" stroke="#d4b15a" stroke-opacity=".18" stroke-width="3"/>
+</svg>

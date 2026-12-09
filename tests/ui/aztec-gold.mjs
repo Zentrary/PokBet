@@ -28,7 +28,14 @@ try {
     });
     const p = await context.newPage();
     p.on("pageerror", (e) => errors.push(e.message));
-    await p.goto(base + "/games/aztec-gold");
+    await p.goto(base + "/games");
+    const entry = p.getByRole("link", { name: "Aztec Gold", exact: true });
+    assert.equal(await entry.count(), 1, "Aztec Gold must be discoverable in the lobby");
+    await entry.scrollIntoViewIfNeeded();
+    assert.match(await entry.innerText(), /ทดลองเล่น|DEMO ONLY/);
+    assert.equal(await entry.getAttribute("href"), "/games/aztec-gold");
+    await entry.click();
+
     await p.getByRole("heading", { name: "AZTEC GOLD" }).waitFor();
     await p.locator("[data-slot-status=idle]").waitFor();
     await p.getByRole("button", { name: /^SPIN/ }).click();
