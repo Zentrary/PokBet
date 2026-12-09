@@ -19,7 +19,10 @@
     "test:unit": "vitest run",
     "test:security": "vitest run tests/security/urgent-security.test.ts",
     "test:ui:security": "node tests/security/payout-ui.mjs",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:aztec-gold": "vitest run tests/lib/aztec-gold.test.ts tests/security/aztec-gold-wallet.test.ts",
+    "test:ui:aztec-gold": "node tests/ui/aztec-gold.mjs",
+    "simulate:aztec-gold": "tsx scripts/simulate-aztec-gold.ts"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
@@ -27,7 +30,9 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "@types/qrcode": "^1.5.6",
+    "aztec-pixi": "npm:pixi.js@8.1.8",
     "clsx": "^2.1.1",
+    "framer-motion": "11.18.2",
     "lucide-react": "^1.83.0",
     "motion": "^14.14.0",
     "next": "16.4.6",
@@ -36,7 +41,8 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwind-merge": "^3.7.1",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "zustand": "4.5.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
