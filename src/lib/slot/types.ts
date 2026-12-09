@@ -1,3 +1,4 @@
+import type { SlotTuning } from "./operator-config";
 export const SYMBOLS = [
   "10",
   "J",
@@ -37,6 +38,7 @@ export type Feature = {
   description: string;
 };
 export type Config = {
+  tuning?: SlotTuning;
   mode: Mode;
   variant: Variant;
   volatility: Volatility;
@@ -76,6 +78,7 @@ export type Mission = {
 };
 export type GameState = {
   version: 1;
+  operatorRevision?: number;
   balance: number;
   seq: number;
   roundWin: number;
@@ -120,6 +123,7 @@ export type Action =
   | "mission"
   | "configure";
 export type Request = {
+  userId?: string;
   action: Action;
   bet: number;
   choice?: number;

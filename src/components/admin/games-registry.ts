@@ -204,6 +204,7 @@ const fishEconomyNumbers = (): CasinoNumberSpec[] => [
 
 export const GAMES: GameEntry[] = [
   { id: "solara", category: "points", label: ["Solara · วิหารสุริยัน", "Solara · Sun Temple"], route: "/games/solara", icon: Sparkles, keys: [], fields: [], defaults: {} },
+  { id: "aztec-gold", category: "points", label: ["Aztec Gold", "Aztec Gold"], route: "/games/aztec-gold", image: "/games/aztec-gold/cover.svg", icon: Sparkles, keys: ["aztec_gold_enabled"], fields: [], defaults: {} },
   { id: "aztec", category: "points", label: ["Treasures of Aztec", "Treasures of Aztec"], route: "/games/aztec", icon: Sparkles, keys: [], fields: [], defaults: {} },
   ...([
     { id: "fantan", key: "fantan_v2", label: ["กำถั่ว", "Fan Tan"] as [string, string], route: "/games/fantan", icon: CircleDot },

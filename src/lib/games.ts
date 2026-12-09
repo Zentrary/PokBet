@@ -18,7 +18,7 @@ export type GameEntry = {
   accent: "violet" | "gold" | "cyan" | "pink";
   /** what the round is staked with — drives the hub's shelves */
   category: "cards" | "points" | "boxes";
-  /** This game never reads or changes a real wallet. */
+  /** Show a demo badge by default; gated games may replace it after server release approval. */
   demoOnly?: boolean;
 };
 

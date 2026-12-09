@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createHash } from "node:crypto";
 import { playRound } from "@/lib/slot/engine";
 import {
-  DEFAULT_CONFIG,
   initialState,
   type Request,
   type Round,
+  type GameState,
 } from "@/lib/slot/types";
+import {
+  checkOperatorBet,
+  featureActive,
+  realRelease,
+} from "@/lib/slot/operator-config";
+import { readOperator, slotDatabase } from "@/lib/slot/server-config";
 import {
   checkRate,
   demoSession,
@@ -16,7 +22,6 @@ import {
   sharedMeters,
   signState,
 } from "@/lib/slot/server-session";
-import { createHash } from "node:crypto";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
@@ -33,17 +38,89 @@ const actions = [
   "mission",
   "configure",
 ];
-export async function GET() {
-  return NextResponse.json(
-    {
-      leaderboard: leaderboard(),
-      realEnabled:
-        process.env.AZTEC_GOLD_REAL_ENABLED === "true" &&
-        process.env.AZTEC_GOLD_MATH_APPROVED === "true",
-      mathStatus: "UNVERIFIED_TARGETS_NOT_CERTIFIED",
-    },
-    { headers },
-  );
+async function player(req: NextRequest) {
+  const token = req.headers.get("authorization")?.replace(/^Bearer /, "");
+  if (!token) throw Error("SIGN_IN_REQUIRED");
+  const db = slotDatabase(true);
+  const { data, error } = await db.auth.getUser(token);
+  if (error || !data.user) throw Error("INVALID_SESSION");
+  const uid = data.user.id;
+  const { data: profile, error: profileError } = await db
+    .from("tcg_profiles")
+    .select("age,status,adult_confirmed_at")
+    .eq("id", uid)
+    .single();
+  if (
+    profileError ||
+    !profile ||
+    profile.status !== "active" ||
+    profile.age < 18 ||
+    !profile.adult_confirmed_at
+  )
+    throw Error("ACCOUNT_INELIGIBLE");
+  return { db, uid };
+}
+async function walletSnapshot(
+  db: ReturnType<typeof slotDatabase>,
+  uid: string,
+) {
+  const [
+    { data: session, error: sessionError },
+    { data: wallet, error: walletError },
+  ] = await Promise.all([
+    db
+      .from("slot_sessions")
+      .select("state")
+      .eq("user_id", uid)
+      .eq("game_slug", "aztec-gold")
+      .maybeSingle(),
+    db.from("tcg_wallets").select("balance_points").eq("user_id", uid).single(),
+  ]);
+  if (sessionError || walletError || !wallet) throw Error("WALLET_UNAVAILABLE");
+  const state: GameState =
+    session?.state?.version === 1 ? session.state : initialState();
+  state.balance = Number(wallet.balance_points);
+  return state;
+}
+function failure(error: unknown) {
+  const message = error instanceof Error ? error.message : "Round unavailable";
+  const status = /SIGN_IN_REQUIRED|INVALID_SESSION/.test(message)
+    ? 401
+    : /ACCOUNT_INELIGIBLE|REAL_PLAY_LOCKED|Origin not allowed/.test(message)
+      ? 403
+      : 400;
+  return NextResponse.json({ error: message }, { status, headers });
+}
+export async function GET(req: NextRequest) {
+  try {
+    const { config, available } = await readOperator();
+    const realEnabled = available && realRelease(config);
+    if (req.nextUrl.searchParams.get("wallet") === "1") {
+      if (!realEnabled) throw Error("REAL_PLAY_LOCKED");
+      const { db, uid } = await player(req);
+      const state = await walletSnapshot(db, uid);
+      if (state.seq === 0) {
+        state.config = structuredClone(config.settings.rules);
+        state.operatorRevision = config.revision;
+      }
+      return NextResponse.json(
+        { state, operator: config, userId: uid },
+        { headers },
+      );
+    }
+    return NextResponse.json(
+      {
+        leaderboard: leaderboard(),
+        realEnabled,
+        operator: config,
+        configAvailable: available,
+        mathStatus: "UNVERIFIED_TARGETS_NOT_CERTIFIED",
+      },
+      { headers },
+    );
+  } catch (error) {
+    return failure(error);
+  }
 }
 export async function POST(req: NextRequest) {
   try {
@@ -54,10 +131,7 @@ export async function POST(req: NextRequest) {
         new URL(origin).host,
       )
     )
-      return NextResponse.json(
-        { error: "Origin not allowed" },
-        { status: 403, headers },
-      );
+      throw Error("Origin not allowed");
     if (
       !checkRate(req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local")
     )
@@ -75,7 +149,9 @@ export async function POST(req: NextRequest) {
     if (
       !actions.includes(request.action) ||
       typeof request.requestId !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(request.requestId) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        request.requestId,
+      ) ||
       typeof request.demo !== "boolean"
     )
       throw Error("Invalid round request");
@@ -93,15 +169,19 @@ export async function POST(req: NextRequest) {
           throw Error("Request ID already used for a different action");
         return NextResponse.json(cached.reply, { headers });
       }
+      const { config } = await readOperator();
+      // Recheck AFTER the asynchronous database read, before any mutation.
       if (state.seq !== session.seq)
         throw Error("Stale demo session; retry the last action or reset demo");
       Object.assign(state, sharedMeters());
-      // No await between reading and advancing the signed session: demo actions serialize
-      // within this process. Paid rounds use a database row lock and sequence compare.
+      const tuning = featureActive(state)
+        ? state.config.tuning
+        : config.settings.rules.tuning;
       const round = playRound(
         state,
         request,
         roundRandom(request.requestId, id),
+        { tuning },
       );
       session.seq = round.state.seq;
       const reply = {
@@ -115,44 +195,14 @@ export async function POST(req: NextRequest) {
         session.replies.delete(session.replies.keys().next().value!);
       return NextResponse.json(reply, { headers });
     }
-    // Never enable paid play merely because a client is authenticated. Release requires
-    // explicit operational AND independent math approval, plus service-role credentials.
-    if (
-      process.env.AZTEC_GOLD_REAL_ENABLED !== "true" ||
-      process.env.AZTEC_GOLD_MATH_APPROVED !== "true"
-    )
-      return NextResponse.json(
-        {
-          error:
-            "Real-money play is not enabled; use demo. Math targets are not certified.",
-        },
-        { status: 403, headers },
-      );
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-      key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (
-      !url ||
-      !key ||
-      !process.env.AZTEC_GOLD_SESSION_SECRET ||
-      process.env.AZTEC_GOLD_SESSION_SECRET.length < 32
-    )
-      throw Error("Wallet service unavailable");
-    const auth = req.headers.get("authorization")?.replace(/^Bearer /, "");
-    if (!auth)
-      return NextResponse.json(
-        { error: "Sign in first" },
-        { status: 401, headers },
-      );
-    const db = createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: user, error: authError } = await db.auth.getUser(auth);
-    if (authError || !user.user)
-      return NextResponse.json(
-        { error: "Invalid session" },
-        { status: 401, headers },
-      );
-    const uid = user.user.id;
+    // Fast default-off path without requiring an auth/db request on a demo deployment.
+    if (process.env.AZTEC_GOLD_REAL_ENABLED !== "true")
+      throw Error("REAL_PLAY_LOCKED");
+    if (request.config) throw Error("Development configuration is demo-only");
+    if (request.action === "configure")
+      throw Error("Development configuration is demo-only");
+    const { db, uid } = await player(req);
+    if (request.userId !== uid) throw Error("POINTS_ACCOUNT_CHANGED");
     const requestHash = createHash("sha256")
       .update(
         JSON.stringify({
@@ -163,86 +213,62 @@ export async function POST(req: NextRequest) {
         }),
       )
       .digest("hex");
-    const { data: profile } = await db
-      .from("tcg_profiles")
-      .select("age,status,adult_confirmed_at")
-      .eq("id", uid)
-      .single();
-    if (
-      !profile ||
-      profile.status !== "active" ||
-      profile.age < 18 ||
-      !profile.adult_confirmed_at
-    )
-      return NextResponse.json(
-        { error: "An active, age-confirmed adult account is required" },
-        { status: 403, headers },
-      );
-    if (request.config) throw Error("Development configuration is demo-only");
     const { data: existing, error: existingError } = await db
       .from("slot_rounds")
-      .select("outcome,request_hash")
+      .select("outcome,request_hash,status")
       .eq("user_id", uid)
       .eq("request_id", request.requestId)
       .maybeSingle();
     if (existingError) throw Error("Wallet schema unavailable");
-    let round: Round;
     if (existing) {
       if (existing.request_hash !== requestHash)
         throw Error("Request ID belongs to a different action");
-      round = existing.outcome as Round;
-    } else {
-      const [
-        { data: session, error: sessionError },
-        { data: wallet, error: walletError },
-      ] = await Promise.all([
-        db
-          .from("slot_sessions")
-          .select("state")
-          .eq("user_id", uid)
-          .eq("game_slug", "aztec-gold")
-          .maybeSingle(),
-        db
-          .from("tcg_wallets")
-          .select("balance_points")
-          .eq("user_id", uid)
-          .single(),
-      ]);
-      if (sessionError || walletError || !wallet)
-        throw Error("Wallet unavailable");
-      const state = session?.state ?? initialState();
-      state.balance = Number(wallet.balance_points);
-      state.config = structuredClone(DEFAULT_CONFIG);
-      round = playRound(state, request, roundRandom(request.requestId, uid));
-      round.cost = Math.ceil(round.cost);
-      round.payout = Math.floor(round.payout);
-      const { data: placed, error } = await db.rpc("place_bet", {
-        amount: round.cost,
-        p_request_id: request.requestId,
-        p_user_id: uid,
-        p_expected_seq: state.seq,
-        p_outcome: round,
-        p_request_hash: requestHash,
-      });
-      if (error) throw Error(error.message);
-      round = placed.outcome;
+      if (existing.status === "paid")
+        return NextResponse.json(
+          { ...existing.outcome, token: "", mode: "real", leaderboard: [] },
+          { headers },
+        );
     }
-    const { data: credited, error } = await db.rpc("credit_win", {
-      amount: round.payout,
-      p_request_id: request.requestId,
+    const { config, available } = await readOperator();
+    let round: Round, expectedSeq: number, revision: number;
+    if (existing) {
+      round = existing.outcome;
+      expectedSeq = round.state.seq - 1;
+      revision = round.state.operatorRevision ?? config.revision;
+    } else {
+      const state = await walletSnapshot(db, uid);
+      const preserve =
+        featureActive(state) ||
+        ["gamble", "cashout", "mission"].includes(request.action);
+      if (!preserve) {
+        state.config = structuredClone(config.settings.rules);
+        state.operatorRevision = config.revision;
+        checkOperatorBet(request.bet, config.settings);
+      } else if (!state.operatorRevision) throw Error("NO_ACTIVE_POINTS_ROUND");
+      revision = state.operatorRevision!;
+      if (!available || !realRelease({ ...config, revision }))
+        throw Error("REAL_PLAY_LOCKED");
+      expectedSeq = state.seq;
+      round = playRound(state, request, roundRandom(request.requestId, uid), {
+        integerPoints: true,
+      });
+    }
+    const { data: settled, error } = await db.rpc("tcg_aztec_gold_settle", {
       p_user_id: uid,
+      p_request_id: request.requestId,
+      p_request_hash: requestHash,
+      p_expected_seq: expectedSeq,
+      p_revision: revision,
+      p_action: request.action,
+      p_bet: request.bet,
+      p_outcome: round,
     });
-    if (error)
-      throw Error(
-        "Settlement pending. Retry the same action; do not start another round.",
-      );
+    if (error) throw Error(error.message);
     return NextResponse.json(
-      { ...credited.outcome, token: "", mode: "real", leaderboard: [] },
+      { ...settled.outcome, token: "", mode: "real", leaderboard: [] },
       { headers },
     );
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Round unavailable";
-    return NextResponse.json({ error: message }, { status: 400, headers });
+    return failure(error);
   }
 }

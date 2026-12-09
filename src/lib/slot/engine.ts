@@ -26,6 +26,7 @@ export function playRound(
   previous: GameState,
   request: Request,
   rng: Random,
+  options: { integerPoints?: boolean; tuning?: Config["tuning"] } = {},
 ): Round {
   const state = structuredClone(previous),
     events: Event[] = [],
@@ -40,7 +41,12 @@ export function playRound(
     state.tournament = { points: 0, rounds: 0, best: 0 };
   }
   const award = (amount: number) => {
-    const cap = capWin(amount, state.capStake, state.roundWin);
+    const cap = capWin(
+      options.integerPoints ? Math.floor(money(amount)) : amount,
+      state.capStake,
+      state.roundWin,
+      state.config.tuning?.maxWin,
+    );
     payout = money(payout + cap.amount);
     state.roundWin = money(state.roundWin + cap.amount);
     state.balance = money(state.balance + cap.amount);
@@ -48,6 +54,7 @@ export function playRound(
     return cap.amount;
   };
   const spend = (amount: number) => {
+    if (options.integerPoints) amount = Math.ceil(money(amount));
     if (!Number.isFinite(amount) || amount < 0 || state.balance < amount)
       throw Error("Insufficient credits");
     cost = money(cost + amount);
@@ -58,6 +65,7 @@ export function playRound(
       throw Error("Finish the current feature before changing rules");
     state.config = sanitizeConfig(request.config);
   }
+  if (options.tuning) state.config.tuning = structuredClone(options.tuning);
   const config: Config = state.config;
   if (request.action === "configure") {
     if (state.bonus || state.freeSpins || state.respins)
@@ -134,7 +142,14 @@ export function playRound(
     state.lastStake = bet;
     state.lastWin = 0;
     state.gambleCount = 0;
-    spend(bet * (id === 2 ? 80 : superBuy ? 150 : 100));
+    spend(
+      bet *
+        (id === 2
+          ? (config.tuning?.bonusBuy ?? 80)
+          : superBuy
+            ? (config.tuning?.superBuy ?? 150)
+            : (config.tuning?.featureBuy ?? 100)),
+    );
     if (id === 2) {
       const grid = generateGrid(config, rng);
       for (let x = 0; x < 5; x++) grid[x][0] = "Coin";
@@ -147,7 +162,9 @@ export function playRound(
         label: "Purchased Hold & Win",
       });
     } else {
-      state.freeSpins = superBuy ? 8 : 10;
+      state.freeSpins = superBuy
+        ? (config.tuning?.superSpins ?? 8)
+        : (config.tuning?.freeSpins ?? 10);
       state.freeAwarded = state.freeSpins;
       state.freeStake = bet;
       state.freeWin = 0;
@@ -174,17 +191,17 @@ export function playRound(
       state.superSpins = false;
       let charge = bet;
       if (config.ante || has(config, 3)) {
-        charge += bet * 0.25;
+        charge += bet * ((config.tuning?.antePercent ?? 25) / 100);
         events.push({
           feature: 3,
-          text: "Ante: 25% extra, double scatter weight",
+          text: `Ante: ${config.tuning?.antePercent ?? 25}% extra, double scatter weight`,
         });
       }
       if (has(config, 56)) {
-        charge += bet * 0.5;
+        charge += bet * ((config.tuning?.doubleChancePercent ?? 50) / 100);
         events.push({
           feature: 56,
-          text: "Double Chance: 50% extra, enhanced scatter weight",
+          text: `Double Chance: ${config.tuning?.doubleChancePercent ?? 50}% extra, enhanced scatter weight`,
         });
       }
       spend(money(charge));
@@ -260,7 +277,10 @@ export function playRound(
       }
       for (
         let depth = 0;
-        depth < (has(working, 4) ? MATH_MODEL.cascadeDepth : 1);
+        depth <
+        (has(working, 4)
+          ? (working.tuning?.cascadeDepth ?? MATH_MODEL.cascadeDepth)
+          : 1);
         depth++
       ) {
         const evaluated = evaluate(grid, bet, working, has(working, 22));
@@ -376,8 +396,8 @@ export function playRound(
       events.push({
         feature: 70,
         text: capped
-          ? "25,000× cap reached"
-          : "25,000× round and feature cap enforced",
+          ? `${config.tuning?.maxWin ?? 25000}× cap reached`
+          : `${config.tuning?.maxWin ?? 25000}× round and feature cap enforced`,
       });
   } else throw Error("Action not available in this phase");
   if (capped) {

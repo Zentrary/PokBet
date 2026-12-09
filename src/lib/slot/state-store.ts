@@ -1,4 +1,10 @@
 "use client";
+import { supabase } from "@/lib/supabase";
+import {
+  DEFAULT_OPERATOR,
+  parseOperator,
+  type OperatorConfig,
+} from "./operator-config";
 import { create } from "zustand";
 import { requestRound, type SpinReply } from "./rng-client";
 import {
@@ -11,6 +17,9 @@ import {
   type Request,
 } from "./types";
 type Store = {
+  operator: OperatorConfig;
+  walletUserId: string;
+  applyOperator: (operator: OperatorConfig) => void;
   state: GameState;
   config: Config;
   bet: number;
@@ -26,7 +35,7 @@ type Store = {
   history: { seq: number; cost: number; payout: number }[];
   setBet: (n: number) => void;
   setConfig: (c: Partial<Config>) => void;
-  setDemo: (demo: boolean) => void;
+  setDemo: (demo: boolean) => Promise<void>;
   reset: () => void;
   run: (action: Action, choice?: number) => Promise<void>;
   finish: () => void;
@@ -34,6 +43,8 @@ type Store = {
   restorePending: () => void;
 };
 const blank = () => ({
+  operator: structuredClone(DEFAULT_OPERATOR),
+  walletUserId: "",
   state: initialState(),
   config: structuredClone(DEFAULT_CONFIG),
   bet: 10,
@@ -51,9 +62,35 @@ const blank = () => ({
 const pendingKey = "pokbet.aztec-gold.pending.v1";
 export const useSlotStore = create<Store>((set, get) => ({
   ...blank(),
+  applyOperator: (operator) => {
+    const s = get();
+    if (s.state.seq === 0 && s.demo && !s.busy && !s.pending)
+      set({
+        operator,
+        config: structuredClone(operator.settings.rules),
+        state: { ...s.state, config: structuredClone(operator.settings.rules) },
+        bet: Math.max(
+          operator.settings.minBet,
+          Math.min(operator.settings.maxBet, 10),
+        ),
+      });
+    else set({ operator });
+  },
   setBet: (n) => {
-    if (!get().busy && !get().pending)
-      set({ bet: Math.max(1, Math.min(1000, Math.floor(n) || 1)) });
+    if (!get().busy && !get().pending) {
+      const { minBet, maxBet, betStep } = get().demo
+        ? { minBet: 1, maxBet: 1000, betStep: 1 }
+        : get().operator.settings;
+      set({
+        bet: Math.max(
+          minBet,
+          Math.min(
+            maxBet,
+            minBet + Math.floor(((n || minBet) - minBet) / betStep) * betStep,
+          ),
+        ),
+      });
+    }
   },
   setConfig: (patch) => {
     const s = get();
@@ -67,15 +104,61 @@ export const useSlotStore = create<Store>((set, get) => ({
     )
       set({ config: { ...s.config, ...patch } });
   },
-  setDemo: (demo) => {
-    if (!get().busy && !get().pending) set({ ...blank(), demo });
+  setDemo: async (demo) => {
+    const s = get();
+    if (
+      s.busy ||
+      s.pending ||
+      s.state.bonus ||
+      s.state.freeSpins ||
+      s.state.respins
+    )
+      return;
+    if (demo) {
+      set({
+        ...blank(),
+        operator: s.operator,
+        config: structuredClone(s.operator.settings.rules),
+      });
+      return;
+    }
+    set({ busy: true, error: null });
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) throw Error("SIGN_IN_REQUIRED");
+      const res = await fetch("/api/games/aztec-gold?wallet=1", {
+        headers: { Authorization: `Bearer ${data.session.access_token}` },
+      });
+      const reply = await res.json();
+      if (!res.ok) throw Error(reply.error ?? "Wallet unavailable");
+      const operator = parseOperator(reply.operator);
+      set({
+        ...blank(),
+        demo: false,
+        state: reply.state,
+        config: reply.state.config,
+        operator,
+        walletUserId: reply.userId,
+        bet: operator.settings.minBet,
+      });
+    } catch (error) {
+      set({
+        busy: false,
+        error: error instanceof Error ? error.message : "Wallet unavailable",
+      });
+    }
   },
   reset: () => {
     if (!get().busy && get().demo) {
       try {
         sessionStorage.removeItem(pendingKey);
       } catch {}
-      set(blank());
+      const operator = get().operator;
+      set({
+        ...blank(),
+        operator,
+        config: structuredClone(operator.settings.rules),
+      });
     }
   },
   restorePending: () => {
@@ -87,6 +170,10 @@ export const useSlotStore = create<Store>((set, get) => ({
           set({
             pending,
             demo: pending.demo,
+            walletUserId: pending.userId ?? "",
+            ...(!pending.demo
+              ? { state: { ...initialState(), balance: 0 } }
+              : {}),
             error:
               "An unconfirmed request was recovered. Retry it before playing again.",
           });
@@ -99,6 +186,7 @@ export const useSlotStore = create<Store>((set, get) => ({
     const request = s.pending ?? {
       action,
       choice,
+      ...(!s.demo ? { userId: s.walletUserId } : {}),
       bet: s.bet,
       demo: s.demo,
       token: s.token,

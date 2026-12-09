@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/components/providers";
 import { useSlotStore } from "@/lib/slot/state-store";
+import { parseOperator } from "@/lib/slot/operator-config";
 import { FEATURES } from "@/lib/slot/features";
 import { type Grid, type Config } from "@/lib/slot/types";
 import { Reel } from "./Reel";
@@ -32,6 +33,8 @@ export default function SlotMachine() {
       .then((r) => r.json())
       .then((data) => {
         setRealAvailable(data.realEnabled === true);
+        if (data.operator)
+          useSlotStore.getState().applyOperator(parseOperator(data.operator));
         setRanking(data.leaderboard ?? []);
       })
       .catch(() => {});
@@ -64,6 +67,14 @@ export default function SlotMachine() {
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
+  const refreshed = useRef("");
+  useEffect(() => {
+    const key = `${s.walletUserId}:${s.state.seq}`;
+    if (!s.demo && !s.busy && s.state.seq > 0 && refreshed.current !== key) {
+      refreshed.current = key;
+      void auth.refresh();
+    }
+  }, [s.demo, s.busy, s.state.seq, s.walletUserId, auth]);
   const grid = s.frame?.grid ?? preview;
   const leaderboard = s.reply?.leaderboard ?? ranking;
   const locked =
@@ -135,7 +146,7 @@ export default function SlotMachine() {
                   ? `${s.state.freeSpins} FREE SPINS`
                   : "5 REELS · TEMPLE EDITION"}
               </span>
-              <span>✦ 25,000× CAP</span>
+              <span>✦ {s.config.tuning?.maxWin ?? 25000}× CAP</span>
             </div>
             <div className="ag-stone-frame">
               <div className="ag-reels" aria-busy={s.busy}>
@@ -175,7 +186,7 @@ export default function SlotMachine() {
                       ? s.frame?.label
                       : "The temple is drawing your result…"
                     : s.reply?.capped
-                      ? "MAX WIN · 25,000× CAP"
+                      ? `MAX WIN · ${s.config.tuning?.maxWin ?? 25000}× CAP`
                       : s.reply && s.reply.payout > 0
                         ? `TEMPLE WIN · ${s.reply.payout.toFixed(2)}`
                         : s.state.bonus
@@ -234,7 +245,7 @@ export default function SlotMachine() {
           </span>
           <button
             disabled={locked || !auth.profile || !realAvailable}
-            onClick={() => s.setDemo(!s.demo)}
+            onClick={() => void s.setDemo(!s.demo)}
           >
             {!realAvailable
               ? "Real play locked · math review required"

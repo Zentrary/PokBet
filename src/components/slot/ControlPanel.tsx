@@ -6,19 +6,30 @@ export function ControlPanel() {
     active = !!s.state.bonus || s.state.freeSpins > 0 || s.state.respins > 0;
   const locked = s.busy || !!s.pending;
   const baseCost = s.bet * (has(s.config, 35) ? 2 : 1);
-  const cost = active
+  const rawCost = active
     ? 0
     : baseCost *
       (1 +
-        (s.config.ante || has(s.config, 3) ? 0.25 : 0) +
-        (has(s.config, 56) ? 0.5 : 0));
+        (s.config.ante || has(s.config, 3)
+          ? (s.config.tuning?.antePercent ?? 25) / 100
+          : 0) +
+        (has(s.config, 56)
+          ? (s.config.tuning?.doubleChancePercent ?? 50) / 100
+          : 0));
+  const cost = s.demo ? rawCost : Math.ceil(rawCost);
+  const bounds = s.demo
+    ? { minBet: 1, maxBet: 1000, betStep: 1 }
+    : s.operator.settings;
   return (
     <aside className="ag-controls" aria-label="Game controls">
       <div className="ag-section-label">
         YOUR WAGER <span>20 FIXED LINES · BASE MODE</span>
       </div>
       <label htmlFor="ag-bet">
-        Total bet <span>1–1,000 credits</span>
+        Total bet{" "}
+        <span>
+          {bounds.minBet}–{bounds.maxBet} {s.demo ? "credits" : "POINTS"}
+        </span>
       </label>
       <div className="ag-bet-input">
         <button
@@ -31,9 +42,9 @@ export function ControlPanel() {
         <input
           id="ag-bet"
           type="number"
-          min="1"
-          max="1000"
-          step="1"
+          min={bounds.minBet}
+          max={bounds.maxBet}
+          step={bounds.betStep}
           value={s.bet}
           disabled={locked || active}
           onChange={(e) => s.setBet(Number(e.target.value))}
@@ -50,7 +61,13 @@ export function ControlPanel() {
         {[1, 10, 25, 100].map((n) => (
           <button
             key={n}
-            disabled={locked || active}
+            disabled={
+              locked ||
+              active ||
+              n < bounds.minBet ||
+              n > bounds.maxBet ||
+              (n - bounds.minBet) % bounds.betStep !== 0
+            }
             onClick={() => s.setBet(n)}
             aria-pressed={s.bet === n}
           >
@@ -66,7 +83,10 @@ export function ControlPanel() {
           onChange={(e) => s.setConfig({ ante: e.target.checked })}
         />
         <span>
-          Ante bet <small>+25% cost · enhanced scatters</small>
+          Ante bet{" "}
+          <small>
+            +{s.config.tuning?.antePercent ?? 25}% cost · enhanced scatters
+          </small>
         </span>
       </label>
       <button
@@ -107,7 +127,12 @@ export function ControlPanel() {
           onClick={() => void s.run("feature-buy")}
         >
           <span>{has(s.config, 58) ? "SUPER SPINS" : "FREE SPINS"}</span>
-          <strong>{s.bet * (has(s.config, 58) ? 150 : 100)}</strong>
+          <strong>
+            {s.bet *
+              (has(s.config, 58)
+                ? (s.config.tuning?.superBuy ?? 150)
+                : (s.config.tuning?.featureBuy ?? 100))}
+          </strong>
           <small>BUY FEATURE</small>
         </button>
         <button
@@ -115,7 +140,7 @@ export function ControlPanel() {
           onClick={() => void s.run("bonus-buy")}
         >
           <span>HOLD & WIN</span>
-          <strong>{s.bet * 80}</strong>
+          <strong>{s.bet * (s.config.tuning?.bonusBuy ?? 80)}</strong>
           <small>BUY BONUS</small>
         </button>
       </div>
@@ -159,8 +184,9 @@ export function ControlPanel() {
         Features, rules & paytable
       </button>
       <div className="ag-safety">
-        Demo results come from the server. Targets are unverified; no return is
-        guaranteed. Only wager what you can afford to lose.
+        Results come from the server. Points stakes round up and awards round
+        down to whole points. Targets are unverified; no return is guaranteed.
+        Only wager what you can afford to lose.
       </div>
     </aside>
   );

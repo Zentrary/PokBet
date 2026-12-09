@@ -14,14 +14,21 @@ export function JackpotTicker() {
       ).map(([name, value], i) => (
         <div key={name}>
           <span>
-            {name} {demo && i < 2 ? "· DEMO" : ""}
+            {name}{" "}
+            {i < 2
+              ? "· DEMO ONLY"
+              : !demo && !state.config.enabled.includes(25)
+                ? "· OFF"
+                : ""}
           </span>
           <motion.strong
             key={value}
             initial={{ opacity: 0.6 }}
             animate={{ opacity: 1 }}
           >
-            {value.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+            {!demo && (i < 2 || !state.config.enabled.includes(25))
+              ? "—"
+              : value.toLocaleString("en-US", { maximumFractionDigits: 2 })}
           </motion.strong>
         </div>
       ))}
