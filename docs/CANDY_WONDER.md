@@ -54,6 +54,11 @@ kept painting — a fully visible cabinet with an empty pink panel.
 * `boot()` is `catch`-handled. A renderer failure now logs the cause, shows an explanatory panel,
   and installs a **headless host** so spins, bets and payouts keep working. `onBoot` still fires,
   so the spin button is never left disabled by a graphics problem.
+* **Paint probe.** `app.init` resolving is not proof that anything was drawn — a lost or
+  blacklisted context can hand back a valid renderer whose draw calls go nowhere. Two frames after
+  boot, `rendererProducedPixels()` reads the stage back with `renderer.extract.pixels(stage)` and
+  checks for any non-zero alpha. Nothing painted → the canvas is hidden and the fallback panel is
+  shown, so "silently blank" is now detectable instead of permanent.
 
 ## Staking (whole points only)
 

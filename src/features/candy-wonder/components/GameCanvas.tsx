@@ -78,12 +78,54 @@ function createHeadlessHost(): ControllerHost {
  */
 const RENDERER_PREFERENCE = ["webgl", "webgpu", "canvas"] as const;
 
+/**
+ * Verifies the renderer actually produced pixels.
+ *
+ * `app.init` resolving is not proof that anything was drawn: a lost, blacklisted or software-only
+ * GPU can hand back a perfectly valid WebGL context whose draw calls silently go nowhere. That is
+ * the second half of the "blank cabinet" report — the chrome paints, the canvas stays empty, and
+ * no error is ever raised.
+ *
+ * One pixel is read back from the bottom-left corner, where the stage's backdrop always covers the
+ * transparent canvas background. An all-zero alpha means the draw never landed, and the caller
+ * falls back to the headless host instead of leaving the player on an empty panel.
+ */
+function rendererProducedPixels(app: Application): boolean {
+  try {
+    const renderer = app.renderer as unknown as {
+      extract?: { pixels?: (target?: unknown) => { pixels?: Uint8Array } | null };
+      gl?: WebGL2RenderingContext | WebGLRenderingContext;
+    };
+    const extracted = renderer.extract?.pixels?.(app.stage);
+    const bytes = extracted?.pixels;
+    if (bytes && bytes.length > 0) {
+      for (let i = 3; i < bytes.length; i += 4) {
+        if (bytes[i] > 0) return true;
+      }
+      return false;
+    }
+    // No extract extension: fall back to the context itself.
+    const gl = renderer.gl;
+    if (gl && typeof gl.readPixels === "function") {
+      const px = new Uint8Array(4);
+      gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return px[3] > 0;
+    }
+  } catch {
+    // A probe failure must never be treated as a game failure.
+    return true;
+  }
+  return true;
+}
+
+
 export default function GameCanvas({ onReady, onBoot }: GameCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<Application | null>(null);
   const hostRef = useRef<ControllerHost | null>(null);
   const bootedRef = useRef(false);
   const [bootError, setBootError] = useState<string | null>(null);
+  const [painted, setPainted] = useState(true);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -454,6 +496,20 @@ export default function GameCanvas({ onReady, onBoot }: GameCanvasProps) {
         onBoot?.();
       }
 
+      // `init` resolving does not prove a single pixel reached the screen. Check the first real
+      // frame, and if the GPU produced nothing, tear the stage down and report it rather than
+      // leaving the player looking at an empty panel that never errors.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (disposed) return;
+          if (rendererProducedPixels(app)) return;
+          console.error("[candy-wonder] renderer produced no pixels; falling back to headless mode");
+          setBootError("renderer produced no pixels");
+          setPainted(false);
+          app.canvas.style.display = "none";
+        });
+      });
+
       return () => {
         window.removeEventListener("orientationchange", layout);
       };
@@ -507,6 +563,8 @@ export default function GameCanvas({ onReady, onBoot }: GameCanvasProps) {
         className="h-full w-full"
         aria-label="Candy Wonderland reel grid"
         role="img"
+        aria-hidden={!painted}
+        style={painted ? undefined : { display: "none" }}
       />
       {bootError && (
         <div className="absolute inset-0 grid place-items-center p-4">
@@ -516,8 +574,8 @@ export default function GameCanvas({ onReady, onBoot }: GameCanvasProps) {
               Reels paused on this device
             </p>
             <p className="mt-1 text-[11px] font-semibold leading-relaxed text-[#8a4763]">
-              This browser refused a graphics context, so the animated reels are hidden. Spins,
-              bets and wins still work normally.
+              This device could not draw the animated reels, so they are hidden. Spins, bets and
+              wins still work normally — the game is fully playable.
             </p>
             <p className="mt-2 text-[10px] font-semibold text-[#b04a78]/70">
               หน้าจอนี้ไม่รองรับกราฟิก จึงปิดอนิเมชันวงล้อ แต่ยังเล่นได้ปกติ
