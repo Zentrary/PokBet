@@ -30,6 +30,7 @@ import "@fontsource/cinzel/latin-900.css";
 import "@fontsource/noto-sans-thai/thai-400.css";
 import "@fontsource/noto-sans-thai/thai-600.css";
 import { useI18n } from "@/lib/i18n";
+import { SlotLocaleSwitch } from "@/components/slot/slot-shell";
 import { useBodyScrollLock } from "@/components/ui";
 import {
   ATTRACT_GRID,
@@ -568,6 +569,8 @@ export function SolaraGame() {
           >
             <Maximize2 size={16} />
           </button>
+          {/* Same locale switch, same corner, as the other three slots. */}
+          <SlotLocaleSwitch compact />
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { SlotShell } from "@/components/slot/slot-shell";
+import { useI18n } from "@/lib/i18n";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/components/providers";
 import { useSlotStore } from "@/lib/slot/state-store";
@@ -20,6 +21,8 @@ const preview: Grid = [
   ["Jaguar", "K", "Snake"],
 ];
 export default function SlotMachine() {
+  const { lang } = useI18n();
+  const th = lang === "th";
   const s = useSlotStore(),
     auth = useAuth(),
     root = useRef<HTMLDivElement>(null);
@@ -107,34 +110,44 @@ export default function SlotMachine() {
           <i />
         </div>
       </div>
-      <div className="ag-content">
-        <header className="ag-header">
-          <Link href="/games" className="ag-back">
-            ← All games
-          </Link>
-          <div className="ag-account">
-            <span className={s.demo ? "ag-demo" : "ag-real"}>
-              {s.demo ? "DEMO · NO REAL FUNDS" : "SITE WALLET"}
-            </span>
-            <button disabled={!s.demo || s.busy} onClick={s.reset}>
-              Refill / reset demo
-            </button>
+      <SlotShell
+        title={th ? "แอซเท็ก โกลด์" : "Aztec Gold"}
+        tagline={th ? "ปลุกดวงอาทิตย์ · 20 เพย์ไลน์" : "Unearth the wild · 20 paylines"}
+        balance={null}
+        real={!s.demo}
+        onToggleFullscreen={() => void toggleFullscreen()}
+        fullscreen={expanded}
+        badges={
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+              s.demo ? "bg-amber-400/20 text-amber-200" : "bg-emerald-400/20 text-emerald-200"
+            }`}
+          >
+            {s.demo ? (th ? "เดโม" : "DEMO") : th ? "กระเป๋าเว็บ" : "SITE WALLET"}
+          </span>
+        }
+        actions={
+          s.demo ? (
             <button
-              aria-label={expanded ? "Exit game fullscreen" : "Game fullscreen"}
-              onClick={() => void toggleFullscreen()}
+              type="button"
+              disabled={s.busy}
+              onClick={s.reset}
+              className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-bold text-white/75 transition hover:bg-white/[0.14] hover:text-white disabled:opacity-40"
             >
-              {expanded ? "↙" : "↗"}
+              {th ? "รีเซ็ตเดโม" : "Reset demo"}
             </button>
-          </div>
-        </header>
+          ) : null
+        }
+      >
+      <div className="ag-content">
         <div className="ag-title">
           <span className="ag-eyebrow">
-            POKBET ORIGINALS · EXPLORE THE FORGOTTEN TEMPLE
+            {th ? "เกมต้นฉบับ TCG · วิหารที่ถูกลืม" : "TCG ORIGINAL · EXPLORE THE FORGOTTEN TEMPLE"}
           </span>
           <h1>
-            AZTEC <em>GOLD</em>
+            {th ? "แอซเท็ก" : "AZTEC"} <em>{th ? "โกลด์" : "GOLD"}</em>
           </h1>
-          <p>Unearth the wild. Awaken the sun.</p>
+          <p>{th ? "ขุดสมบัติ ปลุกดวงอาทิตย์" : "Unearth the wild. Awaken the sun."}</p>
         </div>
         <JackpotTicker />
         <div className="ag-layout">
@@ -430,6 +443,7 @@ export default function SlotMachine() {
         </div>
       </div>
       <FeatureModal />
+      </SlotShell>
     </main>
   );
 }
