@@ -11,6 +11,13 @@ export async function requestRound(
   signal?: AbortSignal,
 ): Promise<SpinReply> {
   const { data } = await supabase.auth.getSession();
+  if (
+    !request.demo &&
+    (!request.userId || request.userId !== data.session?.user.id)
+  )
+    throw Error(
+      "POINTS_ACCOUNT_CHANGED: sign in to the account that started this request",
+    );
   const response = await fetch("/api/games/aztec-gold", {
     method: "POST",
     headers: {

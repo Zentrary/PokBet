@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { GameEntry } from "@/lib/games";
@@ -14,14 +15,24 @@ import { cn } from "@/lib/utils";
 export function GameTile({ game, className }: { game: GameEntry; className?: string }) {
   const { t, lang } = useI18n();
   const th = lang === "th";
+  const [goldPointsEnabled, setGoldPointsEnabled] = useState(false);
+  useEffect(() => {
+    if (game.id !== "aztec-gold") return;
+    const controller = new AbortController();
+    void fetch("/api/games/aztec-gold", { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => setGoldPointsEnabled(data.realEnabled === true))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [game.id]);
 
   const labels: Record<string, { tag: string; title: string; blurb: string }> = {
     "aztec-gold": {
-      tag: th ? "สล็อตต้นฉบับ · ทดลองเล่น" : "ORIGINAL SLOT · DEMO",
+      tag: th ? "สล็อตต้นฉบับ" : "ORIGINAL SLOT",
       title: "Aztec Gold",
-      blurb: th
-        ? "ทดลองฟรี 10,000 เครดิต · 20 เส้นจ่าย · ไม่ใช้พอยต์จริง"
-        : "10,000 free demo credits · 20 paylines · no real points used.",
+      blurb: goldPointsEnabled
+        ? th ? "20 เส้นจ่าย · เลือก Demo หรือพอยต์ในกระเป๋าเว็บ" : "20 paylines · choose demo or site-wallet POINTS."
+        : th ? "ทดลองฟรี 10,000 เครดิต · 20 เส้นจ่าย · ไม่ใช้พอยต์จริง" : "10,000 free demo credits · 20 paylines · no real points used.",
     },
     aztec: { tag: th ? "ต้นแบบอิสระ · ทดลองเล่น" : "INDEPENDENT PROTOTYPE · DEMO", title: "Treasures of Aztec", blurb: th ? "ระบบที่เขียนใหม่ · ใช้ภาพที่ผู้ใช้จัดเตรียม ไม่ใช่เกมทางการของ PG" : "Independently rebuilt demo with user-supplied art. Not an official PG game." },
     solara: { tag: th ? "สล็อตต้นฉบับ · ทดลองเล่น" : "ORIGINAL SLOT · DEMO", title: th ? "Solara · วิหารสุริยัน" : "Solara · Sun Temple", blurb: th ? "ทดลองฟรี · 1,024 วิธีชนะ สัญลักษณ์ร่วง และฟรีสปิน" : "Free demo · 1,024 ways, cascading relics and free spins." },
@@ -257,7 +268,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
           `sm` up, where the cover already frames its subject on the right */}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/10" />
       <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/65 to-transparent sm:block" />
-      {game.demoOnly && <span className="absolute right-3 top-3 z-10 rounded-full border border-amber-200/30 bg-black/65 px-2.5 py-1 text-[10px] font-bold tracking-wider text-amber-100">{th ? "ทดลองเล่น" : "DEMO ONLY"}</span>}
+      {game.demoOnly && !(game.id === "aztec-gold" && goldPointsEnabled) && <span className="absolute right-3 top-3 z-10 rounded-full border border-amber-200/30 bg-black/65 px-2.5 py-1 text-[10px] font-bold tracking-wider text-amber-100">{th ? "ทดลองเล่น" : "DEMO ONLY"}</span>}
       <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/10 group-hover:ring-white/20" />
 
       <div className="relative flex h-full flex-col justify-end p-5 sm:p-7">

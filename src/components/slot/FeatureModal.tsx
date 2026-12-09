@@ -241,17 +241,23 @@ export function FeatureModal() {
                   <p>
                     Local wild and spotlight multipliers apply first, then
                     cascade, random, global, free-spin, ladder and xPayout. At
-                    most six evaluations per board. Gross awards across a paid
-                    round and its free spins/bonuses are capped at 25,000× the
-                    unit stake. Development combinations are experimental, not
-                    approved real-money models.
+                    most {s.config.tuning?.cascadeDepth ?? 6} evaluations per
+                    board. Gross awards across a paid round and its free
+                    spins/bonuses are capped at{" "}
+                    {s.config.tuning?.maxWin ?? 25000}× the unit stake.
+                    Development combinations are experimental, not approved
+                    real-money models.
                   </p>
                   <p>
-                    Feature buy costs 100× for ten spins; super spins cost 150×
-                    for eight enhanced spins; Hold & Win costs 80×. Ante adds
-                    25%; Double Chance adds 50%; xBet doubles the unit stake and
-                    cost. Purchases can return less than their price, including
-                    zero.
+                    Feature buy costs {s.config.tuning?.featureBuy ?? 100}× for{" "}
+                    {s.config.tuning?.freeSpins ?? 10} spins; super spins cost{" "}
+                    {s.config.tuning?.superBuy ?? 150}× for{" "}
+                    {s.config.tuning?.superSpins ?? 8} enhanced spins; Hold &
+                    Win costs {s.config.tuning?.bonusBuy ?? 80}×. Ante adds
+                    {s.config.tuning?.antePercent ?? 25}%; Double Chance adds{" "}
+                    {s.config.tuning?.doubleChancePercent ?? 50}%; xBet doubles
+                    the unit stake and cost. Purchases can return less than
+                    their price, including zero.
                   </p>
                   <p>
                     96.50% STANDARD and 97.00% BONUS_BUY are design targets, NOT
@@ -290,9 +296,17 @@ export function FeatureModal() {
                           <th style={{ color: COLOURS[symbol] }}>
                             {GLYPHS[symbol]} {symbol}
                           </th>
-                          {paytable[i].map((n, j) => (
+                          {(
+                            s.config.tuning?.paytable[symbol] ?? paytable[i]
+                          ).map((n, j) => (
                             <td key={j}>
-                              {(n * MODEL_SCALE[s.config.variant]).toFixed(3)}×
+                              {(
+                                n *
+                                (s.config.tuning?.scale ?? MODEL_SCALE)[
+                                  s.config.variant
+                                ]
+                              ).toFixed(3)}
+                              ×
                             </td>
                           ))}
                         </tr>

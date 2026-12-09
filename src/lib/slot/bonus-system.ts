@@ -52,7 +52,8 @@ export function triggerBonuses(
     coins = grid.flat().filter((s) => s === "Coin").length;
   let award = 0;
   if (has(config, 8) && suns >= 3) {
-    award += stake * [0, 0, 0, 2, 5, 20][Math.min(5, suns)];
+    award +=
+      stake * (config.tuning?.scatterPays ?? [2, 5, 20])[Math.min(5, suns) - 3];
     events.push({ feature: 8, text: `${suns} Sun Stones pay scatter prize` });
   }
   if (
@@ -62,12 +63,12 @@ export function triggerBonuses(
     !context.respin &&
     state.freeSpins === 0
   ) {
-    state.freeSpins = 10;
-    state.freeAwarded = 10;
+    state.freeSpins = config.tuning?.freeSpins ?? 10;
+    state.freeAwarded = state.freeSpins;
     state.freeStake = stake;
     state.freeWin = 0;
     state.mission.bonus++;
-    events.push({ feature: 16, text: "Ten free spins awarded" });
+    events.push({ feature: 16, text: `${state.freeSpins} free spins awarded` });
   } else if (
     has(config, 57) &&
     suns >= 3 &&
@@ -75,14 +76,18 @@ export function triggerBonuses(
   ) {
     const extra = Math.max(
       0,
-      Math.min(5, MATH_MODEL.maxFreeSpins - state.freeAwarded),
+      Math.min(
+        5,
+        (config.tuning?.maxFreeSpins ?? MATH_MODEL.maxFreeSpins) -
+          state.freeAwarded,
+      ),
     );
     state.freeSpins += extra;
     state.freeAwarded += extra;
     state.freeStake = stake;
     events.push({
       feature: 57,
-      text: `${extra} free spins retriggered (50-spin sequence limit)`,
+      text: `${extra} free spins retriggered (${config.tuning?.maxFreeSpins ?? 50}-spin sequence limit)`,
     });
   }
   if (

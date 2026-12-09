@@ -1,3 +1,4 @@
+import { PAYTABLE } from "./model-defaults";
 import {
   MODEL_SCALE,
   SYMBOLS,
@@ -30,19 +31,7 @@ export const PAYLINES: readonly (readonly number[])[] = [
   [2, 0, 0, 0, 2],
   [1, 1, 0, 1, 1],
 ];
-export const PAYTABLE: Record<SymbolId, readonly [number, number, number]> = {
-  "10": [3, 8, 20],
-  J: [4, 10, 25],
-  Q: [5, 12, 30],
-  K: [6, 15, 40],
-  A: [8, 20, 60],
-  Snake: [12, 40, 120],
-  Jaguar: [20, 80, 300],
-  Eagle: [30, 150, 800],
-  Mask: [30, 150, 800],
-  Sun: [0, 0, 0],
-  Coin: [0, 0, 0],
-};
+export { PAYTABLE } from "./model-defaults";
 export const MATH_MODEL = {
   targets: { STANDARD: 0.965, BONUS_BUY: 0.97 },
   status: "UNVERIFIED_TARGETS_NOT_CERTIFIED" as const,
@@ -78,7 +67,19 @@ const BASE_WEIGHTS = {
   high: [38, 24, 18, 12, 8, 5, 3, 1, 2, 4, 4],
 };
 export function symbolWeights(config: Config): number[] {
-  const weights = [...BASE_WEIGHTS[config.volatility]];
+  const weights = [
+    ...(config.tuning?.weights ?? BASE_WEIGHTS[config.volatility]),
+  ];
+  if (config.tuning && config.volatility !== "high") {
+    for (let i = 0; i < weights.length; i++)
+      weights[i] = Math.max(
+        1,
+        Math.round(
+          (weights[i] * BASE_WEIGHTS[config.volatility][i]) /
+            BASE_WEIGHTS.high[i],
+        ),
+      );
+  }
   // The slider changes hit propensity, not a promise of an exact empirical rate.
   // Increasing one common symbol's strip occupancy makes adjacent matches likelier.
   weights[0] = Math.round(weights[0] * (config.hitFrequency / 25) ** 1.65);
@@ -166,7 +167,12 @@ export function evaluate(
             wins.push({
               cells: group,
               symbol: s,
-              amount: money((bet * PAYTABLE[s][2] * group.length) / 100),
+              amount: money(
+                (bet *
+                  (config.tuning?.paytable ?? PAYTABLE)[s][2] *
+                  group.length) /
+                  100,
+              ),
               kind: "cluster",
             });
         }
@@ -183,7 +189,10 @@ export function evaluate(
         wins.push({
           cells,
           symbol: s,
-          amount: money((bet * PAYTABLE[s][2] * cells.length) / 160),
+          amount: money(
+            (bet * (config.tuning?.paytable ?? PAYTABLE)[s][2] * cells.length) /
+              160,
+          ),
           kind: "anywhere",
         });
     }
@@ -206,7 +215,9 @@ export function evaluate(
           cells,
           symbol: s,
           amount: money(
-            (bet / 20) * PAYTABLE[s][Math.min(2, count - 3)] * ways,
+            (bet / 20) *
+              (config.tuning?.paytable ?? PAYTABLE)[s][Math.min(2, count - 3)] *
+              ways,
           ),
           kind: `${ways} ways`,
         });
@@ -237,7 +248,10 @@ export function evaluate(
           cells,
           symbol,
           amount: money(
-            (bet / 20) * PAYTABLE[symbol][Math.min(2, cells.length - 3)],
+            (bet / 20) *
+              (config.tuning?.paytable ?? PAYTABLE)[symbol][
+                Math.min(2, cells.length - 3)
+              ],
           ),
           kind: reverse ? "right to left" : "payline",
         });
@@ -245,7 +259,9 @@ export function evaluate(
   }
   return wins.map((win) => ({
     ...win,
-    amount: money(win.amount * MODEL_SCALE[config.variant]),
+    amount: money(
+      win.amount * (config.tuning?.scale ?? MODEL_SCALE)[config.variant],
+    ),
   }));
 }
 export function tumble(

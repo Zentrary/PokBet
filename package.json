@@ -20,9 +20,10 @@
     "test:security": "vitest run tests/security/urgent-security.test.ts",
     "test:ui:security": "node tests/security/payout-ui.mjs",
     "test:coverage": "vitest run --coverage",
-    "test:aztec-gold": "vitest run tests/lib/aztec-gold.test.ts tests/security/aztec-gold-wallet.test.ts",
+    "test:aztec-gold": "vitest run tests/lib/aztec-gold*.test.ts tests/security/aztec-gold*.test.ts",
     "test:ui:aztec-gold": "node tests/ui/aztec-gold.mjs",
-    "simulate:aztec-gold": "tsx scripts/simulate-aztec-gold.ts"
+    "simulate:aztec-gold": "tsx scripts/simulate-aztec-gold.ts",
+    "test:ui:aztec-gold-admin": "node tests/ui/aztec-gold-admin.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

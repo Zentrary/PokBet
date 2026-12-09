@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AztecGoldSettings } from "@/components/admin/aztec-gold-settings";
 import { AztecSettings } from "@/components/admin/aztec-settings";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Gem } from "lucide-react";
@@ -75,7 +76,7 @@ export default function AdminGameSettings() {
         </Link>
       </div>
 
-      {game.id === "aztec" || game.id === "solara" ? (
+      {game.id === "aztec-gold" ? <AztecGoldSettings /> : game.id === "aztec" || game.id === "solara" ? (
         <AztecSettings key={game.id} game={game.id} />
       ) : (
         <SettingsForm

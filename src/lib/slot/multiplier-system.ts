@@ -56,8 +56,9 @@ export function capWin(
   amount: number,
   stake: number,
   already = 0,
+  maxWin: number = MATH_MODEL.maxWin,
 ): { amount: number; capped: boolean } {
-  const ceiling = Math.max(0, money(stake * MATH_MODEL.maxWin - already));
+  const ceiling = Math.max(0, money(stake * maxWin - already));
   return {
     amount: money(Math.max(0, Math.min(amount, ceiling))),
     capped: amount > ceiling,
