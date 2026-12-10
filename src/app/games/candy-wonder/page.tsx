@@ -1,5 +1,7 @@
 "use client";
 
+import { SlotGate } from "@/components/slot-gate";
+
 /**
  * Candy Wonderland — route entry.
  *
@@ -28,7 +30,7 @@ const GameCanvas = dynamic(() => import("@/features/candy-wonder/components/Game
   ),
 });
 
-export default function CandyWonderPage() {
+function CandyWonderGame() {
   const controllerRef = useRef<GameController | null>(null);
   const hostRef = useRef<ControllerHost | null>(null);
   const [booted, setBooted] = useState(false);
@@ -148,5 +150,14 @@ export default function CandyWonderPage() {
     >
       <GameCanvas onReady={onReady} onBoot={onBoot} />
     </SlotUI>
+  );
+}
+
+/** Published route: the whole shelf can be closed from Admin → Games without deleting the game. */
+export default function Page() {
+  return (
+    <SlotGate>
+      <CandyWonderGame />
+    </SlotGate>
   );
 }

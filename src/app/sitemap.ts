@@ -30,6 +30,8 @@ const GAME_SLUGS = [
   "bingo",
   "fishing",
   // CHANGED: both slot cabinets were removed at the owner's request.
+  // CHANGED (Round 72): the slot shelf is closed by default and switched from Admin → Games, so
+  // its routes (solara / ayutthaya / mahjong / pgsoft) are not advertised to crawlers.
   // 2026-12-08: the ten Stake-style originals.
   "drill",
   "moles",
@@ -41,10 +43,6 @@ const GAME_SLUGS = [
   "packs",
   "rps",
   "tome",
-  "solara",
-  "ayutthaya",
-  "mahjong",
-  "pgsoft",
 ];
 
 /**

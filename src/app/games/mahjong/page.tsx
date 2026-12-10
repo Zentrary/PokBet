@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SlotGate } from "@/components/slot-gate";
 import { MahjongGame } from "@/components/games/mahjong/mahjong-game";
 
 export const metadata: Metadata = {
@@ -9,8 +10,10 @@ export const metadata: Metadata = {
 
 export default function MahjongPage() {
   return (
-    <main>
-      <MahjongGame />
-    </main>
+    <SlotGate>
+      <main>
+        <MahjongGame />
+      </main>
+    </SlotGate>
   );
 }

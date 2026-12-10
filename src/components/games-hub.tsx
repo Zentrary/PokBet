@@ -3,15 +3,19 @@
 import { GameTile } from "@/components/game-tile";
 import { games } from "@/lib/games";
 import { useI18n } from "@/lib/i18n";
+import { useSlotsVisible } from "@/lib/slot-visibility";
 import Link from "next/link";
-import { ArrowRight, Dices, Gamepad2, Layers, Sparkles, Trophy, Ticket } from "lucide-react";
+import { ArrowRight, Dices, Layers, Sparkles } from "lucide-react";
 
 export function GamesHub() {
   const { lang } = useI18n();
   const th = lang === "th";
+  // The slot shelf is switched from Admin → Games. Hidden means hidden — the games themselves stay
+  // in the codebase, the route gate refuses to mount them, and nothing is deleted.
+  const { visible: slotsVisible } = useSlotsVisible();
 
   const cardShelf = games.filter((g) => g.category === "cards");
-  const slotShelf = games.filter((g) => g.category === "slots");
+  const slotShelf = slotsVisible ? games.filter((g) => g.category === "slots") : [];
   const pointShelf = games.filter((g) => g.category === "points");
 
   const shelf = (title: string, subtitle: string, list: typeof games, icon: React.ReactNode) => (

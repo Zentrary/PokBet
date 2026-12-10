@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SlotGate } from "@/components/slot-gate";
 import { PgsoftLobby } from "@/components/games/pgsoft/pgsoft-lobby";
 
 export const metadata: Metadata = {
@@ -9,8 +10,10 @@ export const metadata: Metadata = {
 
 export default function PgsoftPage() {
   return (
-    <main>
-      <PgsoftLobby />
-    </main>
+    <SlotGate>
+      <main>
+        <PgsoftLobby />
+      </main>
+    </SlotGate>
   );
 }
