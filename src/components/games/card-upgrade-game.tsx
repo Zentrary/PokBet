@@ -1235,7 +1235,7 @@ export function CardUpgradeGame() {
             )}
 
             {!authLoading && !profile && !demo && (
-              <Link href="/login" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#33ff88] text-[#0a1a12] text-sm font-semibold text-white transition hover:brightness-110">
+              <Link href="/login" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#33ff88] text-sm font-semibold text-[#0a1a12] transition hover:brightness-110">
                 <LockKeyhole className="h-4 w-4" /> {t("games.upgrade.signin")}
               </Link>
             )}

@@ -130,7 +130,7 @@ export default function AdminLayout({
         </Card>
       </aside>
       <div className="min-w-0 flex-1">
-        <div className="sticky top-16 z-30 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#14120fed] px-4 py-3 backdrop-blur lg:hidden">
+        <div className="sticky top-0 z-30 -mx-4 -mt-8 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#0e1116] px-4 py-3 lg:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
