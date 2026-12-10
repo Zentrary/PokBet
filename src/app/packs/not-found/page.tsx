@@ -14,7 +14,7 @@ export default function PackNotFound() {
       <p className="mt-1 text-sm text-white/40">This pack could not be found.</p>
       <Link
         href="/packs"
-        className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#e0a82e] px-5 py-2.5 text-sm font-semibold text-[#1a1408] shadow-[3px_3px_0_rgba(0,0,0,0.45)] hover:bg-[#edbb4a]"
+        className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#2fdf7a] px-5 py-2.5 text-sm font-semibold text-[#0a1a12] shadow-[3px_3px_0_rgba(0,0,0,0.45)] hover:bg-[#34f089]"
       >
         <ArrowLeft className="h-4 w-4" /> ดูซองทั้งหมด / All packs
       </Link>

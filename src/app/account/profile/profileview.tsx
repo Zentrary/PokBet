@@ -196,7 +196,7 @@ export function ProfileView() {
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-[#e0a82e] px-3 text-[12px] font-semibold text-[#1a1408] transition hover:bg-[#edbb4a] disabled:opacity-60"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-[#2fdf7a] px-3 text-[12px] font-semibold text-[#0a1a12] transition hover:bg-[#34f089] disabled:opacity-60"
               >
                 <Upload className="h-3 w-3" /> {uploading ? label("กำลังอัปโหลด…", "Uploading…") : label("เปลี่ยนรูป", "Change photo")}
               </button>

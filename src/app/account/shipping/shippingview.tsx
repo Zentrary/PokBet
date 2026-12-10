@@ -109,7 +109,7 @@ export function ShippingView() {
                   const active = steps.indexOf(s.status) >= idx;
                   return (
                     <div key={st} className="flex flex-1 items-center gap-1">
-                      <div className={`flex h-6 w-6 items-center justify-center rounded-[6px] text-[11px] ${active ? "bg-gold text-[#1a1408]" : "bg-white/10 text-white/40"}`}>
+                      <div className={`flex h-6 w-6 items-center justify-center rounded-[6px] text-[11px] ${active ? "bg-gold text-[#0a1a12]" : "bg-white/10 text-white/40"}`}>
                         {active ? <Check className="h-3 w-3" /> : idx + 1}
                       </div>
                       {idx < steps.length - 1 && <div className={`h-0.5 flex-1 ${active ? "bg-gold/60" : "bg-white/10"}`} />}

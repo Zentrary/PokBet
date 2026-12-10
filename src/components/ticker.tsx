@@ -68,7 +68,7 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
           className="group relative w-[132px] shrink-0 overflow-hidden rounded-xl border border-white/5 bg-[#252830] p-1.5 transition hover:border-white/10 hover:bg-[#2b2e38]"
           style={{ boxShadow: `0 12px 34px -22px ${h.tier_color}` }}
         >
-          <div className="relative aspect-[5/7] w-full overflow-hidden rounded-lg bg-[#1a1d24]">
+          <div className="relative aspect-[5/7] w-full overflow-hidden rounded-lg bg-[#1e2026]">
             <CardImage
               src={h.image_small || h.image_large}
               fallbackSrc={h.image_large}

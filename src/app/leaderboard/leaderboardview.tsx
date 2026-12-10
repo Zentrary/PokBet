@@ -141,7 +141,7 @@ export function LeaderboardView() {
       : `${fmt(r.vault_value)} ${th ? "พอยต์" : "pts"}`;
 
   const podiumTone = [
-    "border-gold/45 bg-[linear-gradient(160deg,rgba(245,194,75,0.16),rgba(10,12,20,0.9))] shadow-[0_30px_70px_-40px_rgba(245,194,75,0.7)]",
+    "border-[#2fdf7a]/45 bg-[linear-gradient(160deg,rgba(245,194,75,0.16),rgba(10,12,20,0.9))] shadow-[0_30px_70px_-40px_rgba(245,194,75,0.7)]",
     "border-white/25 bg-[linear-gradient(160deg,rgba(226,232,240,0.12),rgba(10,12,20,0.9))]",
     "border-amber-700/40 bg-[linear-gradient(160deg,rgba(180,110,40,0.14),rgba(10,12,20,0.9))]",
   ];
@@ -149,9 +149,9 @@ export function LeaderboardView() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       {/* ── header ─────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#191c21] px-5 py-7 text-center">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
-        <Trophy className="mx-auto h-10 w-10 text-gold drop-shadow-[0_6px_18px_rgba(245,194,75,0.45)]" />
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#1e2026] px-5 py-7 text-center">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2fdf7a]/50 to-transparent" />
+        <Trophy className="mx-auto h-10 w-10 text-[#2fdf7a] drop-shadow-[0_6px_18px_rgba(245,194,75,0.45)]" />
         <h1 className="mt-2 font-display text-3xl font-black tracking-tight">{th ? "กระดานผู้นำ" : "Leaderboard"}</h1>
         <p className="mx-auto mt-1.5 max-w-md text-xs text-white/45">
           {th
@@ -178,8 +178,8 @@ export function LeaderboardView() {
 
       {/* ── my rank (display only — no pack-opening CTA) ───────── */}
       {profile && (
-        <Card className="mt-4 flex flex-wrap items-center gap-3 border-gold/25 bg-gold/[0.05] p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-gold/15 font-display text-base font-black text-gold">
+        <Card className="mt-4 flex flex-wrap items-center gap-3 border-[#2fdf7a]/25 bg-[#2fdf7a]/[0.05] p-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#2fdf7a]/15 font-display text-base font-black text-[#2fdf7a]">
             {me ? `#${fmt(me.rank)}` : "—"}
           </div>
           <div className="min-w-0 flex-1">
@@ -196,7 +196,7 @@ export function LeaderboardView() {
             <div className="w-full">
               <div className="h-1.5 overflow-hidden rounded-full bg-white/8">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-gold to-amber-300"
+                  className="h-full rounded-full bg-gradient-to-r from-[#2fdf7a] to-[#34f089]"
                   style={{ width: `${Math.max(3, Math.min(100, (1 - (me.rank - 1) / Math.max(1, meta!.players)) * 100))}%` }}
                 />
               </div>
@@ -220,7 +220,7 @@ export function LeaderboardView() {
             }}
             className={cn(
               "flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition",
-              tab === x.id ? "border-gold/50 bg-gold/15 text-white" : "border-white/10 bg-white/5 text-white/55 hover:text-white",
+              tab === x.id ? "border-[#2fdf7a]/50 bg-[#2fdf7a]/15 text-white" : "border-white/10 bg-white/5 text-white/55 hover:text-white",
             )}
           >
             <x.icon className="h-3.5 w-3.5" /> {th ? x.th : x.en}
@@ -261,12 +261,12 @@ export function LeaderboardView() {
                     podiumOrder[slot],
                     podiumTone[slot],
                     first && "sm:-mt-3 sm:pb-6",
-                    profile?.username === r.username && "ring-2 ring-gold/40",
+                    profile?.username === r.username && "ring-2 ring-[#2fdf7a]/40",
                   )}
                 >
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
                   <div className="flex items-center justify-center gap-1.5">
-                    {first ? <Crown className="h-5 w-5 text-gold" /> : slot === 1 ? <Medal className="h-5 w-5 text-white/70" /> : <Medal className="h-5 w-5 text-amber-700" />}
+                    {first ? <Crown className="h-5 w-5 text-[#2fdf7a]" /> : slot === 1 ? <Medal className="h-5 w-5 text-white/70" /> : <Medal className="h-5 w-5 text-amber-700" />}
                     <span className="font-display text-xs font-black uppercase tracking-[0.2em] text-white/50">
                       {th ? `อันดับ ${slot + 1}` : `Rank ${slot + 1}`}
                     </span>
@@ -274,15 +274,15 @@ export function LeaderboardView() {
                   <div className="mt-2.5 flex justify-center">
                     <div className={cn("relative", first && "scale-110")}>
                       <RankAvatar row={r} size={first ? 64 : 52} />
-                      {first && <Sparkles className="absolute -right-1 -top-1 h-4 w-4 text-gold" />}
+                      {first && <Sparkles className="absolute -right-1 -top-1 h-4 w-4 text-[#2fdf7a]" />}
                     </div>
                   </div>
                   <div className="mt-2 truncate font-display text-sm font-bold">
                     {r.display_name || r.username}
-                    {profile?.username === r.username && <span className="ml-1 text-[11px] text-gold">({th ? "คุณ" : "you"})</span>}
+                    {profile?.username === r.username && <span className="ml-1 text-[11px] text-[#2fdf7a]">({th ? "คุณ" : "you"})</span>}
                   </div>
                   <div className="truncate text-[11px] text-white/35">@{r.username}</div>
-                  <div className="mt-2 font-display text-xl font-black text-gold">{metricLabel(r)}</div>
+                  <div className="mt-2 font-display text-xl font-black text-[#2fdf7a]">{metricLabel(r)}</div>
                   <div className="mt-1 flex flex-wrap items-center justify-center gap-1 text-[10px] text-white/45">
                     <Badge className="border-white/10 px-1.5 py-0 text-[10px]">{fmt(r.cards)} {th ? "ใบ" : "cards"}</Badge>
                     <Badge className="border-white/10 px-1.5 py-0 text-[10px]">{fmt(r.opens)} {th ? "ซอง" : "packs"}</Badge>
@@ -307,7 +307,7 @@ export function LeaderboardView() {
             {restShown.map((r, i) => {
               const isMe = profile?.username === r.username;
               return (
-                <Card key={r.username} className={cn("p-3", isMe && "border-gold/40 bg-gold/[0.06]")}>
+                <Card key={r.username} className={cn("p-3", isMe && "border-[#2fdf7a]/40 bg-[#2fdf7a]/[0.06]")}>
                   <div className="flex items-center gap-3">
                     <div className="flex w-9 shrink-0 flex-col items-center">
                       <span className="font-display text-sm font-black text-white/55">{r.rank ?? i + 4}</span>
@@ -317,12 +317,12 @@ export function LeaderboardView() {
                       <div className="flex items-center gap-1.5 truncate text-sm font-semibold">
                         {r.display_name || r.username}
                         <span className="truncate text-[12px] font-normal text-white/30">@{r.username}</span>
-                        {isMe && <Badge className="border-gold/40 bg-gold/15 px-1.5 py-0 text-[10px] text-gold">{th ? "คุณ" : "you"}</Badge>}
+                        {isMe && <Badge className="border-[#2fdf7a]/40 bg-[#2fdf7a]/15 px-1.5 py-0 text-[10px] text-[#2fdf7a]">{th ? "คุณ" : "you"}</Badge>}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-white/40">
                         <span className="flex items-center gap-1"><Layers className="h-3 w-3" />{fmt(r.cards)}</span>
                         <span className="flex items-center gap-1"><Package className="h-3 w-3" />{fmt(r.opens)}</span>
-                        {r.secret_count > 0 && <span className="flex items-center gap-1 text-gold"><Gem className="h-3 w-3" />{fmt(r.secret_count)}</span>}
+                        {r.secret_count > 0 && <span className="flex items-center gap-1 text-[#2fdf7a]"><Gem className="h-3 w-3" />{fmt(r.secret_count)}</span>}
                         {r.illustration_count > 0 && <span className="flex items-center gap-1 text-pink-300"><Sparkles className="h-3 w-3" />{fmt(r.illustration_count)}</span>}
                         {r.ultra_count > 0 && <span className="flex items-center gap-1 text-sky-300"><Award className="h-3 w-3" />{fmt(r.ultra_count)}</span>}
                         <span className="text-white/25">{fmt(r.sets_touched)} {th ? "ชุด" : "sets"}</span>
@@ -335,7 +335,7 @@ export function LeaderboardView() {
                       </div>
                     )}
                     <div className="w-24 shrink-0 text-right">
-                      <div className="font-display text-sm font-bold text-gold">{metricLabel(r)}</div>
+                      <div className="font-display text-sm font-bold text-[#2fdf7a]">{metricLabel(r)}</div>
                       <div className="text-[11px] text-white/30">
                         {tab === "value" ? `${fmt(r.cards)} ${th ? "ใบ" : "cards"}` : `${fmt(r.vault_value)} ${th ? "พอยต์" : "pts"}`}
                       </div>

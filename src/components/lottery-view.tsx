@@ -631,7 +631,7 @@ export function LotteryView() {
             className={cn(
               "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "draw"
-                ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
+                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(47,223,122,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
@@ -649,7 +649,7 @@ export function LotteryView() {
             className={cn(
               "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "mine"
-                ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
+                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(47,223,122,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
@@ -659,7 +659,7 @@ export function LotteryView() {
               <span
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums leading-none sm:text-[11px]",
-                  tab === "mine" ? "bg-black/20 text-[#1a1408]" : "bg-white/10 text-white/70",
+                  tab === "mine" ? "bg-black/20 text-[#0a1a12]" : "bg-white/10 text-white/70",
                 )}
               >
                 {tickets.length}
@@ -677,7 +677,7 @@ export function LotteryView() {
             className={cn(
               "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "winners"
-                ? "bg-gold text-[#1a1408] shadow-[0_6px_18px_-8px_rgba(224,168,46,0.7)]"
+                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(47,223,122,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
@@ -713,7 +713,7 @@ export function LotteryView() {
         <div className="mt-4 flex flex-col gap-4">
           {/* hero — always the CURRENT round. The last result lives in the banner below,
               never on the hero, so the page never sits on a stale "result" screen. */}
-          <section className="relative overflow-hidden rounded-[26px] border border-gold/25 bg-[#1b140c]">
+          <section className="relative overflow-hidden rounded-[26px] border border-gold/25 bg-[#13151a]">
             <Image
               src="/images/lottery-thai-background.jpg"
               alt=""
@@ -723,7 +723,7 @@ export function LotteryView() {
               priority
               className="pointer-events-none object-cover object-[72%_42%] opacity-75 [mask-image:linear-gradient(100deg,transparent_24%,#000_74%)]"
             />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1b140c] via-[#1b140c]/80 to-[#1b140c]/15" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#13151a] via-[#13151a]/80 to-[#13151a]/15" />
             <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
             <div aria-hidden className="grain pointer-events-none absolute inset-0" />
 
@@ -736,7 +736,7 @@ export function LotteryView() {
                   </span>
                   <StateBadge state={currentState} enabled={enabled} th={th} />
                 </div>
-                <h1 className="text-fluid-display mt-4 font-display font-black text-[#f4ecda]">
+                <h1 className="text-fluid-display mt-4 font-display font-black text-[#eef1f3]">
                   {!overviewReady ? thText("กำลังโหลดข้อมูลหวย", "Loading lottery") : currentDrawnNow ? thText("ผลหวยออกแล้ว", "Draw complete") : overviewOpen ? thText("หวยงวดถัดไป — เปิดรับซื้อ", "Next draw — sales open") : thText("หวยงวดถัดไป", "Next draw")}
                 </h1>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-white/60">
@@ -751,7 +751,7 @@ export function LotteryView() {
                 {currentEffective && currentState !== "drawn" ? (
                   <div className="mt-5 inline-flex flex-col rounded-2xl border border-gold/30 bg-black/45 px-5 py-3.5 backdrop-blur-sm">
                     <span className="text-[10px] font-black uppercase tracking-[0.32em] text-gold/70">{thText("หวยออกใน", "Draw in")}</span>
-                    <span className="mt-1 font-mono text-4xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_14px_rgba(224,168,46,0.4)] sm:text-5xl">
+                    <span className="mt-1 font-mono text-4xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_14px_rgba(47,223,122,0.4)] sm:text-5xl">
                       {formatCountdown(currentSecLeft)}
                     </span>
                   </div>
@@ -765,11 +765,11 @@ export function LotteryView() {
                 <dl className="mt-6 grid grid-cols-3 gap-2 text-left">
                   <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
                     <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("ต่อใบ", "Per slip")}</dt>
-                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-[#f4ecda]">{fmt(price)} <span className="text-[11px] font-semibold text-white/40">pts</span></dd>
+                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-[#eef1f3]">{fmt(price)} <span className="text-[11px] font-semibold text-white/40">pts</span></dd>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
                     <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("หน้าต่างรับซื้อ", "Window")}</dt>
-                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-[#f4ecda]">{config.closeMinutes} <span className="text-[11px] font-semibold text-white/40">{thText("นาที", "min")}</span></dd>
+                    <dd className="mt-0.5 font-display text-lg font-extrabold tabular-nums text-[#eef1f3]">{config.closeMinutes} <span className="text-[11px] font-semibold text-white/40">{thText("นาที", "min")}</span></dd>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
                     <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัล", "Tiers")}</dt>
@@ -804,7 +804,7 @@ export function LotteryView() {
 
           {/* last result — compact, personal, never stale */}
           {lastDrawn && (
-            <section aria-label={thText("ผลล่าสุด", "Latest result")} className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#1a1512] px-4 py-3 sm:px-5">
+            <section aria-label={thText("ผลล่าสุด", "Latest result")} className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#1e2026] px-4 py-3 sm:px-5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-500/10">
                 <CheckCircle2 className="h-5 w-5 text-emerald-300" />
               </div>
@@ -835,9 +835,9 @@ export function LotteryView() {
           )}
 
           {/* prizes — 7 tiers */}
-          <section aria-label={thText("รางวัล", "Prizes")} className="rounded-[24px] border border-gold/20 bg-[#1a1512] p-4 sm:p-5">
+          <section aria-label={thText("รางวัล", "Prizes")} className="rounded-[24px] border border-gold/20 bg-[#1e2026] p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-[#f4ecda]">{t("lottery.prizes")}</h2>
+          <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-[#eef1f3]">{t("lottery.prizes")}</h2>
           <span className="text-[11px] font-semibold text-white/40">
             {thText(
               `รับรางวัลเมื่อหวยออก — ปิดรับซื้อ ${config.closeMinutes} นาทีก่อนหวยออก`,
@@ -879,12 +879,12 @@ export function LotteryView() {
         </div>
           </section>
           <section id="buy" className="scroll-mt-16">
-            <div className="overflow-hidden rounded-[26px] border border-gold/25 bg-[#1b1510]">
+            <div className="overflow-hidden rounded-[26px] border border-gold/25 bg-[#1e2026]">
               <div className="grid lg:grid-cols-[1.3fr_1fr]">
                 {/* pick zone */}
                 <div className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-display text-lg font-extrabold text-[#f4ecda]">{t("lottery.buy_slip")}</h2>
+                    <h2 className="font-display text-lg font-extrabold text-[#eef1f3]">{t("lottery.buy_slip")}</h2>
                     <Badge>
                       {lang === "th" ? "ใบละ" : "per slip"} {fmt(price)} <span className="text-white/40">pts</span>
                     </Badge>
@@ -951,7 +951,7 @@ export function LotteryView() {
                             aria-label={`${t("lottery.enter_digits")} ${i + 1}`}
                             placeholder="?"
                             className={cn(
-                              "h-14 w-full rounded-[10px] border-2 bg-black/40 text-center font-mono text-2xl font-black text-[#f4ecda] outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25 sm:h-16 sm:text-3xl",
+                              "h-14 w-full rounded-[10px] border-2 bg-black/40 text-center font-mono text-2xl font-black text-[#eef1f3] outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25 sm:h-16 sm:text-3xl",
                               d ? "border-gold/60" : "border-white/15",
                             )}
                           />
@@ -986,7 +986,7 @@ export function LotteryView() {
                   <div className="flex items-end justify-between gap-2">
                     <div>
                       <div className="text-[10px] font-black uppercase tracking-[0.26em] text-white/40">{thText("ราคาต่อใบ", "Price per slip")}</div>
-                      <div className="mt-1 font-display text-3xl font-black tabular-nums leading-none text-[#f4ecda]">
+                      <div className="mt-1 font-display text-3xl font-black tabular-nums leading-none text-[#eef1f3]">
                         {fmt(price)} <span className="text-sm font-semibold text-white/40">{t("common.points")}</span>
                       </div>
                     </div>
@@ -1032,7 +1032,7 @@ export function LotteryView() {
                   ) : (
                     <Link
                       href="/login"
-                      className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[10px] bg-[#e0a82e] text-base font-bold text-[#1a1408] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#edbb4a]"
+                      className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[10px] bg-[#2fdf7a] text-base font-bold text-[#0a1a12] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#34f089]"
                     >
                       {t("lottery.not_signed_in")}
                       <ChevronRight className="h-4 w-4" />
@@ -1054,7 +1054,7 @@ export function LotteryView() {
             </div>
           </section>
             <Card className="p-5">
-              <div className="flex items-center gap-2"><Search className="h-5 w-5 text-gold" /><h2 className="font-display text-base font-extrabold text-[#f4ecda]">{thText("ตรวจเลขย้อนหลัง", "Check a number")}</h2></div>
+              <div className="flex items-center gap-2"><Search className="h-5 w-5 text-gold" /><h2 className="font-display text-base font-extrabold text-[#eef1f3]">{thText("ตรวจเลขย้อนหลัง", "Check a number")}</h2></div>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="text-xs font-bold text-white/70">{thText("งวดที่ตรวจ", "Draw")}
@@ -1072,7 +1072,7 @@ export function LotteryView() {
             {/* history */}
             <Card className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{t("lottery.draws")}</h2>
+                <h2 className="font-display text-base font-extrabold text-[#eef1f3]">{t("lottery.draws")}</h2>
                 <Button variant="ghost" size="sm" onClick={() => void load()} loading={reloading}>
                   <RefreshCw className="h-3.5 w-3.5" />
                   {t("lottery.refresh")}
@@ -1116,13 +1116,13 @@ export function LotteryView() {
         <div className="mt-4 flex flex-col gap-4">
           {/* summary strip — what is riding on the upcoming draws at a glance */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-gold/20 bg-[#1a1512] px-3 py-3 text-center">
+            <div className="rounded-2xl border border-gold/20 bg-[#1e2026] px-3 py-3 text-center">
               <div className="font-display text-xl font-black tabular-nums leading-none text-gold">{pendingCount}</div>
               <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
                 {thText("สลากรอผล", "Pending slips")}
               </div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-[#1a1512] px-3 py-3 text-center">
+            <div className="rounded-2xl border border-white/10 bg-[#1e2026] px-3 py-3 text-center">
               <div className="font-display text-xl font-black tabular-nums leading-none text-white/85">
                 {fmt(pendingTickets.reduce((sum, tk) => sum + (tk.price_points ?? 0), 0))}
               </div>
@@ -1130,7 +1130,7 @@ export function LotteryView() {
                 {thText("พอยต์ที่ลง", "Points staked")}
               </div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-[#1a1512] px-3 py-3 text-center">
+            <div className="rounded-2xl border border-white/10 bg-[#1e2026] px-3 py-3 text-center">
               <div className={`font-display text-xl font-black tabular-nums leading-none ${lastDrawnPayout > 0 ? "text-emerald-300" : "text-white/35"}`}>
                 {lastDrawnPayout > 0 ? `+${fmt(lastDrawnPayout)}` : "—"}
               </div>
@@ -1139,8 +1139,8 @@ export function LotteryView() {
               </div>
             </div>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#1a1512] p-4">
-            <label htmlFor="lottery-ticket-search" className="text-sm font-bold text-[#f4ecda]">{thText("ค้นหาสลากของฉัน", "Search my slips")}</label>
+          <div className="rounded-2xl border border-white/10 bg-[#1e2026] p-4">
+            <label htmlFor="lottery-ticket-search" className="text-sm font-bold text-[#eef1f3]">{thText("ค้นหาสลากของฉัน", "Search my slips")}</label>
             <div className="relative mt-2">
               <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
               <input id="lottery-ticket-search" type="search" value={ticketSearch} onChange={(event) => { setTicketSearch(event.target.value); setPendingPage(1); setLatestPage(1); setExpiredPage(1); }} placeholder={thText("เลขสลาก รหัสงวด หรือรหัสรายการ", "Slip number, draw key or ticket ID")} className="h-11 w-full rounded-xl border border-white/15 bg-black/30 pl-10 pr-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-gold/70" />
@@ -1150,7 +1150,7 @@ export function LotteryView() {
           {/* ===== สลากที่รอผล — เฉพาะงวดที่ยังไม่ออก แยกตามรอบ ===== */}
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{thText("สลากที่รอผล", "Pending slips")}</h2>
+              <h2 className="font-display text-base font-extrabold text-[#eef1f3]">{thText("สลากที่รอผล", "Pending slips")}</h2>
               <Badge>{pendingCount} {thText("ใบรอผล", "pending")}</Badge>
             </div>
             {pendingGroups.length === 0 ? (
@@ -1165,7 +1165,7 @@ export function LotteryView() {
                     setTab("draw");
                     sfx.select();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-4 py-2 text-[12px] font-bold text-[#1a1408] transition hover:bg-[#edbb4a]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-4 py-2 text-[12px] font-bold text-[#0a1a12] transition hover:bg-[#34f089]"
                 >
                   <Ticket className="h-4 w-4" /> {thText("ไปซื้อสลาก", "Buy a slip")}
                 </button>
@@ -1213,7 +1213,7 @@ export function LotteryView() {
           {lastDrawn && (
             <Card className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-base font-extrabold text-[#f4ecda]">{thText("ผลล่าสุด", "Latest result")}</h2>
+                <h2 className="font-display text-base font-extrabold text-[#eef1f3]">{thText("ผลล่าสุด", "Latest result")}</h2>
                 <span className="text-[11px] font-semibold text-white/40">
                   {drawDateLabel(lastDrawn.key, th ? "th" : "en")} · {drawTimeLabel(lastDrawn.key, th ? "th" : "en")} {thText("น.", "")}
                 </span>
@@ -1291,7 +1291,7 @@ export function LotteryView() {
           )}
 
           {/* ===== ประวัติสลากที่หมดอายุ — พับเก็บไว้ ไม่รบกวนสายตา แต่ไม่ลบข้อมูล ===== */}
-          <div className="overflow-hidden rounded-[24px] border border-white/10 bg-[#1a1512]">
+          <div className="overflow-hidden rounded-[24px] border border-white/10 bg-[#1e2026]">
             <button
               type="button"
               onClick={() => {
@@ -1356,7 +1356,7 @@ export function LotteryView() {
       {tab === "winners" && (
         <div className="mt-4 flex flex-col gap-4">
           {/* hero strip — same ticket artwork as the draw tab */}
-          <section className="relative overflow-hidden rounded-[26px] border border-gold/30 bg-[#1b140c]">
+          <section className="relative overflow-hidden rounded-[26px] border border-gold/30 bg-[#13151a]">
             <Image
               src="/images/lottery-thai-background.jpg"
               alt=""
@@ -1365,17 +1365,17 @@ export function LotteryView() {
               sizes="(max-width: 1024px) 100vw, 1080px"
               className="pointer-events-none object-cover object-[74%_45%] opacity-80 [mask-image:linear-gradient(100deg,transparent_10%,#000_62%)]"
             />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1b140c] via-[#1b140c]/75 to-[#1b140c]/5" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#13151a] via-[#13151a]/75 to-[#13151a]/5" />
             <div aria-hidden className="grain pointer-events-none absolute inset-0" />
             <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gold/40 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_32px_-12px_rgba(224,168,46,0.55)] sm:h-16 sm:w-16">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gold/40 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_32px_-12px_rgba(47,223,122,0.55)] sm:h-16 sm:w-16">
                 <Crown className="h-7 w-7 text-gold sm:h-8 sm:w-8" />
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] font-black uppercase tracking-[0.32em] text-gold/80">
                   {thText("ประกาศผลผู้โชคดี", "Winners announced")}
                 </div>
-                <h1 className="mt-1 font-display text-2xl font-black leading-[1.08] text-[#f4ecda] sm:text-3xl">
+                <h1 className="mt-1 font-display text-2xl font-black leading-[1.08] text-[#eef1f3] sm:text-3xl">
                   {thText("ผู้ชนะรางวัลหวย", "Lottery winners")}
                 </h1>
 
@@ -1406,14 +1406,14 @@ export function LotteryView() {
             <section className="relative overflow-hidden rounded-[24px] border border-gold/35 bg-gradient-to-r from-[#2a2010] via-[#1c1710] to-[#16120c] p-4 sm:p-5">
               <div aria-hidden className="grain pointer-events-none absolute inset-0" />
               <div className="relative flex items-center gap-3 sm:gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gold/45 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_28px_-12px_rgba(224,168,46,0.6)]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gold/45 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_28px_-12px_rgba(47,223,122,0.6)]">
                   <Trophy className="h-5 w-5 text-gold" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[10px] font-black uppercase tracking-[0.26em] text-gold/75">
                     {thText("รางวัลสูงสุดล่าสุด", "Latest top prize")}
                   </div>
-                  <div className="mt-0.5 truncate font-display text-lg font-black text-[#f4ecda]">
+                  <div className="mt-0.5 truncate font-display text-lg font-black text-[#eef1f3]">
                     {topWin.display_name || topWin.username}
                   </div>
                   <div className="mt-0.5 text-[11px] font-medium text-white/40">
@@ -1432,9 +1432,9 @@ export function LotteryView() {
           )}
 
           {/* the winners feed */}
-          <section className="overflow-hidden rounded-[24px] border border-gold/20 bg-[#1a1512]">
+          <section className="overflow-hidden rounded-[24px] border border-gold/20 bg-[#1e2026]">
             <div className="flex items-center justify-between gap-2 border-b border-white/8 px-4 py-3 sm:px-5">
-              <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-[#f4ecda]">
+              <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-[#eef1f3]">
                 {thText("ผู้โชคดีล่าสุด", "Latest lucky winners")}
               </h2>
               <button
@@ -1473,7 +1473,7 @@ export function LotteryView() {
                       </div>
                       <Avatar src={w.avatar_url} name={w.display_name || w.username} size={40} />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-bold text-[#f4ecda]">
+                        <div className="truncate text-sm font-bold text-[#eef1f3]">
                           {w.display_name || w.username}
                           <span className="ml-1.5 text-[11px] font-semibold text-white/30">@{w.username}</span>
                         </div>
@@ -1489,7 +1489,7 @@ export function LotteryView() {
                                 key={j}
                                 className={cn(
                                   "flex h-6 w-5 items-center justify-center rounded font-mono text-[12px] font-bold",
-                                  hit ? "bg-gold text-[#1a1408]" : "bg-white/8 text-white/40",
+                                  hit ? "bg-gold text-[#0a1a12]" : "bg-white/8 text-white/40",
                                 )}
                               >
                                 {d}
@@ -1518,7 +1518,7 @@ export function LotteryView() {
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-gold/25 bg-gradient-to-b from-gold/15 to-transparent">
                   <Trophy className="h-8 w-8 text-gold/80" />
                 </div>
-                <h3 className="font-display text-lg font-extrabold text-[#f4ecda]">
+                <h3 className="font-display text-lg font-extrabold text-[#eef1f3]">
                   {thText("ยังไม่มีผู้โชคดี", "No winners yet")}
                 </h3>
 
@@ -1528,7 +1528,7 @@ export function LotteryView() {
                     setTab("draw");
                     sfx.select();
                   }}
-                  className="mt-1 inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-[#1a1408] shadow-[0_10px_26px_-12px_rgba(224,168,46,0.6)] transition hover:bg-[#edbb4a]"
+                  className="mt-1 inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-[#0a1a12] shadow-[0_10px_26px_-12px_rgba(47,223,122,0.6)] transition hover:bg-[#34f089]"
                 >
                   <Ticket className="h-4 w-4" />
                   {thText("ซื้อสลากรอบถัดไป", "Buy the next slip")}

@@ -82,7 +82,7 @@ export default function HomeView({
               </div>
               <div className="relative">
                 <div className="inline-flex items-center gap-2 text-white/60">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1a1d24] border border-white/10">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e2026] border border-white/10">
                     <Crown className="h-5 w-5 text-[#2fdf7a]" />
                   </div>
                   <span className="h-5 w-5 rounded-full bg-[#2fdf7a] flex items-center justify-center text-[11px] font-black text-[#0a1a12]">b</span>
@@ -112,7 +112,7 @@ export default function HomeView({
                   <button className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#13151a] hover:bg-white/90">
                     <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white border text-[10px] font-black">G</span> Google
                   </button>
-                  <button className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1a1d24] border border-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/5">
+                  <button className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1e2026] border border-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/5">
                     <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#2aabee] text-[8px]">✈</span> Telegram
                   </button>
                 </div>
@@ -226,7 +226,7 @@ export default function HomeView({
           <div className="relative h-[96px] w-[120px] shrink-0">
             {/* roulette illustration */}
             <div className="absolute right-0 top-1/2 h-[84px] w-[84px] -translate-y-1/2 rounded-full border-4 border-[#d4af37] bg-gradient-to-br from-[#1a1d24] to-[#2b2e38] flex items-center justify-center">
-              <div className="h-[64px] w-[64px] rounded-full border border-[#2fdf7a]/30 bg-[#1a1d24] flex items-center justify-center">
+              <div className="h-[64px] w-[64px] rounded-full border border-[#2fdf7a]/30 bg-[#1e2026] flex items-center justify-center">
                 <div className="h-2 w-2 rounded-full bg-[#2fdf7a]" />
               </div>
               <div className="absolute -right-1 bottom-1 h-7 w-7 rounded-full bg-gradient-to-br from-[#f5d76e] to-[#d4af37] border border-white/20 flex items-center justify-center text-[10px] font-black">฿</div>

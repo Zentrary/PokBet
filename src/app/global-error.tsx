@@ -20,17 +20,17 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#14110d",
-          color: "#f4ecda",
+          background: "#13151a",
+          color: "#eef1f3",
           fontFamily: "system-ui, sans-serif",
         }}
       >
         <div style={{ maxWidth: 420, padding: "0 24px", textAlign: "center" }}>
-          <div style={{ fontSize: 12, letterSpacing: "0.2em", color: "#e0a82e", fontWeight: 700 }}>
+          <div style={{ fontSize: 12, letterSpacing: "0.2em", color: "#2fdf7a", fontWeight: 700 }}>
             ERROR
           </div>
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "16px 0 8px" }}>เกิดข้อผิดพลาด</h1>
-          <p style={{ fontSize: 14, color: "#a79b84", lineHeight: 1.7 }}>
+          <p style={{ fontSize: 14, color: "#8d93a0", lineHeight: 1.7 }}>
             ระบบขัดข้องชั่วคราว — ลองใหม่อีกครั้ง
           </p>
           <button
@@ -42,8 +42,8 @@ export default function GlobalError({
               padding: "0 24px",
               borderRadius: 10,
               border: "none",
-              background: "#e0a82e",
-              color: "#1a1408",
+              background: "#2fdf7a",
+              color: "#0a1a12",
               fontSize: 14,
               fontWeight: 700,
               cursor: "pointer",

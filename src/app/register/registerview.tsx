@@ -156,7 +156,7 @@ export function RegisterView() {
         </form>
         <div className="mt-4 text-center text-xs text-white/40">
           {t("auth.have")}{" "}
-          <Link href="/login" className="text-gold hover:text-[#edbb4a] underline">
+          <Link href="/login" className="text-gold hover:text-[#34f089] underline">
             {t("nav.login")}
           </Link>
         </div>

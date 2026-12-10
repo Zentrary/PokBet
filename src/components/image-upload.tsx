@@ -174,7 +174,7 @@ export function ImageUpload({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#e0a82e] px-3 text-xs font-semibold text-[#1a1408] transition hover:bg-[#edbb4a] disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#2fdf7a] px-3 text-xs font-semibold text-[#0a1a12] transition hover:bg-[#34f089] disabled:opacity-60"
           >
             {uploading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
