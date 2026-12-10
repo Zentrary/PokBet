@@ -44,6 +44,43 @@ type ClaimResult = {
 
 const presets = [100, 300, 500, 1000, 2000, 5000];
 
+// Sticky request identity for TrueMoney Angpao submissions. The same
+// Idempotency-Key follows one voucher until the server gives a terminal
+// answer, so a retry after a dropped connection can never redeem twice.
+const angpaoRequestKey = "truemoney-angpao-request";
+type AngpaoRequest = { idem: string; voucher: string };
+
+function readAngpaoRequest(): AngpaoRequest | null {
+  try {
+    const raw = sessionStorage.getItem(angpaoRequestKey);
+    const parsed = raw ? (JSON.parse(raw) as AngpaoRequest) : null;
+    return parsed && typeof parsed.idem === "string" && typeof parsed.voucher === "string"
+      ? parsed
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeAngpaoRequest(voucher: string): string {
+  const saved = readAngpaoRequest();
+  const idem = saved && saved.voucher === voucher ? saved.idem : crypto.randomUUID();
+  try {
+    sessionStorage.setItem(angpaoRequestKey, JSON.stringify({ idem, voucher }));
+  } catch {
+    // Storage unavailable: a one-shot key still works, only recovery is lost.
+  }
+  return idem;
+}
+
+function clearAngpaoRequest() {
+  try {
+    sessionStorage.removeItem(angpaoRequestKey);
+  } catch {
+    // Ignore; the pair expires with the tab anyway.
+  }
+}
+
 export function TopupView() {
   const { t, lang } = useI18n();
   const { profile, session, refresh } = useAuth();
@@ -239,11 +276,15 @@ export function TopupView() {
     setClaimBusy(true);
     setClaimResult(null);
     try {
+      // One Idempotency-Key per voucher: retries after a network loss replay
+      // the same request server-side instead of claiming the voucher again.
+      const idem = writeAngpaoRequest(code);
       const response = await fetch("/api/topup/truemoney", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session.access_token}`,
+          "Idempotency-Key": idem,
         },
         body: JSON.stringify({ voucher: code }),
       });
@@ -258,6 +299,7 @@ export function TopupView() {
 
       if (response.ok && data?.ok) {
         setVoucher("");
+        clearAngpaoRequest();
         setClaimResult({
           kind: "success",
           message:
@@ -275,6 +317,7 @@ export function TopupView() {
       } else if (response.status === 202 || data?.code === "CREDIT_PENDING") {
         // The redeem may have reached TrueMoney. Do not invite a blind retry.
         setVoucher("");
+        clearAngpaoRequest();
         setClaimResult({
           kind: "pending",
           message:
@@ -285,6 +328,15 @@ export function TopupView() {
         });
         void loadClaims();
       } else {
+        // Terminal rejections release the key; transient ones (rate limits,
+        // in-flight claims, IDEMPOTENCY_IN_FLIGHT) keep it for a safe retry.
+        if (
+          data?.code === "VOUCHER_UNAVAILABLE" ||
+          data?.code === "VOUCHER_NOT_ACCEPTED" ||
+          data?.code === "IDEMPOTENCY_CONFLICT"
+        ) {
+          clearAngpaoRequest();
+        }
         setClaimResult({
           kind: "error",
           message:
