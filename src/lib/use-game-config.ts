@@ -155,6 +155,8 @@ export type HistoryGame =
   | "roulette" | "sicbo" | "updown" | "pokdeng" | "videopoker" | "bingo" | "fish" | "fantan_v2" | "horseracing_v2"
   // 2026-12-08: the ten Stake-style originals plus the 5x5 mines board.
   | "drill" | "moles" | "dragontower" | "snakes" | "slide" | "darts" | "bars" | "packs" | "rps" | "tome"
+  // 2026-12-13: the five casino tables built this round.
+  | "fpc" | "hilothai" | "shell" | "craps" | "penalty"
   ;
 
 export function useRoundHistory(game: HistoryGame, profileId: string | null) {

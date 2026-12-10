@@ -141,4 +141,12 @@ export const games: GameEntry[] = [
   { id: "packs", href: "/games/packs", image: "/games/packs.jpg", focus: "center 50%", accent: "gold", category: "points" },
   { id: "rps", href: "/games/rps", image: "/games/rps.jpg", focus: "center 50%", accent: "pink", category: "points" },
   { id: "tome", href: "/games/tome", image: "/games/tome.jpg", focus: "center 50%", accent: "violet", category: "points" },
+  // 2026-12-13: the five-table casino pack — Thai fairground, Thai hi-lo, a shell
+  // shuffle, craps and a penalty shootout. Every one is server-settled and tunable
+  // from Admin → Games.
+  { id: "fpc", href: "/games/fpc", image: "/games/fpc.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "hilothai", href: "/games/hilothai", image: "/games/hilothai.jpg", focus: "center 50%", accent: "gold", category: "points" },
+  { id: "shell", href: "/games/shell", image: "/games/shell.jpg", focus: "center 50%", accent: "violet", category: "points" },
+  { id: "craps", href: "/games/craps", image: "/games/craps.jpg", focus: "center 50%", accent: "cyan", category: "points" },
+  { id: "penalty", href: "/games/penalty", image: "/games/penalty.jpg", focus: "center 50%", accent: "pink", category: "points" },
 ];

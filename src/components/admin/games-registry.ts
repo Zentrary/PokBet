@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpDown, Bird, Bomb, Castle, CircleDot, Club, Coins, Dices, Disc3, Fish, Gamepad2, Gauge, Gem, Hash, Layers, Orbit, Repeat, Rocket, Spade, Sparkles, Ticket, TrendingUp, Zap } from "lucide-react";
+import { ArrowUpDown, Bird, Bomb, Castle, CircleDot, Club, Coins, Dices, Disc3, Fish, Gamepad2, Gauge, Gem, Hash, Layers, Orbit, Repeat, Rocket, Shell, Spade, Sparkles, Target, Ticket, TrendingUp, Zap } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { FISH_SPECIES } from "@/lib/fishing";
 import type { SettingField } from "@/components/admin/settings-form";
@@ -1453,4 +1453,71 @@ export const GAMES: GameEntry[] = [
     ],
     defaults: { lootbox_enabled: "1" },
   },
+  casinoEntry({
+    id: "fpc",
+    label: ["น้ำเต้า ปู ปลา", "Fish Prawn Crab"],
+    route: "/games/fpc",
+    icon: Fish,
+    enabledLabel: ["เกมน้ำเต้า ปู ปลา", "Fish Prawn Crab game"],
+    numbers: [
+      { key: "fpc_min_bet", label: ["เดิมพันขั้นต่ำต่อช่อง (พอยต์)", "Min bet per spot (points)"], min: 1, max: 100000, step: 1, default: 10 },
+      { key: "fpc_max_bet", label: ["เดิมพันรวมสูงสุดต่อรอบ (พอยต์)", "Max total bet per round (points)"], min: 1, max: 10000000, step: 1, default: 50000, hint: ["ผลรวมทุกช่องต้องไม่เกินค่านี้", "Sum of all spots cannot exceed this"] },
+      { key: "fpc_pay_per_die", label: ["จ่ายต่อลูกเต๋าที่ออก (×)", "Pay per matching die (×)"], min: 0.5, max: 1.6, step: 0.01, default: 1.06, hint: ["1.06 → RTP ประมาณ 96%", "1.06 ≈ 96% RTP"] },
+      { key: "fpc_triple_bonus", label: ["โบนัสออกสามลูก (×)", "Triple bonus (×)"], min: 0, max: 10, step: 0.5, default: 2, hint: ["คูณเพิ่มเมื่อออกครบ 3 ลูก", "Extra multiplier when all three dice match"] },
+    ],
+  }),
+  casinoEntry({
+    id: "hilothai",
+    label: ["ไฮโลไทย", "Thai Hi-Lo"],
+    route: "/games/hilothai",
+    icon: Dices,
+    enabledLabel: ["เกมไฮโลไทย", "Thai Hi-Lo game"],
+    numbers: [
+      { key: "hilothai_min_bet", label: ["เดิมพันขั้นต่ำต่อช่อง (พอยต์)", "Min bet per spot (points)"], min: 1, max: 100000, step: 1, default: 10 },
+      { key: "hilothai_max_bet", label: ["เดิมพันรวมสูงสุดต่อรอบ (พอยต์)", "Max total bet per round (points)"], min: 1, max: 10000000, step: 1, default: 50000 },
+      { key: "hilothai_lowhigh_payout", label: ["ต่ำ/สูง 4–10 · 11–17 (×)", "Low/High · total return (×)"], min: 0, max: 10, step: 0.1, default: 1, hint: ["1 = กำไร 1:1", "1 = 1:1 profit"] },
+      { key: "hilothai_oddeven_payout", label: ["คี่/คู่ (×)", "Odd/Even (×)"], min: 0, max: 10, step: 0.1, default: 1 },
+      { key: "hilothai_single1_payout", label: ["ออกหน้าเดียว 1 ลูก (×)", "Specific face ×1 (×)"], min: 0, max: 10, step: 0.1, default: 1 },
+      { key: "hilothai_single2_payout", label: ["ออกหน้าเดียว 2 ลูก (×)", "Specific face ×2 (×)"], min: 0, max: 20, step: 0.1, default: 2 },
+      { key: "hilothai_single3_payout", label: ["ออกหน้าเดียว 3 ลูก (×)", "Specific face ×3 (×)"], min: 0, max: 30, step: 0.1, default: 3 },
+      { key: "hilothai_pair_payout", label: ["คู่เหมือน (×)", "Pair (×)"], min: 0, max: 100, step: 1, default: 10 },
+      { key: "hilothai_triple_payout", label: ["ตองเฉพาะหน้า (×)", "Specific triple (×)"], min: 0, max: 1000, step: 1, default: 150 },
+      { key: "hilothai_anytriple_payout", label: ["ตองใดก็ได้ (×)", "Any triple (×)"], min: 0, max: 500, step: 1, default: 30 },
+    ],
+  }),
+  casinoEntry({
+    id: "shell",
+    label: ["ถ้วยสลับ", "Shell Shuffle"],
+    route: "/games/shell",
+    icon: Shell,
+    enabledLabel: ["เกมถ้วยสลับ", "Shell Shuffle game"],
+    numbers: [
+      { key: "shell_min_bet", label: ["เดิมพันขั้นต่ำต่อรอบ (พอยต์)", "Min bet per round (points)"], min: 1, max: 100000, step: 1, default: 10 },
+      { key: "shell_max_bet", label: ["เดิมพันสูงสุดต่อรอบ (พอยต์)", "Max bet per round (points)"], min: 1, max: 10000000, step: 1, default: 25000 },
+      { key: "shell_payout_percent", label: ["ผลตอบแทนรวม (%)", "Total return (%)"], min: 150, max: 300, step: 1, default: 285, hint: ["285% → RTP 95% · จ่ายได้สูงสุด 3 ถ้วย", "285% → 95% RTP · up to 3 shells"] },
+    ],
+  }),
+  casinoEntry({
+    id: "craps",
+    label: ["แครปส์", "Craps"],
+    route: "/games/craps",
+    icon: CircleDot,
+    enabledLabel: ["เกมแครปส์", "Craps game"],
+    numbers: [
+      { key: "craps_min_bet", label: ["เดิมพันขั้นต่ำต่อช่อง (พอยต์)", "Min bet per spot (points)"], min: 1, max: 100000, step: 1, default: 10 },
+      { key: "craps_max_bet", label: ["เดิมพันรวมสูงสุดต่อจุด (พอยต์)", "Max total bet per spot (points)"], min: 1, max: 10000000, step: 1, default: 50000 },
+    ],
+  }),
+  casinoEntry({
+    id: "penalty",
+    label: ["ยิงจุดโทษ", "Penalty Shootout"],
+    route: "/games/penalty",
+    icon: Target,
+    enabledLabel: ["เกมยิงจุดโทษ", "Penalty Shootout game"],
+    numbers: [
+      { key: "penalty_min_bet", label: ["เดิมพันขั้นต่ำ (พอยต์)", "Min stake (points)"], min: 1, max: 100000, step: 1, default: 10 },
+      { key: "penalty_max_bet", label: ["เดิมพันสูงสุด (พอยต์)", "Max stake (points)"], min: 1, max: 10000000, step: 1, default: 25000 },
+      { key: "penalty_scale_percent", label: ["ตัวคูณบันไดผลตอบแทน (%)", "Payout ladder scale (%)"], min: 50, max: 150, step: 1, default: 100, hint: ["100% = RTP 96% ต่อขั้น · ตัวคูณ 1.38 → 5.99", "100% = 96% RTP per step · 1.38 → 5.99"] },
+    ],
+  }),
 ];

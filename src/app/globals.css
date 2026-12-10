@@ -1219,3 +1219,158 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
 @media (max-width: 767px) {
   .bc-admin-aside { display: none; }
 }
+
+/* ==================================================================
+   Casino tables (2026-12-13): FPC, Thai Hi-Lo, shell shuffle, craps,
+   penalty shootout. Every keyframe here is a physical object moving —
+   coins, dice, cups, a ball — never a UI element fading in.
+   ================================================================== */
+
+@keyframes coin-splash {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5); }
+  18%  { opacity: 1; }
+  62%  { opacity: 1; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1); }
+  100% { opacity: 0; transform: translate3d(calc(var(--dx) * 1.15), calc(var(--dy) + 120px), 0) rotate(calc(var(--rot) + 120deg)) scale(0.85); }
+}
+
+/* FPC: the bowl is shaken, then lifted off the dice tray. */
+@keyframes fpc-bowl-shake {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  12% { transform: translate3d(-7px, -3px, 0) rotate(-3.5deg); }
+  26% { transform: translate3d(7px, 1px, 0) rotate(3deg); }
+  40% { transform: translate3d(-6px, -4px, 0) rotate(-2.5deg); }
+  56% { transform: translate3d(5px, 2px, 0) rotate(2deg); }
+  72% { transform: translate3d(-3px, -1px, 0) rotate(-1.2deg); }
+  86% { transform: translate3d(2px, 1px, 0) rotate(0.8deg); }
+}
+
+@keyframes fpc-bowl-lift {
+  0%   { transform: translate3d(0, 0, 0) rotateX(0deg) scale(1); opacity: 1; }
+  35%  { transform: translate3d(0, -14px, 40px) rotateX(6deg) scale(1.02); opacity: 1; }
+  100% { transform: translate3d(0, -120px, 160px) rotateX(22deg) scale(1.12); opacity: 0; }
+}
+
+/* Dice: a body drop with a soft squash on landing. */
+@keyframes dice-drop {
+  0%   { transform: translate3d(0, -54px, 0) rotate(-14deg) scale(0.96); opacity: 0; }
+  55%  { transform: translate3d(0, 4px, 0) rotate(4deg) scale(1.02); opacity: 1; }
+  72%  { transform: translate3d(0, -5px, 0) rotate(-2deg) scale(1); }
+  88%  { transform: translate3d(0, 1px, 0) rotate(0.6deg) scale(0.995); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+/* Hi-Lo: the coconut-shell cover rattles before the reveal. */
+@keyframes shell-rattle {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  20% { transform: translate3d(-5px, -2px, 0) rotate(-4deg); }
+  45% { transform: translate3d(5px, 1px, 0) rotate(3.4deg); }
+  70% { transform: translate3d(-3px, -1px, 0) rotate(-2deg); }
+}
+
+/* Shell cups: a lazy bob while they wait. */
+@keyframes shell-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* Shell reveal: the ball pops out from under the lifted cup. */
+@keyframes shell-reveal {
+  0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+  45% { transform: translateY(-16px) scale(1.06); opacity: 1; }
+  70% { transform: translateY(-3px) scale(1); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Craps: the rail-to-felt throw. */
+@keyframes craps-toss {
+  0%   { transform: translate3d(-16%, 34%, 0) rotate(-320deg) scale(0.86); opacity: 0; }
+  12%  { opacity: 1; }
+  46%  { transform: translate3d(38%, -12%, 0) rotate(180deg) scale(1.04); }
+  74%  { transform: translate3d(62%, 6%, 0) rotate(340deg) scale(1); }
+  90%  { transform: translate3d(70%, 1%, 0) rotate(352deg) scale(0.99); }
+  100% { transform: translate3d(72%, 3%, 0) rotate(360deg) scale(1); opacity: 1; }
+}
+
+/* Penalty: ball flight path with a late dip, and the keeper's dive. */
+@keyframes penalty-ball {
+  0%   { transform: translate3d(0, 0, 0) scale(0.55) rotate(0deg); }
+  55%  { transform: translate3d(calc(var(--bx) * 0.56), calc(var(--by) * 0.44 - 38px), 0) scale(0.82) rotate(200deg); }
+  100% { transform: translate3d(var(--bx), var(--by), 0) scale(1) rotate(400deg); }
+}
+
+@keyframes keeper-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(-0.6deg); }
+}
+
+@keyframes keeper-dive {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  28%  { transform: translate3d(calc(var(--kx) * 0.2), -14px, 0) rotate(calc(var(--kr) * 0.25)) scale(1.02); }
+  100% { transform: translate3d(var(--kx), 8px, 0) rotate(var(--kr)) scale(1.01); }
+}
+
+/* The net catches the ball: a ripple ring plus a mesh stretch. */
+@keyframes net-ripple {
+  0%   { transform: scale(0.18); opacity: 0; }
+  22%  { opacity: 0.9; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+@keyframes net-bulge {
+  0%   { transform: scale(1) translate3d(0, 0, 0); }
+  32%  { transform: scale(1.09) translate3d(0, 10px, 0); }
+  62%  { transform: scale(0.985) translate3d(0, -4px, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes goal-flash {
+  0%   { opacity: 0; }
+  16%  { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+@keyframes flag-wave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-3deg) scaleX(0.96); }
+}
+
+@keyframes spotlight-sweep {
+  0%   { transform: translateX(-18%) rotate(-6deg); opacity: 0.35; }
+  50%  { transform: translateX(18%) rotate(6deg); opacity: 0.6; }
+  100% { transform: translateX(-18%) rotate(-6deg); opacity: 0.35; }
+}
+
+@keyframes felt-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 209, 102, 0.35); }
+  50% { box-shadow: inset 0 0 0 2px rgba(255, 209, 102, 0.75), 0 0 22px -6px rgba(255, 209, 102, 0.6); }
+}
+
+.fx-board-shake-2 { animation: board-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .casino-fx, .casino-fx * {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+  }
+}
+
+/* Penalty: the keeper stops and catches a central shot. */
+@keyframes keeper-catch {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  30%  { transform: translate3d(0, -16px, 0) scale(1.03); }
+  62%  { transform: translate3d(0, -6px, 0) scale(1.01); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Penalty: the ball spinning as it is struck. */
+@keyframes ball-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(340deg); }
+}
+
+/* Penalty: floodlight haze breathing over the pitch. */
+@keyframes flood-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.85; }
+}

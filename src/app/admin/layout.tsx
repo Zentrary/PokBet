@@ -18,6 +18,7 @@ import {
   Receipt,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   Ticket,
   Truck,
   Users,
@@ -39,6 +40,7 @@ const items = [
   { href: "/admin/sync", icon: Database, key: "admin.sync" },
   { href: "/admin/lottery", icon: Ticket, key: "admin.lottery" },
   { href: "/admin/games", icon: Gamepad2, key: "admin.games" },
+  { href: "/admin/audit", icon: ShieldCheck, key: "admin.audit" },
   { href: "/admin/lootbox", icon: Boxes, key: "nav.lootbox" },
 ] as const;
 
