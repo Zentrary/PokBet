@@ -89,7 +89,7 @@ Migration: `supabase/migrations/20261210160000_naga_fortune_config.sql` (seed + 
 
 ```bash
 npm run dev                                   # http://localhost:3000/games/naga-fortune
-npx vitest run tests/naga-fortune             # 26 tests
+npx vitest run tests/naga-fortune             # 32 tests
 npx tsx scripts/simulate-naga.ts 500000        # RTP harness (มี CI 95%)
 npx tsc --noEmit && npx next build
 ```
