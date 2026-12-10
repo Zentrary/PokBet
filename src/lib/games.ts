@@ -59,6 +59,7 @@ export const games: GameEntry[] = [
   { id: "aztec", href: "/games/aztec", image: "/games/aztec/media/portrait.webp", focus: "center 37%", accent: "gold", category: "slots" },
   { id: "solara", href: "/games/solara", image: "/games/solara/cover.webp", focus: "center 50%", accent: "gold", category: "slots" },
   { id: "ayutthaya", href: "/games/ayutthaya", image: "/games/ayutthaya/cover.png", focus: "center 50%", accent: "gold", category: "slots" },
+  { id: "mahjong", href: "/games/mahjong", image: "/games/mahjong/cover.webp", focus: "center 50%", accent: "gold", category: "slots" },
   { id: "pgsoft", href: "/games/pgsoft", image: "/games/pgsoft/cover.png", focus: "center 50%", accent: "gold", category: "slots" },
   {
     id: "candy-wonder",
