@@ -664,5 +664,23 @@
       "width": 824,
       "height": 550
     }
+  ],
+  "ayutthaya": [
+    {
+      "width": 560,
+      "height": 300
+    },
+    {
+      "width": 560,
+      "height": 300
+    },
+    {
+      "width": 560,
+      "height": 300
+    },
+    {
+      "width": 560,
+      "height": 640
+    }
   ]
 }

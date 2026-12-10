@@ -64,6 +64,7 @@ const COVERS = {
   rps: { image: "/games/rps.jpg", focus: "center 50%" },
   aztec: { image: "/games/aztec/media/portrait.webp", focus: "center 37%" },
   solara: { image: "/games/solara/cover.webp", focus: "center 50%" },
+  ayutthaya: { image: "/games/ayutthaya/cover.png", focus: "center 50%" },
   tome: { image: "/games/tome.jpg", focus: "center 50%" },
 } as const;
 
@@ -83,6 +84,14 @@ export const gameGuide: GuideEntry[] = [
     note: ["บัญชีทดลองไม่ใช้ยอดจริง บัญชีจริงเปิดให้เล่นเมื่อแอดมินเปิดระบบและบัญชีผ่านเกณฑ์อายุ/สถานะ รางวัลปัดลงเป็นพอยต์เต็มจำนวน", "Demo never spends real points. Site-wallet mode requires admin activation and an eligible account. Wallet rewards floor to whole points."],
     details: [["WILD อยู่บนวงล้อ 2–4 แทนสัญลักษณ์ทั่วไป ฟรีสปินใช้ตัวคูณ ×2 / ×4 / ×6 / ×10", "WILD appears on reels 2–4 and replaces regular symbols. Free spins use ×2 / ×4 / ×6 / ×10."], ["สูงสุด 8 ชุดการประเมินต่อสปิน รางวัลรวมหนึ่งรอบรวมฟรีสปินไม่เกิน 2,000 เท่า ไม่อ้าง RTP หรือ RNG ที่ผ่านการรับรอง", "Up to 8 evaluations per spin. A round including free spins is capped at 2,000×. No certified RNG or RTP claim."], ["ปุ่มชมโบนัสเปิดตัวอย่างฟรีสปินโดยไม่หักเครดิต ไม่ได้สะท้อนโอกาสเกิดโบนัสตามปกติ", "Bonus preview costs no demo credits and does not represent the natural bonus frequency."]],
     tips: [["เปิดกติกาในเกมเพื่อดูตารางจ่ายทั้งหมด", "Open the in-game rules for the full paytable"], ["ประวัติและเครดิตเก็บในเบราว์เซอร์นี้เท่านั้น เติมเครดิตทดลองได้ฟรี", "History and credits are stored in this browser only. Refills are free."]],
+  },
+  {
+    id: "ayutthaya", title: "Ayutthaya Gold", titleTh: "สมบัติอยุธยา", href: "/games/ayutthaya", chapter: "slots", cover: COVERS.ayutthaya,
+    summary: ["สล็อต 3×3 ห้าแถวคงที่ พร้อม Golden Respin ×10 เลือกทดลองหรือกระเป๋าเว็บ", "A 3×3 five-line slot with the Golden Respin ×10 chain. Choose demo or site-wallet mode."],
+    steps: [["เลือกเดิมพันแล้วกดหมุน (หรือกด Space)", "Choose a bet and spin (or press Space)"], ["สัญลักษณ์เดียวกัน 3 ช่องติดกันบน 5 แถวคงที่ รวม WILD ทดแทน", "Three matching symbols on any of the 5 fixed lines win; WILD substitutes"], ["กระดานสัญลักษณ์เดียว (WILD ทดแทนได้) ชนะรวม ×10 และได้ Respin ฟรี ต่อเนื่องได้", "A one-kind board (WILDs substituting) pays the total ×10 and grants a free respin, chainable"], ["รางวัลรวมทั้งรอบไม่เกิน 2,000 เท่าของเดิมพัน", "A whole round is capped at 2,000× bet"]],
+    note: ["โหมดทดลองไม่ใช้ยอดจริง โหมดกระเป๋าเว็บใช้พอยต์จริงและต้องบัญชีผ่านเกณฑ์อายุ/สถานะ รางวัลปัดลงเป็นพอยต์เต็มจำนวน", "Demo never spends real points. Site-wallet mode needs an eligible account. Wallet rewards floor to whole points."],
+    details: [["ตารางจ่ายออกแบบให้ RTP เชิงทฤษฎีของตารางฐานอยู่ที่ 97.0% แบบปิดรูป (ไม่ใช่การจำลอง) ที่ payout_percent 100 และลดลงตามเปอร์เซ็นต์ที่แอดมินตั้งเท่านั้น ไม่ใช่ RNG/RTP ที่ผ่านการรับรอง", "The base paytable is calibrated to an exact closed-form theoretical RTP of 97.0% (not a simulation) at payout_percent 100, scaling only downward with the admin setting. No certified RNG/RTP claim."], ["สัญลักษณ์ 9 ชนิดถ่วงน้ำหนักต่อ 1,000 ช่อง สูงสุด 8 สปินต่อรอบ (สปินหลัก + รีสปินทองคำต่อเนื่อง)", "Nine weighted symbols per 1,000 cells; up to 8 spins per round (base spin plus chained golden respins)"], ["ผลลัพธ์ทุกชุดสร้างก่อนการแสดงผล: ทดลองใช้ Web Crypto ฝั่งเบราว์เซอร์ กระเป๋าจริงใช้ CSPRNG ฝั่งเซิร์ฟเวอร์และ settle แบบ atomic", "Outcomes are drawn before playback: demo uses browser Web Crypto; wallet play uses a server CSPRNG with atomic settlement"]],
+    tips: [["กด Space เพื่อหมุน และดูตารางจ่ายเต็มจากปุ่ม ? ในเกม", "Press Space to spin; open the in-game ? menu for the full paytable"], ["โหมดทดลองเติมเครดิตฟรีได้ตลอดจากเมนูประวัติ", "Demo credits refill for free from the history menu"]],
   },
   {
     id: "upgrade",
