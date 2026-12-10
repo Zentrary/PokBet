@@ -244,7 +244,7 @@ export function WheelGame() {
                 })}
               </g>
               {/* hub */}
-              <circle cx="160" cy="160" r="42" fill="#1a1408" stroke="#f5c24b55" strokeWidth="2" />
+              <circle cx="160" cy="160" r="42" fill="#0a1a12" stroke="#f5c24b55" strokeWidth="2" />
               <circle cx="160" cy="160" r="30" fill="#f5c24b" />
               <path d="M130 160a30 30 0 0 1 60 0z" fill="#d8404a" />
               <rect x="130" y="156" width="60" height="7" fill="#171225" />

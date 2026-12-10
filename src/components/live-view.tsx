@@ -97,7 +97,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
   }, [list, now]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-[1280px] px-3 py-6 sm:px-4 lg:px-6 sm:py-8">
       {/* header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -131,7 +131,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
         <Card className="mt-6 p-12 text-center text-sm text-white/40">
           {th ? "ยังไม่มีการเปิดซอง — มาเป็นคนแรก!" : "No pulls yet — be the first!"}
           <div className="mt-4">
-            <Link href="/packs" className="text-gold underline">
+            <Link href="/packs" className="text-[#2fdf7a] underline">
               {th ? "เลือกซอง" : "Browse packs"}
             </Link>
           </div>
@@ -140,7 +140,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
         <>
           {/* spotlight: the newest pull, big */}
           <div
-            className="relative mt-5 overflow-hidden rounded-2xl border p-4 sm:p-5"
+            className="relative mt-5 overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e2026] p-4 sm:p-5"
             style={{
               borderColor: `${latest.tier_color ?? "#7c5cff"}55`,
               background: `linear-gradient(115deg, ${latest.tier_color ?? "#7c5cff"}1f, rgba(10,12,20,0.6) 45%, rgba(10,12,20,0.2))`,

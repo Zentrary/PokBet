@@ -90,20 +90,19 @@ export function Button({
   loading?: boolean;
 }) {
   const variants = {
-    /* primary = ทองฟอยล์แข็ง ๆ มี hard shadow แบบสติกเกอร์ (tactile) ไม่ใช่เงา soft */
+    // BC.GAME style — flat green pill, no hard shadow
     primary:
-      "bg-[#e0a82e] text-[#1a1408] shadow-[3px_3px_0_rgba(0,0,0,0.45)] hover:bg-[#edbb4a] hover:shadow-[4px_4px_0_rgba(0,0,0,0.45)] active:shadow-none active:translate-x-[2px] active:translate-y-[2px]",
-    /* gold (ชื่อเดิม) = แฟลม ใช้เฉพาะ CTA สำคัญที่สุด เช่น สมัครสมาชิก */
-    gold: "bg-[#ff4a2d] text-white shadow-[3px_3px_0_rgba(0,0,0,0.45)] hover:bg-[#ff5f42] hover:shadow-[4px_4px_0_rgba(0,0,0,0.45)] active:shadow-none active:translate-x-[2px] active:translate-y-[2px]",
-    ghost: "bg-white/[0.04] text-[#f4ecda] hover:bg-white/[0.09] border border-[rgba(234,217,176,0.16)]",
-    outline: "border border-[rgba(234,217,176,0.28)] text-[#f4ecda] hover:bg-white/[0.06]",
-    danger: "bg-[#b3372c] text-white hover:bg-[#c4453a]",
+      "bg-[#2fdf7a] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
+    gold: "bg-[#2fdf7a] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
+    ghost: "bg-white/[0.06] text-white hover:bg-white/[0.10] border border-white/[0.08]",
+    outline: "border border-white/15 text-white hover:bg-white/[0.06]",
+    danger: "bg-[#e63a2e] text-white hover:bg-[#ff4538]",
   };
-  const sizes = { sm: "h-9 px-3 text-xs", md: "h-11 px-5 text-sm", lg: "h-13 px-7 text-base" };
+  const sizes = { sm: "h-9 px-3.5 text-xs", md: "h-10 px-5 text-[13px]", lg: "h-11 px-6 text-sm" };
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
         variants[variant],
         sizes[size],
         className,
@@ -121,7 +120,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "h-10 w-full rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-black/40 px-3 text-[13px] text-[#f4ecda] placeholder:text-[#a79b84]/70 outline-none transition focus:border-gold/70 focus:ring-2 focus:ring-gold/25 sm:h-11 sm:text-sm",
+        "h-10 w-full rounded-xl border border-white/10 bg-[#1e2026] px-3 text-[13px] text-white placeholder:text-white/35 outline-none transition focus:border-[#2fdf7a]/50 focus:ring-2 focus:ring-[#2fdf7a]/20 sm:h-11 sm:text-sm",
         className,
       )}
       {...props}
@@ -133,7 +132,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        "h-10 w-full appearance-none rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-black/40 px-3 text-[13px] text-[#f4ecda] outline-none transition focus:border-gold/70 sm:h-11 sm:text-sm",
+        "h-10 w-full appearance-none rounded-xl border border-white/10 bg-[#1e2026] px-3 text-[13px] text-white outline-none transition focus:border-[#2fdf7a]/50 sm:h-11 sm:text-sm",
         className,
       )}
       {...props}
@@ -144,13 +143,12 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  /* การ์ดหลักมุม 20px ต่างจากปุ่ม 10px โดยตั้งใจ (ดูตาราง radius ใน DESIGN.md) */
-  return <div className={cn("glass rounded-[20px]", className)}>{children}</div>;
+  return <div className={cn("glass rounded-2xl", className)}>{children}</div>;
 }
 
 export function Badge({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-[10px] border border-[rgba(234,217,176,0.16)] bg-white/[0.05] px-2.5 py-1 text-[12px] font-medium text-[#f4ecda]/85", className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[12px] font-medium text-white/80", className)}>
       {children}
     </span>
   );
@@ -204,7 +202,7 @@ export function Modal({
         ref={panel}
         tabIndex={-1}
         className={cn(
-          "relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain touch-pan-y touch-pinch-zoom rounded-t-[22px] border border-[rgba(234,217,176,0.16)] bg-[#1b1712] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.95)] sm:max-h-[min(92dvh,calc(100dvh-3rem))] sm:rounded-[22px]",
+          "relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain touch-pan-y touch-pinch-zoom rounded-t-[22px] border border-white/10 bg-[#1e2026] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.95)] sm:max-h-[min(92dvh,calc(100dvh-3rem))] sm:rounded-[22px]",
           wide ? "sm:max-w-5xl" : "sm:max-w-lg",
         )}
       >

@@ -738,7 +738,7 @@ export function OpeningStudio({
                     onClick={() => setSpeed(sp)}
                     className={cn(
                       "h-7 rounded-md px-2 text-[12px] font-bold tabular-nums transition",
-                      speed === sp ? "bg-gold text-[#1a1405]" : "text-white/50",
+                      speed === sp ? "bg-gold text-[#0a1a12]" : "text-white/50",
                     )}
                   >
                     {sp}x

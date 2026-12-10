@@ -65,7 +65,7 @@ export function GuideDetailView({ entry }: { entry: GuideEntry }) {
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Link
           href={entry.href}
-          className="inline-flex h-12 items-center gap-2 rounded-[10px] border border-gold/50 bg-gradient-to-b from-gold/30 to-gold/10 px-6 text-sm font-bold text-gold shadow-[0_10px_30px_-12px_rgba(224,168,46,0.55)] transition hover:from-gold/40 hover:to-gold/20"
+          className="inline-flex h-12 items-center gap-2 rounded-[10px] border border-gold/50 bg-gradient-to-b from-gold/30 to-gold/10 px-6 text-sm font-bold text-gold shadow-[0_10px_30px_-12px_rgba(47,223,122,0.55)] transition hover:from-gold/40 hover:to-gold/20"
         >
           {t("guide.open_game")}: {title}
           <ArrowRight className="h-4 w-4" />

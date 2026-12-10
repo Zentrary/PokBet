@@ -654,7 +654,7 @@ export function Modals({
               style={{
                 transform: `rotate(${wheelOutcome?.angle ?? 0}deg)`,
                 background:
-                  "conic-gradient(#ff8fab 0deg 30deg, #ffd166 30deg 60deg, #f6c945 60deg 90deg, #80ed99 90deg 120deg, #4cc9f0 120deg 150deg, #e0a82e 150deg 180deg, #c084fc 180deg 210deg, #ff9ec4 210deg 240deg, #f6c945 240deg 270deg, #a78bfa 270deg 300deg, #ffd166 300deg 330deg, #f9a8d4 330deg 360deg)",
+                  "conic-gradient(#ff8fab 0deg 30deg, #ffd166 30deg 60deg, #f6c945 60deg 90deg, #80ed99 90deg 120deg, #4cc9f0 120deg 150deg, #2fdf7a 150deg 180deg, #c084fc 180deg 210deg, #ff9ec4 210deg 240deg, #f6c945 240deg 270deg, #a78bfa 270deg 300deg, #ffd166 300deg 330deg, #f9a8d4 330deg 360deg)",
               }}
             >
               {WHEEL_SLICES.map((slice, i) => (

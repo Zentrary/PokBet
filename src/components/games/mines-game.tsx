@@ -494,7 +494,7 @@ export function MinesGame() {
           <div
             className="pointer-events-none absolute inset-0"
             style={{
-              background: "linear-gradient(to bottom, #20141d 0%, #171119 45%, #14110d 100%)",
+              background: "linear-gradient(to bottom, #20141d 0%, #171119 45%, #13151a 100%)",
             }}
           />
           <div

@@ -93,7 +93,7 @@ export function LoginView() {
           {t("auth.none")}{" "}
           <Link
             href="/register"
-            className="text-gold hover:text-[#edbb4a] underline"
+            className="text-gold hover:text-[#34f089] underline"
           >
             {t("nav.register")}
           </Link>

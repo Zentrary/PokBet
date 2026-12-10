@@ -28,10 +28,10 @@ export default function Error({
         >
           ผิดพลาด
         </div>
-        <h1 className="mt-6 font-display text-2xl font-bold leading-snug text-[#f4ecda] sm:text-3xl">
+        <h1 className="mt-6 font-display text-2xl font-bold leading-snug text-[#eef1f3] sm:text-3xl">
           เกิดข้อผิดพลาดชั่วคราว
         </h1>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-[#a79b84]">
+        <p className="mt-2 max-w-md text-sm leading-relaxed text-[#8d93a0]">
           ระบบมีปัญหาชั่วคราว — ลองใหม่อีกครั้ง
           {error?.digest ? ` (รหัสอ้างอิง: ${error.digest})` : ""}
         </p>
@@ -39,13 +39,13 @@ export default function Error({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#e0a82e] px-6 text-sm font-bold text-[#1a1408] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#edbb4a]"
+            className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#2fdf7a] px-6 text-sm font-bold text-[#0a1a12] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#34f089]"
           >
             ลองอีกครั้ง
           </button>
           <Link
             href="/"
-            className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[rgba(234,217,176,0.28)] px-6 text-sm font-semibold text-[#f4ecda] transition hover:bg-white/[0.06]"
+            className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.28)] px-6 text-sm font-semibold text-[#eef1f3] transition hover:bg-white/[0.06]"
           >
             กลับหน้าแรก
           </Link>
