@@ -140,7 +140,7 @@ export default function AdminUserDetailPage() {
       </div>
       <p className="mt-1 text-xs text-white/35">{detail.email ?? ""}</p>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label={th ? "พอยต์คงเหลือ" : "Balance"} value={`${fmt(w.balance_points ?? 0)} pts`} accent="text-gold" />
         <Stat label={th ? "เติมสะสมตลอดชีพ" : "Lifetime topped up"} value={`฿${fmt(w.lifetime_topped_up ?? 0)}`} />
         <Stat label={th ? "จำนวนรอบที่เล่น" : "Game rounds"} value={fmt(s.rounds ?? 0)} />

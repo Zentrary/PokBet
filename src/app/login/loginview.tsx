@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/providers";
-import { Button, Card, Input } from "@/components/ui";
-import { SiteBrand } from "@/components/site-brand";
+import { Button, Input } from "@/components/ui";
+import { AuthShell } from "@/components/auth-shell";
 
 export function LoginView() {
   const { t, lang } = useI18n();
@@ -42,14 +42,15 @@ export function LoginView() {
   };
 
   return (
-    <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
-      <div className="mb-6 text-center">
-        <SiteBrand />
-        <h1 className="mt-3 font-display text-2xl font-extrabold">
-          {t("nav.login")}
-        </h1>
-      </div>
-      <Card className="p-6">
+    <AuthShell
+      title={t("nav.login")}
+      subtitle={lang === "th" ? "เข้าสู่ระบบเพื่อจัดการคลังการ์ดและกระเป๋าของคุณ" : "Sign in to your vault and wallet"}
+      footnote={
+        lang === "th"
+          ? "เพื่อความเป็นส่วนตัว กรุณาเข้าสู่ระบบด้วยอีเมล หากมีปัญหาติดต่อ support@tcg.bet"
+          : "For your privacy, sign in with your email. Need help? Contact support@tcg.bet"
+      }
+    >
         <form onSubmit={submit} className="space-y-3">
           <div>
             <label
@@ -98,12 +99,6 @@ export function LoginView() {
             {t("nav.register")}
           </Link>
         </div>
-      </Card>
-      <p className="mt-4 text-center text-[12px] leading-relaxed text-white/35">
-        {lang === "th"
-          ? "เพื่อความเป็นส่วนตัว กรุณาเข้าสู่ระบบด้วยอีเมล หากมีปัญหาติดต่อ support@tcg.bet"
-          : "For your privacy, sign in with your email. Need help? Contact support@tcg.bet"}
-      </p>
-    </div>
+    </AuthShell>
   );
 }

@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useI18n } from "@/lib/i18n";
 import { SettingsForm, type SettingField, type SettingSection } from "@/components/admin/settings-form";
 import { DiscordWebhooks } from "@/components/admin/notify-webhooks";
+import { SeasonalThemePanel } from "@/components/admin/theme-panel";
 import { Card } from "@/components/ui";
 
 const editable: SettingField[] = [
@@ -116,6 +117,9 @@ export default function AdminSettings() {
             {lang === "th" ? "ข้อมูลร้าน การเงิน และช่องทางติดต่อ" : "Store profile, money and contact details"}
           </p>
         </div>
+      </div>
+      <div className="mt-5">
+        <SeasonalThemePanel />
       </div>
       <SettingsForm fields={editable} sections={sections} validate={validateSettings} />
       {/* Item 3: Discord notification webhooks (multiple, routed by event) */}

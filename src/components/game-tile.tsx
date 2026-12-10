@@ -83,12 +83,12 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
       href={game.href}
       aria-label={label.title}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e232e] hover:border-white/10 hover:bg-[#252b36] transition",
+        "group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[#151a22] transition duration-200 hover:-translate-y-0.5 hover:border-[#33ff88]/30 hover:shadow-[0_26px_55px_-34px_rgba(51,255,136,0.55)]",
         className,
       )}
     >
       {/* image */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-[#1e2026]">
+      <div className="relative aspect-[16/10] overflow-hidden bg-[#10141b]">
         {game.image ? (
           <img
             src={game.image}
@@ -110,7 +110,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
         )}
         {/* play overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/20 backdrop-blur-[1px]">
-          <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#33ff88] px-4 py-2 text-xs font-black text-[#0a1a12]">
+          <span className="bc-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-black">
             <Play className="h-3.5 w-3.5" /> Play
           </span>
         </div>
@@ -121,8 +121,8 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
         </div>
       </div>
       {/* footer — only Play, no duplicate category */}
-      <div className="flex items-center justify-end gap-2 px-3 py-2.5 bg-[#1a1e28] border-t border-white/[0.06]">
-        <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#0e1116] group-hover:bg-[#33ff88] transition">
+      <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] bg-[#12161d] px-3 py-2.5">
+        <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-white/70 transition group-hover:border-[#33ff88]/40 group-hover:bg-[#33ff88] group-hover:text-[#04150c]">
           Play <ArrowUpRight className="h-3 w-3" />
         </span>
       </div>

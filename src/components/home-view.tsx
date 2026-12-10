@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { PointerEvent } from "react";
-import { ArrowRight, Coins, Crown, Gamepad2, Dices, Trophy, Swords, Flag, Ticket, TrendingUp, CircleDot, Package, ShieldCheck, Zap, Search, Star, Layers } from "lucide-react";
+import { ArrowRight, Dices, Swords, Flag, Ticket, TrendingUp, CircleDot, Package, ShieldCheck, Zap, Star, Layers } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
 import { Button, Skeleton } from "@/components/ui";
@@ -72,66 +72,128 @@ export default function HomeView({
     <div className="mx-auto max-w-[1280px] px-3 sm:px-4 lg:px-6">
       {/* HERO BANNER — TCGBet style */}
       <section className="mt-3 sm:mt-4">
-        <div className="relative overflow-hidden rounded-[16px] sm:rounded-[20px] border border-white/[0.06] bg-[#1e232e]">
-          <div className="grid lg:grid-cols-[420px_1fr] xl:grid-cols-[460px_1fr]">
-            {/* Left — text + CTA — airy on mobile */}
-            <div className="relative p-6 sm:p-7 lg:p-8 flex flex-col justify-center items-center text-center lg:items-start lg:text-left">
-              <div className="relative flex flex-col items-center lg:items-start w-full">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#33ff88]/10 border border-[#33ff88]/20 px-3 py-1.5 text-[11px] font-bold tracking-widest text-[#33ff88] uppercase">
-                  <span className="h-2 w-2 rounded-full bg-[#33ff88]" /> TCGBet · {th ? "เปิดซองออนไลน์" : "Pack Opening"}
-                </div>
+        <div className="bc-hero">
+          {/* ambient light — two slow orbs, no per-frame work for the compositor beyond transform */}
+          <span
+            className="bc-hero-orb"
+            style={{ width: 340, height: 340, left: "-8%", top: "-38%", background: "rgba(51,255,136,0.32)" }}
+            aria-hidden
+          />
+          <span
+            className="bc-hero-orb"
+            style={{ width: 260, height: 260, right: "2%", bottom: "-32%", background: "rgba(var(--bc-accent-rgb),0.22)", animationDelay: "-7s" }}
+            aria-hidden
+          />
 
-                <h1 className="mt-5 font-display text-[26px] font-black uppercase leading-[0.95] tracking-tight text-white sm:text-[28px] lg:text-[30px]">
-                  {th ? (
-                    <>
-                      ฉีกซอง<span className="text-[#33ff88]">ลุ้นแรร์</span><br />เก็บเข้าคลัง
-                    </>
-                  ) : (
-                    <>
-                      RIP PACKS<span className="text-[#33ff88]">. KEEP</span><br />YOUR VAULT
-                    </>
-                  )}
-                </h1>
-                <p className="mt-3 text-sm leading-relaxed text-white/50 max-w-[280px]">
-                  {th ? "Base Set 1999 → ชุดล่าสุด · สุ่มบนเซิร์ฟเวอร์" : "Base Set 1999 → Latest sets · server-rolled"}
-                </p>
-
-                <Link href="/register" className="mt-6 block w-full flex justify-center lg:justify-start">
-                  <span className="inline-flex h-[44px] w-full max-w-[240px] items-center justify-center rounded-xl bg-[#33ff88] px-6 text-[15px] font-black text-[#0a1a12] hover:bg-[#34f089] transition shadow-[0_8px_24px_-12px_rgba(51,255,136,0.6)]">
-                    {th ? "สมัครสมาชิก" : "Sign Up"}
+          <div className="relative grid lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_470px]">
+            {/* copy */}
+            <div className="flex flex-col justify-center px-5 py-8 text-center sm:px-8 sm:py-10 lg:px-10 lg:text-left">
+              <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/75">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#33ff88]/60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#33ff88]" />
                   </span>
-                </Link>
-
-                <div className="mt-2.5 text-xs text-white/35">{th ? "สมัครฟรี · ไม่ต้องผูกบัตร" : "Free to join · no card required"}</div>
+                  TCGBet · {th ? "เปิดซองออนไลน์" : "Pack opening"}
+                </span>
+                <span className="rounded-full border border-[#33ff88]/25 bg-[#33ff88]/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8dffb8]">
+                  {th ? "Base Set 1999 → ชุดล่าสุด" : "Base Set 1999 → latest"}
+                </span>
               </div>
+
+              <h1 className="mt-5 font-display text-[32px] font-black leading-[1.04] tracking-tight text-white sm:text-[42px] lg:text-[46px]">
+                {th ? (
+                  <>
+                    ฉีกซอง <span className="text-[#33ff88]">ลุ้นแรร์</span>
+                    <br />
+                    เก็บเข้าคลัง
+                  </>
+                ) : (
+                  <>
+                    RIP PACKS.
+                    <br />
+                    <span className="text-[#33ff88]">KEEP</span> YOUR VAULT
+                  </>
+                )}
+              </h1>
+
+              <p className="mx-auto mt-3.5 max-w-[430px] text-[13.5px] leading-relaxed text-white/55 sm:text-sm lg:mx-0">
+                {th
+                  ? "ซองการ์ดของแท้ทุกล็อต สุ่มบนเซิร์ฟเวอร์ ตรวจสอบย้อนหลังได้ทุกใบ ตั้งแต่ Base Set 1999 จนถึงชุดเปิดใหม่ล่าสุด"
+                  : "Every pack is server-rolled and provably logged, from Base Set 1999 to the newest release."}
+              </p>
+
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
+                <Link
+                  href="/register"
+                  className="bc-btn-primary inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-black"
+                >
+                  {th ? "สมัครสมาชิกฟรี" : "Create free account"}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/packs"
+                  className="bc-btn-ghost inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold"
+                >
+                  <Package className="h-4 w-4" />
+                  {th ? "ดูซองทั้งหมด" : "Browse packs"}
+                </Link>
+              </div>
+
+              <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] text-white/45 lg:justify-start">
+                <li className="flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#33ff88]" />
+                  {th ? "สุ่มบนเซิร์ฟเวอร์" : "Server-rolled"}
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Star className="h-3.5 w-3.5 text-[#33ff88]" />
+                  {th ? "สมัครฟรี ไม่ต้องผูกบัตร" : "Free · no card"}
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5 text-[#33ff88]" />
+                  {th ? `${fmt(stats.cards)} การ์ดในคลัง` : `${fmt(stats.cards)} cards in the vault`}
+                </li>
+              </ul>
             </div>
 
-            {/* Right — airy single pack (mobile spacious) */}
-            <div className="relative min-h-[280px] sm:min-h-[260px] overflow-hidden bg-gradient-to-br from-[#1e232e] via-[#1c212d] to-[#171b22] lg:min-h-[320px] flex items-center justify-center p-6 sm:p-6">
-              {/* subtle glow — larger, softer */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(51,255,136,0.07),transparent_70%)]" aria-hidden />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(255,255,255,0.04),transparent_60%)]" aria-hidden />
-              {/* Desktop: single featured pack centered */}
-              <div className="hidden sm:flex flex-col items-center justify-center">
-                <div className="relative w-[170px] lg:w-[190px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#0e1116]">
-                  {spotlight ? (
-                    <PackCover pack={toCover(spotlight)} />
-                  ) : (
-                    <img src="/foil-pack.jpg" alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />
-                  )}
+            {/* pack stage */}
+            <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden px-6 pb-9 pt-1 sm:min-h-[330px] lg:min-h-[400px]">
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(60% 55% at 62% 42%, rgba(51,255,136,0.18), transparent 70%), radial-gradient(45% 45% at 80% 75%, rgba(var(--bc-accent-rgb),0.14), transparent 72%)",
+                }}
+                aria-hidden
+              />
+              {/* pedestal */}
+              <div className="absolute bottom-10 left-1/2 h-8 w-[62%] -translate-x-1/2 rounded-[50%] bg-[#33ff88]/15 blur-2xl" aria-hidden />
+
+              <div className="relative flex flex-col items-center">
+                <div
+                  className="relative rounded-[24px] border border-white/12 bg-[#0b0e13]/80 p-2.5 shadow-[0_50px_90px_-45px_rgba(0,0,0,1)] transition-transform duration-300 will-change-transform"
+                  style={{ transform: tilt }}
+                  onPointerMove={onTilt}
+                  onPointerLeave={() => setTilt(REST_TILT)}
+                >
+                  <div className="w-[168px] overflow-hidden rounded-[18px] bg-[#12161d] sm:w-[190px] lg:w-[204px]">
+                    {spotlight ? (
+                      <PackCover pack={toCover(spotlight)} />
+                    ) : (
+                      <img src="/foil-pack.jpg" alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
+                    )}
+                  </div>
+                  <span className="absolute -right-3 -top-3 rounded-xl border border-[#33ff88]/35 bg-[#0b0e13] px-2.5 py-1 text-[9.5px] font-black uppercase tracking-[0.14em] text-[#8dffb8] shadow-[0_10px_24px_-14px_rgba(51,255,136,0.9)]">
+                    {th ? "ซองแนะนำ" : "Featured"}
+                  </span>
                 </div>
-                <div className="mt-3 rounded-full bg-[#33ff88] px-3 py-1 text-[11px] font-black tracking-widest text-[#0a1a12]">FEATURED PACK</div>
-                {spotlight && (
-                  <div className="mt-1.5 text-center text-xs text-white/35 truncate max-w-[200px]">{spotlight.name}</div>
-                )}
-              </div>
-              {/* Mobile: smaller pack, more breathing room */}
-              <div className="flex sm:hidden flex-col items-center w-full justify-center py-2">
-                <div className="relative w-[148px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#0e1116]">
-                  {spotlight ? <PackCover pack={toCover(spotlight)} /> : <img src="/foil-pack.jpg" alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />}
+
+                <div className="mt-4 max-w-[230px] truncate rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1.5 text-center text-[11.5px] font-semibold text-white/70">
+                  {spotlight ? spotlight.name : th ? "ซองการ์ดพร้อมเปิด" : "A pack, ready to rip"}
                 </div>
-                <div className="mt-3 rounded-full bg-[#33ff88] px-3.5 py-1 text-[11px] font-black tracking-widest text-[#0a1a12] shadow-[0_4px_12px_rgba(51,255,136,0.25)]">FEATURED</div>
-                <div className="mt-1 text-[11px] text-white/25">{th ? "10 การ์ด · พร้อมเปิด" : "10 cards · ready to rip"}</div>
+                <div className="mt-1.5 text-[11px] text-white/30">
+                  {spotlight ? `${spotlight.cards_per_pack ?? 10} ${th ? "การ์ด · พร้อมเปิด" : "cards · ready"}` : th ? "10 การ์ด · พร้อมเปิด" : "10 cards · ready"}
+                </div>
               </div>
             </div>
           </div>
@@ -175,7 +237,6 @@ export default function HomeView({
             // fallback demo strip from packs/games
             Array.from({ length: 14 }).map((_, i) => {
               const g = games[i % games.length];
-              const pack = packs?.[i % (packs?.length || 1)];
               return (
                 <Link key={i} href={g.href} className="group w-[112px] shrink-0 sm:w-[128px]">
                   <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#1e2026] border border-white/5 group-hover:border-[#33ff88]/30 transition">

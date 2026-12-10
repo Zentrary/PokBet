@@ -79,9 +79,9 @@ export default function AdminSync() {
       </div>
 
       {!counts ? (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           <Stat label={lang === "th" ? "ซีรีส์" : "Series"} value={fmt(counts.series)} />
           <Stat label={lang === "th" ? "ชุด" : "Sets"} value={fmt(counts.sets)} />
           <Stat label={lang === "th" ? "การ์ด" : "Cards"} value={fmt(counts.cards)} />

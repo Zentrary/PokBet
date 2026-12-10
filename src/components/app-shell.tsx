@@ -16,6 +16,8 @@ import {
   LogOut,
   Mail,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Shield,
   Ticket,
   Trophy,
@@ -37,6 +39,7 @@ import { useSoundEnabled } from "@/lib/use-sound-enabled";
 import { fmt } from "@/lib/utils";
 import { Button, setBodyScrollRestoreY, useBodyScrollLock } from "@/components/ui";
 import { Avatar } from "@/components/avatar";
+import { SeasonalFx } from "@/components/seasonal-fx";
 
 const subscribeHydration = () => () => {};
 const clientReady = () => true;
@@ -185,26 +188,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* DESKTOP SIDEBAR — TCGBet style */}
       <aside
-        className={`hidden lg:flex fixed left-0 top-0 z-40 h-[100dvh] flex-col border-r border-white/[0.06] bg-[#171b22] transition-all duration-200 ${sidebarCollapsed ? "w-[64px]" : "w-[240px]"}`}
+        className={`bc-sidebar ${sidebarCollapsed ? "bc-rail w-[64px]" : "w-[240px]"} fixed left-0 top-0 z-40 hidden h-[100dvh] flex-col transition-all duration-200 lg:flex`}
       >
-        {/* Logo row — ใช้โลโก้ที่ตั้งค่าในระบบ ไม่ใส่ B แล้ว — โลโก้จาก tcg_settings.logo_url เท่านั้น */}
-        <div className="flex h-[56px] shrink-0 items-center gap-2 border-b border-white/[0.06] px-3">
-          <Link href="/" className="flex items-center gap-2 min-w-0">
-            {logoUrl && !logoBroken ? (
-              <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-8 w-8 shrink-0 rounded-lg object-contain bg-white/5" />
-            ) : null}
-            {!sidebarCollapsed && (
-              <span className="font-display text-[17px] font-extrabold tracking-tight text-white">
-                TCG<span className="text-[#33ff88]">Bet</span>
-              </span>
-            )}
-          </Link>
+        {/* The brand lives in the top bar (like bc.fun); this row only carries the collapse control. */}
+        <div className={`flex h-[56px] shrink-0 items-center border-b border-white/[0.06] ${sidebarCollapsed ? "justify-center" : "justify-between px-3"}`}>
+          {!sidebarCollapsed && (
+            <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/25">Menu</span>
+          )}
           <button
             onClick={() => setSidebarCollapsed((v) => !v)}
-            className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg text-white/40 hover:bg-white/5 hover:text-white"
-            aria-label="toggle sidebar"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/50 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+            aria-label={sidebarCollapsed ? "expand sidebar" : "collapse sidebar"}
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? (lang === "th" ? "ขยายเมนู" : "Expand menu") : lang === "th" ? "ย่อเมนู" : "Collapse menu"}
           >
-            <Menu className="h-4 w-4" />
+            {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </button>
         </div>
 
@@ -251,7 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SideLink href="/leaderboard" collapsed={sidebarCollapsed} active={isActive("/leaderboard")} icon={<Trophy className="h-4 w-4 text-[#f59e0b]" />} label={t("nav.leaderboard")} labelClass="text-[#f59e0b]" />
             <SideLink href="/account/pokedex" collapsed={sidebarCollapsed} active={isActive("/account/pokedex")} icon={<Layers className="h-4 w-4" />} label={t("pokedex.title")} />
             <SideLink href="/help" collapsed={sidebarCollapsed} active={isActive("/help")} icon={<HelpCircle className="h-4 w-4" />} label={lang === "th" ? "ช่วยเหลือ" : "Support"} />
-            <SideLink href="/legal" collapsed={sidebarCollapsed} active={isActive("/legal")} icon={<Shield className="h-4 w-4" />} label={lang === "th" ? "ความโปร่งใส & เล่นอย่างมีสติ" : "Fair Play & Responsible"} />
+            <SideLink href="/legal" collapsed={sidebarCollapsed} active={isActive("/legal")} icon={<Shield className="h-4 w-4" />} label={lang === "th" ? "ความโปร่งใส" : "Provably Fair"} />
 
             {isStaff && (
               <SideLink href="/admin" collapsed={sidebarCollapsed} active={isActive("/admin")} icon={<LayoutDashboard className="h-4 w-4" />} label={t("nav.admin")} />
@@ -291,7 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* MAIN COLUMN */}
       <div className={`flex flex-1 flex-col transition-all duration-200 ${sidebarCollapsed ? "lg:ml-[64px]" : "lg:ml-[240px]"}`}>
         {/* TOP BAR */}
-        <header className="sticky top-0 z-30 flex h-[56px] shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#0e1116]/95 px-3 sm:px-4 lg:px-4">
+        <header className="bc-topbar sticky top-0 z-30 flex h-[56px] shrink-0 items-center gap-2 px-3 sm:px-4 lg:px-5">
           {/* Mobile hamburger */}
           <button
             onClick={() => {
@@ -305,13 +303,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Menu className="h-5 w-5" />
           </button>
 
-          {/* Logo mobile only — ใช้ TCGBet */}
-          <Link href="/" className="flex items-center gap-1.5 lg:hidden">
+          {/* Brand — always in the top bar, never inside the collapsible rail */}
+          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2" aria-label="TCGBet">
             {logoUrl && !logoBroken ? (
-              <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-7 w-7 shrink-0 rounded-lg object-contain bg-white/5" />
-            ) : null}
-            <span className="font-display text-[15px] font-extrabold tracking-tight text-white">TCG<span className="text-[#33ff88]">Bet</span></span>
+              <img
+                src={logoUrl}
+                alt="TCGBet"
+                onError={() => setLogoBroken(true)}
+                className="bc-logo-badge h-8 w-8 shrink-0 rounded-xl bg-white/5 object-contain"
+              />
+            ) : (
+              <span className="bc-logo-badge grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#4dff9e] to-[#12c96c] text-[15px] font-black text-[#04150c]">
+                T
+              </span>
+            )}
+            <span className="bc-brand-mark hidden font-display text-[16px] font-extrabold tracking-tight min-[380px]:inline sm:text-[17px]">TCGBet</span>
           </Link>
+          <span className="mx-1 hidden h-6 w-px bg-white/10 sm:block" aria-hidden />
 
           {/* Search removed — no global search backend */}
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
@@ -452,7 +460,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-24 pt-2">
 
               <div className="space-y-1">
-                <button onClick={() => setCasinoOpen((v) => !v)} className="flex w-full items-center justify-between rounded-xl bg-white/5 px-3 py-3 text-sm font-semibold text-white">
+                <button onClick={() => setCasinoOpen((v) => !v)} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5 text-sm font-semibold text-white">
                   <span className="flex items-center gap-2"><Dices className="h-4 w-4 text-[#33ff88]" /> Casino</span>
                   <ChevronDown className={`h-4 w-4 transition ${casinoOpen ? "rotate-180" : ""}`} />
                 </button>
@@ -469,9 +477,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   { href: "/lottery", label: lang === "th" ? "ล็อตเตอรี่" : "Lottery", icon: Ticket },
                   { href: "/leaderboard", label: t("nav.leaderboard"), icon: Trophy },
                   { href: "/help", label: "Support", icon: HelpCircle },
-                  { href: "/legal", label: lang === "th" ? "ความโปร่งใส & เล่นอย่างมีสติ" : "Fair Play & Responsible", icon: Shield },
+                  { href: "/legal", label: lang === "th" ? "ความโปร่งใส" : "Provably Fair", icon: Shield },
                 ].map((l) => (
-                  <Link key={l.href} href={l.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${isActive(l.href) ? "bg-[#33ff88]/15 text-[#33ff88]" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className={`flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
+                      isActive(l.href)
+                        ? "border-[#33ff88]/30 bg-[#33ff88]/12 text-[#8dffb8]"
+                        : "border-white/[0.07] bg-white/[0.02] text-white/70 hover:border-white/15 hover:bg-white/[0.06] hover:text-white"
+                    }`}
+                  >
                     <l.icon className="h-4 w-4" /> {l.label}
                   </Link>
                 ))}
@@ -617,6 +633,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
       {/* spacer for bottom bar */}
       <div className="h-[64px] shrink-0 lg:hidden" aria-hidden />
+      <SeasonalFx />
     </div>
   );
 }

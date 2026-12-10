@@ -277,7 +277,7 @@ export function AdminEconomyPanel() {
       </div>
 
       {/* ── four numbers, each with its own reference point ─────────────── */}
-      <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
         <Stat
           label={th ? "เรตจ่ายเฉลี่ย (ซอง)" : "Average payout (packs)"}
           value={`${payout.toFixed(1)}%`}
