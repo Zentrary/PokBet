@@ -913,24 +913,309 @@ h1, h2, h3, h4, .font-display {
   border-color: rgba(255,255,255,0.1);
 }
 .bc-sidebar-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
   /* one row per menu entry, never taller than a comfortable tap target on iPad */
-  min-height: 38px;
+  min-height: 40px;
   touch-action: manipulation;
   padding: 9px 10px;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   font-size: 13px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.62);
-  transition: all 0.15s;
+  font-weight: 600;
+  color: rgba(255,255,255,0.66);
+  transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
 }
 .bc-sidebar-item:hover {
-  background: rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.045);
+  border-color: rgba(255,255,255,0.09);
   color: #fff;
 }
+.bc-sidebar-item:hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.06) 45%, transparent 70%);
+  animation: bc-shine 0.9s ease;
+  pointer-events: none;
+}
 .bc-sidebar-item.active {
-  background: rgba(51,255,136,0.12);
-  color: #33ff88;
+  background: linear-gradient(90deg, rgba(51,255,136,0.16), rgba(51,255,136,0.03));
+  border-color: rgba(51,255,136,0.28);
+  color: #8dffb8;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 12px 26px -22px rgba(51,255,136,0.9);
+}
+.bc-sidebar-item.active::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background: #33ff88;
+  box-shadow: 0 0 12px rgba(51,255,136,0.9);
+  transform: translateY(-50%);
+}
+/* collapsed rail: every row centres on the same axis as the logo/collapse button */
+.bc-rail .bc-sidebar-item {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+  gap: 0;
+}
+.bc-rail .bc-sidebar-item.active::before {
+  left: -5px;
+}
+@keyframes bc-shine {
+  from { opacity: 0; transform: translateX(-30%); }
+  30% { opacity: 1; }
+  to { opacity: 0; transform: translateX(30%); }
+}
+
+/* ============================================================================
+   2026-12 visual system — depth, glow and seasonal accents (bc.fun-inspired)
+   ========================================================================= */
+
+:root {
+  --bc-brand: #33ff88;
+  --bc-brand-deep: #17d977;
+  --bc-line: rgba(255, 255, 255, 0.07);
+  --bc-line-strong: rgba(255, 255, 255, 0.14);
+  --bc-panel: #151a22;
+  --bc-panel-2: #1b212b;
+  /* accents follow the seasonal theme; brand green stays the primary action colour */
+  --bc-accent: #33ff88;
+  --bc-accent-rgb: 51, 255, 136;
+}
+
+html[data-season="christmas"] { --bc-accent: #ff5a5f; --bc-accent-rgb: 255, 90, 95; }
+html[data-season="newyear"]   { --bc-accent: #ffd166; --bc-accent-rgb: 255, 209, 102; }
+html[data-season="halloween"] { --bc-accent: #ff8c42; --bc-accent-rgb: 255, 140, 66; }
+html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 255; }
+
+/* ---- shells ------------------------------------------------------------- */
+
+.bc-sidebar {
+  background: linear-gradient(180deg, #12161d 0%, #0d1117 100%);
+  border-right: 1px solid var(--bc-line);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.02);
+}
+.bc-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 160px;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(var(--bc-accent-rgb), 0.12), transparent 70%);
+  pointer-events: none;
+}
+.bc-sidebar > * { position: relative; }
+
+.bc-topbar {
+  background: linear-gradient(180deg, rgba(18, 22, 29, 0.99), rgba(11, 14, 19, 0.96));
+  border-bottom: 1px solid rgba(var(--bc-accent-rgb), 0.16);
+  box-shadow: 0 10px 30px -30px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(var(--bc-accent-rgb), 0.06);
+}
+
+.bc-brand-mark {
+  background: linear-gradient(92deg, #ffffff 0%, #b9ffd7 55%, #33ff88 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(51, 255, 136, 0.35));
+}
+
+.bc-logo-badge {
+  box-shadow: 0 0 0 1px rgba(51, 255, 136, 0.25), 0 10px 24px -16px rgba(51, 255, 136, 0.9);
+}
+
+/* ---- surfaces ----------------------------------------------------------- */
+
+.bc-panel {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid var(--bc-line);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.012) 40%, transparent 100%),
+    var(--bc-panel);
+  box-shadow: 0 24px 60px -48px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.bc-panel-hover:hover {
+  border-color: var(--bc-line-strong);
+  box-shadow: 0 30px 70px -44px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+}
+.bc-hairline-glow {
+  background: linear-gradient(90deg, transparent, rgba(var(--bc-accent-rgb), 0.55), transparent);
+  height: 1px;
+}
+
+.glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.038) 0%, rgba(255, 255, 255, 0.012) 45%, transparent 100%),
+    #161b23;
+  border: 1px solid var(--bc-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 20px 50px -44px rgba(0, 0, 0, 1);
+}
+
+/* ---- buttons ------------------------------------------------------------ */
+
+.bc-btn-primary {
+  background: linear-gradient(180deg, #5bffab 0%, #26e784 55%, #16c96f 100%);
+  color: #04150c;
+  box-shadow: 0 14px 34px -16px rgba(51, 255, 136, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.16s, box-shadow 0.16s, filter 0.16s;
+}
+.bc-btn-primary:hover { filter: brightness(1.05); box-shadow: 0 18px 40px -14px rgba(51, 255, 136, 0.85), inset 0 1px 0 rgba(255,255,255,0.6); transform: translateY(-1px); }
+.bc-btn-primary:active { transform: translateY(0); filter: brightness(0.97); }
+
+.bc-btn-ghost {
+  border: 1px solid var(--bc-line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.85);
+  transition: background 0.16s, border-color 0.16s;
+}
+.bc-btn-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.22); }
+
+/* ---- hero --------------------------------------------------------------- */
+
+.bc-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--bc-line);
+  background:
+    radial-gradient(120% 130% at 12% -10%, rgba(51, 255, 136, 0.16) 0%, transparent 55%),
+    radial-gradient(90% 120% at 92% 10%, rgba(var(--bc-accent-rgb), 0.16) 0%, transparent 60%),
+    linear-gradient(160deg, #171d26 0%, #12161d 55%, #0c1015 100%);
+  box-shadow: 0 40px 90px -60px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.bc-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(120% 100% at 18% 0%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(120% 100% at 18% 0%, #000 10%, transparent 72%);
+  opacity: 0.75;
+}
+.bc-hero-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(56px);
+  pointer-events: none;
+  animation: bc-float 16s ease-in-out infinite;
+}
+.bc-hero-grid-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  background: linear-gradient(180deg, transparent, rgba(11, 14, 19, 0.85));
+  pointer-events: none;
+}
+
+@keyframes bc-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -18px, 0) scale(1.06); }
+}
+
+/* ---- auth --------------------------------------------------------------- */
+
+.bc-auth-bg {
+  position: relative;
+  min-height: 100dvh;
+  background:
+    radial-gradient(900px 480px at 50% -8%, rgba(51, 255, 136, 0.14), transparent 62%),
+    radial-gradient(700px 400px at 100% 100%, rgba(89, 215, 255, 0.08), transparent 65%),
+    #0b0e13;
+}
+.bc-auth-card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015) 45%, transparent),
+    #151a22;
+  box-shadow: 0 40px 90px -60px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.bc-auth-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(51, 255, 136, 0.5), transparent 35%, transparent 65%, rgba(89, 215, 255, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.bc-auth-benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.7rem 0.85rem;
+}
+.bc-auth-benefit svg { flex-shrink: 0; margin-top: 2px; }
+
+/* ---- admin (tablet-first) ---------------------------------------------- */
+
+.bc-admin-shell {
+  background:
+    radial-gradient(900px 420px at 20% -20%, rgba(51, 255, 136, 0.07), transparent 60%),
+    transparent;
+}
+.bc-admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  padding: 0 12px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+.bc-admin-nav-item:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); color: #fff; }
+.bc-admin-nav-item[aria-current="page"] {
+  background: linear-gradient(90deg, rgba(51, 255, 136, 0.16), rgba(51, 255, 136, 0.03));
+  border-color: rgba(51, 255, 136, 0.26);
+  color: #8dffb8;
+}
+.bc-admin-rail .bc-admin-nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-hero-orb { animation: none; }
+  .bc-sidebar-item:hover::after { animation: none; opacity: 0; }
+  .bc-panel-hover:hover { transform: none; }
+}
+
+/* Admin: iPad portrait (768–1279px) gets an icon rail instead of a squeezed sidebar. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .bc-admin-aside { width: 68px; }
+  .bc-admin-aside .bc-admin-label { display: none; }
+  .bc-admin-aside .bc-admin-nav-item { justify-content: center; padding: 0; gap: 0; }
+  .bc-admin-aside .sticky { padding: 6px; }
+}
+@media (min-width: 1280px) {
+  .bc-admin-aside { width: 228px; }
+}
+@media (max-width: 767px) {
+  .bc-admin-aside { display: none; }
 }

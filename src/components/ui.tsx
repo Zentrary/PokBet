@@ -91,10 +91,9 @@ export function Button({
 }) {
   const variants = {
     // TCGBet style — flat green pill, no hard shadow
-    primary:
-      "bg-[#33ff88] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
-    gold: "bg-[#33ff88] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
-    ghost: "bg-white/[0.06] text-white hover:bg-white/[0.10] border border-white/[0.08]",
+    primary: "bc-btn-primary font-bold",
+    gold: "bc-btn-primary font-bold",
+    ghost: "bc-btn-ghost",
     outline: "border border-white/15 text-white hover:bg-white/[0.06]",
     danger: "bg-[#e63a2e] text-white hover:bg-[#ff4538]",
   };

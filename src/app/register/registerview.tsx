@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/providers";
-import { Button, Card, Input } from "@/components/ui";
-import { SiteBrand } from "@/components/site-brand";
+import { Button, Input } from "@/components/ui";
+import { AuthShell } from "@/components/auth-shell";
 import { Check, X } from "lucide-react";
 
 export function RegisterView() {
@@ -84,12 +84,11 @@ export function RegisterView() {
   };
 
   return (
-    <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
-      <div className="mb-6 text-center">
-        <SiteBrand />
-        <h1 className="mt-3 font-display text-2xl font-extrabold">{t("auth.register")}</h1>
-      </div>
-      <Card className="p-6">
+    <AuthShell
+      title={t("auth.register")}
+      subtitle={th ? "สมัครฟรี ไม่ต้องผูกบัตร เริ่มสะสมการ์ดได้ทันที" : "Free to join · no card required · start collecting today"}
+      footnote={th ? "การสมัครถือว่ายอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว · 18+" : "By joining you accept the terms and privacy policy · 18+"}
+    >
         <form onSubmit={submit} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -160,7 +159,6 @@ export function RegisterView() {
             {t("nav.login")}
           </Link>
         </div>
-      </Card>
-    </div>
+    </AuthShell>
   );
 }

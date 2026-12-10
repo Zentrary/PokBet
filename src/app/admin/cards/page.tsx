@@ -250,11 +250,11 @@ export default function AdminCards() {
       </div>
 
       {rows === null ? (
-        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <Skeleton key={i} className="aspect-[5/7]" />)}</div>
+        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <Skeleton key={i} className="aspect-[5/7]" />)}</div>
       ) : rows.length === 0 ? (
         <Card className="mt-4 p-10 text-center text-sm text-white/40">{th ? "ไม่พบการ์ด — ลองเปลี่ยนหมวดหมู่หรือคำค้น" : "No cards found — try different filters."}</Card>
       ) : (
-        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6">
           {rows.map((c) => (
             <button
               key={c.id}

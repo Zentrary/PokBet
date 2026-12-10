@@ -53,7 +53,7 @@ export default function AdminHome() {
 
   if (!d)
     return (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {Array.from({ length: 8 }).map((_, i) => (
           <Skeleton key={i} className="h-24" />
         ))}
@@ -142,7 +142,7 @@ export default function AdminHome() {
       </div>
 
       {/* hero KPIs */}
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         {hero.map((kpi) => (
           <Card key={kpi.label} className="relative overflow-hidden p-4">
             <div

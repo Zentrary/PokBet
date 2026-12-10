@@ -82,6 +82,7 @@ export default function AdminLayout({
           <Link
             key={i.href}
             href={i.href}
+            title={t(i.key)}
             onClick={() => {
               if (mobile) {
                 setBodyScrollRestoreY(0);
@@ -89,10 +90,10 @@ export default function AdminLayout({
               }
             }}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}
+            className={`bc-admin-nav-item ${active ? "font-semibold" : ""}`}
           >
-            <i.icon className="h-4 w-4 shrink-0" />
-            {t(i.key)}
+            <i.icon className="h-[18px] w-[18px] shrink-0" />
+            <span className="bc-admin-label truncate">{t(i.key)}</span>
           </Link>
         );
       })}
@@ -138,9 +139,9 @@ export default function AdminLayout({
           {navigation()}
         </Card>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 pb-10">
         {/* tablet/mobile bar: sits BELOW the 56px site header instead of fighting it for z-index */}
-        <div className="sticky top-[56px] z-20 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#0e1116]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <div className="sticky top-[56px] z-20 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#0e1116]/95 px-4 py-3 backdrop-blur-sm md:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
