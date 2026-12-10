@@ -304,6 +304,101 @@ export const GAMES: GameEntry[] = [
       return { ok: true };
     },
   },
+  // Naga Fortune: same contract as Candy Wonderland — a client-side demo slot whose enabled flag
+  // and whole-point staking range are pinned server-side so the lobby and the cabinet agree.
+  {
+    id: "naga-fortune",
+    category: "slots",
+    label: ["นาคาธารทรัพย์", "Naga Fortune"],
+    route: "/games/naga-fortune",
+    icon: Sparkles,
+    image: "/games/naga-fortune/cover.jpg",
+    focus: "center 45%",
+    keys: ["naga_fortune_enabled", "naga_fortune_min_bet", "naga_fortune_max_bet", "naga_fortune_default_bet"],
+    defaults: {
+      naga_fortune_enabled: "1",
+      naga_fortune_min_bet: "1",
+      naga_fortune_max_bet: "200",
+      naga_fortune_default_bet: "10",
+    },
+    fields: [
+      {
+        key: "naga_fortune_enabled",
+        label: ["เปิดเกม", "Enable game"],
+        type: "toggle",
+        options: [
+          { value: "1", label: ["เปิด", "Enabled"] },
+          { value: "0", label: ["ปิด", "Disabled"] },
+        ],
+      },
+      {
+        key: "naga_fortune_min_bet",
+        label: ["เดิมพันต่ำสุด (พอยต์)", "Minimum bet (points)"],
+        type: "number",
+        min: 1,
+        max: 200,
+        step: 1,
+        hint: ["เฉพาะจำนวนเต็ม", "Whole points only."],
+      },
+      {
+        key: "naga_fortune_max_bet",
+        label: ["เดิมพันสูงสุด (พอยต์)", "Maximum bet (points)"],
+        type: "number",
+        min: 1,
+        max: 200,
+        step: 1,
+        hint: ["ต้องไม่น้อยกว่าต่ำสุด", "Must be at least the minimum."],
+      },
+      {
+        key: "naga_fortune_default_bet",
+        label: ["เดิมพันเริ่มต้น (พอยต์)", "Default bet (points)"],
+        type: "number",
+        min: 1,
+        max: 200,
+        step: 1,
+        hint: ["อยู่ในช่วงต่ำสุด–สูงสุด", "Must sit between minimum and maximum."],
+      },
+    ],
+    groupSave: saveCasinoSettings,
+    validate: (values) => {
+      const num = (key: string, fallback: number) => {
+        const raw = values[key];
+        if (raw === undefined || raw === "") return fallback;
+        return Number(raw);
+      };
+      const min = num("naga_fortune_min_bet", 1);
+      const max = num("naga_fortune_max_bet", 200);
+      const def = num("naga_fortune_default_bet", 10);
+      for (const [label, value] of [
+        [["เดิมพันต่ำสุด", "Minimum bet"], min],
+        [["เดิมพันสูงสุด", "Maximum bet"], max],
+        [["เดิมพันเริ่มต้น", "Default bet"], def],
+      ] as [[string, string], number][]) {
+        if (!Number.isInteger(value) || value < 1 || value > 200) {
+          return {
+            ok: false,
+            message: [
+              `${label[0]} ต้องเป็นจำนวนเต็มระหว่าง 1–200`,
+              `${label[1]} must be a whole number between 1 and 200.`,
+            ],
+          };
+        }
+      }
+      if (min > max) {
+        return { ok: false, message: ["เดิมพันต่ำสุดต้องไม่เกินสูงสุด", "Minimum bet cannot exceed the maximum."] };
+      }
+      if (def < min || def > max) {
+        return {
+          ok: false,
+          message: [
+            "เดิมพันเริ่มต้นต้องอยู่ระหว่างต่ำสุดและสูงสุด",
+            "Default bet must sit between the minimum and maximum.",
+          ],
+        };
+      }
+      return { ok: true };
+    },
+  },
   ...([
     { id: "fantan", key: "fantan_v2", label: ["กำถั่ว", "Fan Tan"] as [string, string], route: "/games/fantan", icon: CircleDot },
     { id: "horseracing", key: "horseracing_v2", label: ["แข่งม้า", "Horse racing"] as [string, string], route: "/games/horseracing", icon: TrendingUp },

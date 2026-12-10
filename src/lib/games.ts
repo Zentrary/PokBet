@@ -62,6 +62,15 @@ export const games: GameEntry[] = [
   { id: "mahjong", href: "/games/mahjong", image: "/games/mahjong/cover.webp", focus: "center 50%", accent: "gold", category: "slots" },
   { id: "pgsoft", href: "/games/pgsoft", image: "/games/pgsoft/cover.png", focus: "center 50%", accent: "gold", category: "slots" },
   {
+    id: "naga-fortune",
+    href: "/games/naga-fortune",
+    image: "/games/naga-fortune/cover.jpg",
+    focus: "center 45%",
+    accent: "gold",
+    category: "slots",
+    demoOnly: true,
+  },
+  {
     id: "candy-wonder",
     href: "/games/candy-wonder",
     image: "/games/candy-wonder/cover.svg",
