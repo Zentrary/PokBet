@@ -11,6 +11,7 @@ export default defineConfig({
       "tests/candy-wonder/**/*.test.ts",
       "tests/slots/**/*.test.ts",
       "tests/topup/**/*.test.ts",
+      "tests/pgsoft/**/*.test.ts",
     ],
     environment: "node",
     maxWorkers: 1,

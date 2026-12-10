@@ -43,6 +43,7 @@ const GAME_SLUGS = [
   "tome",
   "solara",
   "ayutthaya",
+  "pgsoft",
 ];
 
 /**

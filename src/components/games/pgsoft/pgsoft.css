@@ -1,0 +1,201 @@
+/* Provider games lobby — deep navy + gold, matching the site's game pages. */
+.pfs-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem clamp(0.9rem, 3vw, 2rem) 1.6rem;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 60%),
+    linear-gradient(180deg, #0c1424 0%, #0a1120 60%, #070d18 100%);
+  color: #f5efdd;
+  font-family: "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+}
+.pfs-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+.pfs-back {
+  color: rgba(245, 239, 221, 0.85);
+  text-decoration: none;
+}
+.pfs-title {
+  text-align: center;
+  line-height: 1.25;
+}
+.pfs-title span {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f7d879;
+}
+.pfs-title small {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 221, 0.6);
+}
+.pfs-balance {
+  text-align: right;
+}
+.pfs-balance small {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.pfs-balance strong {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  color: #ffe9a8;
+}
+.pfs-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  width: min(92vw, 46rem);
+  margin: 0 auto;
+}
+.pfs-mode button {
+  min-height: 3rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(212, 175, 55, 0.1);
+  color: #ffe9a8;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pfs-mode button.on {
+  background: rgba(255, 215, 94, 0.9);
+  color: #211703;
+  border-color: transparent;
+}
+.pfs-mode button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pfs-note {
+  margin: 0 auto;
+  width: min(92vw, 46rem);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: rgba(245, 239, 221, 0.72);
+  text-align: center;
+}
+.pfs-status {
+  color: #ffd75e;
+}
+.pfs-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: 0.85rem;
+  width: min(92vw, 62rem);
+  margin: 0 auto;
+}
+.pfs-card {
+  background: linear-gradient(165deg, #14223e, #0c1526);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 1.15rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.pfs-art {
+  height: 7.5rem;
+  border-radius: 0.85rem;
+  display: grid;
+  place-items: center;
+  font-family: "Cinzel", serif;
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: #ffd75e;
+  background:
+    radial-gradient(80% 90% at 50% 20%, rgba(255, 215, 94, 0.22), transparent 70%),
+    linear-gradient(170deg, #1a2b4d, #0b1326);
+  border: 1px solid rgba(255, 215, 94, 0.28);
+}
+.pfs-card h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #f7d879;
+}
+.pfs-card p {
+  margin: 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  color: rgba(245, 239, 221, 0.62);
+}
+.pfs-card button {
+  margin-top: auto;
+  min-height: 2.5rem;
+  border: none;
+  border-radius: 0.85rem;
+  background: linear-gradient(180deg, #ffd75e, #d9a52f);
+  color: #211703;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.pfs-card button:disabled {
+  filter: grayscale(0.6) brightness(0.8);
+  cursor: default;
+}
+.pfs-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  background: #05090f;
+}
+.pfs-frame-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+}
+.pfs-frame-bar strong {
+  color: #f7d879;
+}
+.pfs-frame-bar a {
+  color: #cfe4ff;
+  font-size: 0.85rem;
+}
+.pfs-frame-bar button {
+  margin-left: auto;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.16);
+  color: #ffe9a8;
+  border-radius: 0.75rem;
+  padding: 0.45rem 0.95rem;
+  cursor: pointer;
+}
+.pfs-chip {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+}
+.pfs-chip-provider {
+  background: rgba(80, 200, 120, 0.18);
+  color: #9ff0b8;
+  border: 1px solid rgba(80, 200, 120, 0.45);
+}
+.pfs-chip-sandbox {
+  background: rgba(90, 160, 255, 0.18);
+  color: #cfe4ff;
+  border: 1px solid rgba(120, 175, 255, 0.45);
+}
+.pfs-frame iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #0a1120;
+}
