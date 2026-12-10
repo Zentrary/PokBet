@@ -106,38 +106,30 @@ export default function HomeView({
               </div>
             </div>
 
-            {/* Right — TCGBet pack visual — responsive on every screen */}
-            <div className="relative min-h-[220px] overflow-hidden bg-[#1e232e] lg:min-h-[320px] flex items-center justify-center p-4 sm:p-6">
-              {/* Desktop: pack showcase — BC-like clean, no heavy rotation */}
-              <div className="hidden sm:flex items-center justify-center gap-3 lg:gap-4">
-                <div className="relative w-[112px] lg:w-[132px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#171b22]">
-                  <img src="/foil-pack.jpg" alt="" className="w-full aspect-[3/4] object-cover opacity-90" loading="lazy" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                </div>
-                <div className="relative w-[148px] lg:w-[168px] z-10 -mx-1 rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#171b22]">
+            {/* Right — clean pack showcase (no overlapping pokemon) */}
+            <div className="relative min-h-[220px] overflow-hidden bg-gradient-to-br from-[#1e232e] to-[#171b22] lg:min-h-[320px] flex items-center justify-center p-4 sm:p-6">
+              {/* subtle glow */}
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(51,255,136,0.08),transparent_65%)]" aria-hidden />
+              {/* Desktop: single featured pack centered */}
+              <div className="hidden sm:flex flex-col items-center justify-center">
+                <div className="relative w-[170px] lg:w-[190px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#0e1116]">
                   {spotlight ? (
-                    <div className="scale-[0.96]">
-                      <PackCover pack={toCover(spotlight)} />
-                    </div>
+                    <PackCover pack={toCover(spotlight)} />
                   ) : (
                     <img src="/foil-pack.jpg" alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />
                   )}
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#33ff88] px-2.5 py-0.5 text-[10px] font-black tracking-wide text-[#0a1a12] whitespace-nowrap">FEATURED</div>
                 </div>
-                <div className="relative w-[112px] lg:w-[132px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#171b22] p-2">
-                  <img src="/hero-mega-charizard.png" alt="" className="w-full aspect-[3/4] object-contain" loading="lazy" />
-                </div>
+                <div className="mt-3 rounded-full bg-[#33ff88] px-3 py-1 text-[11px] font-black tracking-widest text-[#0a1a12]">FEATURED PACK</div>
+                {spotlight && (
+                  <div className="mt-1.5 text-center text-xs text-white/35 truncate max-w-[200px]">{spotlight.name}</div>
+                )}
               </div>
-              {/* Mobile */}
-              <div className="flex sm:hidden w-full justify-center">
-                <div className="relative w-[200px]">
-                  <img src="/hero-mega-charizard.png" alt="" aria-hidden className="h-[180px] w-auto object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.6)] mx-auto" />
-                  {spotlight && (
-                    <div className="absolute -right-4 bottom-0 w-[120px] rotate-[8deg] rounded-xl overflow-hidden border border-white/10 shadow-xl">
-                      <PackCover pack={toCover(spotlight)} />
-                    </div>
-                  )}
+              {/* Mobile: single pack centered, no pokemon overlay */}
+              <div className="flex sm:hidden flex-col items-center w-full justify-center">
+                <div className="relative w-[160px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#0e1116]">
+                  {spotlight ? <PackCover pack={toCover(spotlight)} /> : <img src="/foil-pack.jpg" alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />}
                 </div>
+                <div className="mt-2 rounded-full bg-[#33ff88] px-3 py-1 text-[11px] font-black text-[#0a1a12]">FEATURED</div>
               </div>
             </div>
           </div>
@@ -243,7 +235,7 @@ export default function HomeView({
       {/* Small category cards — 5 */}
       <section className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5">
         {[
-          { id: "POKER", href: "/games/pokdeng", icon: Swords, desc: "Texas Hold'em", img: "/games/pokdeng.jpg" },
+          { id: "POKDENG", href: "/games/pokdeng", icon: Swords, desc: "ป๊อกเด้ง", img: "/games/pokdeng.jpg" },
           { id: "RACING", href: "/games/horseracing", icon: Flag, desc: "Horse Racing", img: "/games/horseracing-v2.jpg" },
           { id: "LOTTERY", href: "/lottery", icon: Ticket, desc: "Lucky Draw", img: "/games/keno.jpg" },
           { id: "UPDOWN", href: "/games/updown", icon: TrendingUp, desc: "7 Up Down", img: "/games/updown.jpg" },

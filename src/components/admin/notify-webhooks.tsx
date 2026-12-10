@@ -22,6 +22,7 @@ export const NOTIFY_EVENTS: { key: string; label: [string, string] }[] = [
   { key: "withdraw_paid", label: ["ถอนเงินจ่ายแล้ว", "Withdrawal paid"] },
   { key: "withdraw_rejected", label: ["ถอนเงินถูกปฏิเสธ", "Withdrawal rejected"] },
   { key: "member_new", label: ["สมาชิกใหม่", "New member"] },
+  { key: "support_new", label: ["ข้อความซัพพอร์ตใหม่", "New support message"] },
 ];
 
 type Hook = {
