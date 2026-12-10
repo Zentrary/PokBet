@@ -3,7 +3,7 @@ import { withIdempotency } from "./idempotency";
 
 export type SlotSettlementParams = {
   db: SupabaseClient;
-  game: "aztec" | "solara";
+  game: "aztec" | "solara" | "ayutthaya";
   userId: string;
   key: string;
   bet: number;

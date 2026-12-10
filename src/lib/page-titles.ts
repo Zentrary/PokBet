@@ -78,6 +78,7 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/rps$/, th: "เป่ายิ้งฉุบต่อเนื่อง", en: "RPS Chain" },
   { pattern: /^\/games\/aztec$/, th: "สมบัติแห่งแอซเทก · ระบบอิสระ", en: "Treasures of Aztec · Independent game" },
   { pattern: /^\/games\/solara$/, th: "วิหารสุริยัน", en: "Solara" },
+  { pattern: /^\/games\/ayutthaya$/, th: "สมบัติอยุธยา", en: "Ayutthaya Gold" },
   { pattern: /^\/games\/tome$/, th: "คัมภีร์สมุนไพร", en: "Herbal Tome" },
 
   { pattern: /^\/leaderboard$/, th: "กระดานผู้นำ", en: "Leaderboard" },

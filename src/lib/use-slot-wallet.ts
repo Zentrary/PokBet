@@ -8,7 +8,8 @@ export type SlotConfig = {
   enabled: boolean;
   max_stake: number;
   payout_percent: number;
-  scatter_weight: number;
+  /** Tuning exposed by scatter/wild games; Ayutthaya ships fixed weights. */
+  scatter_weight?: number;
 };
 export type SlotRound<O, C> = {
   id: string;
@@ -21,7 +22,7 @@ export type SlotRound<O, C> = {
 };
 type Pending = { idem: string; bet: number; revision: number; legal?: true };
 export function useSlotWallet<C extends SlotConfig, O>(
-  game: "aztec" | "solara",
+  game: "aztec" | "solara" | "ayutthaya",
   parseConfig: (v: unknown) => C,
 ) {
   const auth = useAuth();

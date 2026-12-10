@@ -58,6 +58,7 @@ const KINDS: { id: string; th: string; en: string }[] = [
   { id: "packs", th: "ซองการ์ด", en: "Card Packs" },
   { id: "rps", th: "เป่ายิ้งฉุบต่อเนื่อง", en: "RPS Chain" },
   { id: "tome", th: "คัมภีร์สมุนไพร", en: "Herbal Tome" },
+  { id: "ayutthaya", th: "สมบัติอยุธยา", en: "Ayutthaya Gold" },
   { id: "buyback", th: "ขายคืน", en: "Buyback" },
   { id: "shipping_fee", th: "ค่าจัดส่ง", en: "Shipping fee" },
   { id: "withdrawal_hold", th: "พักยอดรอถอน", en: "Withdrawal hold" },

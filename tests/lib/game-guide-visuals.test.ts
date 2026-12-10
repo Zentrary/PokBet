@@ -5,7 +5,7 @@ import { gameGuideVisuals } from "../../src/lib/game-guide-visuals";
 import sizes from "../../src/lib/game-guide-image-sizes.json";
 
 test("every guide has bilingual detailed instructions and actual annotated image assets", () => {
-  expect(gameGuide).toHaveLength(39);
+  expect(gameGuide).toHaveLength(40);
   expect(Object.keys(gameGuideVisuals).sort()).toEqual(gameGuide.map(e => e.id).sort());
   for (const entry of gameGuide) {
     const steps = gameGuideVisuals[entry.id];
