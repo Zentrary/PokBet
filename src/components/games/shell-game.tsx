@@ -91,7 +91,7 @@ export function ShellGame() {
     points <= maxBet &&
     (demo ? points <= demoWallet.balance : Boolean(profile) && (wallet === null || points <= wallet));
 
-  const finish = (won: boolean, payout: number, stakeValue: number, finalCup: number, balanceAfter: number | undefined, demoRound: boolean) => {
+  const finish = (won: boolean, payout: number, stakeValue: number, finalCup: number, slot: number, balanceAfter: number | undefined, demoRound: boolean) => {
     // `finalCup` is the cup sitting in the winning slot after the last swap.
     setLifted(finalCup);
     setBallVisible(true);
@@ -135,7 +135,7 @@ export function ShellGame() {
             won,
             stake_value: stakeValue,
             payout_value: payout,
-            detail: { ball: finalCup + 1, pick },
+            detail: { ball: slot, pick },
           } as RoundRow,
           ...rows,
         ].slice(0, 8),
@@ -152,12 +152,13 @@ export function ShellGame() {
     // server's swaps to learn two things: which cup the pearl starts under (the inverse
     // permutation) and which cup finishes in the winning slot for the reveal.
     const finalOrder = applyShuffle([0, 1, 2], swaps);
-    const startCup = finalOrder[ballSlot - 1];
-    const finalCup = finalOrder[ballSlot - 1];
+    // The pearl rides one cup the whole way: it starts under that cup and can only
+    // end up in the winning slot, so both the placement and the reveal use it.
+    const winningCup = finalOrder[ballSlot - 1];
     setOrder([0, 1, 2]);
     setMoving({ cups: [], front: -1 });
     setLifted(null);
-    setBall(startCup + 1);
+    setBall(winningCup + 1);
     setBallVisible(false);
     setBanner(null);
     setPhase("place");
@@ -166,7 +167,7 @@ export function ShellGame() {
     const placeMs = reduced ? 220 : 820;
     timers.current.push(
       window.setTimeout(() => {
-        setLifted(startCup);
+        setLifted(winningCup);
         setBallVisible(true);
         sfx.select();
       }, 120),
@@ -200,7 +201,7 @@ export function ShellGame() {
     timers.current.push(
       window.setTimeout(() => {
         setMoving({ cups: [], front: -1 });
-        finish(won, payout, stakeValue, finalCup, balanceAfter, demoRound);
+        finish(won, payout, stakeValue, winningCup, ballSlot, balanceAfter, demoRound);
       }, shuffleEnd),
     );
   };
