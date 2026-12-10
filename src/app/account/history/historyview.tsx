@@ -34,6 +34,7 @@ type Ledger = {
 
 const KINDS: { id: string; th: string; en: string }[] = [
   { id: "topup", th: "เติมพอยต์", en: "Top-up" },
+  { id: "mahjong", th: "มาจองสยาม", en: "Mahjong Siam" },
   { id: "bonus", th: "โบนัส", en: "Bonus" },
   { id: "coupon", th: "คูปอง", en: "Coupon" },
   { id: "pack_open", th: "เปิดซอง", en: "Pack open" },

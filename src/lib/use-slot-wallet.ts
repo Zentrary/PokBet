@@ -22,7 +22,7 @@ export type SlotRound<O, C> = {
 };
 type Pending = { idem: string; bet: number; revision: number; legal?: true };
 export function useSlotWallet<C extends SlotConfig, O>(
-  game: "aztec" | "solara" | "ayutthaya",
+  game: "aztec" | "solara" | "ayutthaya" | "mahjong",
   parseConfig: (v: unknown) => C,
 ) {
   const auth = useAuth();
