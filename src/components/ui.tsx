@@ -90,10 +90,10 @@ export function Button({
   loading?: boolean;
 }) {
   const variants = {
-    // BC.GAME style — flat green pill, no hard shadow
+    // TCGBet style — flat green pill, no hard shadow
     primary:
-      "bg-[#2fdf7a] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
-    gold: "bg-[#2fdf7a] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
+      "bg-[#33ff88] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
+    gold: "bg-[#33ff88] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
     ghost: "bg-white/[0.06] text-white hover:bg-white/[0.10] border border-white/[0.08]",
     outline: "border border-white/15 text-white hover:bg-white/[0.06]",
     danger: "bg-[#e63a2e] text-white hover:bg-[#ff4538]",
@@ -120,7 +120,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "h-10 w-full rounded-xl border border-white/10 bg-[#1e2026] px-3 text-[13px] text-white placeholder:text-white/35 outline-none transition focus:border-[#2fdf7a]/50 focus:ring-2 focus:ring-[#2fdf7a]/20 sm:h-11 sm:text-sm",
+        "h-10 w-full rounded-xl border border-white/10 bg-[#1e2026] px-3 text-[13px] text-white placeholder:text-white/35 outline-none transition focus:border-[#33ff88]/50 focus:ring-2 focus:ring-[#33ff88]/20 sm:h-11 sm:text-sm",
         className,
       )}
       {...props}
@@ -132,7 +132,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        "h-10 w-full appearance-none rounded-xl border border-white/10 bg-[#1e2026] px-3 text-[13px] text-white outline-none transition focus:border-[#2fdf7a]/50 sm:h-11 sm:text-sm",
+        "h-10 w-full appearance-none rounded-xl border border-white/10 bg-[#1e2026] px-3 text-[13px] text-white outline-none transition focus:border-[#33ff88]/50 sm:h-11 sm:text-sm",
         className,
       )}
       {...props}

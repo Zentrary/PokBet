@@ -20,13 +20,13 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#13151a",
+          background: "#0e1116",
           color: "#eef1f3",
           fontFamily: "system-ui, sans-serif",
         }}
       >
         <div style={{ maxWidth: 420, padding: "0 24px", textAlign: "center" }}>
-          <div style={{ fontSize: 12, letterSpacing: "0.2em", color: "#2fdf7a", fontWeight: 700 }}>
+          <div style={{ fontSize: 12, letterSpacing: "0.2em", color: "#33ff88", fontWeight: 700 }}>
             ERROR
           </div>
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "16px 0 8px" }}>เกิดข้อผิดพลาด</h1>
@@ -42,7 +42,7 @@ export default function GlobalError({
               padding: "0 24px",
               borderRadius: 10,
               border: "none",
-              background: "#2fdf7a",
+              background: "#33ff88",
               color: "#0a1a12",
               fontSize: 14,
               fontWeight: 700,

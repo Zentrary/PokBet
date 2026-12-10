@@ -38,7 +38,7 @@ export function toCover(p: PackRow): CoverPack {
 }
 
 const statusStyle: Record<string, string> = {
-  active: "border-[#2fdf7a]/30 bg-[#2fdf7a]/10 text-[#2fdf7a]",
+  active: "border-[#33ff88]/30 bg-[#33ff88]/10 text-[#33ff88]",
   paused: "border-amber-400/30 bg-amber-500/10 text-amber-300",
   sold_out: "border-red-400/30 bg-red-500/10 text-red-300",
   draft: "border-white/10 bg-white/5 text-white/50",
@@ -58,7 +58,7 @@ export function PackCard({ pack }: { pack: PackRow }) {
 
   return (
     <Link href={`/packs/${pack.slug}`} className="group block">
-      <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e2026] p-2 transition duration-200 group-hover:-translate-y-0.5 group-hover:border-white/10 group-hover:bg-[#252830]">
+      <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e2026] p-2 transition duration-200 group-hover:-translate-y-0.5 group-hover:border-white/10 group-hover:bg-[#1e232e]">
         <div className="overflow-hidden rounded-xl">
           <PackCover pack={toCover(pack)} />
         </div>
@@ -73,7 +73,7 @@ export function PackCard({ pack }: { pack: PackRow }) {
               </div>
             </div>
             <div className="shrink-0 text-right">
-              <div className="font-mono text-sm font-bold tabular-nums text-[#2fdf7a]">{fmt(pack.price_points)}</div>
+              <div className="font-mono text-sm font-bold tabular-nums text-[#33ff88]">{fmt(pack.price_points)}</div>
               <div className="text-[11px] text-white/30">{t("common.points")}</div>
             </div>
           </div>

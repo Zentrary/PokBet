@@ -7,7 +7,7 @@ export const contentType = "image/png";
 
 /**
  * Social share image.
- * Warm archival system (warm ink #14110D, foil gold #E0A82E, flame #FF4A2D, paper #F4ECDA)
+ * BC dark (#0e1116) + TCGBet green (#33ff88)
  * — matches the redesign locked in DESIGN.md. No violet/cyan gradients.
  */
 export default async function OpengraphImage() {
@@ -20,9 +20,9 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#14110D",
+          background: "#0e1116",
           padding: "72px",
-          color: "#F4ECDA",
+          color: "#eef1f3",
           fontFamily: "sans-serif",
           position: "relative",
         }}
@@ -32,7 +32,7 @@ export default async function OpengraphImage() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: "radial-gradient(rgba(224, 168, 46, 0.18) 1.5px, transparent 1.6px)",
+            backgroundImage: "radial-gradient(rgba(51, 255, 136, 0.18) 1.5px, transparent 1.6px)",
             backgroundSize: "26px 26px",
             opacity: 0.55,
           }}
@@ -46,7 +46,7 @@ export default async function OpengraphImage() {
             width: 420,
             height: 420,
             borderRadius: "50%",
-            background: "rgba(224, 168, 46, 0.16)",
+            background: "rgba(51, 255, 136, 0.14)",
           }}
         />
 
@@ -56,19 +56,19 @@ export default async function OpengraphImage() {
               width: 56,
               height: 56,
               borderRadius: 16,
-              background: "#E0A82E",
+              background: "#33ff88",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 30,
               fontWeight: 800,
-              color: "#1A1408",
+              color: "#0a1a12",
             }}
           >
             T
           </div>
-          <div style={{ display: "flex", fontSize: 34, fontWeight: 700, letterSpacing: 1, color: "#F4ECDA" }}>
-            <span>TCG</span><span style={{ color: "#E0A82E" }}>Bet</span>
+          <div style={{ display: "flex", fontSize: 34, fontWeight: 700, letterSpacing: 1, color: "#eef1f3" }}>
+            <span>TCG</span><span style={{ color: "#33ff88" }}>Bet</span>
           </div>
         </div>
 
@@ -77,13 +77,13 @@ export default async function OpengraphImage() {
             <span>Rip the classics.</span>
             <span>Keep them in your vault.</span>
           </div>
-          <div style={{ fontSize: 28, color: "rgba(244, 236, 218, 0.62)", maxWidth: 860 }}>
+          <div style={{ fontSize: 28, color: "rgba(255,255,255,0.55)", maxWidth: 860 }}>
             Real card catalog · 1999 to today · instant point buyback · physical shipping
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 14, fontSize: 22, color: "rgba(244, 236, 218, 0.5)", position: "relative" }}>
-          <span style={{ color: "#E0A82E" }}>{SITE_HOST}</span>
+        <div style={{ display: "flex", gap: 14, fontSize: 22, color: "rgba(255,255,255,0.45)", position: "relative" }}>
+          <span style={{ color: "#33ff88" }}>{SITE_HOST}</span>
           <span>·</span>
           <span>Server-verified rolls</span>
           <span>·</span>

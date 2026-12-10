@@ -37,7 +37,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/social-icons";
-import { useAuth } from "@/components/providers";
+import { useAuth, useToast } from "@/components/providers";
 import { supabase } from "@/lib/supabase";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { setSoundEnabled, sfx, unlockAudio } from "@/lib/sound";
@@ -53,6 +53,8 @@ const serverReady = () => false;
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const { profile, balance, isStaff, signOut } = useAuth();
+  const { push } = useToast();
+  const soon = () => push(lang === "th" ? "เร็วๆ นี้" : "Coming soon", "info");
   const pathname = usePathname();
   const router = useRouter();
   const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
@@ -129,7 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Admin pages have their own shell — bypass BC shell entirely
   if (isAdmin) {
     return (
-      <div className="min-h-screen bg-[#13151a]">
+      <div className="min-h-screen bg-[#0e1116]">
         {maintenance.active && (
           <div className="bg-amber-500 px-4 py-2 text-center text-xs font-semibold text-black">
             {maintenance.message || t("maintenance.default")}
@@ -150,8 +152,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-[100vh] min-h-[100dvh] flex-col bg-[#13151a]">
-      <a href="#main-content" className="sr-only z-[200] rounded-lg bg-[#2fdf7a] px-4 py-2 text-sm font-bold text-[#0a1a12] focus:not-sr-only focus:absolute focus:left-3 focus:top-3">
+    <div className="flex min-h-[100vh] min-h-[100dvh] flex-col bg-[#0e1116]">
+      <a href="#main-content" className="sr-only z-[200] rounded-lg bg-[#33ff88] px-4 py-2 text-sm font-bold text-[#0a1a12] focus:not-sr-only focus:absolute focus:left-3 focus:top-3">
         {t("skip.main")}
       </a>
       {maintenance.active && (
@@ -160,19 +162,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* DESKTOP SIDEBAR — BC.GAME style */}
+      {/* DESKTOP SIDEBAR — TCGBet style */}
       <aside
-        className={`hidden lg:flex fixed left-0 top-0 z-40 h-[100dvh] flex-col border-r border-white/[0.06] bg-[#1a1d24] transition-all duration-200 ${sidebarCollapsed ? "w-[64px]" : "w-[240px]"}`}
+        className={`hidden lg:flex fixed left-0 top-0 z-40 h-[100dvh] flex-col border-r border-white/[0.06] bg-[#171b22] transition-all duration-200 ${sidebarCollapsed ? "w-[64px]" : "w-[240px]"}`}
       >
-        {/* Logo row */}
+        {/* Logo row — ใช้โลโก้ที่ตั้งค่าในระบบ ไม่ใส่ B แล้ว — โลโก้จาก tcg_settings.logo_url เท่านั้น */}
         <div className="flex h-[56px] shrink-0 items-center gap-2 border-b border-white/[0.06] px-3">
           <Link href="/" className="flex items-center gap-2 min-w-0">
             {logoUrl && !logoBroken ? (
-              <img src={logoUrl} alt="" aria-hidden onError={() => setLogoBroken(true)} className="h-8 w-8 shrink-0 rounded-lg object-contain bg-white/5" />
-            ) : (
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2fdf7a] text-[14px] font-black text-[#0a1a12]">B</div>
+              <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-8 w-8 shrink-0 rounded-lg object-contain bg-white/5" />
+            ) : null}
+            {!sidebarCollapsed && (
+              <span className="font-display text-[17px] font-extrabold tracking-tight text-white">
+                TCG<span className="text-[#33ff88]">Bet</span>
+              </span>
             )}
-            {!sidebarCollapsed && <span className="font-display text-[17px] font-extrabold tracking-tight text-white">BC.GAME</span>}
           </Link>
           <button
             onClick={() => setSidebarCollapsed((v) => !v)}
@@ -184,46 +188,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden scroll-slim px-2 py-3">
-          {!sidebarCollapsed && (
-            <>
-              {/* Application promo */}
-              <div className="mb-2 rounded-xl bg-[#252830] p-3 border border-white/[0.05]">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-white">Application</div>
-                    <div className="mt-0.5 text-[11px] leading-tight text-white/50">Unlock Exclusive App Rewards</div>
-                  </div>
-                  <div className="h-10 w-14 shrink-0 rounded-lg bg-gradient-to-br from-[#2fdf7a]/20 to-[#1a1d24] border border-white/5 flex items-center justify-center">
-                    <Gift className="h-5 w-5 text-[#2fdf7a]" />
-                  </div>
-                </div>
-              </div>
-
-              {/* DEPOSIT DASH */}
-              <Link href="/account/topup" className="mb-2 flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#1a7a3a] to-[#2fdf7a] p-2.5 border border-white/10 hover:brightness-110 transition">
-                <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-black uppercase tracking-wider text-white">DEPOSIT DASH</div>
-                  <div className="text-[10px] font-semibold leading-tight text-white/90">Up to THB 169,758.40 + 1500 Free Spins</div>
-                </div>
-                <div className="shrink-0 rounded-lg bg-white/20 px-1.5 py-1 text-[10px] font-black text-white">168%</div>
-              </Link>
-
-              {/* BC Token */}
-              <div className="mb-3 flex items-center gap-2 rounded-xl bg-[#252830] px-3 py-2.5 border border-white/[0.05]">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2fdf7a]/20 text-[#2fdf7a]">
-                  <Coins className="h-3.5 w-3.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-bold text-white/70">BC Token</div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs font-bold text-white">$0.0308675</span>
-                    <span className="text-[11px] font-semibold text-[#2fdf7a]">↗ 1.63%</span>
-                  </div>
-                </div>
-                <ChevronRight className="h-3.5 w-3.5 text-white/20" />
-              </div>
-            </>
-          )}
 
           {/* Nav */}
           <nav className="space-y-1">
@@ -257,36 +221,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            <Link href="/games" className={`bc-sidebar-item ${isActive("/games") && !casinoOpen ? "active" : ""}`}>
-              <Trophy className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Sports</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </Link>
             <Link href="/lottery" className={`bc-sidebar-item ${isActive("/lottery") ? "active" : ""}`}>
               <Ticket className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{lang === "th" ? "ล็อตเตอรี่" : "Lottery"}</span>}
             </Link>
-            <Link href="/games" className="bc-sidebar-item">
-              <Sparkles className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Crypto Futures</span>}
-            </Link>
-            <Link href="/packs" className="bc-sidebar-item">
-              <Star className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Promotions</span>}
-            </Link>
+            <button onClick={soon} className="bc-sidebar-item w-full text-left">
+              <Star className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Promotions</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
+            </button>
             <Link href="/leaderboard" className={`bc-sidebar-item ${isActive("/leaderboard") ? "active" : ""}`}>
               <Trophy className="h-4 w-4 shrink-0 text-[#f59e0b]" /> {!sidebarCollapsed && <span className="text-[#f59e0b]">VIP Club</span>}
             </Link>
-            <Link href="/account/profile" className="bc-sidebar-item">
-              <Users className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Referral</span>}
-            </Link>
-            <Link href="/help" className="bc-sidebar-item">
-              <HelpCircle className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Forum</span>}
-            </Link>
+            <button onClick={soon} className="bc-sidebar-item w-full text-left">
+              <Users className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Referral</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
+            </button>
+            <button onClick={soon} className="bc-sidebar-item w-full text-left">
+              <HelpCircle className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Forum</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
+            </button>
             <Link href="/legal" className="bc-sidebar-item">
               <Shield className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Provably Fair</span>}
             </Link>
             <Link href="/legal" className="bc-sidebar-item">
               <Scale className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Responsible Gambling</span>}
             </Link>
-            <Link href="/help" className="bc-sidebar-item">
-              <FileText className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Blog</span>}
-            </Link>
+            <button onClick={soon} className="bc-sidebar-item w-full text-left">
+              <FileText className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Blog</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
+            </button>
 
             {isStaff && (
               <Link href="/admin" className={`bc-sidebar-item ${isActive("/admin") ? "active" : ""}`}>
@@ -314,11 +272,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {!sidebarCollapsed && profile && (
           <div className="border-t border-white/[0.06] p-2">
-            <div className="flex items-center gap-2 rounded-xl bg-[#252830] px-2.5 py-2">
+            <div className="flex items-center gap-2 rounded-xl bg-[#1e232e] px-2.5 py-2">
               <Avatar src={profile.avatar_url} name={profile.display_name || profile.username} size={32} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-xs font-semibold text-white">{profile.display_name || profile.username}</div>
-                <div className="flex items-center gap-1 text-[11px] text-[#2fdf7a] font-mono">● {fmt(balance)} pts</div>
+                <div className="flex items-center gap-1 text-[11px] text-[#33ff88] font-mono">● {fmt(balance)} pts</div>
               </div>
             </div>
           </div>
@@ -328,7 +286,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* MAIN COLUMN */}
       <div className={`flex flex-1 flex-col transition-all duration-200 ${sidebarCollapsed ? "lg:ml-[64px]" : "lg:ml-[240px]"}`}>
         {/* TOP BAR */}
-        <header className="sticky top-0 z-30 flex h-[56px] shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#13151a]/90 px-3 backdrop-blur-xl sm:px-4 lg:px-4">
+        <header className="sticky top-0 z-30 flex h-[56px] shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#0e1116]/90 px-3 backdrop-blur-xl sm:px-4 lg:px-4">
           {/* Mobile hamburger */}
           <button
             onClick={() => {
@@ -342,10 +300,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Menu className="h-5 w-5" />
           </button>
 
-          {/* Logo mobile only */}
+          {/* Logo mobile only — ใช้ TCGBet */}
           <Link href="/" className="flex items-center gap-1.5 lg:hidden">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2fdf7a] text-[13px] font-black text-[#0a1a12]">B</div>
-            <span className="font-display text-[15px] font-extrabold tracking-tight text-white">BC.GAME</span>
+            {logoUrl && !logoBroken ? (
+              <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-7 w-7 shrink-0 rounded-lg object-contain bg-white/5" />
+            ) : null}
+            <span className="font-display text-[15px] font-extrabold tracking-tight text-white">TCG<span className="text-[#33ff88]">Bet</span></span>
           </Link>
 
           {/* Search bar — desktop */}
@@ -356,7 +316,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
                 placeholder={lang === "th" ? "ค้นหาเกม, ซองการ์ด..." : "Search games, packs..."}
-                className="h-9 w-full rounded-xl border border-white/10 bg-[#1e2026] pl-9 pr-3 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-[#2fdf7a]/40 focus:ring-2 focus:ring-[#2fdf7a]/15"
+                className="h-9 w-full rounded-xl border border-white/10 bg-[#1e2026] pl-9 pr-3 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-[#33ff88]/40 focus:ring-2 focus:ring-[#33ff88]/15"
               />
             </div>
           </form>
@@ -370,7 +330,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {profile && (
               <Link
                 href="/account"
-                className="flex items-center gap-1.5 rounded-xl border border-[#2fdf7a]/30 bg-[#2fdf7a]/10 px-2.5 py-1.5 text-xs font-bold text-[#2fdf7a] sm:hidden"
+                className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-bold text-white sm:hidden"
               >
                 <Coins className="h-3.5 w-3.5" />
                 <span className="font-mono tabular-nums">{fmt(balance)}</span>
@@ -401,7 +361,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <button
                     key={l}
                     onClick={() => setLang(l)}
-                    className={`px-2.5 py-1.5 font-semibold uppercase ${lang === l ? "bg-white text-[#13151a]" : "bg-[#1e2026] text-white/50 hover:text-white"}`}
+                    className={`px-2.5 py-1.5 font-semibold uppercase ${lang === l ? "bg-white text-[#0e1116]" : "bg-[#1e2026] text-white/50 hover:text-white"}`}
                   >
                     {l}
                   </button>
@@ -414,7 +374,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {profile ? (
               <>
-                <Link href="/account" className="hidden items-center gap-1.5 rounded-xl border border-[#2fdf7a]/25 bg-[#2fdf7a]/10 px-3 py-2 text-sm font-bold text-[#2fdf7a] sm:flex">
+                <Link href="/account" className="hidden items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-bold text-white sm:flex hover:bg-white/10">
                   <Coins className="h-4 w-4" /> {fmt(balance)}
                 </Link>
                 <div className="relative hidden items-center gap-2 sm:flex">
@@ -466,7 +426,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Button>
                 </Link>
                 <Link href="/register">
-                  <Button size="sm" className="rounded-xl bg-[#2fdf7a] text-[#0a1a12] hover:bg-[#34f089]">
+                  <Button size="sm" className="rounded-xl bg-[#33ff88] text-[#0a1a12] hover:bg-[#34f089]">
                     {t("nav.register")}
                   </Button>
                 </Link>
@@ -476,7 +436,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Mobile auth shortcut */}
             {!profile && (
               <Link href="/register" className="flex sm:hidden">
-                <span className="inline-flex h-9 items-center justify-center rounded-xl bg-[#2fdf7a] px-4 text-sm font-bold text-[#0a1a12]">Sign Up</span>
+                <span className="inline-flex h-9 items-center justify-center rounded-xl bg-[#33ff88] px-4 text-sm font-bold text-[#0a1a12]">Sign Up</span>
               </Link>
             )}
           </div>
@@ -484,7 +444,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile drawer overlay */}
         {open && (
-          <div id="mobile-drawer" role="dialog" aria-modal="true" aria-label="menu" className="fixed inset-0 z-[95] flex flex-col bg-[#13151a] lg:hidden" onClickCapture={(event) => {
+          <div id="mobile-drawer" role="dialog" aria-modal="true" aria-label="menu" className="fixed inset-0 z-[95] flex flex-col bg-[#0e1116] lg:hidden" onClickCapture={(event) => {
             if (event.target instanceof Element && event.target.closest("a[href]")) {
               setBodyScrollRestoreY(0);
               setOpen(false);
@@ -492,8 +452,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }}>
             <div className="mx-auto flex h-[56px] w-full shrink-0 items-center gap-3 border-b border-white/10 px-4">
               <Link href="/" className="flex shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2fdf7a] text-sm font-black text-[#0a1a12]">B</div>
-                <span className="font-display text-lg font-extrabold tracking-tight text-white">BC.GAME</span>
+                {logoUrl && !logoBroken ? (
+                  <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-8 w-8 shrink-0 rounded-lg object-contain bg-white/5" />
+                ) : null}
+                <span className="font-display text-lg font-extrabold tracking-tight text-white">TCG<span className="text-[#33ff88]">Bet</span></span>
               </Link>
               <button onClick={() => setOpen(false)} className="ml-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white/70">
                 <X className="h-5 w-5" />
@@ -511,7 +473,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               <div className="space-y-1">
                 <button onClick={() => setCasinoOpen((v) => !v)} className="flex w-full items-center justify-between rounded-xl bg-white/5 px-3 py-3 text-sm font-semibold text-white">
-                  <span className="flex items-center gap-2"><Dices className="h-4 w-4 text-[#2fdf7a]" /> Casino</span>
+                  <span className="flex items-center gap-2"><Dices className="h-4 w-4 text-[#33ff88]" /> Casino</span>
                   <ChevronDown className={`h-4 w-4 transition ${casinoOpen ? "rotate-180" : ""}`} />
                 </button>
                 {casinoOpen && (
@@ -528,9 +490,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   { href: "/help", label: "Support", icon: HelpCircle },
                   { href: "/legal", label: "Provably Fair", icon: Shield },
                 ].map((l) => (
-                  <Link key={l.href} href={l.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${isActive(l.href) ? "bg-[#2fdf7a]/15 text-[#2fdf7a]" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>
+                  <Link key={l.href} href={l.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${isActive(l.href) ? "bg-[#33ff88]/15 text-[#33ff88]" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>
                     <l.icon className="h-4 w-4" /> {l.label}
                   </Link>
+                ))}
+                {/* Soon items in drawer */}
+                {[
+                  { label: "Promotions", icon: Star },
+                  { label: "Referral", icon: Users },
+                  { label: "Forum", icon: HelpCircle },
+                  { label: "Blog", icon: FileText },
+                ].map((l) => (
+                  <button key={l.label} onClick={soon} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/40 hover:bg-white/5 hover:text-white/70">
+                    <l.icon className="h-4 w-4" /> {l.label} <span className="ml-auto text-[10px] rounded bg-white/10 px-1.5 py-0.5">Soon</span>
+                  </button>
                 ))}
                 {isStaff && (
                   <Link href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/70 hover:bg-white/5">
@@ -545,7 +518,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Avatar src={profile.avatar_url} name={profile.display_name || profile.username} size={36} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold text-white">{profile.display_name || profile.username}</div>
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#2fdf7a]"><Coins className="h-3.5 w-3.5" /> {fmt(balance)} pts</div>
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#33ff88]"><Coins className="h-3.5 w-3.5" /> {fmt(balance)} pts</div>
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-1.5">
@@ -573,7 +546,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               <div className="mt-4 flex gap-2">
                 {(["th", "en"] as Lang[]).map((l) => (
-                  <button key={l} onClick={() => setLang(l)} className={`flex-1 rounded-xl border py-2.5 text-sm font-bold uppercase ${lang === l ? "border-[#2fdf7a] bg-[#2fdf7a] text-[#0a1a12]" : "border-white/10 bg-white/5 text-white/50"}`}>{l}</button>
+                  <button key={l} onClick={() => setLang(l)} className={`flex-1 rounded-xl border py-2.5 text-sm font-bold uppercase ${lang === l ? "border-[#33ff88] bg-[#33ff88] text-[#0a1a12]" : "border-white/10 bg-white/5 text-white/50"}`}>{l}</button>
                 ))}
               </div>
             </div>
@@ -588,8 +561,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:px-6 md:grid-cols-4">
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2fdf7a] text-sm font-black text-[#0a1a12]">B</div>
-                <span className="font-display text-lg font-extrabold text-white">BC.GAME</span>
+                {logoUrl && !logoBroken ? (
+                  <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-7 w-7 shrink-0 rounded-lg object-contain bg-white/5" />
+                ) : null}
+                <span className="font-display text-lg font-extrabold text-white">TCG<span className="text-[#33ff88]">Bet</span></span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-white/40">
                 {t("footer.tagline")} — {lang === "th" ? "เล่นอย่างมีสติ 18+" : "Play responsibly 18+"}
@@ -635,25 +610,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="border-t border-white/5 px-4 py-3 text-center text-[11px] text-white/25 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-3">
-            Crypto gambling is high risk — 18+ only. Play responsibly.
+            TCGBet — pack opening platform · {lang === "th" ? "เล่นอย่างมีสติ 18+ เท่านั้น" : "Play responsibly · 18+ only"} · {t("footer.copy")}
           </div>
         </footer>
       </div>
 
-      {/* MOBILE BOTTOM TAB BAR — BC.GAME style */}
+      {/* MOBILE BOTTOM TAB BAR — TCGBet style */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 flex h-[64px] items-stretch border-t border-white/[0.06] bg-[#1e2026] pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="mobile navigation">
         {[
           { id: "menu", label: lang === "th" ? "เมนู" : "Menu", icon: Menu, action: () => { if (!open) setDrawerScrollY(window.scrollY); setOpen(true); }, active: open },
           { id: "search", label: lang === "th" ? "ค้นหา" : "Search", icon: Search, href: "/packs" },
           { id: "casino", label: lang === "th" ? "คาสิโน" : "Casino", icon: Dices, href: "/games", active: isActive("/games") },
-          { id: "sports", label: lang === "th" ? "กีฬา" : "Sports", icon: Trophy, href: "/games" },
+          { id: "lottery", label: lang === "th" ? "หวย" : "Lottery", icon: Ticket, href: "/lottery" },
           { id: "chat", label: lang === "th" ? "แชท" : "Chat", icon: MessageCircle, href: "/live" },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActiveTab = tab.active ?? (tab.href ? isActive(tab.href) : false);
           const content = (
-            <span className={`flex flex-1 flex-col items-center justify-center gap-1 py-1 ${isActiveTab ? "text-[#2fdf7a]" : "text-white/40"}`}>
-              <Icon className={`h-5 w-5 ${isActiveTab ? "text-[#2fdf7a]" : "text-white/40"}`} />
+            <span className={`flex flex-1 flex-col items-center justify-center gap-1 py-1 ${isActiveTab ? "text-[#33ff88]" : "text-white/40"}`}>
+              <Icon className={`h-5 w-5 ${isActiveTab ? "text-[#33ff88]" : "text-white/40"}`} />
               <span className="text-[10px] font-semibold leading-none">{tab.label}</span>
             </span>
           );

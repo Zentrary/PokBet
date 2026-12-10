@@ -74,7 +74,7 @@ const JSON_LD = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#13151a",
+  themeColor: "#0e1116",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

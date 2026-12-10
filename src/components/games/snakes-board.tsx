@@ -214,7 +214,7 @@ export function Board({
           </linearGradient>
           <linearGradient id="sb-tile-hot" x1="0" y1="0" x2="0.2" y2="1">
             <stop offset="0%" stopColor="#ffe4a0" />
-            <stop offset="100%" stopColor="#2fdf7a" />
+            <stop offset="100%" stopColor="#33ff88" />
           </linearGradient>
           <linearGradient id="sb-tile-dead" x1="0" y1="0" x2="0.2" y2="1">
             <stop offset="0%" stopColor="#8f2f2f" />

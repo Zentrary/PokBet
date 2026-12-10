@@ -631,7 +631,7 @@ export function LotteryView() {
             className={cn(
               "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "draw"
-                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(47,223,122,0.7)]"
+                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(51,255,136,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
@@ -649,7 +649,7 @@ export function LotteryView() {
             className={cn(
               "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "mine"
-                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(47,223,122,0.7)]"
+                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(51,255,136,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
@@ -677,7 +677,7 @@ export function LotteryView() {
             className={cn(
               "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1.5 text-[12.5px] font-bold leading-none transition sm:h-12 sm:gap-2 sm:px-3 sm:text-sm",
               tab === "winners"
-                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(47,223,122,0.7)]"
+                ? "bg-gold text-[#0a1a12] shadow-[0_6px_18px_-8px_rgba(51,255,136,0.7)]"
                 : "text-white/55 hover:bg-white/[0.06] hover:text-white",
             )}
           >
@@ -713,7 +713,7 @@ export function LotteryView() {
         <div className="mt-4 flex flex-col gap-4">
           {/* hero — always the CURRENT round. The last result lives in the banner below,
               never on the hero, so the page never sits on a stale "result" screen. */}
-          <section className="relative overflow-hidden rounded-[26px] border border-gold/25 bg-[#13151a]">
+          <section className="relative overflow-hidden rounded-[26px] border border-gold/25 bg-[#0e1116]">
             <Image
               src="/images/lottery-thai-background.jpg"
               alt=""
@@ -723,7 +723,7 @@ export function LotteryView() {
               priority
               className="pointer-events-none object-cover object-[72%_42%] opacity-75 [mask-image:linear-gradient(100deg,transparent_24%,#000_74%)]"
             />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#13151a] via-[#13151a]/80 to-[#13151a]/15" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e1116] via-[#0e1116]/80 to-[#0e1116]/15" />
             <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
             <div aria-hidden className="grain pointer-events-none absolute inset-0" />
 
@@ -751,7 +751,7 @@ export function LotteryView() {
                 {currentEffective && currentState !== "drawn" ? (
                   <div className="mt-5 inline-flex flex-col rounded-2xl border border-gold/30 bg-black/45 px-5 py-3.5 backdrop-blur-sm">
                     <span className="text-[10px] font-black uppercase tracking-[0.32em] text-gold/70">{thText("หวยออกใน", "Draw in")}</span>
-                    <span className="mt-1 font-mono text-4xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_14px_rgba(47,223,122,0.4)] sm:text-5xl">
+                    <span className="mt-1 font-mono text-4xl font-black tabular-nums leading-none text-gold drop-shadow-[0_2px_14px_rgba(51,255,136,0.4)] sm:text-5xl">
                       {formatCountdown(currentSecLeft)}
                     </span>
                   </div>
@@ -1032,7 +1032,7 @@ export function LotteryView() {
                   ) : (
                     <Link
                       href="/login"
-                      className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[10px] bg-[#2fdf7a] text-base font-bold text-[#0a1a12] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#34f089]"
+                      className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[10px] bg-[#33ff88] text-base font-bold text-[#0a1a12] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#34f089]"
                     >
                       {t("lottery.not_signed_in")}
                       <ChevronRight className="h-4 w-4" />
@@ -1356,7 +1356,7 @@ export function LotteryView() {
       {tab === "winners" && (
         <div className="mt-4 flex flex-col gap-4">
           {/* hero strip — same ticket artwork as the draw tab */}
-          <section className="relative overflow-hidden rounded-[26px] border border-gold/30 bg-[#13151a]">
+          <section className="relative overflow-hidden rounded-[26px] border border-gold/30 bg-[#0e1116]">
             <Image
               src="/images/lottery-thai-background.jpg"
               alt=""
@@ -1365,10 +1365,10 @@ export function LotteryView() {
               sizes="(max-width: 1024px) 100vw, 1080px"
               className="pointer-events-none object-cover object-[74%_45%] opacity-80 [mask-image:linear-gradient(100deg,transparent_10%,#000_62%)]"
             />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#13151a] via-[#13151a]/75 to-[#13151a]/5" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e1116] via-[#0e1116]/75 to-[#0e1116]/5" />
             <div aria-hidden className="grain pointer-events-none absolute inset-0" />
             <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gold/40 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_32px_-12px_rgba(47,223,122,0.55)] sm:h-16 sm:w-16">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gold/40 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_32px_-12px_rgba(51,255,136,0.55)] sm:h-16 sm:w-16">
                 <Crown className="h-7 w-7 text-gold sm:h-8 sm:w-8" />
               </div>
               <div className="min-w-0">
@@ -1406,7 +1406,7 @@ export function LotteryView() {
             <section className="relative overflow-hidden rounded-[24px] border border-gold/35 bg-gradient-to-r from-[#2a2010] via-[#1c1710] to-[#16120c] p-4 sm:p-5">
               <div aria-hidden className="grain pointer-events-none absolute inset-0" />
               <div className="relative flex items-center gap-3 sm:gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gold/45 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_28px_-12px_rgba(47,223,122,0.6)]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gold/45 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_28px_-12px_rgba(51,255,136,0.6)]">
                   <Trophy className="h-5 w-5 text-gold" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -1528,7 +1528,7 @@ export function LotteryView() {
                     setTab("draw");
                     sfx.select();
                   }}
-                  className="mt-1 inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-[#0a1a12] shadow-[0_10px_26px_-12px_rgba(47,223,122,0.6)] transition hover:bg-[#34f089]"
+                  className="mt-1 inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-[#0a1a12] shadow-[0_10px_26px_-12px_rgba(51,255,136,0.6)] transition hover:bg-[#34f089]"
                 >
                   <Ticket className="h-4 w-4" />
                   {thText("ซื้อสลากรอบถัดไป", "Buy the next slip")}

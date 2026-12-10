@@ -274,7 +274,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="border-[#2fdf7a]/30 bg-[#2fdf7a]/10 text-[#2fdf7a]">{pack.series_name || "—"}</Badge>
+            <Badge className="border-[#33ff88]/30 bg-[#33ff88]/10 text-[#33ff88]">{pack.series_name || "—"}</Badge>
             {pack.release_date && <Badge>{pack.release_date.slice(0, 4)}</Badge>}
             <Badge
               className={cn(
@@ -308,7 +308,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                 type="button"
                 aria-pressed={demo}
                 onClick={() => setMode("demo")}
-                className={cn("flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition", demo ? "bg-[#2fdf7a] text-[#0a1a12]" : "text-white/55 hover:text-white")}
+                className={cn("flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition", demo ? "bg-[#33ff88] text-[#0a1a12]" : "text-white/55 hover:text-white")}
               >
                 {lang === "th" ? "ทดลองฟรี" : "Free demo"}
               </button>
@@ -316,7 +316,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
           </div>
 
           {demo ? (
-            <div className="mt-4 rounded-xl border border-[#2fdf7a]/25 bg-[#2fdf7a]/[0.07] px-3 py-3 text-xs leading-relaxed text-[#2fdf7a]/85">
+            <div className="mt-4 rounded-xl border border-[#33ff88]/25 bg-[#33ff88]/[0.07] px-3 py-3 text-xs leading-relaxed text-[#33ff88]/85">
               {lang === "th"
                 ? "โหมดทดลองฟรี ไม่ต้องสมัครสมาชิก ไม่ใช้พอยต์ และการ์ดที่เห็นจะไม่เข้าคลังหรือได้รับเป็นรางวัล"
                 : "Free demo — no points needed. Demo cards aren't added to your vault."}
@@ -325,7 +325,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
             <div className="mt-6 flex flex-wrap items-end gap-4">
               <div>
                 <div className="text-[12px] uppercase tracking-wide text-white/40">{lang === "th" ? "ราคาต่อซอง" : "Price per pack"}</div>
-                <div className="flex items-center gap-1.5 font-display text-3xl font-extrabold text-[#2fdf7a]">
+                <div className="flex items-center gap-1.5 font-display text-3xl font-extrabold text-[#33ff88]">
                   {fmt(pack.price_points)}
                 </div>
               </div>
@@ -386,11 +386,11 @@ export default function PackDetailView({ slug }: { slug: string }) {
 
               <div className="min-w-0 text-right">
                 {demo ? (
-                  <span className="text-xs font-semibold text-[#2fdf7a]">{lang === "th" ? "ทดลองฟรี" : "Free demo"}</span>
+                  <span className="text-xs font-semibold text-[#33ff88]">{lang === "th" ? "ทดลองฟรี" : "Free demo"}</span>
                 ) : (
                   <>
                     <div className="truncate text-[11px] uppercase tracking-wide text-white/35">{lang === "th" ? "รวมทั้งหมด" : "Total"}</div>
-                    <div className="font-display text-lg font-extrabold leading-tight text-[#2fdf7a] tabular-nums">
+                    <div className="font-display text-lg font-extrabold leading-tight text-[#33ff88] tabular-nums">
                       {fmt(pack.price_points * qty)}
                       <span className="ml-1 text-[12px] font-semibold text-white/40">{t("common.points")}</span>
                     </div>
@@ -439,7 +439,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                   className={cn(
                     "rounded-lg border px-2.5 py-1 text-[12px] font-semibold transition",
                     qty === q
-                      ? "border-[#2fdf7a]/50 bg-[#2fdf7a]/20 text-[#2fdf7a]"
+                      ? "border-[#33ff88]/50 bg-[#33ff88]/20 text-[#33ff88]"
                       : "border-white/10 bg-white/5 text-white/45 hover:text-white/80",
                   )}
                 >
@@ -457,7 +457,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
             <p className="mt-2 flex items-center gap-1.5 text-xs text-white/40">
               <Lock className="h-3.5 w-3.5" />
               {lang === "th" ? "เข้าสู่ระบบเพื่อเปิดซอง" : "Sign in to open packs"}{" "}
-              <Link href="/login" className="text-[#2fdf7a] underline">
+              <Link href="/login" className="text-[#33ff88] underline">
                 {t("nav.login")}
               </Link>
             </p>
@@ -510,7 +510,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                     ? "เปอร์เซ็นต์คือโอกาสต่อ 1 ช่องการ์ด (แต่ละซองมี " + pack.cards_per_pack + " ช่อง) คำนวณบนเซิร์ฟเวอร์และบันทึก seed ทุกครั้งเพื่อตรวจสอบย้อนหลัง"
                     : `Percentages are per card slot (${pack.cards_per_pack} slots per pack), computed server-side with a stored seed for auditing.`)}
             </p>
-            <button onClick={loadPool} className="mt-3 text-xs text-[#2fdf7a] underline">
+            <button onClick={loadPool} className="mt-3 text-xs text-[#33ff88] underline">
               {lang === "th" ? "ดูการ์ดทั้งหมดในพูล" : "View full card pool"}
             </button>
           </Card>
@@ -525,7 +525,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                     <CardImage src={c.image_small} alt={c.name} className="rounded-xl" />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-1.5 pb-1 pt-4">
                       <div className="truncate text-[11px] font-medium text-white/85">{c.name}</div>
-                      {!demo && <div className="text-[10px] text-[#2fdf7a]/80">{fmt(c.buyback_points ?? 0)} pts</div>}
+                      {!demo && <div className="text-[10px] text-[#33ff88]/80">{fmt(c.buyback_points ?? 0)} pts</div>}
                     </div>
                   </div>
                 ))}
@@ -585,7 +585,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
           </div>
           {selectedCard && (
             <div className="flex flex-col items-center pt-2 text-center">
-              <button autoFocus type="button" onClick={closePool} className="mb-3 inline-flex min-h-10 items-center gap-1.5 self-start rounded-lg px-2 text-xs font-semibold text-[#2fdf7a] hover:bg-white/5">
+              <button autoFocus type="button" onClick={closePool} className="mb-3 inline-flex min-h-10 items-center gap-1.5 self-start rounded-lg px-2 text-xs font-semibold text-[#33ff88] hover:bg-white/5">
                 <ArrowLeft className="h-4 w-4" /> {lang === "th" ? "กลับไปที่พูล" : "Back to pool"}
               </button>
               <div style={{ width: "min(78vw, 330px, 42.86dvh)" }}>
