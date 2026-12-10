@@ -27,7 +27,7 @@ The original implementation/evidence below is retained as historical Task 1 prog
 | Aztec and Solara paid endpoints | Require matching UUIDv4 `Idempotency-Key` and body `idem`; durable response completed inside the settlement RPC |
 | Shared slot-wallet browser client | Sends its existing recovery UUID in the header |
 | Server Supabase helper | Uses `createServerClient` from `@supabase/ssr`, isolated empty cookies, server-verified bearer identity |
-| TrueMoney deposit endpoint | **Still uses its existing voucher-claim/reconciliation state machine; new header/hash integration unfinished** |
+| TrueMoney deposit endpoint | **Integrated 2026-12-10** — `TOPUP_IDEMPOTENCY_V2_ENABLED` opt-in wraps the unchanged voucher-claim state machine with the header/hash coordinator (see below) |
 | Existing direct-browser financial RPC callers | **Audit/integration unfinished**; not claimed covered by the new HTTP wrapper |
 | Global Vitest coverage gate | **FAIL**; existing libraries need substantial additional tests |
 
@@ -43,7 +43,33 @@ If the HTTP result is lost after that commit, the operation stays completed and 
 
 Pending attempts are not automatically recycled after expiry. An abandoned pending attempt requires domain reconciliation. Failed attempts can be retried only with the same owner/scope/request hash and a new fenced attempt ID. Completed responses remain durable beyond their 24-hour expiry metadata.
 
-TrueMoney redemption is external and cannot be rolled back locally. Its existing unknown-outcome handling must remain intact when the new header/hash coordinator is integrated; never blindly redeem a second time after a timeout. This remaining integration is a release blocker.
+TrueMoney redemption is external and cannot be rolled back locally. Its existing unknown-outcome handling remains intact: the coordinator never blindly redeems a second time after a timeout.
+
+## TrueMoney header/hash integration (2026-12-10)
+
+`src/lib/truemoney-topup-server.ts` + `tests/topup/`. The voucher-claim state machine (`tcg_angpao_begin_claim` → one `redeemAngpao` call → `tcg_angpao_complete_claim`/`tcg_angpao_mark_claim`) is unchanged and remains the money-safety layer; the coordinator adds request-level replay on top.
+
+- Opt-in `TOPUP_IDEMPOTENCY_V2_ENABLED=true` (server-only, separate from the slot flag so the deposit path can be staged/rolled back independently). Unset/false: legacy path, header ignored — byte-identical responses.
+- On: a UUID v4 `Idempotency-Key` + SHA-256 hash of the normalized `voucher` scope one request per user (`scope: topup:truemoney`). Same key + different voucher → `409 IDEMPOTENCY_CONFLICT`. Concurrent same-key → `409 IDEMPOTENCY_IN_FLIGHT`.
+- **Durable outcomes** (replayed byte-for-byte, attempt `completed`): success, `already_completed`, `CLAIM_OUTCOME_UNKNOWN`/`CREDIT_PENDING` (202), terminal voucher verdicts. **Transient outcomes** (attempt `failed`, SAME key may retry): `TOPUP_RATE_LIMIT`, `CLAIM_IN_PROGRESS`, `CLAIM_START_FAILED`, `ACCOUNT_SUSPENDED`, and provider refusals the SQL retry window re-opens (`RATE_LIMITED`, `EXTERNAL_SERVER_ERROR`, `CLAIM_FAILED`).
+- A lost response after a committed redeem replays the durable result or reports in-flight; a fresh key is still fenced by the claim fingerprint (`already_completed` / `CLAIM_OUTCOME_UNKNOWN`). **The provider sees at most one redeem per claim** — asserted directly against the real SQL in `tests/topup/truemoney-idempotency.test.ts`.
+- v2 with the Task 1 migration absent fails closed (`503 IDEMPOTENCY_UNAVAILABLE`) before any claim/redeem RPC; no fallback to the legacy protocol after any coordinator error.
+- Client (`topupview.tsx`) keeps a `{idem, voucher}` pair in `sessionStorage`: the same key follows one voucher across retries/reloads and is released only on terminal answers.
+- Logs are sanitized categories (`truemoney_topup_error {stage, category}`); no raw SQL errors or identifiers.
+
+## Direct-browser financial RPC audit (remaining)
+
+Called straight from browser components with the user's session, **outside** the HTTP coordinator — not claimed covered, no integration attempted:
+
+| RPC | Caller | Money effect | Existing fence |
+|---|---|---|---|
+| `tcg_request_withdrawal` | `withdrawview.tsx` | reserves/creates withdrawal | DB-side validation, status machine |
+| `tcg_cancel_withdrawal` | `withdrawview.tsx` | releases a reservation | DB-side status check |
+| `tcg_buyback_cards` | `vaultview.tsx` | buys cards back for points | client-generated `p_idem` |
+| `tcg_create_topup` / `tcg_cancel_topup` / `tcg_attach_slip` | `topupview.tsx` | creates/edits a pending top-up (no credit until review) | status machine |
+| `tcg_wallet_dashboard`, `tcg_withdrawal_config`, `tcg_buyback_fee_percent`, `tcg_shipping_available` | several | read-only | RLS/auth inside RPC |
+
+Wrapping these in `withIdempotency` (or their own atomic settle RPCs) is the remaining Task 1 work before the global coverage gate.
 
 ## Local evidence
 

@@ -1,30 +1,9 @@
 import { getSupabaseAdmin, userIdFromBearer } from "@/lib/supabase-admin";
 import { normalizeVoucher, angpaoApiEndpoint, resolveReceiverPhone } from "@/lib/truemoney";
-import { fingerprintVoucher, redeemAngpao } from "@/lib/truemoney-server";
+import { settleTrueMoneyTopup } from "@/lib/truemoney-topup-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-type BeginClaim = {
-  ok?: boolean;
-  already_completed?: boolean;
-  claim_id?: string;
-  amount_thb?: number | string;
-  points?: number;
-  topup_id?: string;
-  code?: string;
-  provider_code?: string;
-};
-
-type CreditClaim = {
-  ok?: boolean;
-  already_completed?: boolean;
-  claim_id?: string;
-  amount_thb?: number | string;
-  points?: number;
-  balance?: number;
-  topup_id?: string;
-};
 
 function json(body: Record<string, unknown>, status = 200): Response {
   return Response.json(body, {
@@ -33,59 +12,7 @@ function json(body: Record<string, unknown>, status = 200): Response {
   });
 }
 
-function beginError(code: string | undefined, providerCode?: string): Response {
-  switch (code) {
-    case "TOPUP_RATE_LIMIT":
-      return json(
-        { ok: false, code, message: "ทำรายการบ่อยเกินไป กรุณาลองใหม่ภายหลัง" },
-        429,
-      );
-    case "CLAIM_IN_PROGRESS":
-      return json(
-        { ok: false, code, message: "ซองนี้กำลังถูกตรวจสอบ กรุณารอสักครู่" },
-        409,
-      );
-    case "CLAIM_OUTCOME_UNKNOWN":
-      return json(
-        {
-          ok: false,
-          code,
-          message: "รายการก่อนหน้ายังยืนยันผลไม่ได้ กรุณาตรวจสอบสถานะหรือติดต่อแอดมิน",
-        },
-        202,
-      );
-    case "VOUCHER_UNAVAILABLE":
-      return json(
-        { ok: false, code, message: "ซองนี้ถูกใช้ไปแล้วหรือไม่สามารถใช้งานได้" },
-        409,
-      );
-    case "VOUCHER_NOT_ACCEPTED":
-      return json(
-        {
-          ok: false,
-          code: providerCode || code,
-          message: "ซองนี้ไม่ผ่านการตรวจสอบ กรุณาตรวจสอบลิงก์หรือติดต่อแอดมิน",
-        },
-        400,
-      );
-    default:
-      return json(
-        { ok: false, code: code || "CLAIM_FAILED", message: "ไม่สามารถเริ่มรายการเติมเงินได้" },
-        400,
-      );
-  }
-}
-
-function providerFailureStatus(code: string): number {
-  if (code === "RATE_LIMITED") return 429;
-  if (code === "EXTERNAL_SERVER_ERROR") return 502;
-  return 400;
-}
-
 export async function POST(request: Request): Promise<Response> {
-  let claimId: string | null = null;
-  let upstreamAttempted = false;
-
   try {
     const authorization = request.headers.get("authorization") ?? "";
     const bearer = /^Bearer\s+(.+)$/i.exec(authorization);
@@ -164,168 +91,44 @@ export async function POST(request: Request): Promise<Response> {
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
     const configuredSecret = process.env.TRUEMONEY_VOUCHER_SECRET?.trim() ?? "";
     const fingerprintSecret = configuredSecret.length >= 16 ? configuredSecret : serviceKey;
-    const fingerprint = fingerprintVoucher(voucher, fingerprintSecret);
-    const { data: beginData, error: beginErrorResult } = await admin.rpc(
-      "tcg_angpao_begin_claim",
-      { p_user: userId, p_fingerprint: fingerprint },
-    );
 
-    if (beginErrorResult) {
-      const message = beginErrorResult.message || "";
-      if (message.includes("ACCOUNT_SUSPENDED")) {
-        return json(
-          { ok: false, code: "ACCOUNT_SUSPENDED", message: "บัญชีนี้ถูกระงับการใช้งาน" },
-          403,
-        );
-      }
-      console.error("truemoney begin claim failed:", message);
-      return json(
-        { ok: false, code: "CLAIM_START_FAILED", message: "ไม่สามารถเริ่มรายการเติมเงินได้" },
-        500,
-      );
-    }
-
-    const begin = beginData as BeginClaim | null;
-    if (!begin?.ok) {
-      return beginError(begin?.code, begin?.provider_code);
-    }
-
-    if (begin.already_completed && begin.claim_id) {
-      return json({
-        ok: true,
-        already_completed: true,
-        claim_id: begin.claim_id,
-        topup_id: begin.topup_id ?? null,
-        amount_thb: Number(begin.amount_thb ?? 0),
-        points: Number(begin.points ?? 0),
-      });
-    }
-
-    if (!begin.claim_id) {
-      return json(
-        { ok: false, code: "CLAIM_START_FAILED", message: "ไม่สามารถเริ่มรายการเติมเงินได้" },
-        500,
-      );
-    }
-
-    claimId = begin.claim_id;
-    upstreamAttempted = true;
-    const result = await redeemAngpao({
-      baseUrl,
-      phone,
+    // One protocol is selected inside settleTrueMoneyTopup BEFORE any money
+    // operation. The Idempotency-Key header is honored only when the server
+    // opt-in (TOPUP_IDEMPOTENCY_V2_ENABLED) is set; otherwise the existing
+    // voucher-claim state machine runs unchanged.
+    const outcome = await settleTrueMoneyTopup({
+      admin,
+      userId,
       voucher,
-      requestId: claimId,
+      idempotencyKey: request.headers.get("Idempotency-Key"),
+      baseUrl,
       apiKey,
+      phone,
+      fingerprintSecret,
     });
-
-    if (result.kind === "success") {
-      const { data: creditData, error: creditError } = await admin.rpc(
-        "tcg_angpao_complete_claim",
-        {
-          p_claim_id: claimId,
-          p_amount: result.amount,
-          p_provider_code: result.code,
-          p_provider_request_id: result.requestId,
-        },
-      );
-
-      const credit = creditData as CreditClaim | null;
-      if (creditError || !credit?.ok) {
-        // The voucher may already be redeemed. Keep the claim visible for a
-        // human to reconcile; never ask the customer to submit it again.
-        await admin.rpc("tcg_angpao_mark_claim", {
-          p_claim_id: claimId,
-          p_status: "unknown",
-          p_provider_code: "CREDIT_FAILED",
-          p_provider_message: "TrueMoney redeem succeeded but wallet credit needs review",
-          p_provider_request_id: result.requestId,
-        });
-        console.error(
-          "truemoney wallet credit failed:",
-          creditError?.message ?? "empty credit response",
-        );
-        return json(
-          {
-            ok: false,
-            code: "CREDIT_PENDING",
-            claim_id: claimId,
-            message: "รับซองแล้ว กำลังตรวจสอบการเพิ่มพอยต์ กรุณาอย่าส่งซองซ้ำ",
-          },
-          202,
-        );
-      }
-
-      return json({
-        ok: true,
-        claim_id: claimId,
-        topup_id: credit.topup_id ?? null,
-        amount_thb: Number(credit.amount_thb ?? result.amount),
-        points: Number(credit.points ?? 0),
-        balance: Number(credit.balance ?? 0),
-      });
-    }
-
-    await admin.rpc("tcg_angpao_mark_claim", {
-      p_claim_id: claimId,
-      p_status: result.kind,
-      p_provider_code: result.code,
-      p_provider_message: result.message,
-      p_provider_request_id: result.requestId,
-    });
-
-    if (result.kind === "unknown") {
-      return json(
-        {
-          ok: false,
-          code: result.code,
-          claim_id: claimId,
-          message: result.message,
-        },
-        202,
-      );
-    }
-
-    return json(
-      {
-        ok: false,
-        code: result.code,
-        claim_id: claimId,
-        message: result.message,
-      },
-      providerFailureStatus(result.code),
-    );
+    return json(outcome.body, outcome.status);
   } catch (error) {
-    if (claimId && upstreamAttempted) {
-      try {
-        await getSupabaseAdmin().rpc("tcg_angpao_mark_claim", {
-          p_claim_id: claimId,
-          p_status: "unknown",
-          p_provider_code: "ROUTE_ERROR",
-          p_provider_message: "Route stopped after the redeem request was sent",
-          p_provider_request_id: claimId,
-        });
-      } catch {
-        // The original error is the useful one; the claim remains auditable.
-      }
-    }
-
-    console.error(
-      "truemoney topup route failed:",
-      error instanceof Error ? error.message : "unknown error",
-    );
-
-    if (claimId && upstreamAttempted) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "missing_idempotency_key" || message === "invalid_idempotency_key") {
       return json(
         {
           ok: false,
-          code: "CLAIM_OUTCOME_UNKNOWN",
-          claim_id: claimId,
-          message: "ไม่สามารถยืนยันผลจาก TrueMoney ได้ กรุณาตรวจสอบสถานะก่อนลองใหม่",
+          code: message === "missing_idempotency_key"
+            ? "IDEMPOTENCY_KEY_REQUIRED"
+            : "IDEMPOTENCY_KEY_INVALID",
+          message:
+            message === "missing_idempotency_key"
+              ? "คำขอต้องระบุ Idempotency-Key (UUID v4)"
+              : "Idempotency-Key ไม่ถูกต้อง (ต้องเป็น UUID v4)",
         },
-        202,
+        400,
       );
     }
-
+    // No financial claim has started at this point; sanitize the log.
+    console.error("truemoney_topup_error", {
+      stage: "route",
+      category: "dependency_or_settlement",
+    });
     return json(
       { ok: false, code: "INTERNAL_ERROR", message: "ระบบเติมเงินขัดข้องชั่วคราว" },
       500,
