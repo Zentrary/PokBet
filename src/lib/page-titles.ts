@@ -51,6 +51,12 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/wheel$/, th: "วงล้อแรร์", en: "Rarity wheel" },
   { pattern: /^\/games\/keno$/, th: "คีโน", en: "Keno" },
   { pattern: /^\/games\/coinflip$/, th: "ทายหัวก้อย", en: "Coin flip" },
+  // 2026-12-13: five new casino tables.
+  { pattern: /^\/games\/fpc$/, th: "น้ำเต้า ปู ปลา", en: "Fish–Prawn–Crab" },
+  { pattern: /^\/games\/hilothai$/, th: "ไฮโลไทย", en: "Thai Hi-Lo" },
+  { pattern: /^\/games\/shell$/, th: "ถ้วยสลับ", en: "Shell Shuffle" },
+  { pattern: /^\/games\/craps$/, th: "แครปส์", en: "Craps" },
+  { pattern: /^\/games\/penalty$/, th: "ยิงจุดโทษ", en: "Penalty Shootout" },
   { pattern: /^\/games\/hilo$/, th: "ไพ่สูง–ต่ำ", en: "Hi-Lo" },
   { pattern: /^\/games\/tower$/, th: "ปีนหอคอยยิม", en: "Gym tower" },
   { pattern: /^\/games\/chicken$/, th: "ไก่ข้ามถนน", en: "Chicken road" },

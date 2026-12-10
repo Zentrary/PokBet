@@ -1,0 +1,102 @@
+# Five casino tables — 2026-12-13
+
+น้ำเต้า ปู ปลา · ไฮโลไทย · ถ้วยสลับ · แครปส์ · ยิงจุดโทษ
+
+Five tables built as one pack: same wallet contract, same admin plumbing, five different
+physical spaces. Everything on screen is drawn in code (SVG + CSS 3D) — no provider art,
+no emoji, no flat grids.
+
+---
+
+## 1. The tables
+
+| Game | Route | RPC | Shape |
+|---|---|---|---|
+| น้ำเต้า ปู ปลา (Fish–Prawn–Crab) | `/games/fpc` | `tcg_fpc_play(jsonb, text, boolean)` | brass dome over three symbol dice, six printed plaques |
+| ไฮโลไทย (Thai Hi-Lo) | `/games/hilothai` | `tcg_hilothai_play(jsonb, text, boolean)` | rattan mat, coconut bowl, three ivory dice |
+| ถ้วยสลับ (Shell shuffle) | `/games/shell` | `tcg_shell_play(int, bigint, text, boolean)` | three brass cups, one pearl, twelve honest swaps |
+| แครปส์ (Craps) | `/games/craps` | `tcg_craps_hand(jsonb, text, boolean)` | green felt, pass/don't/field/props, point puck |
+| ยิงจุดโทษ (Penalty shootout) | `/games/penalty` | `tcg_penalty_start` · `tcg_penalty_shoot` · `tcg_penalty_cashout` | stadium, keeper who dives, net that bulges |
+
+All five follow the existing settlement contract:
+
+```
+tcg_game_guard(game, enabled_key)
+  → idempotency lock (advisory xact lock + replay from tcg_game_rounds)
+  → limits from tcg_setting_*
+  → tcg_stake_take()
+  → tcg_rand_int()
+  → tcg_payout_points()
+  → tcg_game_rounds upsert
+  → detail || { balance }
+```
+
+`p_legal` (3rd/4th arg) must be `true`; every RPC is `security definer` and only
+`authenticated` may execute the play entry points.
+
+## 2. Maths (all admin-tunable)
+
+| Game | Default RTP | Knobs |
+|---|---|---|
+| FPC | **96.06%** | `fpc_pay_per_die` 1.06, `fpc_triple_bonus` 2 |
+| Hi-Lo Thai | low/high **97.2%**, single face **~92.1%**, sums 96.4–100% | `hilothai_*_payout` (8 knobs) |
+| Shell | **95%** (2.85× on 3 cups) | `shell_payout_percent` |
+| Craps | pass line **98.59%**, field 95.56% | `craps_min_bet`, `craps_max_bet` |
+| Penalty | **96% per rung** | `penalty_scale_percent` (50–150%) |
+
+Penalty ladder at 100%: **1.38 · 2.00 · 2.88 · 4.15 · 5.99** (`0.96 / 0.6933^k`, goal
+chance = 1 − (0.72 + 2×0.10)/3). The SQL ladder and `src/lib/penalty.ts` must stay
+identical; the audit page and the unit tests both check that.
+
+FPC pays `stake × (1 + payPerDie × hits)` per matching die, plus `stake × tripleBonus`
+on a triple. Hi-Lo Thai pays total-return multipliers (1:1 = 2×), and ต่ำ/สูง/คี่/คู่ are
+void on a triple.
+
+## 3. Admin
+
+* **Admin → Games** gained five entries (`fpc`, `hilothai`, `shell`, `craps`, `penalty`)
+  with every knob, range and hint. Saving goes through `tcg_admin_upsert_settings`, and
+  the RPC clamps the same windows the form enforces.
+* **Admin → ตรวจสอบระบบ (`/admin/audit`)** is new. Per table it shows theoretical RTP
+  (computed live from the saved settings with the same library functions the game uses),
+  observed RTP / rounds / max payout from `tcg_casino_audit(days)`, and the guard-rails:
+  min < max, enabled, RTP inside 88–99%, observed vs theory within 15 points once a table
+  has 50+ rounds, and whether the knobs are still at their defaults. It also runs
+  `tcg_penalty_ladder(100)` as a read-only smoke test that the settlement functions for
+  this round exist on the project.
+
+## 4. Animation notes
+
+* **FPC** — the dome rattles (CSS shake), lifts off the tray with depth (`fpc-bowl-lift`),
+  then three ivory tiles flip one at a time; matching plaques light up and coins splash.
+* **Hi-Lo** — coconut bowl rattles over the dice, lifts, and the 3D dice settle on the
+  numbers the RPC rolled (`Die3D` from `@/lib/table-art`).
+* **Shell** — the dealer shows the pearl, covers it, then performs the server's exact
+  12-swap trail one swap at a time; the cups lift, cross in front of each other
+  (alternating z-order) and drop. The pearl is under the cup that **ends** in the
+  winning slot, so the reveal and the settlement always point at the same cup.
+* **Craps** — the dice are thrown from the rail with rotation, the puck flips to ON when
+  a point is established, and long hands fast-forward the middle rolls.
+* **Penalty** — the keeper commits to a side and dives (`keeper-dive`/`keeper-catch`),
+  the ball is struck toward the chosen zone, and on a goal the mesh is clipped around the
+  impact point and scaled (`net-bulge`), ringed by ripples, with a camera thump and a
+  white flash.
+
+`prefers-reduced-motion` shortcuts every timeline, so results still appear immediately.
+
+## 5. Verification
+
+* `tests/lib/casino-tables.test.ts` — 26 unit tests: FPC RTP/payout arithmetic, Hi-Lo
+  triple voids and per-die singles, shell permutation + RTP, craps pass/don't/field/props
+  and simulated hands, penalty ladder/payout/save chances.
+* A throwaway PGlite harness ran the real migration against real PostgreSQL and played
+  **226 assertions** across every RPC: settlement matched the TypeScript libraries round
+  for round, replays did not charge twice, limits/disabled/empty-wallet guards fired, and
+  the audit feed listed all five tables. It caught two real bugs before commit:
+  1. `jsonb ->> integer` is array-element access — the Hi-Lo sum table silently paid 0.
+     Fixed with `->> (v_val::text)`.
+  2. `tcg_stake_config()` passed 106 arguments to `jsonb_build_object`, which PostgreSQL
+     rejects at call time ("cannot pass more than 100 arguments"). It is now two objects
+     merged with `||`, so the function actually runs.
+* `npx tsc --noEmit`, `npx eslint src`, `npx vitest run` (269 tests) and `npx next build`
+  are clean.

@@ -97,6 +97,40 @@ export type CasinoConfig = {
   fish_min_stake: number;
   fish_max_stake: number;
   fish_species: Record<string, FishConfigEntry>;
+
+
+  // Five new casino tables (2026-12-13)
+  fpc_enabled: boolean;
+  fpc_min_bet: number;
+  fpc_max_bet: number;
+  fpc_pay_per_die: number;
+  fpc_triple_bonus: number;
+
+  hilothai_enabled: boolean;
+  hilothai_min_bet: number;
+  hilothai_max_bet: number;
+  hilothai_lowhigh_payout: number;
+  hilothai_oddeven_payout: number;
+  hilothai_single1_payout: number;
+  hilothai_single2_payout: number;
+  hilothai_single3_payout: number;
+  hilothai_pair_payout: number;
+  hilothai_triple_payout: number;
+  hilothai_anytriple_payout: number;
+
+  shell_enabled: boolean;
+  shell_min_bet: number;
+  shell_max_bet: number;
+  shell_payout_percent: number;
+
+  craps_enabled: boolean;
+  craps_min_bet: number;
+  craps_max_bet: number;
+
+  penalty_enabled: boolean;
+  penalty_min_bet: number;
+  penalty_max_bet: number;
+  penalty_scale_percent: number;
 };
 
 const DEFAULT_FISH_CONFIG: Record<string, FishConfigEntry> = Object.fromEntries(
@@ -184,6 +218,39 @@ export const DEFAULT_CASINO_CONFIG: CasinoConfig = {
   fish_min_stake: 10,
   fish_max_stake: 100000,
   fish_species: DEFAULT_FISH_CONFIG,
+
+
+  fpc_enabled: true,
+  fpc_min_bet: 10,
+  fpc_max_bet: 50000,
+  fpc_pay_per_die: 1.06,
+  fpc_triple_bonus: 2,
+
+  hilothai_enabled: true,
+  hilothai_min_bet: 10,
+  hilothai_max_bet: 50000,
+  hilothai_lowhigh_payout: 1,
+  hilothai_oddeven_payout: 1,
+  hilothai_single1_payout: 1,
+  hilothai_single2_payout: 2,
+  hilothai_single3_payout: 3,
+  hilothai_pair_payout: 10,
+  hilothai_triple_payout: 150,
+  hilothai_anytriple_payout: 30,
+
+  shell_enabled: true,
+  shell_min_bet: 10,
+  shell_max_bet: 25000,
+  shell_payout_percent: 285,
+
+  craps_enabled: true,
+  craps_min_bet: 10,
+  craps_max_bet: 50000,
+
+  penalty_enabled: true,
+  penalty_min_bet: 10,
+  penalty_max_bet: 25000,
+  penalty_scale_percent: 100,
 };
 
 /** key: [min, max, fallback, integer?] — mirrors the clamps in tcg_casino_public_config(). */
@@ -274,6 +341,33 @@ const LIMITS = {
   fish_whale_chance: [0.01, 100, 1.92, 0],
   fish_dragon_multiplier: [1, 100000, 100, 1],
   fish_dragon_chance: [0.01, 100, 0.96, 0],
+
+  fpc_min_bet: [1, 100000, 10, 1],
+  fpc_max_bet: [1, 10000000, 50000, 1],
+  fpc_pay_per_die: [0.5, 1.6, 1.06, 0],
+  fpc_triple_bonus: [0, 10, 2, 0],
+
+  hilothai_min_bet: [1, 100000, 10, 1],
+  hilothai_max_bet: [1, 10000000, 50000, 1],
+  hilothai_lowhigh_payout: [0, 10, 1, 0],
+  hilothai_oddeven_payout: [0, 10, 1, 0],
+  hilothai_single1_payout: [0, 10, 1, 0],
+  hilothai_single2_payout: [0, 20, 2, 0],
+  hilothai_single3_payout: [0, 30, 3, 0],
+  hilothai_pair_payout: [0, 100, 10, 0],
+  hilothai_triple_payout: [0, 1000, 150, 0],
+  hilothai_anytriple_payout: [0, 500, 30, 0],
+
+  shell_min_bet: [1, 100000, 10, 1],
+  shell_max_bet: [1, 10000000, 25000, 1],
+  shell_payout_percent: [150, 300, 285, 1],
+
+  craps_min_bet: [1, 100000, 10, 1],
+  craps_max_bet: [1, 10000000, 50000, 1],
+
+  penalty_min_bet: [1, 100000, 10, 1],
+  penalty_max_bet: [1, 10000000, 25000, 1],
+  penalty_scale_percent: [50, 150, 100, 1],
 } as const;
 
 function clamp(value: unknown, min: number, max: number, fallback: number, integer: boolean) {
@@ -298,6 +392,11 @@ const ENABLED_KEYS = [
   "videopoker_enabled",
   "bingo_enabled",
   "fish_enabled",
+  "fpc_enabled",
+  "hilothai_enabled",
+  "shell_enabled",
+  "craps_enabled",
+  "penalty_enabled",
 ] as const;
 
 export function useCasinoConfig() {
