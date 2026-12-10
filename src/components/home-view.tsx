@@ -203,7 +203,7 @@ export default function HomeView({
             <div className="flex items-center gap-2 text-sm font-black tracking-wide text-white">
               <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/5"><Dices className="h-3.5 w-3.5 text-white" /></span> CASINO
             </div>
-            <div className="mt-2 max-w-[180px] text-xs leading-relaxed text-white/50">Dive into our in-house games, live casino and slots</div>
+            <div className="mt-2 max-w-[180px] text-xs leading-relaxed text-white/50">Dive into our in-house games, live casino and daily drops</div>
             <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white group-hover:text-[#33ff88]">Play now <ArrowRight className="h-3 w-3" /></span>
           </div>
           <div className="relative h-[96px] w-[120px] shrink-0">

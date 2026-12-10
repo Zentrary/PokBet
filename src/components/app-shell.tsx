@@ -17,7 +17,6 @@ import {
   Mail,
   Menu,
   Shield,
-  Sparkles,
   Ticket,
   Trophy,
   UserRound,
@@ -27,14 +26,10 @@ import {
   X,
   Zap,
   Gift,
-  Star,
-  Users,
-  FileText,
-  Scale,
   HelpCircle,
 } from "lucide-react";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/social-icons";
-import { useAuth, useToast } from "@/components/providers";
+import { useAuth } from "@/components/providers";
 import { supabase } from "@/lib/supabase";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { setSoundEnabled, sfx, unlockAudio } from "@/lib/sound";
@@ -47,15 +42,53 @@ const subscribeHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
+/** One sidebar row. The icon always lives in the same 16px box, so icon-only (collapsed) rows stay
+ *  on one vertical line no matter which glyph a row uses. */
+function SideLink({
+  href,
+  active,
+  collapsed,
+  icon,
+  label,
+  labelClass = "",
+}: {
+  href: string;
+  active: boolean;
+  collapsed: boolean;
+  icon: React.ReactNode;
+  label: string;
+  labelClass?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      title={collapsed ? label : undefined}
+      aria-label={collapsed ? label : undefined}
+      className={`bc-sidebar-item ${active ? "active" : ""} ${collapsed ? "justify-center px-0" : ""}`}
+    >
+      <span className={`flex w-full items-center ${collapsed ? "justify-center" : "gap-2.5"}`}>
+        <span className="flex h-4 w-4 shrink-0 items-center justify-center">{icon}</span>
+        {!collapsed && <span className={`truncate ${labelClass}`}>{label}</span>}
+      </span>
+    </Link>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const { profile, balance, isStaff, signOut } = useAuth();
-  const { push } = useToast();
-  const soon = () => push(lang === "th" ? "เร็วๆ นี้" : "Coming soon", "info");
   const pathname = usePathname();
   const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
   const slotOwnsSound = hydrated && /^\/games\/(aztec|solara)(?:\/|$)/.test(pathname);
   const isAdmin = pathname.startsWith("/admin");
+  // iPad/Safari kept the previous document scroll after a route change, so short pages opened on a
+  // blank stretch. Reset only when the path actually changes.
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    window.scrollTo(0, 0);
+  }, [pathname]);
   const [open, setOpen] = useState(false);
   const [drawerScrollY, setDrawerScrollY] = useState<number | undefined>();
   const [casinoOpen, setCasinoOpen] = useState(true);
@@ -178,21 +211,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1 overflow-y-auto overflow-x-hidden scroll-slim px-2 py-3">
 
           {/* Nav */}
+          {/* Nav */}
           <nav className="space-y-1">
             {/* Casino */}
             <div>
               <button
                 onClick={() => !sidebarCollapsed && setCasinoOpen((v) => !v)}
-                className={`bc-sidebar-item w-full justify-between ${isActive("/games") || isActive("/packs") || isActive("/lootbox") ? "active" : ""}`}
+                className={`bc-sidebar-item ${sidebarCollapsed ? "justify-center px-0" : ""} ${isActive("/games") || isActive("/packs") || isActive("/lootbox") || isActive("/live") ? "active" : ""}`}
+                title={sidebarCollapsed ? (lang === "th" ? "คาสิโน" : "Casino") : undefined}
+                aria-label={sidebarCollapsed ? (lang === "th" ? "คาสิโน" : "Casino") : undefined}
+                aria-expanded={sidebarCollapsed ? undefined : casinoOpen}
               >
-                <span className="flex items-center gap-2.5">
-                  <Dices className="h-4 w-4 shrink-0" />
-                  {!sidebarCollapsed && <span>Casino</span>}
+                <span className={`flex w-full items-center ${sidebarCollapsed ? "justify-center" : "gap-2.5"}`}>
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center"><Dices className="h-4 w-4" /></span>
+                  {!sidebarCollapsed && <span className="truncate">Casino</span>}
+                  {!sidebarCollapsed && <ChevronDown className={`ml-auto h-3.5 w-3.5 shrink-0 opacity-60 transition-transform ${casinoOpen ? "rotate-180" : ""}`} />}
                 </span>
-                {!sidebarCollapsed && <ChevronDown className={`h-3.5 w-3.5 transition ${casinoOpen ? "rotate-180" : ""}`} />}
               </button>
               {!sidebarCollapsed && casinoOpen && (
-                <div className="ml-2 mt-1 space-y-0.5 border-l border-white/5 pl-3">
+                <div className="ml-[19px] mt-1 space-y-0.5 border-l border-white/5 pl-2">
                   <Link href="/games" className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] ${isActive("/games") ? "bg-white/10 text-white" : "text-white/50 hover:bg-white/5 hover:text-white"}`}>
                     <Gamepad2 className="h-3.5 w-3.5" /> {lang === "th" ? "ล็อบบี้" : "Lobby"}
                   </Link>
@@ -209,41 +246,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            <Link href="/lottery" className={`bc-sidebar-item ${isActive("/lottery") ? "active" : ""}`}>
-              <Ticket className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{lang === "th" ? "ล็อตเตอรี่" : "Lottery"}</span>}
-            </Link>
-            <Link href="/account/game-guide" className={`bc-sidebar-item ${isActive("/account/game-guide") ? "active" : ""}`}>
-              <BookOpen className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{t("nav.game-guide")}</span>}
-            </Link>
-            <button onClick={soon} className="bc-sidebar-item w-full text-left">
-              <Star className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Promotions</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </button>
-            <Link href="/leaderboard" className={`bc-sidebar-item ${isActive("/leaderboard") ? "active" : ""}`}>
-              <Trophy className="h-4 w-4 shrink-0 text-[#f59e0b]" /> {!sidebarCollapsed && <span className="text-[#f59e0b]">VIP Club</span>}
-            </Link>
-            <Link href="/account/pokedex" className={`bc-sidebar-item ${isActive("/account/pokedex") ? "active" : ""}`}>
-              <Layers className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{t("pokedex.title")}</span>}
-            </Link>
-            <button onClick={soon} className="bc-sidebar-item w-full text-left">
-              <Users className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Referral</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </button>
-            <button onClick={soon} className="bc-sidebar-item w-full text-left">
-              <HelpCircle className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Forum</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </button>
-            <Link href="/legal" className="bc-sidebar-item">
-              <Shield className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Provably Fair</span>}
-            </Link>
-            <Link href="/legal" className="bc-sidebar-item">
-              <Scale className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Responsible Gambling</span>}
-            </Link>
-            <button onClick={soon} className="bc-sidebar-item w-full text-left">
-              <FileText className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Blog</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </button>
+            <SideLink href="/lottery" collapsed={sidebarCollapsed} active={isActive("/lottery")} icon={<Ticket className="h-4 w-4" />} label={lang === "th" ? "ล็อตเตอรี่" : "Lottery"} />
+            <SideLink href="/account/game-guide" collapsed={sidebarCollapsed} active={isActive("/account/game-guide")} icon={<BookOpen className="h-4 w-4" />} label={t("nav.game-guide")} />
+            <SideLink href="/leaderboard" collapsed={sidebarCollapsed} active={isActive("/leaderboard")} icon={<Trophy className="h-4 w-4 text-[#f59e0b]" />} label={t("nav.leaderboard")} labelClass="text-[#f59e0b]" />
+            <SideLink href="/account/pokedex" collapsed={sidebarCollapsed} active={isActive("/account/pokedex")} icon={<Layers className="h-4 w-4" />} label={t("pokedex.title")} />
+            <SideLink href="/help" collapsed={sidebarCollapsed} active={isActive("/help")} icon={<HelpCircle className="h-4 w-4" />} label={lang === "th" ? "ช่วยเหลือ" : "Support"} />
+            <SideLink href="/legal" collapsed={sidebarCollapsed} active={isActive("/legal")} icon={<Shield className="h-4 w-4" />} label={lang === "th" ? "ความโปร่งใส & เล่นอย่างมีสติ" : "Fair Play & Responsible"} />
 
             {isStaff && (
-              <Link href="/admin" className={`bc-sidebar-item ${isActive("/admin") ? "active" : ""}`}>
-                <LayoutDashboard className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{t("nav.admin")}</span>}
-              </Link>
+              <SideLink href="/admin" collapsed={sidebarCollapsed} active={isActive("/admin")} icon={<LayoutDashboard className="h-4 w-4" />} label={t("nav.admin")} />
             )}
           </nav>
 
@@ -280,7 +291,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* MAIN COLUMN */}
       <div className={`flex flex-1 flex-col transition-all duration-200 ${sidebarCollapsed ? "lg:ml-[64px]" : "lg:ml-[240px]"}`}>
         {/* TOP BAR */}
-        <header className="sticky top-0 z-30 flex h-[56px] shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#0e1116]/90 px-3 backdrop-blur-xl sm:px-4 lg:px-4">
+        <header className="sticky top-0 z-30 flex h-[56px] shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#0e1116]/95 px-3 sm:px-4 lg:px-4">
           {/* Mobile hamburger */}
           <button
             onClick={() => {
@@ -456,24 +467,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {[
                   { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
                   { href: "/lottery", label: lang === "th" ? "ล็อตเตอรี่" : "Lottery", icon: Ticket },
-                  { href: "/leaderboard", label: "VIP Club", icon: Trophy },
+                  { href: "/leaderboard", label: t("nav.leaderboard"), icon: Trophy },
                   { href: "/help", label: "Support", icon: HelpCircle },
-                  { href: "/legal", label: "Provably Fair", icon: Shield },
+                  { href: "/legal", label: lang === "th" ? "ความโปร่งใส & เล่นอย่างมีสติ" : "Fair Play & Responsible", icon: Shield },
                 ].map((l) => (
                   <Link key={l.href} href={l.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm ${isActive(l.href) ? "bg-[#33ff88]/15 text-[#33ff88]" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>
                     <l.icon className="h-4 w-4" /> {l.label}
                   </Link>
-                ))}
-                {/* Soon items in drawer */}
-                {[
-                  { label: "Promotions", icon: Star },
-                  { label: "Referral", icon: Users },
-                  { label: "Forum", icon: HelpCircle },
-                  { label: "Blog", icon: FileText },
-                ].map((l) => (
-                  <button key={l.label} onClick={soon} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/40 hover:bg-white/5 hover:text-white/70">
-                    <l.icon className="h-4 w-4" /> {l.label} <span className="ml-auto text-[10px] rounded bg-white/10 px-1.5 py-0.5">Soon</span>
-                  </button>
                 ))}
                 {isStaff && (
                   <Link href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/70 hover:bg-white/5">

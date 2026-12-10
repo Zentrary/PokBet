@@ -25,7 +25,10 @@
     "simulate:aztec-gold": "tsx scripts/simulate-aztec-gold.ts",
     "test:candy": "vitest run tests/candy-wonder",
     "simulate:candy": "tsx scripts/simulate-rtp.ts",
-    "test:ui:aztec-gold-admin": "node tests/ui/aztec-gold-admin.mjs"
+    "test:ui:aztec-gold-admin": "node tests/ui/aztec-gold-admin.mjs",
+    "test:naga": "vitest run tests/naga-fortune",
+    "simulate:naga": "tsx scripts/simulate-naga.ts",
+    "test:ui:naga": "node tests/ui/naga-fortune.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

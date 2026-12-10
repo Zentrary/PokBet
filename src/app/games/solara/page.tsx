@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SlotGate } from "@/components/slot-gate";
 import { SolaraGame } from "@/components/games/solara/solara-game";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <SolaraGame />;
+  return (
+    <SlotGate>
+      <SolaraGame />
+    </SlotGate>
+  );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SlotGate } from "@/components/slot-gate";
 import { AztecGame } from "@/components/games/aztec/aztec-game";
 export const metadata: Metadata = {
   title: "สมบัติแห่งแอซเทก · Treasures of Aztec",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export default function Page() {
-  return <AztecGame />;
+  return (
+    <SlotGate>
+      <AztecGame />
+    </SlotGate>
+  );
 }

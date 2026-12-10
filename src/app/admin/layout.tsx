@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
-import { Card, useBodyScrollLock } from "@/components/ui";
+import { Card, setBodyScrollRestoreY, useBodyScrollLock } from "@/components/ui";
 
 const items = [
   { href: "/admin", icon: BarChart3, key: "admin.dash" },
@@ -53,6 +53,12 @@ export default function AdminLayout({
   const [menuOpen, setMenuOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
   useBodyScrollLock(menuOpen);
+  // iPad: the drawer locks the document while it is open, and the lock used to restore the OLD
+  // scroll offset after the route changed — which dropped the admin on a blank part of a shorter
+  // page. Every admin navigation now starts the new page at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   useEffect(() => {
     if (menuOpen && !menu.current?.open) menu.current?.showModal();
     if (!menuOpen && menu.current?.open) menu.current.close();
@@ -77,7 +83,10 @@ export default function AdminLayout({
             key={i.href}
             href={i.href}
             onClick={() => {
-              if (mobile) setMenuOpen(false);
+              if (mobile) {
+                setBodyScrollRestoreY(0);
+                setMenuOpen(false);
+              }
             }}
             aria-current={active ? "page" : undefined}
             className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}
@@ -117,9 +126,9 @@ export default function AdminLayout({
     );
 
   return (
-    <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <aside className="hidden w-52 shrink-0 lg:block">
-        <Card className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-2">
+        <Card className="sticky top-[72px] max-h-[calc(100svh-5.5rem)] overflow-y-auto overscroll-contain scroll-slim p-2 [touch-action:pan-y]">
           <Link href="/" className="mb-2 flex items-center gap-2 rounded-xl bg-[#33ff88]/10 border border-[#33ff88]/20 px-3 py-2.5 text-xs font-bold text-[#33ff88] hover:bg-[#33ff88]/15 transition">
             <ArrowLeft className="h-3.5 w-3.5" /> {lang === "th" ? "กลับหน้าเว็บ" : "Back to site"} <Home className="ml-auto h-3.5 w-3.5 opacity-60" />
           </Link>
@@ -130,7 +139,8 @@ export default function AdminLayout({
         </Card>
       </aside>
       <div className="min-w-0 flex-1">
-        <div className="sticky top-0 z-30 -mx-4 -mt-8 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#0e1116] px-4 py-3 lg:hidden">
+        {/* tablet/mobile bar: sits BELOW the 56px site header instead of fighting it for z-index */}
+        <div className="sticky top-[56px] z-20 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#0e1116]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -159,7 +169,7 @@ export default function AdminLayout({
             if (e.target === e.currentTarget) setMenuOpen(false);
           }}
           aria-labelledby="admin-nav-title"
-          className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(20rem,90vw)] max-w-none border-r border-white/15 bg-[#17140f] p-0 text-white shadow-2xl backdrop:bg-black/65"
+          className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(20rem,90vw)] max-w-none overscroll-contain border-r border-white/15 bg-[#17140f] p-0 text-white shadow-2xl backdrop:bg-black/65"
         >
           <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
             <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">

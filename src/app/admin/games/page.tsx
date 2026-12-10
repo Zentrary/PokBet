@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
 import { Card } from "@/components/ui";
 import { AdminEconomyPanel } from "@/components/admin/economy-panel";
+import { SlotShelfPanel } from "@/components/admin/slot-shelf-panel";
 import { GAMES, type GameEntry } from "@/components/admin/games-registry";
 import { games as lobbyGames } from "@/lib/games";
 
@@ -156,6 +157,7 @@ export default function AdminGames() {
       </h1>
 
       <div className="mt-4 space-y-5">
+        <SlotShelfPanel />
         <AdminEconomyPanel />
 
         {sections.map((section) => {
