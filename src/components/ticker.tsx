@@ -54,7 +54,7 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
 
   if (!hits.length) {
     return (
-      <div className="rounded-[20px] border border-dashed border-[rgba(234,217,176,0.2)] bg-[#1e1a16]/60 px-4 py-6 text-center text-sm text-[#a79b84]">
+      <div className="rounded-2xl border border-dashed border-white/10 bg-[#252830] px-4 py-6 text-center text-sm text-white/40">
         {lang === "th" ? "ยังไม่มีการเปิดซองใหญ่ ๆ — มาเป็นคนแรกกันเลย" : "No big hits yet — be the first."}
       </div>
     );
@@ -65,29 +65,29 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
       {hits.map((h) => (
         <div
           key={h.id}
-          className="group relative w-[132px] shrink-0 overflow-hidden rounded-xl border border-[rgba(234,217,176,0.12)] bg-[#171310] p-1.5 transition hover:border-gold/45"
+          className="group relative w-[132px] shrink-0 overflow-hidden rounded-xl border border-white/5 bg-[#252830] p-1.5 transition hover:border-white/10 hover:bg-[#2b2e38]"
           style={{ boxShadow: `0 12px 34px -22px ${h.tier_color}` }}
         >
-          <div className="relative aspect-[5/7] w-full overflow-hidden rounded-md bg-[#100e0b]">
+          <div className="relative aspect-[5/7] w-full overflow-hidden rounded-lg bg-[#1a1d24]">
             <CardImage
               src={h.image_small || h.image_large}
               fallbackSrc={h.image_large}
               alt={h.card_name}
-              className="rounded-md"
+              className="rounded-lg"
             />
-            <div className="pointer-events-none absolute inset-0 holo-shine opacity-30" />
+            <div className="pointer-events-none absolute inset-0 holo-shine opacity-20" />
             <div
-              className="absolute left-1 top-1 rounded-[8px] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide"
-              style={{ background: `${h.tier_color}22`, color: h.tier_color, border: `1px solid ${h.tier_color}55` }}
+              className="absolute left-1 top-1 rounded-lg px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide backdrop-blur"
+              style={{ background: `${h.tier_color}22`, color: h.tier_color, border: `1px solid ${h.tier_color}40` }}
             >
               {lang === "th" ? h.tier_name_th : h.tier_name_en}
             </div>
           </div>
           <div className="px-0.5 pt-1.5">
-            <div className="truncate text-[12px] font-semibold text-[#f4ecda]/90">{h.card_name}</div>
-            <div className="mt-0.5 flex items-center justify-between text-[10px] text-[#a79b84]">
+            <div className="truncate text-[12px] font-semibold text-white/90">{h.card_name}</div>
+            <div className="mt-0.5 flex items-center justify-between text-[10px] text-white/40">
               <span className="truncate">{h.player_name || "Collector"}</span>
-              <span className="flex items-center gap-0.5 font-mono tabular-nums text-gold/80">
+              <span className="flex items-center gap-0.5 font-mono tabular-nums text-[#2fdf7a]">
                 <Flame className="h-2.5 w-2.5" /> {fmt(h.buyback_points ?? 0)}
               </span>
             </div>
