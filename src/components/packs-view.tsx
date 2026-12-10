@@ -97,7 +97,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
     cn(
       "shrink-0 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition whitespace-nowrap",
       active
-        ? "border-[#2fdf7a]/30 bg-[#2fdf7a]/15 text-[#2fdf7a]"
+        ? "border-[#33ff88]/30 bg-[#33ff88]/15 text-[#33ff88]"
         : "border-white/10 bg-white/[0.04] text-white/50 hover:border-white/20 hover:text-white",
     );
 
@@ -121,8 +121,8 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
       <div className="rounded-2xl border border-white/[0.06] bg-[#1e2026] p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#2fdf7a]/10 border border-[#2fdf7a]/20 px-2.5 py-1 text-[11px] font-bold tracking-widest text-[#2fdf7a] uppercase">
-              <span className="h-2 w-2 rounded-full bg-[#2fdf7a]" /> {lang === "th" ? "ซองการ์ด" : "Card Packs"}
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#33ff88]/10 border border-[#33ff88]/20 px-2.5 py-1 text-[11px] font-bold tracking-widest text-[#33ff88] uppercase">
+              <span className="h-2 w-2 rounded-full bg-[#33ff88]" /> {lang === "th" ? "ซองการ์ด" : "Card Packs"}
             </div>
             <h1 className="mt-2 font-display text-2xl font-black text-white sm:text-3xl">{t("packs.title")}</h1>
             <p className="mt-1 text-sm text-white/40">{filtered.length} {lang === "th" ? "ซอง · ออกแบบให้ดูดีทุกขนาดจอ" : "packs · responsive on every screen"}</p>
@@ -136,7 +136,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
             { label: lang === "th" ? "ชุดการ์ด" : "Card sets", value: stats ? fmt(stats.sets) : "—" },
             { label: lang === "th" ? "การ์ดทั้งหมด" : "All cards", value: stats ? fmt(stats.cards) : "—" },
           ].map((s) => (
-            <div key={s.label} className="rounded-xl border border-white/[0.06] bg-[#252830] px-3 py-3 text-center sm:px-4 sm:py-4">
+            <div key={s.label} className="rounded-xl border border-white/[0.06] bg-[#1e232e] px-3 py-3 text-center sm:px-4 sm:py-4">
               <div className="font-display text-lg font-black text-white sm:text-xl">{s.value}</div>
               <div className="text-[11px] font-medium text-white/35 sm:text-xs">{s.label}</div>
             </div>
@@ -165,7 +165,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
             setPage(1);
           }}
           aria-label={lang === "th" ? "เรียงลำดับ" : "Sort"}
-          className="h-10 w-[7.5rem] shrink-0 appearance-none rounded-xl border border-white/10 bg-[#1e2026] px-2.5 text-[12px] font-semibold text-white outline-none transition focus:border-[#2fdf7a]/50 sm:hidden"
+          className="h-10 w-[7.5rem] shrink-0 appearance-none rounded-xl border border-white/10 bg-[#1e2026] px-2.5 text-[12px] font-semibold text-white outline-none transition focus:border-[#33ff88]/50 sm:hidden"
         >
           {sortOptions.map((o) => (
             <option key={o.key} value={o.key}>{lang === "th" ? o.th : o.en}</option>
@@ -187,7 +187,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
               className={cn(
                 "rounded-lg px-2.5 py-1.5 text-[12px] font-bold transition whitespace-nowrap",
                 sort === o.key
-                  ? "bg-[#2fdf7a] text-[#0a1a12] "
+                  ? "bg-[#33ff88] text-[#0a1a12] "
                   : "text-white/45 hover:text-white",
               )}
             >
@@ -272,7 +272,7 @@ export default function PacksView({ initialPacks = null }: { initialPacks?: Pack
               className={cn(
                 "h-9 min-w-9 rounded-lg border px-2 text-sm font-semibold transition",
                 n === safePage
-                  ? "border-[#2fdf7a]/50 bg-[#2fdf7a]/20 text-[#2fdf7a]"
+                  ? "border-[#33ff88]/50 bg-[#33ff88]/20 text-[#33ff88]"
                   : "border-white/10 bg-white/5 text-white/55 hover:border-white/25 hover:text-white",
               )}
             >

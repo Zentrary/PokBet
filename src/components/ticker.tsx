@@ -54,7 +54,7 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
 
   if (!hits.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-white/10 bg-[#252830] px-4 py-6 text-center text-sm text-white/40">
+      <div className="rounded-2xl border border-dashed border-white/10 bg-[#1e232e] px-4 py-6 text-center text-sm text-white/40">
         {lang === "th" ? "ยังไม่มีการเปิดซองใหญ่ ๆ — มาเป็นคนแรกกันเลย" : "No big hits yet — be the first."}
       </div>
     );
@@ -65,7 +65,7 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
       {hits.map((h) => (
         <div
           key={h.id}
-          className="group relative w-[132px] shrink-0 overflow-hidden rounded-xl border border-white/5 bg-[#252830] p-1.5 transition hover:border-white/10 hover:bg-[#2b2e38]"
+          className="group relative w-[132px] shrink-0 overflow-hidden rounded-xl border border-white/5 bg-[#1e232e] p-1.5 transition hover:border-white/10 hover:bg-[#252b36]"
           style={{ boxShadow: `0 12px 34px -22px ${h.tier_color}` }}
         >
           <div className="relative aspect-[5/7] w-full overflow-hidden rounded-lg bg-[#1e2026]">
@@ -87,7 +87,7 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
             <div className="truncate text-[12px] font-semibold text-white/90">{h.card_name}</div>
             <div className="mt-0.5 flex items-center justify-between text-[10px] text-white/40">
               <span className="truncate">{h.player_name || "Collector"}</span>
-              <span className="flex items-center gap-0.5 font-mono tabular-nums text-[#2fdf7a]">
+              <span className="flex items-center gap-0.5 font-mono tabular-nums text-[#33ff88]">
                 <Flame className="h-2.5 w-2.5" /> {fmt(h.buyback_points ?? 0)}
               </span>
             </div>

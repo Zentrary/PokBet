@@ -37,7 +37,7 @@ function BoxCard({ box, odds, th }: { box: PublicBox; odds?: BoxOdds; th: boolea
     <Link
       href={`/games/lootbox/${box.slug}`}
       aria-label={title}
-      className="group relative isolate flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e2026] transition duration-300 hover:border-[#2fdf7a]/35 hover:shadow-[0_0_50px_-20px_#e0b44c88]"
+      className="group relative isolate flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e2026] transition duration-300 hover:border-[#33ff88]/35 hover:shadow-[0_0_50px_-20px_#e0b44c88]"
     >
       <div className="relative aspect-[16/10] overflow-hidden">
         {box.image_url ? (
@@ -58,7 +58,7 @@ function BoxCard({ box, odds, th }: { box: PublicBox; odds?: BoxOdds; th: boolea
         <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/[0.06]" />
 
         {odds && odds.top_value > 0 && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md border border-[#2fdf7a]/30 bg-black/65 px-2 py-1 font-mono text-[11px] font-bold text-[#2fdf7a] backdrop-blur">
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md border border-[#33ff88]/30 bg-black/65 px-2 py-1 font-mono text-[11px] font-bold text-[#33ff88] backdrop-blur">
             {th ? "สูงสุด" : "up to"} {fmt(odds.top_value)}
           </span>
         )}
@@ -83,7 +83,7 @@ function BoxCard({ box, odds, th }: { box: PublicBox; odds?: BoxOdds; th: boolea
               {th ? "ราคาเปิด" : "Price"}
             </div>
             <div className="mt-0.5 flex items-baseline gap-1">
-              <span className="font-mono text-lg font-black tabular-nums text-[#2fdf7a]">{fmt(Number(box.price_points))}</span>
+              <span className="font-mono text-lg font-black tabular-nums text-[#33ff88]">{fmt(Number(box.price_points))}</span>
               <span className="text-[11px] text-white/40">{th ? "พอยต์" : "pts"}</span>
             </div>
           </div>
@@ -175,7 +175,7 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
       {/* ── header ───────────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
-          <div className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#2fdf7a]/70">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#33ff88]/70">
             {th ? "กล่องสุ่ม" : "Loot boxes"}
           </div>
           <h1 className="text-fluid-h2 mt-2 font-display font-extrabold leading-none">
@@ -208,7 +208,7 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
               className={cn(
                 "rounded-[10px] border px-3 py-1.5 text-xs font-semibold transition",
                 sort === o.k
-                  ? "border-[#2fdf7a]/30 bg-[#2fdf7a]/15 text-[#2fdf7a]"
+                  ? "border-[#33ff88]/30 bg-[#33ff88]/15 text-[#33ff88]"
                   : "border-white/10 bg-white/[0.04] text-white/50 hover:border-white/25 hover:text-white",
               )}
             >

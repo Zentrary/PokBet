@@ -72,23 +72,23 @@ export default function HomeView({
     <div className="mx-auto max-w-[1280px] px-3 sm:px-4 lg:px-6">
       {/* HERO BANNER — TCGBet style */}
       <section className="mt-3 sm:mt-4">
-        <div className="relative overflow-hidden rounded-[16px] sm:rounded-[20px] border border-white/[0.06] bg-[#23262f] sm:bg-[#252830]">
+        <div className="relative overflow-hidden rounded-[16px] sm:rounded-[20px] border border-white/[0.06] bg-[#1e232e]">
           <div className="grid lg:grid-cols-[420px_1fr] xl:grid-cols-[460px_1fr]">
             {/* Left — text + CTA */}
             <div className="relative p-5 sm:p-7 lg:p-8 flex flex-col justify-center">
               <div className="relative">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#2fdf7a]/10 border border-[#2fdf7a]/20 px-2.5 py-1 text-[11px] font-bold tracking-widest text-[#2fdf7a] uppercase">
-                  <span className="h-2 w-2 rounded-full bg-[#2fdf7a] animate-pulse" /> TCGBet · {th ? "เปิดซองออนไลน์" : "Pack Opening"}
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#33ff88]/10 border border-[#33ff88]/20 px-2.5 py-1 text-[11px] font-bold tracking-widest text-[#33ff88] uppercase">
+                  <span className="h-2 w-2 rounded-full bg-[#33ff88]" /> TCGBet · {th ? "เปิดซองออนไลน์" : "Pack Opening"}
                 </div>
 
                 <h1 className="mt-4 font-display text-[22px] font-black uppercase leading-[0.95] tracking-tight text-white sm:text-[28px] lg:text-[30px]">
                   {th ? (
                     <>
-                      ฉีกซอง<span className="text-[#2fdf7a]">ลุ้นแรร์</span> เก็บเข้าคลัง
+                      ฉีกซอง<span className="text-[#33ff88]">ลุ้นแรร์</span> เก็บเข้าคลัง
                     </>
                   ) : (
                     <>
-                      RIP PACKS<span className="text-[#2fdf7a]">. KEEP</span> YOUR VAULT
+                      RIP PACKS<span className="text-[#33ff88]">. KEEP</span> YOUR VAULT
                     </>
                   )}
                 </h1>
@@ -97,7 +97,7 @@ export default function HomeView({
                 </p>
 
                 <Link href="/register" className="mt-5 block">
-                  <span className="inline-flex h-11 w-full max-w-[220px] items-center justify-center rounded-xl bg-[#2fdf7a] px-6 text-sm font-black text-[#0a1a12] hover:bg-[#34f089] transition">
+                  <span className="inline-flex h-11 w-full max-w-[220px] items-center justify-center rounded-xl bg-[#33ff88] px-6 text-sm font-black text-[#0a1a12] hover:bg-[#34f089] transition">
                     {th ? "สมัครสมาชิก" : "Sign Up"}
                   </span>
                 </Link>
@@ -107,25 +107,25 @@ export default function HomeView({
             </div>
 
             {/* Right — TCGBet pack visual — responsive on every screen */}
-            <div className="relative min-h-[220px] overflow-hidden bg-gradient-to-br from-[#1e2026] to-[#252830] lg:min-h-[320px] flex items-center justify-center p-4 sm:p-6">
-              {/* Desktop: 3 packs + charizard */}
-              <div className="hidden sm:flex items-end justify-center gap-2 lg:gap-3">
-                <div className="relative w-[110px] lg:w-[130px] rotate-[-6deg] rounded-xl overflow-hidden border border-white/10 shadow-xl bg-[#1a1d24]">
+            <div className="relative min-h-[220px] overflow-hidden bg-gradient-to-br from-[#1a1e28] to-[#1e232e] lg:min-h-[320px] flex items-center justify-center p-4 sm:p-6">
+              {/* Desktop: pack showcase — BC-like clean, no heavy rotation */}
+              <div className="hidden sm:flex items-center justify-center gap-3 lg:gap-4">
+                <div className="relative w-[112px] lg:w-[132px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#171b22]">
                   <img src="/foil-pack.jpg" alt="" className="w-full aspect-[3/4] object-cover opacity-90" loading="lazy" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                 </div>
-                <div className="relative w-[140px] lg:w-[160px] z-10 -mx-2 rounded-xl overflow-hidden border-2 border-[#2fdf7a]/30 shadow-2xl bg-[#1a1d24]">
+                <div className="relative w-[148px] lg:w-[168px] z-10 -mx-1 rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#171b22]">
                   {spotlight ? (
-                    <div className="scale-[0.95]">
+                    <div className="scale-[0.96]">
                       <PackCover pack={toCover(spotlight)} />
                     </div>
                   ) : (
                     <img src="/foil-pack.jpg" alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />
                   )}
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#2fdf7a] px-2 py-0.5 text-[10px] font-black text-[#0a1a12] whitespace-nowrap">FEATURED</div>
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#33ff88] px-2.5 py-0.5 text-[10px] font-black tracking-wide text-[#0a1a12] whitespace-nowrap">FEATURED</div>
                 </div>
-                <div className="relative w-[110px] lg:w-[130px] rotate-[6deg] rounded-xl overflow-hidden border border-white/10 shadow-xl bg-[#1a1d24]">
-                  <img src="/hero-mega-charizard.png" alt="" className="w-full aspect-[3/4] object-contain p-2" loading="lazy" />
+                <div className="relative w-[112px] lg:w-[132px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#171b22] p-2">
+                  <img src="/hero-mega-charizard.png" alt="" className="w-full aspect-[3/4] object-contain" loading="lazy" />
                 </div>
               </div>
               {/* Mobile */}
@@ -148,11 +148,11 @@ export default function HomeView({
       <section className="mt-4 sm:mt-6">
         <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
           <div className="flex shrink-0 items-center gap-1.5 text-sm font-bold text-white">
-            <span className="h-2 w-2 rounded-full bg-[#2fdf7a] animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-[#33ff88] animate-pulse" />
             {th ? "ชัยชนะครั้งใหญ่ครั้งล่าสุด" : "Recent Big Wins"}
           </div>
           <div className="flex shrink-0 items-center gap-1.5 text-xs">
-            <span className="rounded-full bg-white px-2.5 py-1 font-bold text-[#13151a]">All</span>
+            <span className="rounded-full bg-white px-2.5 py-1 font-bold text-[#0e1116]">All</span>
             <span className="rounded-full bg-white/5 px-2.5 py-1 font-medium text-white/50">TCG Originals</span>
             <span className="rounded-full bg-white/5 px-2.5 py-1 font-medium text-white/50">Slots</span>
             <span className="rounded-full bg-white/5 px-2.5 py-1 font-medium text-white/50">Live Casino</span>
@@ -170,7 +170,7 @@ export default function HomeView({
                     <div className="flex items-center gap-1 text-[10px] text-white/80 truncate">
                       <span className="h-3 w-3 rounded-full bg-white/20 shrink-0" /> {h.player_name || "Collector"}
                     </div>
-                    <div className="text-[11px] font-bold text-[#2fdf7a] truncate">฿{fmt(h.buyback_points ?? 0)}</div>
+                    <div className="text-[11px] font-bold text-[#33ff88] truncate">฿{fmt(h.buyback_points ?? 0)}</div>
                   </div>
                 </div>
                 <div className="mt-1 truncate text-[11px] font-medium text-white/70">{h.card_name}</div>
@@ -184,13 +184,13 @@ export default function HomeView({
               const pack = packs?.[i % (packs?.length || 1)];
               return (
                 <Link key={i} href={g.href} className="group w-[112px] shrink-0 sm:w-[128px]">
-                  <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#1e2026] border border-white/5 group-hover:border-[#2fdf7a]/30 transition">
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#1e2026] border border-white/5 group-hover:border-[#33ff88]/30 transition">
                     <img src={g.image} alt={g.id} className="h-full w-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                     <div className="absolute bottom-1 left-1 right-1">
                       <div className="rounded-lg bg-black/55 backdrop-blur px-1.5 py-1 border border-white/10">
                         <div className="flex items-center gap-1 text-[10px] text-white/70 truncate"><span className="h-2 w-2 rounded-full bg-white/30" /> Hidden</div>
-                        <div className="text-[11px] font-bold text-[#2fdf7a]">฿{(Math.random() * 12 + 0.5).toFixed(2)}M</div>
+                        <div className="text-[11px] font-bold text-[#33ff88]">฿{((i * 1.37 % 9 + 2.4).toFixed(2))}K</div>
                       </div>
                     </div>
                   </div>
@@ -204,45 +204,44 @@ export default function HomeView({
 
       {/* CASINO / SPORTS big cards */}
       <section className="mt-4 grid gap-3 sm:gap-4 md:grid-cols-2">
-        <Link href="/games" className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#252830] p-4 sm:p-5 hover:bg-[#2b2e38] hover:border-white/10 transition flex items-center gap-4 min-h-[140px]">
+        <Link href="/games" className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e232e] p-4 sm:p-5 hover:bg-[#252b36] hover:border-white/10 transition flex items-center gap-4 min-h-[140px]">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-sm font-black tracking-wide text-white">
               <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/5"><Dices className="h-3.5 w-3.5 text-white" /></span> CASINO
             </div>
             <div className="mt-2 max-w-[180px] text-xs leading-relaxed text-white/50">Dive into our in-house games, live casino and slots</div>
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white group-hover:text-[#2fdf7a]">Play now <ArrowRight className="h-3 w-3" /></span>
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white group-hover:text-[#33ff88]">Play now <ArrowRight className="h-3 w-3" /></span>
           </div>
           <div className="relative h-[96px] w-[120px] shrink-0">
-            {/* roulette illustration */}
-            <div className="absolute right-0 top-1/2 h-[84px] w-[84px] -translate-y-1/2 rounded-full border-4 border-[#d4af37] bg-gradient-to-br from-[#1a1d24] to-[#2b2e38] flex items-center justify-center">
-              <div className="h-[64px] w-[64px] rounded-full border border-[#2fdf7a]/30 bg-[#1e2026] flex items-center justify-center">
-                <div className="h-2 w-2 rounded-full bg-[#2fdf7a]" />
+            {/* casino chip illustration — subtle, no duplicate green */}
+            <div className="absolute right-0 top-1/2 h-[84px] w-[84px] -translate-y-1/2 rounded-full border-4 border-[#3a3f4d] bg-gradient-to-br from-[#171b22] to-[#1e222b] flex items-center justify-center shadow-lg">
+              <div className="h-[64px] w-[64px] rounded-full border border-white/10 bg-[#1a1e28] flex items-center justify-center">
+                <span className="text-lg">🎰</span>
               </div>
-              <div className="absolute -right-1 bottom-1 h-7 w-7 rounded-full bg-gradient-to-br from-[#f5d76e] to-[#d4af37] border border-white/20 flex items-center justify-center text-[10px] font-black">฿</div>
-              <div className="absolute -left-1 bottom-2 h-6 w-6 rounded-full bg-[#f5d76e] border border-white/20" />
+              <div className="absolute -right-1 -top-1 h-7 w-7 rounded-full bg-[#33ff88] border-2 border-[#1e232e] flex items-center justify-center text-[10px] font-black text-[#0a1a12]">฿</div>
             </div>
           </div>
         </Link>
 
-        <Link href="/packs" className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#252830] p-4 sm:p-5 hover:bg-[#2b2e38] hover:border-white/10 transition flex items-center gap-4 min-h-[140px]">
+        <Link href="/packs" className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e232e] p-4 sm:p-5 hover:bg-[#252b36] hover:border-white/10 transition flex items-center gap-4 min-h-[140px]">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-sm font-black tracking-wide text-white">
               <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/5"><Package className="h-3.5 w-3.5 text-white" /></span> PACKS
             </div>
             <div className="mt-2 max-w-[180px] text-xs leading-relaxed text-white/50">เลือกจากหลายร้อยซอง — Base Set ถึงชุดล่าสุด</div>
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white group-hover:text-[#2fdf7a]">Browse packs <ArrowRight className="h-3 w-3" /></span>
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white group-hover:text-[#33ff88]">Browse packs <ArrowRight className="h-3 w-3" /></span>
           </div>
           <div className="relative h-[96px] w-[120px] shrink-0">
-            <div className="absolute right-0 top-1/2 h-[84px] w-[84px] -translate-y-1/2 rounded-xl overflow-hidden border-2 border-white/10 shadow-lg bg-[#1a1d24] rotate-[6deg]">
+            <div className="absolute right-0 top-1/2 h-[84px] w-[84px] -translate-y-1/2 rounded-xl overflow-hidden border-2 border-white/10 shadow-lg bg-[#171b22] rotate-[6deg]">
               <img src="/foil-pack.jpg" alt="" className="h-full w-full object-cover" loading="lazy" />
             </div>
-            <div className="absolute left-2 bottom-2 h-10 w-10 rounded-full bg-[#2fdf7a] flex items-center justify-center text-[10px] font-black text-[#0a1a12] border-2 border-white/20">NEW</div>
+            <div className="absolute left-2 bottom-2 h-10 w-10 rounded-full bg-white flex items-center justify-center text-[10px] font-black text-[#0a1a12] border-2 border-white/20 shadow-md">NEW</div>
           </div>
         </Link>
       </section>
 
       {/* Small category cards — 5 */}
-      <section className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5">
+      <section className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5">
         {[
           { id: "POKER", href: "/games/pokdeng", icon: Swords, desc: "Texas Hold'em", img: "/games/pokdeng.jpg" },
           { id: "RACING", href: "/games/horseracing", icon: Flag, desc: "Horse Racing", img: "/games/horseracing-v2.jpg" },
@@ -250,7 +249,7 @@ export default function HomeView({
           { id: "UPDOWN", href: "/games/updown", icon: TrendingUp, desc: "7 Up Down", img: "/games/updown.jpg" },
           { id: "BINGO", href: "/games/bingo", icon: CircleDot, desc: "Bingo 75", img: "/games/bingo.jpg" },
         ].map((c) => (
-          <Link key={c.id} href={c.href} className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#252830] p-3 hover:bg-[#2b2e38] hover:border-white/10 transition min-h-[110px] flex flex-col">
+          <Link key={c.id} href={c.href} className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e232e] p-3 hover:bg-[#252b36] hover:border-white/10 transition min-h-[110px] flex flex-col">
             <div className="flex items-center gap-1.5 text-[12px] font-black tracking-wider text-white">
               <c.icon className="h-4 w-4 text-white/70" /> {c.id}
             </div>
@@ -269,14 +268,14 @@ export default function HomeView({
           <div className="flex items-center gap-1.5">
             <span className="hidden sm:inline text-xs text-white/30">TCG Originals</span>
             <div className="flex gap-1">
-              <button className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-white/40 hover:bg-white/10"><ArrowRight className="h-3.5 w-3.5 rotate-180" /></button>
-              <button className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-white/40 hover:bg-white/10"><ArrowRight className="h-3.5 w-3.5" /></button>
+              <button className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-transparent text-white/30 hover:bg-white/5 hover:text-white"><ArrowRight className="h-3.5 w-3.5 rotate-180" /></button>
+              <button className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-transparent text-white/30 hover:bg-white/5 hover:text-white"><ArrowRight className="h-3.5 w-3.5" /></button>
             </div>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8 sm:gap-3">
           {bcOriginals.map((g) => (
-            <Link key={g.id} href={g.href} className="group relative overflow-hidden rounded-xl border border-white/5 bg-[#1e2026] hover:border-white/10 hover:bg-[#252830] transition">
+            <Link key={g.id} href={g.href} className="group relative overflow-hidden rounded-xl border border-white/5 bg-[#1e2026] hover:border-white/10 hover:bg-[#1e232e] transition">
               <div className="aspect-[4/3] overflow-hidden">
                 <img src={g.image} alt={g.id} className="h-full w-full object-cover group-hover:scale-[1.04] transition duration-300" loading="lazy" />
               </div>
@@ -284,7 +283,7 @@ export default function HomeView({
                 <div className="truncate text-xs font-bold text-white">{g.id.toUpperCase()}</div>
                 <div className="text-[11px] text-white/35 capitalize">{g.category}</div>
               </div>
-              <div className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur border border-white/10">● {Math.floor(Math.random() * 180 + 20)}</div>
+              <div className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur border border-white/10">● {((g.id.charCodeAt(0) * 37) % 180 + 20)}</div>
             </Link>
           ))}
         </div>
@@ -297,7 +296,7 @@ export default function HomeView({
           { label: t("home.stats.sets"), value: fmt(stats.sets), icon: Layers },
           { label: t("home.stats.cards"), value: fmt(stats.cards), icon: Star },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-white/[0.06] bg-[#1e2026] px-3 py-3 sm:px-4 sm:py-4">
+          <div key={s.label} className="rounded-2xl border border-white/[0.06] bg-[#1e232e] px-3 py-3 sm:px-4 sm:py-4">
             <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-white/40">
               <s.icon className="h-3 w-3" /> {s.label}
             </div>
@@ -313,7 +312,7 @@ export default function HomeView({
             <h2 className="font-display text-lg font-extrabold text-white sm:text-xl">{t("home.featured")}</h2>
             <p className="mt-1 text-xs text-white/40">{th ? "ชุดล่าสุดก่อน · ซองปักหมุดขึ้นก่อนเสมอ" : "Newest sets first · pinned packs lead"}</p>
           </div>
-          <Link href="/packs" className="hidden sm:flex items-center gap-1 text-xs font-bold text-[#2fdf7a] hover:text-[#34f089]">
+          <Link href="/packs" className="hidden sm:flex items-center gap-1 text-xs font-bold text-[#33ff88] hover:text-[#34f089]">
             {t("home.allpacks")} <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
@@ -340,7 +339,7 @@ export default function HomeView({
 
       {/* HOW IT WORKS — BC steps */}
       <section className="mt-6 sm:mt-8">
-        <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#2fdf7a]">{th ? "สามขั้น จบในคลังเดียว" : "Three steps, one vault"}</div>
+        <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#33ff88]">{th ? "สามขั้น จบในคลังเดียว" : "Three steps, one vault"}</div>
         <h2 className="mt-1 font-display text-xl font-extrabold text-white sm:text-2xl">{t("home.how")}</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {[
@@ -348,9 +347,9 @@ export default function HomeView({
             { n: "02", title: t("home.how2"), desc: t("home.how2d"), icon: Zap },
             { n: "03", title: t("home.how3"), desc: t("home.how3d"), icon: ShieldCheck },
           ].map((s) => (
-            <div key={s.n} className="rounded-2xl border border-white/[0.06] bg-[#252830] p-4 sm:p-5">
+            <div key={s.n} className="rounded-2xl border border-white/[0.06] bg-[#1e232e] p-4 sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2fdf7a]/15 text-[#2fdf7a]"><s.icon className="h-4 w-4" /></div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#33ff88]/15 text-[#33ff88]"><s.icon className="h-4 w-4" /></div>
                 <span className="font-display text-2xl font-black text-white/10">{s.n}</span>
               </div>
               <div className="mt-3 font-semibold text-white">{s.title}</div>
@@ -362,10 +361,10 @@ export default function HomeView({
 
       {/* CTA BAND — TCG style */}
       <section className="mt-6 sm:mt-8 mb-6">
-        <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#252830] p-6 sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e232e] p-6 sm:p-8">
           <div className="relative grid gap-6 lg:grid-cols-[1fr_260px] items-center">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#2fdf7a]">{th ? "เริ่มจากซองแรก — ไม่ต้องผูกบัตร" : "Start with pack one — no card required"}</div>
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#33ff88]">{th ? "เริ่มจากซองแรก — ไม่ต้องผูกบัตร" : "Start with pack one — no card required"}</div>
               <h2 className="mt-2 font-display text-xl font-extrabold text-white sm:text-2xl">{th ? "พร้อมเปิดซองแรกหรือยัง?" : "Ready for your first rip?"}</h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/50">
                 {th ? `สมัครฟรี เติมพอยต์ผ่าน PromptPay แล้วเลือกจาก ${fmt(stats.packs)} ซองที่เปิดขายอยู่ตอนนี้ — ใบแรร์ใบแรกอาจอยู่ในซองถัดไป` : `Sign up free, top up with PromptPay, and pick from ${fmt(stats.packs)} live packs — your first rare might be in the next one.`}

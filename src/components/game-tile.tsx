@@ -80,7 +80,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
       href={game.href}
       aria-label={label.title}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#252830] hover:border-white/10 hover:bg-[#2b2e38] transition",
+        "group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e232e] hover:border-white/10 hover:bg-[#252b36] transition",
         className,
       )}
     >
@@ -110,7 +110,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
         )}
         {/* play overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/20 backdrop-blur-[1px]">
-          <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#2fdf7a] px-4 py-2 text-xs font-black text-[#0a1a12]">
+          <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#33ff88] px-4 py-2 text-xs font-black text-[#0a1a12]">
             <Play className="h-3.5 w-3.5" /> Play
           </span>
         </div>
@@ -123,9 +123,9 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
       {/* footer bar — like TCG Originals tile */}
       <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-[#1e2026] border-t border-white/[0.06]">
         <span className="flex items-center gap-1.5 text-[11px] font-medium text-white/45">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#2fdf7a]" /> {game.category.toUpperCase()}
+          <span className="h-1.5 w-1.5 rounded-full bg-[#33ff88]" /> {game.category.toUpperCase()}
         </span>
-        <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#13151a] group-hover:bg-[#2fdf7a] transition">
+        <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#0e1116] group-hover:bg-[#33ff88] transition">
           Play <ArrowUpRight className="h-3 w-3" />
         </span>
       </div>

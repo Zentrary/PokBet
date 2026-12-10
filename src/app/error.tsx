@@ -24,7 +24,7 @@ export default function Error({
         <div className="eyebrow">ERROR · TRY AGAIN</div>
         <div
           className="mt-4 font-display text-[3.4rem] font-extrabold leading-none text-transparent sm:text-[5rem]"
-          style={{ WebkitTextStroke: "2px rgba(47, 223, 122, 0.45)" }}
+          style={{ WebkitTextStroke: "2px rgba(51, 255, 136, 0.45)" }}
         >
           ผิดพลาด
         </div>
@@ -39,7 +39,7 @@ export default function Error({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#2fdf7a] px-6 text-sm font-bold text-[#0a1a12] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#34f089]"
+            className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#33ff88] px-6 text-sm font-bold text-[#0a1a12] shadow-[3px_3px_0_rgba(0,0,0,0.45)] transition hover:bg-[#34f089]"
           >
             ลองอีกครั้ง
           </button>

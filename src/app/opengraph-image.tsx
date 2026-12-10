@@ -7,7 +7,7 @@ export const contentType = "image/png";
 
 /**
  * Social share image.
- * BC dark (#13151a) + TCGBet green (#2fdf7a)
+ * BC dark (#0e1116) + TCGBet green (#33ff88)
  * — matches the redesign locked in DESIGN.md. No violet/cyan gradients.
  */
 export default async function OpengraphImage() {
@@ -20,7 +20,7 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#13151a",
+          background: "#0e1116",
           padding: "72px",
           color: "#eef1f3",
           fontFamily: "sans-serif",
@@ -32,7 +32,7 @@ export default async function OpengraphImage() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: "radial-gradient(rgba(47, 223, 122, 0.18) 1.5px, transparent 1.6px)",
+            backgroundImage: "radial-gradient(rgba(51, 255, 136, 0.18) 1.5px, transparent 1.6px)",
             backgroundSize: "26px 26px",
             opacity: 0.55,
           }}
@@ -46,7 +46,7 @@ export default async function OpengraphImage() {
             width: 420,
             height: 420,
             borderRadius: "50%",
-            background: "rgba(47, 223, 122, 0.14)",
+            background: "rgba(51, 255, 136, 0.14)",
           }}
         />
 
@@ -56,7 +56,7 @@ export default async function OpengraphImage() {
               width: 56,
               height: 56,
               borderRadius: 16,
-              background: "#2fdf7a",
+              background: "#33ff88",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -68,7 +68,7 @@ export default async function OpengraphImage() {
             T
           </div>
           <div style={{ display: "flex", fontSize: 34, fontWeight: 700, letterSpacing: 1, color: "#eef1f3" }}>
-            <span>TCG</span><span style={{ color: "#2fdf7a" }}>Bet</span>
+            <span>TCG</span><span style={{ color: "#33ff88" }}>Bet</span>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default async function OpengraphImage() {
         </div>
 
         <div style={{ display: "flex", gap: 14, fontSize: 22, color: "rgba(255,255,255,0.45)", position: "relative" }}>
-          <span style={{ color: "#2fdf7a" }}>{SITE_HOST}</span>
+          <span style={{ color: "#33ff88" }}>{SITE_HOST}</span>
           <span>·</span>
           <span>Server-verified rolls</span>
           <span>·</span>
