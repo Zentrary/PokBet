@@ -93,7 +93,7 @@ export default function HomeView({
                   )}
                 </h1>
                 <p className="mt-2 max-w-[220px] text-xs leading-relaxed text-white/50 hidden sm:block">
-                  {th ? "ตั้งแต่ Base Set 1999 ถึงชุดล่าสุด — เปิดได้ทุกขนาดจอ" : "From Base Set 1999 to the latest — responsive on every screen."}
+                  {th ? "Base Set 1999 → ชุดล่าสุด" : "Base Set 1999 → Latest sets"}
                 </p>
 
                 <Link href="/register" className="mt-5 block">
@@ -107,7 +107,7 @@ export default function HomeView({
             </div>
 
             {/* Right — TCGBet pack visual — responsive on every screen */}
-            <div className="relative min-h-[220px] overflow-hidden bg-gradient-to-br from-[#1a1e28] to-[#1e232e] lg:min-h-[320px] flex items-center justify-center p-4 sm:p-6">
+            <div className="relative min-h-[220px] overflow-hidden bg-[#1e232e] lg:min-h-[320px] flex items-center justify-center p-4 sm:p-6">
               {/* Desktop: pack showcase — BC-like clean, no heavy rotation */}
               <div className="hidden sm:flex items-center justify-center gap-3 lg:gap-4">
                 <div className="relative w-[112px] lg:w-[132px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#171b22]">
@@ -367,7 +367,7 @@ export default function HomeView({
               <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#33ff88]">{th ? "เริ่มจากซองแรก — ไม่ต้องผูกบัตร" : "Start with pack one — no card required"}</div>
               <h2 className="mt-2 font-display text-xl font-extrabold text-white sm:text-2xl">{th ? "พร้อมเปิดซองแรกหรือยัง?" : "Ready for your first rip?"}</h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/50">
-                {th ? `สมัครฟรี เติมพอยต์ผ่าน PromptPay แล้วเลือกจาก ${fmt(stats.packs)} ซองที่เปิดขายอยู่ตอนนี้ — ใบแรร์ใบแรกอาจอยู่ในซองถัดไป` : `Sign up free, top up with PromptPay, and pick from ${fmt(stats.packs)} live packs — your first rare might be in the next one.`}
+                {th ? `เลือกจาก ${fmt(stats.packs)} ซอง — เติม PromptPay แล้วเปิดได้ทันที` : `${fmt(stats.packs)} packs live — top up and rip.`}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link href="/register"><Button size="lg" className="rounded-xl"> {t("nav.register")} <ArrowRight className="h-4 w-4" /> </Button></Link>

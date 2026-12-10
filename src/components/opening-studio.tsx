@@ -706,7 +706,7 @@ export function OpeningStudio({
               <div className="mt-3 w-44">
                 <div className="h-1 overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-violet to-cyan transition-all duration-200"
+                    className="h-full rounded-full bg-[#33ff88] transition-all duration-200"
                     style={{ width: `${Math.round((art.done / art.total) * 100)}%` }}
                   />
                 </div>
@@ -756,7 +756,7 @@ export function OpeningStudio({
 
           <div className="mx-auto mb-2 mt-2 h-1 w-full max-w-sm overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-violet to-cyan transition-all duration-300"
+              className="h-full rounded-full bg-[#33ff88] transition-all duration-300"
               style={{ width: `${pulls.length ? (revealedCount / pulls.length) * 100 : 0}%` }}
             />
           </div>
