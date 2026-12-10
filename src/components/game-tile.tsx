@@ -37,6 +37,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     },
     solara: { tag: th ? "สล็อตต้นฉบับ · ทดลองเล่น" : "ORIGINAL SLOT · DEMO", title: th ? "วิหารสุริยัน" : "Solara", blurb: th ? "1,024 วิธีชนะ · ฟรีสปิน" : "1,024 ways · free spins" },
     ayutthaya: { tag: th ? "สล็อต 3×3 · โกลเด้นรีสปิน" : "3×3 SLOT · GOLDEN RESPIN", title: th ? "สมบัติอยุธยา" : "Ayutthaya Gold", blurb: th ? "5 แถวคงที่ · โกลเด้น ×10" : "5 fixed lines · golden ×10" },
+    pgsoft: { tag: th ? "เกมผู้ให้บริการ · เดโม/กระเป๋าจริง" : "PROVIDER GAMES · DEMO/REAL", title: th ? "คลังเกมผู้ให้บริการ" : "Provider Games", blurb: th ? "Seamless Wallet · ทดลองฟรี" : "Seamless Wallet · free demo" },
     fantan: { tag: th ? "พอยต์ · ฟานถัน" : "POINTS · FAN TAN", title: th ? "ฟานถัน" : "Fan Tan", blurb: th ? "ทายเศษลูกปัด 1–4" : "Predict the remaining beads." },
     horseracing: { tag: th ? "พอยต์ · แข่งม้า" : "POINTS · HORSE RACE", title: th ? "แข่งม้า" : "Horse race", blurb: th ? "เลือกม้าที่จะชนะ" : "Pick the winner." },
     upgrade: { tag: th ? "การ์ดอัปเกรด" : "CARD UPGRADE", title: th ? "ตีบวกการ์ด" : "Card upgrade", blurb: th ? "เลือกการ์ดจากคลังแล้วอัปเกรด" : "Pick cards and upgrade." },
