@@ -160,19 +160,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* DESKTOP SIDEBAR — BC.GAME style */}
+      {/* DESKTOP SIDEBAR — TCGBet style */}
       <aside
         className={`hidden lg:flex fixed left-0 top-0 z-40 h-[100dvh] flex-col border-r border-white/[0.06] bg-[#1a1d24] transition-all duration-200 ${sidebarCollapsed ? "w-[64px]" : "w-[240px]"}`}
       >
-        {/* Logo row */}
+        {/* Logo row — ใช้โลโก้ที่ตั้งค่าในระบบ ไม่ใส่ B แล้ว — โลโก้จาก tcg_settings.logo_url เท่านั้น */}
         <div className="flex h-[56px] shrink-0 items-center gap-2 border-b border-white/[0.06] px-3">
           <Link href="/" className="flex items-center gap-2 min-w-0">
             {logoUrl && !logoBroken ? (
-              <img src={logoUrl} alt="" aria-hidden onError={() => setLogoBroken(true)} className="h-8 w-8 shrink-0 rounded-lg object-contain bg-white/5" />
-            ) : (
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2fdf7a] text-[14px] font-black text-[#0a1a12]">B</div>
+              <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-8 w-8 shrink-0 rounded-lg object-contain bg-white/5" />
+            ) : null}
+            {!sidebarCollapsed && (
+              <span className="font-display text-[17px] font-extrabold tracking-tight text-white">
+                TCG<span className="text-[#2fdf7a]">Bet</span>
+              </span>
             )}
-            {!sidebarCollapsed && <span className="font-display text-[17px] font-extrabold tracking-tight text-white">BC.GAME</span>}
           </Link>
           <button
             onClick={() => setSidebarCollapsed((v) => !v)}
@@ -184,46 +186,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden scroll-slim px-2 py-3">
-          {!sidebarCollapsed && (
-            <>
-              {/* Application promo */}
-              <div className="mb-2 rounded-xl bg-[#252830] p-3 border border-white/[0.05]">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-white">Application</div>
-                    <div className="mt-0.5 text-[11px] leading-tight text-white/50">Unlock Exclusive App Rewards</div>
-                  </div>
-                  <div className="h-10 w-14 shrink-0 rounded-lg bg-gradient-to-br from-[#2fdf7a]/20 to-[#1a1d24] border border-white/5 flex items-center justify-center">
-                    <Gift className="h-5 w-5 text-[#2fdf7a]" />
-                  </div>
-                </div>
-              </div>
-
-              {/* DEPOSIT DASH */}
-              <Link href="/account/topup" className="mb-2 flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#1a7a3a] to-[#2fdf7a] p-2.5 border border-white/10 hover:brightness-110 transition">
-                <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-black uppercase tracking-wider text-white">DEPOSIT DASH</div>
-                  <div className="text-[10px] font-semibold leading-tight text-white/90">Up to THB 169,758.40 + 1500 Free Spins</div>
-                </div>
-                <div className="shrink-0 rounded-lg bg-white/20 px-1.5 py-1 text-[10px] font-black text-white">168%</div>
-              </Link>
-
-              {/* BC Token */}
-              <div className="mb-3 flex items-center gap-2 rounded-xl bg-[#252830] px-3 py-2.5 border border-white/[0.05]">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2fdf7a]/20 text-[#2fdf7a]">
-                  <Coins className="h-3.5 w-3.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-bold text-white/70">BC Token</div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs font-bold text-white">$0.0308675</span>
-                    <span className="text-[11px] font-semibold text-[#2fdf7a]">↗ 1.63%</span>
-                  </div>
-                </div>
-                <ChevronRight className="h-3.5 w-3.5 text-white/20" />
-              </div>
-            </>
-          )}
 
           {/* Nav */}
           <nav className="space-y-1">
@@ -257,26 +219,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            <Link href="/games" className={`bc-sidebar-item ${isActive("/games") && !casinoOpen ? "active" : ""}`}>
-              <Trophy className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Sports</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </Link>
             <Link href="/lottery" className={`bc-sidebar-item ${isActive("/lottery") ? "active" : ""}`}>
               <Ticket className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{lang === "th" ? "ล็อตเตอรี่" : "Lottery"}</span>}
             </Link>
-            <Link href="/games" className="bc-sidebar-item">
-              <Sparkles className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Crypto Futures</span>}
-            </Link>
             <Link href="/packs" className="bc-sidebar-item">
-              <Star className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Promotions</span>}
+              <Star className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Promotions</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
             </Link>
             <Link href="/leaderboard" className={`bc-sidebar-item ${isActive("/leaderboard") ? "active" : ""}`}>
               <Trophy className="h-4 w-4 shrink-0 text-[#f59e0b]" /> {!sidebarCollapsed && <span className="text-[#f59e0b]">VIP Club</span>}
             </Link>
             <Link href="/account/profile" className="bc-sidebar-item">
-              <Users className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Referral</span>}
+              <Users className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Referral</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
             </Link>
             <Link href="/help" className="bc-sidebar-item">
-              <HelpCircle className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Forum</span>}
+              <HelpCircle className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Forum</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
             </Link>
             <Link href="/legal" className="bc-sidebar-item">
               <Shield className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Provably Fair</span>}
@@ -285,7 +241,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Scale className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Responsible Gambling</span>}
             </Link>
             <Link href="/help" className="bc-sidebar-item">
-              <FileText className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Blog</span>}
+              <FileText className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Blog</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
             </Link>
 
             {isStaff && (
@@ -342,10 +298,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Menu className="h-5 w-5" />
           </button>
 
-          {/* Logo mobile only */}
+          {/* Logo mobile only — ใช้ TCGBet */}
           <Link href="/" className="flex items-center gap-1.5 lg:hidden">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2fdf7a] text-[13px] font-black text-[#0a1a12]">B</div>
-            <span className="font-display text-[15px] font-extrabold tracking-tight text-white">BC.GAME</span>
+            {logoUrl && !logoBroken ? (
+              <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-7 w-7 shrink-0 rounded-lg object-contain bg-white/5" />
+            ) : null}
+            <span className="font-display text-[15px] font-extrabold tracking-tight text-white">TCG<span className="text-[#2fdf7a]">Bet</span></span>
           </Link>
 
           {/* Search bar — desktop */}
@@ -492,8 +450,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }}>
             <div className="mx-auto flex h-[56px] w-full shrink-0 items-center gap-3 border-b border-white/10 px-4">
               <Link href="/" className="flex shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2fdf7a] text-sm font-black text-[#0a1a12]">B</div>
-                <span className="font-display text-lg font-extrabold tracking-tight text-white">BC.GAME</span>
+                {logoUrl && !logoBroken ? (
+                  <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-8 w-8 shrink-0 rounded-lg object-contain bg-white/5" />
+                ) : null}
+                <span className="font-display text-lg font-extrabold tracking-tight text-white">TCG<span className="text-[#2fdf7a]">Bet</span></span>
               </Link>
               <button onClick={() => setOpen(false)} className="ml-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white/70">
                 <X className="h-5 w-5" />
@@ -588,8 +548,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:px-6 md:grid-cols-4">
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2fdf7a] text-sm font-black text-[#0a1a12]">B</div>
-                <span className="font-display text-lg font-extrabold text-white">BC.GAME</span>
+                {logoUrl && !logoBroken ? (
+                  <img src={logoUrl} alt="TCGBet" onError={() => setLogoBroken(true)} className="h-7 w-7 shrink-0 rounded-lg object-contain bg-white/5" />
+                ) : null}
+                <span className="font-display text-lg font-extrabold text-white">TCG<span className="text-[#2fdf7a]">Bet</span></span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-white/40">
                 {t("footer.tagline")} — {lang === "th" ? "เล่นอย่างมีสติ 18+" : "Play responsibly 18+"}
@@ -640,13 +602,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </footer>
       </div>
 
-      {/* MOBILE BOTTOM TAB BAR — BC.GAME style */}
+      {/* MOBILE BOTTOM TAB BAR — TCGBet style */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 flex h-[64px] items-stretch border-t border-white/[0.06] bg-[#1e2026] pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="mobile navigation">
         {[
           { id: "menu", label: lang === "th" ? "เมนู" : "Menu", icon: Menu, action: () => { if (!open) setDrawerScrollY(window.scrollY); setOpen(true); }, active: open },
           { id: "search", label: lang === "th" ? "ค้นหา" : "Search", icon: Search, href: "/packs" },
           { id: "casino", label: lang === "th" ? "คาสิโน" : "Casino", icon: Dices, href: "/games", active: isActive("/games") },
-          { id: "sports", label: lang === "th" ? "กีฬา" : "Sports", icon: Trophy, href: "/games" },
+          { id: "lottery", label: lang === "th" ? "หวย" : "Lottery", icon: Ticket, href: "/lottery" },
           { id: "chat", label: lang === "th" ? "แชท" : "Chat", icon: MessageCircle, href: "/live" },
         ].map((tab) => {
           const Icon = tab.icon;

@@ -90,7 +90,7 @@ export function Button({
   loading?: boolean;
 }) {
   const variants = {
-    // BC.GAME style — flat green pill, no hard shadow
+    // TCGBet style — flat green pill, no hard shadow
     primary:
       "bg-[#2fdf7a] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",
     gold: "bg-[#2fdf7a] text-[#0a1a12] hover:bg-[#34f089] active:bg-[#22c568] font-bold",

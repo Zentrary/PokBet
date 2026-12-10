@@ -38,7 +38,7 @@ export function GamesHub() {
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-3 py-6 sm:px-4 lg:px-6 sm:py-8">
-      {/* header — BC style */}
+      {/* header — TCG style */}
       <div className="rounded-2xl border border-white/[0.06] bg-[#1e2026] p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>

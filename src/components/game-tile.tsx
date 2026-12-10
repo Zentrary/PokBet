@@ -120,7 +120,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
           <p className="truncate text-[11px] text-white/60">{label.blurb}</p>
         </div>
       </div>
-      {/* footer bar — like BC Originals tile */}
+      {/* footer bar — like TCG Originals tile */}
       <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-[#1e2026] border-t border-white/[0.06]">
         <span className="flex items-center gap-1.5 text-[11px] font-medium text-white/45">
           <span className="h-1.5 w-1.5 rounded-full bg-[#2fdf7a]" /> {game.category.toUpperCase()}
