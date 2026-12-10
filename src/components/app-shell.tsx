@@ -1,12 +1,11 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Banknote,
   BookOpen,
   ChevronDown,
-  ChevronRight,
   Coins,
   Dices,
   Gamepad2,
@@ -17,8 +16,6 @@ import {
   LogOut,
   Mail,
   Menu,
-  MessageCircle,
-  Search,
   Shield,
   Sparkles,
   Ticket,
@@ -56,14 +53,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { push } = useToast();
   const soon = () => push(lang === "th" ? "เร็วๆ นี้" : "Coming soon", "info");
   const pathname = usePathname();
-  const router = useRouter();
   const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
   const slotOwnsSound = hydrated && /^\/games\/(aztec|solara)(?:\/|$)/.test(pathname);
   const isAdmin = pathname.startsWith("/admin");
   const [open, setOpen] = useState(false);
   const [drawerScrollY, setDrawerScrollY] = useState<number | undefined>();
   const [casinoOpen, setCasinoOpen] = useState(true);
-  const [searchQ, setSearchQ] = useState("");
   const sound = useSoundEnabled();
   useBodyScrollLock(open, drawerScrollY);
   const [maintenance, setMaintenance] = useState<{ active: boolean; message: string | null }>({ active: false, message: null });
@@ -144,13 +139,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
-  const onSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchQ.trim()) return;
-    router.push(`/packs?q=${encodeURIComponent(searchQ.trim())}`);
-    setSearchQ("");
-  };
-
   return (
     <div className="flex min-h-[100vh] min-h-[100dvh] flex-col bg-[#0e1116]">
       <a href="#main-content" className="sr-only z-[200] rounded-lg bg-[#33ff88] px-4 py-2 text-sm font-bold text-[#0a1a12] focus:not-sr-only focus:absolute focus:left-3 focus:top-3">
@@ -224,11 +212,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/lottery" className={`bc-sidebar-item ${isActive("/lottery") ? "active" : ""}`}>
               <Ticket className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{lang === "th" ? "ล็อตเตอรี่" : "Lottery"}</span>}
             </Link>
+            <Link href="/account/game-guide" className={`bc-sidebar-item ${isActive("/account/game-guide") ? "active" : ""}`}>
+              <BookOpen className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{t("nav.game-guide")}</span>}
+            </Link>
             <button onClick={soon} className="bc-sidebar-item w-full text-left">
               <Star className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Promotions</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
             </button>
             <Link href="/leaderboard" className={`bc-sidebar-item ${isActive("/leaderboard") ? "active" : ""}`}>
               <Trophy className="h-4 w-4 shrink-0 text-[#f59e0b]" /> {!sidebarCollapsed && <span className="text-[#f59e0b]">VIP Club</span>}
+            </Link>
+            <Link href="/account/pokedex" className={`bc-sidebar-item ${isActive("/account/pokedex") ? "active" : ""}`}>
+              <Layers className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{t("pokedex.title")}</span>}
             </Link>
             <button onClick={soon} className="bc-sidebar-item w-full text-left">
               <Users className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Referral</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
@@ -308,24 +302,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="font-display text-[15px] font-extrabold tracking-tight text-white">TCG<span className="text-[#33ff88]">Bet</span></span>
           </Link>
 
-          {/* Search bar — desktop */}
-          <form onSubmit={onSearch} className="hidden flex-1 max-w-[360px] items-center gap-2 lg:flex ml-2">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
-              <input
-                value={searchQ}
-                onChange={(e) => setSearchQ(e.target.value)}
-                placeholder={lang === "th" ? "ค้นหาเกม, ซองการ์ด..." : "Search games, packs..."}
-                className="h-9 w-full rounded-xl border border-white/10 bg-[#1e2026] pl-9 pr-3 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-[#33ff88]/40 focus:ring-2 focus:ring-[#33ff88]/15"
-              />
-            </div>
-          </form>
-
-          {/* Search icon mobile */}
-          <Link href="/packs" className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.06] text-white/60 hover:bg-white/10 lg:hidden ml-auto">
-            <Search className="h-4 w-4" />
-          </Link>
-
+          {/* Search removed — no global search backend */}
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             {profile && (
               <Link
@@ -462,14 +439,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-24 pt-2">
-              {/* search mobile */}
-              <form onSubmit={(e) => { e.preventDefault(); if (searchQ.trim()) { router.push(`/packs?q=${encodeURIComponent(searchQ.trim())}`); setOpen(false); } }} className="mb-3 flex gap-2">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
-                  <input value={searchQ} onChange={(e) => setSearchQ(e.target.value)} placeholder={lang === "th" ? "ค้นหา..." : "Search..."} className="h-10 w-full rounded-xl border border-white/10 bg-[#1e2026] pl-9 pr-3 text-sm text-white placeholder:text-white/30 outline-none" />
-                </div>
-                <Button type="submit" size="sm" className="h-10 rounded-xl"><Search className="h-4 w-4" /></Button>
-              </form>
 
               <div className="space-y-1">
                 <button onClick={() => setCasinoOpen((v) => !v)} className="flex w-full items-center justify-between rounded-xl bg-white/5 px-3 py-3 text-sm font-semibold text-white">
@@ -485,6 +454,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </div>
                 )}
                 {[
+                  { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
                   { href: "/lottery", label: lang === "th" ? "ล็อตเตอรี่" : "Lottery", icon: Ticket },
                   { href: "/leaderboard", label: "VIP Club", icon: Trophy },
                   { href: "/help", label: "Support", icon: HelpCircle },
@@ -588,6 +558,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <li><Link href="/games" className="hover:text-white">{t("nav.games")}</Link></li>
                 <li><Link href="/lottery" className="hover:text-white">{t("nav.lottery")}</Link></li>
                 <li><Link href="/account/vault" className="hover:text-white">{t("nav.vault")}</Link></li>
+                <li><Link href="/account/pokedex" className="hover:text-white">{t("pokedex.title")}</Link></li>
+                <li><Link href="/account/game-guide" className="hover:text-white">{t("nav.game-guide")}</Link></li>
                 <li><Link href="/leaderboard" className="hover:text-white">{t("nav.leaderboard")}</Link></li>
               </ul>
             </div>
@@ -619,10 +591,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="fixed bottom-0 left-0 right-0 z-30 flex h-[64px] items-stretch border-t border-white/[0.06] bg-[#1e2026] pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="mobile navigation">
         {[
           { id: "menu", label: lang === "th" ? "เมนู" : "Menu", icon: Menu, action: () => { if (!open) setDrawerScrollY(window.scrollY); setOpen(true); }, active: open },
-          { id: "search", label: lang === "th" ? "ค้นหา" : "Search", icon: Search, href: "/packs" },
+          { id: "packs", label: lang === "th" ? "ซอง" : "Packs", icon: Layers, href: "/packs" },
           { id: "casino", label: lang === "th" ? "คาสิโน" : "Casino", icon: Dices, href: "/games", active: isActive("/games") },
           { id: "lottery", label: lang === "th" ? "หวย" : "Lottery", icon: Ticket, href: "/lottery" },
-          { id: "chat", label: lang === "th" ? "แชท" : "Chat", icon: MessageCircle, href: "/live" },
+          { id: "live", label: lang === "th" ? "ไลฟ์" : "Live", icon: Zap, href: "/live" },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActiveTab = tab.active ?? (tab.href ? isActive(tab.href) : false);
