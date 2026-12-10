@@ -99,10 +99,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
-        {/* top badges */}
-        <div className="absolute left-2 top-2 flex gap-1.5">
-          <span className="rounded-full bg-black/60 backdrop-blur px-2 py-0.5 text-[10px] font-bold tracking-wider text-white border border-white/10">{label.tag}</span>
-        </div>
+        {/* tag removed — show only game name per request, no duplicate type */}
         {game.demoOnly && !(game.id === "aztec-gold" && goldPointsEnabled) && (
           <span className="absolute right-2 top-2 rounded-full bg-amber-500/90 px-2 py-0.5 text-[10px] font-black tracking-wider text-black">
             {th ? "ทดลอง" : "DEMO"}
@@ -120,11 +117,8 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
           <p className="truncate text-[11px] text-white/60">{label.blurb}</p>
         </div>
       </div>
-      {/* footer bar — like TCG Originals tile */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-[#1e2026] border-t border-white/[0.06]">
-        <span className="flex items-center gap-1.5 text-[11px] font-medium text-white/45">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#33ff88]" /> {game.category.toUpperCase()}
-        </span>
+      {/* footer — only Play, no duplicate category */}
+      <div className="flex items-center justify-end gap-2 px-3 py-2.5 bg-[#1a1e28] border-t border-white/[0.06]">
         <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#0e1116] group-hover:bg-[#33ff88] transition">
           Play <ArrowUpRight className="h-3 w-3" />
         </span>

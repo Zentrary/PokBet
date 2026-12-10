@@ -128,7 +128,7 @@ function BetSpot({
     >
       <span className={labelClassName}>{label}</span>
       {amount > 0 && (
-        <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-[6px] border border-[#0a1a12] bg-gradient-to-b from-[#ffe39a] to-[#f5c24b] px-1 py-0.5 text-center font-mono text-[10px] font-black leading-none text-[#0a1a12] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
+        <span className="absolute -right-1 -top-1.5 z-10 min-w-5 rounded-[6px] border border-[#0a1a12] bg-[#f5c24b] px-1 py-0.5 text-center font-mono text-[10px] font-black leading-none text-[#0a1a12] shadow-[0_3px_10px_rgba(0,0,0,0.45)]">
           {fmt(amount)}
         </span>
       )}

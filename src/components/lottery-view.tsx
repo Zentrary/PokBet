@@ -1403,7 +1403,7 @@ export function LotteryView() {
 
           {/* top win spotlight — the single biggest payout in the feed */}
           {topWin && (
-            <section className="relative overflow-hidden rounded-[24px] border border-gold/35 bg-gradient-to-r from-[#2a2010] via-[#1c1710] to-[#16120c] p-4 sm:p-5">
+            <section className="relative overflow-hidden rounded-[24px] border border-gold/35 bg-[#1e232e]o-[#16120c] p-4 sm:p-5">
               <div aria-hidden className="grain pointer-events-none absolute inset-0" />
               <div className="relative flex items-center gap-3 sm:gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gold/45 bg-gradient-to-b from-gold/30 to-gold/10 shadow-[0_12px_28px_-12px_rgba(51,255,136,0.6)]">

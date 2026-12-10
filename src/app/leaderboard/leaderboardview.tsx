@@ -141,9 +141,9 @@ export function LeaderboardView() {
       : `${fmt(r.vault_value)} ${th ? "พอยต์" : "pts"}`;
 
   const podiumTone = [
-    "border-[#33ff88]/45 bg-[linear-gradient(160deg,rgba(245,194,75,0.16),rgba(10,12,20,0.9))] shadow-[0_30px_70px_-40px_rgba(245,194,75,0.7)]",
-    "border-white/25 bg-[linear-gradient(160deg,rgba(226,232,240,0.12),rgba(10,12,20,0.9))]",
-    "border-amber-700/40 bg-[linear-gradient(160deg,rgba(180,110,40,0.14),rgba(10,12,20,0.9))]",
+    "border-[#f59e0b]/40 bg-[#1e232e]",
+    "border-white/15 bg-[#1e232e]",
+    "border-amber-700/30 bg-[#1e232e]",
   ];
 
   return (

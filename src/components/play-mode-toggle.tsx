@@ -21,7 +21,7 @@ export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { 
           demo anyway, so the guest toggle reads as one read-only demo pill instead. */}
       {guests ? (
         <div className="grid w-60 max-w-full grid-cols-1 gap-1 max-[560px]:w-auto max-[560px]:max-w-full rounded-xl border border-amber-300/25 bg-amber-300/[0.07] p-1" role="tablist" aria-label={th ? "ประเภทการเล่น" : "Play type"}>
-          <div className="flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-center bg-gradient-to-r from-amber-400 to-gold text-[12px] font-bold text-[#0a1a12] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]">
+          <div className="flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-center bg-[#33ff88] to-gold text-[12px] font-bold text-[#0a1a12] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]">
             <FlaskConical className="h-3.5 w-3.5" /> {th ? "เดโม่ (เข้าสู่ระบบเพื่อเล่นจริง)" : "Demo (sign in to play real)"}
           </div>
         </div>
@@ -57,7 +57,7 @@ export function PlayModeToggle({ th, hideBalance = false, disabled = false }: { 
             }}
             className={`flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[12px] font-bold transition ${
               demo
-                ? "bg-gradient-to-r from-amber-400 to-gold text-[#0a1a12] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]"
+                ? "bg-[#33ff88] to-gold text-[#0a1a12] shadow-[0_6px_18px_-6px_rgba(245,194,75,0.7)]"
                 : "text-white/50 hover:text-white/80"
             }`}
           >
