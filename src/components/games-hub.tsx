@@ -70,7 +70,7 @@ export function GamesHub() {
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {[
             { label: "CASINO", sub: th ? "สล็อต & คาสิโนสด" : "Slots & Live", icon: Dices, href: "/games" },
-            { label: "SPORTS", sub: th ? "80+ กีฬา" : "80+ sports", icon: Trophy, href: "/games" },
+            { label: "PACKS", sub: th ? "เปิดซอง" : "Pack Opening", icon: Layers, href: "/packs" },
             { label: "POKER", sub: "Texas Hold'em", icon: Gamepad2, href: "/games/pokdeng" },
             { label: "LOTTERY", sub: th ? "หวย" : "Lottery", icon: Ticket, href: "/lottery" },
             { label: "BINGO", sub: "Bingo 75", icon: Sparkles, href: "/games/bingo" },

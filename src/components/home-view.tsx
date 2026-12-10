@@ -102,16 +102,7 @@ export default function HomeView({
                   </span>
                 </Link>
 
-                <div className="mt-3 text-center text-xs text-white/40 max-w-[220px]">{th ? "หรือลงทะเบียนด้วย" : "Or Register With"}</div>
-
-                <div className="mt-2.5 flex max-w-[220px] gap-2">
-                  <button className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#13151a] hover:bg-white/90">
-                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white border text-[10px] font-black">G</span> Google
-                  </button>
-                  <button className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1e2026] border border-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/5">
-                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#2aabee] text-[8px]">✈</span> Telegram
-                  </button>
-                </div>
+                <div className="mt-2 text-xs text-white/35 max-w-[220px]">{th ? "สมัครฟรี · ไม่ต้องผูกบัตร" : "Free to join · no card required"}</div>
               </div>
             </div>
 

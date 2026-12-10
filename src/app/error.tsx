@@ -24,7 +24,7 @@ export default function Error({
         <div className="eyebrow">ERROR · TRY AGAIN</div>
         <div
           className="mt-4 font-display text-[3.4rem] font-extrabold leading-none text-transparent sm:text-[5rem]"
-          style={{ WebkitTextStroke: "2px rgba(224, 168, 46, 0.45)" }}
+          style={{ WebkitTextStroke: "2px rgba(47, 223, 122, 0.45)" }}
         >
           ผิดพลาด
         </div>

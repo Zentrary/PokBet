@@ -37,7 +37,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/social-icons";
-import { useAuth } from "@/components/providers";
+import { useAuth, useToast } from "@/components/providers";
 import { supabase } from "@/lib/supabase";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { setSoundEnabled, sfx, unlockAudio } from "@/lib/sound";
@@ -53,6 +53,8 @@ const serverReady = () => false;
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const { profile, balance, isStaff, signOut } = useAuth();
+  const { push } = useToast();
+  const soon = () => push(lang === "th" ? "เร็วๆ นี้" : "Coming soon", "info");
   const pathname = usePathname();
   const router = useRouter();
   const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
@@ -222,27 +224,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/lottery" className={`bc-sidebar-item ${isActive("/lottery") ? "active" : ""}`}>
               <Ticket className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>{lang === "th" ? "ล็อตเตอรี่" : "Lottery"}</span>}
             </Link>
-            <Link href="/packs" className="bc-sidebar-item">
+            <button onClick={soon} className="bc-sidebar-item w-full text-left">
               <Star className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Promotions</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </Link>
+            </button>
             <Link href="/leaderboard" className={`bc-sidebar-item ${isActive("/leaderboard") ? "active" : ""}`}>
               <Trophy className="h-4 w-4 shrink-0 text-[#f59e0b]" /> {!sidebarCollapsed && <span className="text-[#f59e0b]">VIP Club</span>}
             </Link>
-            <Link href="/account/profile" className="bc-sidebar-item">
+            <button onClick={soon} className="bc-sidebar-item w-full text-left">
               <Users className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Referral</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </Link>
-            <Link href="/help" className="bc-sidebar-item">
+            </button>
+            <button onClick={soon} className="bc-sidebar-item w-full text-left">
               <HelpCircle className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Forum</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </Link>
+            </button>
             <Link href="/legal" className="bc-sidebar-item">
               <Shield className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Provably Fair</span>}
             </Link>
             <Link href="/legal" className="bc-sidebar-item">
               <Scale className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Responsible Gambling</span>}
             </Link>
-            <Link href="/help" className="bc-sidebar-item">
+            <button onClick={soon} className="bc-sidebar-item w-full text-left">
               <FileText className="h-4 w-4 shrink-0" /> {!sidebarCollapsed && <span>Blog</span>} {!sidebarCollapsed && <span className="ml-auto text-[10px] rounded bg-white/10 px-1 py-0.5 text-white/50">Soon</span>}
-            </Link>
+            </button>
 
             {isStaff && (
               <Link href="/admin" className={`bc-sidebar-item ${isActive("/admin") ? "active" : ""}`}>
@@ -492,6 +494,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <l.icon className="h-4 w-4" /> {l.label}
                   </Link>
                 ))}
+                {/* Soon items in drawer */}
+                {[
+                  { label: "Promotions", icon: Star },
+                  { label: "Referral", icon: Users },
+                  { label: "Forum", icon: HelpCircle },
+                  { label: "Blog", icon: FileText },
+                ].map((l) => (
+                  <button key={l.label} onClick={soon} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/40 hover:bg-white/5 hover:text-white/70">
+                    <l.icon className="h-4 w-4" /> {l.label} <span className="ml-auto text-[10px] rounded bg-white/10 px-1.5 py-0.5">Soon</span>
+                  </button>
+                ))}
                 {isStaff && (
                   <Link href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/70 hover:bg-white/5">
                     <LayoutDashboard className="h-4 w-4" /> {t("nav.admin")}
@@ -597,7 +610,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="border-t border-white/5 px-4 py-3 text-center text-[11px] text-white/25 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-3">
-            Crypto gambling is high risk — 18+ only. Play responsibly.
+            TCGBet — pack opening platform · {lang === "th" ? "เล่นอย่างมีสติ 18+ เท่านั้น" : "Play responsibly · 18+ only"} · {t("footer.copy")}
           </div>
         </footer>
       </div>
