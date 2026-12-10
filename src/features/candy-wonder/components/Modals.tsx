@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronRight, Gift, Sparkles, X } from "lucide-react";
+import { Candy, Check, ChevronRight, Coins, Gift, HeartCrack, Loader2, Sparkles, Star, X } from "lucide-react";
 import {
   ANYWHERE_MIN,
   FEATURE_BUY_COST_X,
@@ -560,7 +560,7 @@ export function Modals({
                     : "from-yellow-200 to-amber-400"
             }`}
           >
-            {gamble.busy ? "🪙" : gamble.result?.won ? "🌟" : gamble.result ? "💔" : "🍬"}
+            {gamble.busy ? <Loader2 className="h-10 w-10 animate-spin text-white" /> : gamble.result?.won ? <Star className="h-10 w-10 text-white" /> : gamble.result ? <HeartCrack className="h-10 w-10 text-white" /> : <Candy className="h-10 w-10 text-white" />}
           </div>
           <p className="text-sm font-bold">
             {gamble.busy

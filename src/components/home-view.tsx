@@ -74,42 +74,43 @@ export default function HomeView({
       <section className="mt-3 sm:mt-4">
         <div className="relative overflow-hidden rounded-[16px] sm:rounded-[20px] border border-white/[0.06] bg-[#1e232e]">
           <div className="grid lg:grid-cols-[420px_1fr] xl:grid-cols-[460px_1fr]">
-            {/* Left — text + CTA */}
-            <div className="relative p-5 sm:p-7 lg:p-8 flex flex-col justify-center">
-              <div className="relative">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#33ff88]/10 border border-[#33ff88]/20 px-2.5 py-1 text-[11px] font-bold tracking-widest text-[#33ff88] uppercase">
+            {/* Left — text + CTA — airy on mobile */}
+            <div className="relative p-6 sm:p-7 lg:p-8 flex flex-col justify-center items-center text-center lg:items-start lg:text-left">
+              <div className="relative flex flex-col items-center lg:items-start w-full">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#33ff88]/10 border border-[#33ff88]/20 px-3 py-1.5 text-[11px] font-bold tracking-widest text-[#33ff88] uppercase">
                   <span className="h-2 w-2 rounded-full bg-[#33ff88]" /> TCGBet · {th ? "เปิดซองออนไลน์" : "Pack Opening"}
                 </div>
 
-                <h1 className="mt-4 font-display text-[22px] font-black uppercase leading-[0.95] tracking-tight text-white sm:text-[28px] lg:text-[30px]">
+                <h1 className="mt-5 font-display text-[26px] font-black uppercase leading-[0.95] tracking-tight text-white sm:text-[28px] lg:text-[30px]">
                   {th ? (
                     <>
-                      ฉีกซอง<span className="text-[#33ff88]">ลุ้นแรร์</span> เก็บเข้าคลัง
+                      ฉีกซอง<span className="text-[#33ff88]">ลุ้นแรร์</span><br />เก็บเข้าคลัง
                     </>
                   ) : (
                     <>
-                      RIP PACKS<span className="text-[#33ff88]">. KEEP</span> YOUR VAULT
+                      RIP PACKS<span className="text-[#33ff88]">. KEEP</span><br />YOUR VAULT
                     </>
                   )}
                 </h1>
-                <p className="mt-2 max-w-[220px] text-xs leading-relaxed text-white/50 hidden sm:block">
-                  {th ? "Base Set 1999 → ชุดล่าสุด" : "Base Set 1999 → Latest sets"}
+                <p className="mt-3 text-sm leading-relaxed text-white/50 max-w-[280px]">
+                  {th ? "Base Set 1999 → ชุดล่าสุด · สุ่มบนเซิร์ฟเวอร์" : "Base Set 1999 → Latest sets · server-rolled"}
                 </p>
 
-                <Link href="/register" className="mt-5 block">
-                  <span className="inline-flex h-11 w-full max-w-[220px] items-center justify-center rounded-xl bg-[#33ff88] px-6 text-sm font-black text-[#0a1a12] hover:bg-[#34f089] transition">
+                <Link href="/register" className="mt-6 block w-full flex justify-center lg:justify-start">
+                  <span className="inline-flex h-[44px] w-full max-w-[240px] items-center justify-center rounded-xl bg-[#33ff88] px-6 text-[15px] font-black text-[#0a1a12] hover:bg-[#34f089] transition shadow-[0_8px_24px_-12px_rgba(51,255,136,0.6)]">
                     {th ? "สมัครสมาชิก" : "Sign Up"}
                   </span>
                 </Link>
 
-                <div className="mt-2 text-xs text-white/35 max-w-[220px]">{th ? "สมัครฟรี · ไม่ต้องผูกบัตร" : "Free to join · no card required"}</div>
+                <div className="mt-2.5 text-xs text-white/35">{th ? "สมัครฟรี · ไม่ต้องผูกบัตร" : "Free to join · no card required"}</div>
               </div>
             </div>
 
-            {/* Right — clean pack showcase (no overlapping pokemon) */}
-            <div className="relative min-h-[220px] overflow-hidden bg-gradient-to-br from-[#1e232e] to-[#171b22] lg:min-h-[320px] flex items-center justify-center p-4 sm:p-6">
-              {/* subtle glow */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(51,255,136,0.08),transparent_65%)]" aria-hidden />
+            {/* Right — airy single pack (mobile spacious) */}
+            <div className="relative min-h-[280px] sm:min-h-[260px] overflow-hidden bg-gradient-to-br from-[#1e232e] via-[#1c212d] to-[#171b22] lg:min-h-[320px] flex items-center justify-center p-6 sm:p-6">
+              {/* subtle glow — larger, softer */}
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(51,255,136,0.07),transparent_70%)]" aria-hidden />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(255,255,255,0.04),transparent_60%)]" aria-hidden />
               {/* Desktop: single featured pack centered */}
               <div className="hidden sm:flex flex-col items-center justify-center">
                 <div className="relative w-[170px] lg:w-[190px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#0e1116]">
@@ -124,12 +125,13 @@ export default function HomeView({
                   <div className="mt-1.5 text-center text-xs text-white/35 truncate max-w-[200px]">{spotlight.name}</div>
                 )}
               </div>
-              {/* Mobile: single pack centered, no pokemon overlay */}
-              <div className="flex sm:hidden flex-col items-center w-full justify-center">
-                <div className="relative w-[160px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#0e1116]">
+              {/* Mobile: smaller pack, more breathing room */}
+              <div className="flex sm:hidden flex-col items-center w-full justify-center py-2">
+                <div className="relative w-[148px] rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-[#0e1116]">
                   {spotlight ? <PackCover pack={toCover(spotlight)} /> : <img src="/foil-pack.jpg" alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />}
                 </div>
-                <div className="mt-2 rounded-full bg-[#33ff88] px-3 py-1 text-[11px] font-black text-[#0a1a12]">FEATURED</div>
+                <div className="mt-3 rounded-full bg-[#33ff88] px-3.5 py-1 text-[11px] font-black tracking-widest text-[#0a1a12] shadow-[0_4px_12px_rgba(51,255,136,0.25)]">FEATURED</div>
+                <div className="mt-1 text-[11px] text-white/25">{th ? "10 การ์ด · พร้อมเปิด" : "10 cards · ready to rip"}</div>
               </div>
             </div>
           </div>
@@ -205,10 +207,10 @@ export default function HomeView({
             <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white group-hover:text-[#33ff88]">Play now <ArrowRight className="h-3 w-3" /></span>
           </div>
           <div className="relative h-[96px] w-[120px] shrink-0">
-            {/* casino chip illustration — subtle, no duplicate green */}
+            {/* casino chip illustration — vector icon, not emoji */}
             <div className="absolute right-0 top-1/2 h-[84px] w-[84px] -translate-y-1/2 rounded-full border-4 border-[#3a3f4d] bg-gradient-to-br from-[#171b22] to-[#1e222b] flex items-center justify-center shadow-lg">
               <div className="h-[64px] w-[64px] rounded-full border border-white/10 bg-[#1a1e28] flex items-center justify-center">
-                <span className="text-lg">🎰</span>
+                <Dices className="h-7 w-7 text-white/80" />
               </div>
               <div className="absolute -right-1 -top-1 h-7 w-7 rounded-full bg-[#33ff88] border-2 border-[#1e232e] flex items-center justify-center text-[10px] font-black text-[#0a1a12]">฿</div>
             </div>
@@ -275,7 +277,6 @@ export default function HomeView({
                 <div className="truncate text-xs font-bold text-white">{g.id.toUpperCase()}</div>
                 <div className="text-[11px] text-white/35 capitalize">{g.category}</div>
               </div>
-              <div className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur border border-white/10">● {((g.id.charCodeAt(0) * 37) % 180 + 20)}</div>
             </Link>
           ))}
         </div>
