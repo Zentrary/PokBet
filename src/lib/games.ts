@@ -17,7 +17,7 @@ export type GameEntry = {
   /** banner accent, used for the play button glow and the status dot */
   accent: "violet" | "gold" | "cyan" | "pink";
   /** what the round is staked with — drives the hub's shelves */
-  category: "cards" | "points" | "boxes" | "slots";
+  category: "cards" | "points" | "boxes";
   /** Show a demo badge by default; gated games may replace it after server release approval. */
   demoOnly?: boolean;
 };
@@ -46,38 +46,6 @@ export const games: GameEntry[] = [
     focus: "center 50%",
     accent: "cyan",
     category: "cards",
-  },
-  {
-    id: "aztec-gold",
-    href: "/games/aztec-gold",
-    image: "/games/aztec-gold/cover.svg",
-    focus: "center 45%",
-    accent: "gold",
-    category: "slots",
-    demoOnly: true,
-  },
-  { id: "aztec", href: "/games/aztec", image: "/games/aztec/media/portrait.webp", focus: "center 37%", accent: "gold", category: "slots" },
-  { id: "solara", href: "/games/solara", image: "/games/solara/cover.webp", focus: "center 50%", accent: "gold", category: "slots" },
-  { id: "ayutthaya", href: "/games/ayutthaya", image: "/games/ayutthaya/cover.png", focus: "center 50%", accent: "gold", category: "slots" },
-  { id: "mahjong", href: "/games/mahjong", image: "/games/mahjong/cover.webp", focus: "center 50%", accent: "gold", category: "slots" },
-  { id: "pgsoft", href: "/games/pgsoft", image: "/games/pgsoft/cover.png", focus: "center 50%", accent: "gold", category: "slots" },
-  {
-    id: "naga-fortune",
-    href: "/games/naga-fortune",
-    image: "/games/naga-fortune/cover.jpg",
-    focus: "center 45%",
-    accent: "gold",
-    category: "slots",
-    demoOnly: true,
-  },
-  {
-    id: "candy-wonder",
-    href: "/games/candy-wonder",
-    image: "/games/candy-wonder/cover.svg",
-    focus: "center 42%",
-    accent: "pink",
-    category: "slots",
-    demoOnly: true,
   },
   {
     id: "crash",

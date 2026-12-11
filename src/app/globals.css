@@ -1034,10 +1034,6 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   filter: drop-shadow(0 0 18px rgba(51, 255, 136, 0.35));
 }
 
-.bc-logo-badge {
-  box-shadow: 0 0 0 1px rgba(51, 255, 136, 0.25), 0 10px 24px -16px rgba(51, 255, 136, 0.9);
-}
-
 /* ---- surfaces ----------------------------------------------------------- */
 
 .bc-panel {

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { GameEntry } from "@/lib/games";
@@ -10,35 +9,7 @@ import { cn } from "@/lib/utils";
 export function GameTile({ game, className }: { game: GameEntry; className?: string }) {
   const { lang } = useI18n();
   const th = lang === "th";
-  const [goldPointsEnabled, setGoldPointsEnabled] = useState(false);
-  useEffect(() => {
-    if (game.id !== "aztec-gold") return;
-    const controller = new AbortController();
-    void fetch("/api/games/aztec-gold", { signal: controller.signal })
-      .then((r) => r.json())
-      .then((data) => setGoldPointsEnabled(data.realEnabled === true))
-      .catch(() => {});
-    return () => controller.abort();
-  }, [game.id]);
-
   const labels: Record<string, { tag: string; title: string; blurb: string }> = {
-    "aztec-gold": {
-      tag: th ? "สล็อตต้นฉบับ" : "ORIGINAL SLOT",
-      title: "Aztec Gold",
-      blurb: goldPointsEnabled
-        ? th ? "20 เส้นจ่าย · เลือก Demo หรือพอยต์" : "20 paylines · demo or POINTS."
-        : th ? "ทดลองฟรี 10,000 เครดิต" : "10,000 free demo credits",
-    },
-    aztec: { tag: th ? "ต้นแบบอิสระ · ทดลองเล่น" : "INDEPENDENT PROTOTYPE · DEMO", title: th ? "สมบัติแห่งแอซเทก" : "Treasures of Aztec", blurb: th ? "ระบบที่เขียนใหม่ · ใช้ภาพที่ผู้ใช้จัดเตรียม" : "Independently rebuilt demo" },
-    "candy-wonder": {
-      tag: th ? "สล็อต · ทดลองเล่น" : "SLOT · DEMO",
-      title: th ? "แคนดี้ วันเดอร์แลนด์" : "Candy Wonderland",
-      blurb: th ? "6×5 สแกตเทอร์เพย์ · คูณไวลด์" : "6×5 scatter pays · multiplier wilds",
-    },
-    solara: { tag: th ? "สล็อตต้นฉบับ · ทดลองเล่น" : "ORIGINAL SLOT · DEMO", title: th ? "วิหารสุริยัน" : "Solara", blurb: th ? "1,024 วิธีชนะ · ฟรีสปิน" : "1,024 ways · free spins" },
-    ayutthaya: { tag: th ? "สล็อต 3×3 · โกลเด้นรีสปิน" : "3×3 SLOT · GOLDEN RESPIN", title: th ? "สมบัติอยุธยา" : "Ayutthaya Gold", blurb: th ? "5 แถวคงที่ · โกลเด้น ×10" : "5 fixed lines · golden ×10" },
-    mahjong: { tag: th ? "สล็อต 2000 วิธี · กระเบื้องล้ม" : "2000-WAYS SLOT · TUMBLE", title: th ? "มาจองสยาม" : "Mahjong Siam", blurb: th ? "กรอบทองเป็น WILD · ฟรีสปิน x10" : "gold-frame WILD · x10 free spins" },
-    pgsoft: { tag: th ? "เกมผู้ให้บริการ · เดโม/กระเป๋าจริง" : "PROVIDER GAMES · DEMO/REAL", title: th ? "คลังเกมผู้ให้บริการ" : "Provider Games", blurb: th ? "Seamless Wallet · ทดลองฟรี" : "Seamless Wallet · free demo" },
     fantan: { tag: th ? "พอยต์ · ฟานถัน" : "POINTS · FAN TAN", title: th ? "ฟานถัน" : "Fan Tan", blurb: th ? "ทายเศษลูกปัด 1–4" : "Predict the remaining beads." },
     horseracing: { tag: th ? "พอยต์ · แข่งม้า" : "POINTS · HORSE RACE", title: th ? "แข่งม้า" : "Horse race", blurb: th ? "เลือกม้าที่จะชนะ" : "Pick the winner." },
     upgrade: { tag: th ? "การ์ดอัปเกรด" : "CARD UPGRADE", title: th ? "ตีบวกการ์ด" : "Card upgrade", blurb: th ? "เลือกการ์ดจากคลังแล้วอัปเกรด" : "Pick cards and upgrade." },
@@ -108,7 +79,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
         {/* tag removed — show only game name per request, no duplicate type */}
-        {game.demoOnly && !(game.id === "aztec-gold" && goldPointsEnabled) && (
+        {game.demoOnly && (
           <span className="absolute right-2 top-2 rounded-full bg-amber-500/90 px-2 py-0.5 text-[10px] font-black tracking-wider text-black">
             {th ? "ทดลอง" : "DEMO"}
           </span>

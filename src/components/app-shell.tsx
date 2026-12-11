@@ -1,15 +1,17 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+
   Banknote,
   BookOpen,
-  ChevronDown,
   Coins,
   Dices,
   Gamepad2,
+  Gift,
   Globe,
+  HelpCircle,
   History,
   Layers,
   LayoutDashboard,
@@ -19,6 +21,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Shield,
+  Sparkles,
   Ticket,
   Trophy,
   UserRound,
@@ -26,9 +29,8 @@ import {
   VolumeX,
   Wallet,
   X,
-  Zap,
-  Gift,
-  HelpCircle,
+  Zap
+
 } from "lucide-react";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/social-icons";
 import { useAuth } from "@/components/providers";
@@ -42,9 +44,6 @@ import { Avatar } from "@/components/avatar";
 import { SeasonalFx } from "@/components/seasonal-fx";
 import { PointsGameExperience } from "@/components/points-game-experience";
 
-const subscribeHydration = () => () => {};
-const clientReady = () => true;
-const serverReady = () => false;
 
 /** One sidebar row. The icon always lives in the same 16px box, so icon-only (collapsed) rows stay
  *  on one vertical line no matter which glyph a row uses. */
@@ -82,8 +81,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const { profile, balance, isStaff, signOut } = useAuth();
   const pathname = usePathname();
-  const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
-  const slotOwnsSound = hydrated && /^\/games\/(aztec|solara)(?:\/|$)/.test(pathname);
   const isAdmin = pathname.startsWith("/admin");
   // iPad/Safari kept the previous document scroll after a route change, so short pages opened on a
   // blank stretch. Reset only when the path actually changes.
@@ -95,7 +92,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
   const [open, setOpen] = useState(false);
   const [drawerScrollY, setDrawerScrollY] = useState<number | undefined>();
-  const [casinoOpen, setCasinoOpen] = useState(true);
   const sound = useSoundEnabled();
   useBodyScrollLock(open, drawerScrollY);
   const [maintenance, setMaintenance] = useState<{ active: boolean; message: string | null }>({ active: false, message: null });
@@ -175,6 +171,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  // The demo-slot lobby lives under /games, so the casino-lobby row must not light up on it.
+  const demoSlotsActive = pathname.startsWith("/games/demo-slots");
+  const lobbyActive = isActive("/games") && !demoSlotsActive;
+  const itemActive = (href: string) => (href === "/games" ? lobbyActive : isActive(href));
 
   return (
     <div className="flex min-h-[100vh] min-h-[100dvh] flex-col bg-[#0e1116]">
@@ -210,40 +210,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1 overflow-y-auto overflow-x-hidden scroll-slim px-2 py-3">
 
           {/* Nav */}
-          {/* Nav */}
           <nav className="space-y-1">
-            {/* Casino */}
-            <div>
-              <button
-                onClick={() => !sidebarCollapsed && setCasinoOpen((v) => !v)}
-                className={`bc-sidebar-item ${sidebarCollapsed ? "justify-center px-0" : ""} ${isActive("/games") || isActive("/packs") || isActive("/lootbox") || isActive("/live") ? "active" : ""}`}
-                title={sidebarCollapsed ? (lang === "th" ? "คาสิโน" : "Casino") : undefined}
-                aria-label={sidebarCollapsed ? (lang === "th" ? "คาสิโน" : "Casino") : undefined}
-                aria-expanded={sidebarCollapsed ? undefined : casinoOpen}
-              >
-                <span className={`flex w-full items-center ${sidebarCollapsed ? "justify-center" : "gap-2.5"}`}>
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center"><Dices className="h-4 w-4" /></span>
-                  {!sidebarCollapsed && <span className="truncate">Casino</span>}
-                  {!sidebarCollapsed && <ChevronDown className={`ml-auto h-3.5 w-3.5 shrink-0 opacity-60 transition-transform ${casinoOpen ? "rotate-180" : ""}`} />}
-                </span>
-              </button>
-              {!sidebarCollapsed && casinoOpen && (
-                <div className="ml-[19px] mt-1 space-y-0.5 border-l border-white/5 pl-2">
-                  <Link href="/games" className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] ${isActive("/games") ? "bg-white/10 text-white" : "text-white/50 hover:bg-white/5 hover:text-white"}`}>
-                    <Gamepad2 className="h-3.5 w-3.5" /> {lang === "th" ? "ล็อบบี้" : "Lobby"}
-                  </Link>
-                  <Link href="/packs" className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] ${isActive("/packs") ? "bg-white/10 text-white" : "text-white/50 hover:bg-white/5 hover:text-white"}`}>
-                    <Layers className="h-3.5 w-3.5" /> {t("nav.packs")}
-                  </Link>
-                  <Link href="/lootbox" className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] ${isActive("/lootbox") ? "bg-white/10 text-white" : "text-white/50 hover:bg-white/5 hover:text-white"}`}>
-                    <Gift className="h-3.5 w-3.5" /> {t("nav.lootbox")}
-                  </Link>
-                  <Link href="/live" className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] ${isActive("/live") ? "bg-white/10 text-white" : "text-white/50 hover:bg-white/5 hover:text-white"}`}>
-                    <Zap className="h-3.5 w-3.5" /> Live Hits
-                  </Link>
-                </div>
-              )}
-            </div>
+            {/* Casino shelves flattened into first-class rows (owner request 2026-12-11): one
+                SideLink each, so every rail icon sits on the same axis, plus a direct entry
+                into the demo-slot lobby. */}
+            <SideLink href="/games" collapsed={sidebarCollapsed} active={lobbyActive} icon={<Gamepad2 className="h-4 w-4" />} label={lang === "th" ? "คาสิโนล็อบบี้" : "Casino Lobby"} />
+            <SideLink href="/packs" collapsed={sidebarCollapsed} active={isActive("/packs")} icon={<Layers className="h-4 w-4" />} label={t("nav.packs")} />
+            <SideLink href="/lootbox" collapsed={sidebarCollapsed} active={isActive("/lootbox")} icon={<Gift className="h-4 w-4" />} label={t("nav.lootbox")} />
+            <SideLink href="/live" collapsed={sidebarCollapsed} active={isActive("/live")} icon={<Zap className="h-4 w-4" />} label="Live Hits" />
+            <SideLink href="/games/demo-slots" collapsed={sidebarCollapsed} active={demoSlotsActive} icon={<Sparkles className="h-4 w-4" />} label={lang === "th" ? "สล็อต" : "Slots"} />
 
             <SideLink href="/lottery" collapsed={sidebarCollapsed} active={isActive("/lottery")} icon={<Ticket className="h-4 w-4" />} label={lang === "th" ? "ล็อตเตอรี่" : "Lottery"} />
             <SideLink href="/account/game-guide" collapsed={sidebarCollapsed} active={isActive("/account/game-guide")} icon={<BookOpen className="h-4 w-4" />} label={t("nav.game-guide")} />
@@ -311,13 +286,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 src={logoUrl}
                 alt="TCGBet"
                 onError={() => setLogoBroken(true)}
-                className="bc-logo-badge h-8 w-8 shrink-0 rounded-xl bg-white/5 object-contain"
+                className="h-8 w-8 shrink-0 rounded-xl bg-white/5 object-contain"
               />
-            ) : (
-              <span className="bc-logo-badge grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#4dff9e] to-[#12c96c] text-[15px] font-black text-[#04150c]">
-                T
-              </span>
-            )}
+            ) : null}
             <span className="bc-brand-mark hidden font-display text-[16px] font-extrabold tracking-tight min-[380px]:inline sm:text-[17px]">TCGBet</span>
           </Link>
           <span className="mx-1 hidden h-6 w-px bg-white/10 sm:block" aria-hidden />
@@ -334,9 +305,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             )}
 
-            {!slotOwnsSound && (
-              <button
-                aria-label="sound"
+            <button
+              aria-label="sound"
                 aria-pressed={sound}
                 onClick={() => {
                   const v = !sound;
@@ -348,9 +318,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }}
                 className="hidden h-9 w-9 items-center justify-center rounded-xl text-white/40 hover:bg-white/5 hover:text-white sm:flex"
               >
-                {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-              </button>
-            )}
+              {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
 
             <div className="hidden items-center gap-1 sm:flex">
               <div className="flex overflow-hidden rounded-xl border border-white/10 text-xs">
@@ -461,19 +430,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-24 pt-2">
 
               <div className="space-y-1">
-                <button onClick={() => setCasinoOpen((v) => !v)} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5 text-sm font-semibold text-white">
-                  <span className="flex items-center gap-2"><Dices className="h-4 w-4 text-[#33ff88]" /> Casino</span>
-                  <ChevronDown className={`h-4 w-4 transition ${casinoOpen ? "rotate-180" : ""}`} />
-                </button>
-                {casinoOpen && (
-                  <div className="ml-2 space-y-1 border-l border-white/5 pl-3">
-                    <Link href="/games" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-white/60 hover:bg-white/5 hover:text-white"><Gamepad2 className="h-4 w-4" /> {lang === "th" ? "คาสิโนล็อบบี้" : "Casino Lobby"}</Link>
-                    <Link href="/packs" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-white/60 hover:bg-white/5 hover:text-white"><Layers className="h-4 w-4" /> {t("nav.packs")}</Link>
-                    <Link href="/lootbox" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-white/60 hover:bg-white/5 hover:text-white"><Gift className="h-4 w-4" /> {t("nav.lootbox")}</Link>
-                    <Link href="/live" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-white/60 hover:bg-white/5 hover:text-white"><Zap className="h-4 w-4" /> Live</Link>
-                  </div>
-                )}
                 {[
+                  { href: "/games", label: lang === "th" ? "คาสิโนล็อบบี้" : "Casino Lobby", icon: Gamepad2 },
+                  { href: "/packs", label: t("nav.packs"), icon: Layers },
+                  { href: "/lootbox", label: t("nav.lootbox"), icon: Gift },
+                  { href: "/live", label: "Live", icon: Zap },
+                  { href: "/games/demo-slots", label: lang === "th" ? "สล็อต" : "Slots", icon: Sparkles },
                   { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
                   { href: "/lottery", label: lang === "th" ? "ล็อตเตอรี่" : "Lottery", icon: Ticket },
                   { href: "/leaderboard", label: t("nav.leaderboard"), icon: Trophy },
@@ -484,7 +446,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={l.href}
                     href={l.href}
                     className={`flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
-                      isActive(l.href)
+                      itemActive(l.href)
                         ? "border-[#33ff88]/30 bg-[#33ff88]/12 text-[#8dffb8]"
                         : "border-white/[0.07] bg-white/[0.02] text-white/70 hover:border-white/15 hover:bg-white/[0.06] hover:text-white"
                     }`}
@@ -609,7 +571,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {[
           { id: "menu", label: lang === "th" ? "เมนู" : "Menu", icon: Menu, action: () => { if (!open) setDrawerScrollY(window.scrollY); setOpen(true); }, active: open },
           { id: "packs", label: lang === "th" ? "ซอง" : "Packs", icon: Layers, href: "/packs" },
-          { id: "casino", label: lang === "th" ? "คาสิโน" : "Casino", icon: Dices, href: "/games", active: isActive("/games") },
+          { id: "casino", label: lang === "th" ? "คาสิโน" : "Casino", icon: Dices, href: "/games", active: lobbyActive },
+          { id: "slots", label: lang === "th" ? "สล็อต" : "Slots", icon: Sparkles, href: "/games/demo-slots" },
           { id: "lottery", label: lang === "th" ? "หวย" : "Lottery", icon: Ticket, href: "/lottery" },
           { id: "live", label: lang === "th" ? "ไลฟ์" : "Live", icon: Zap, href: "/live" },
         ].map((tab) => {

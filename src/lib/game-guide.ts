@@ -10,7 +10,7 @@ export type GuideEntry = {
   id: string;
   title: string;
   href: string;
-  chapter: "cards" | "points" | "slots" | "collection" | "lottery";
+  chapter: "cards" | "points" | "collection" | "lottery";
   /** Thai title, shown when the visitor is on the Thai locale. */
   titleTh?: string;
   cover: { image: string; focus: string };
@@ -62,37 +62,10 @@ const COVERS = {
   bars: { image: "/games/bars.jpg", focus: "center 50%" },
   packs: { image: "/games/packs.jpg", focus: "center 50%" },
   rps: { image: "/games/rps.jpg", focus: "center 50%" },
-  aztec: { image: "/games/aztec/media/portrait.webp", focus: "center 37%" },
-  solara: { image: "/games/solara/cover.webp", focus: "center 50%" },
-  ayutthaya: { image: "/games/ayutthaya/cover.png", focus: "center 50%" },
   tome: { image: "/games/tome.jpg", focus: "center 50%" },
 } as const;
 
 export const gameGuide: GuideEntry[] = [
-  {
-    id: "aztec", title: "Treasures of Aztec", titleTh: "สมบัติแห่งแอซเทก", href: "/games/aztec", chapter: "slots", cover: COVERS.aztec,
-    summary: ["สล็อตที่เขียนใหม่ เลือกทดลองหรือกระเป๋าเว็บเมื่อเปิดให้บริการ ไม่ใช่เกมทางการของ PG", "Independent slot with demo and site-wallet modes when enabled. Not an official PG game."],
-    steps: [["เลือกขนาดเดิมพันและระดับ แล้วกดยืนยัน", "Choose a coin size and level, then confirm"], ["จับคู่ชนิดเดียวกันอย่างน้อย 3 วงล้อจากซ้าย รวมช่องด้านบน", "Match on 3+ consecutive reels from the left, including the top cells"], ["กรอบทองที่ชนะเปลี่ยนเป็น WILD สัญลักษณ์ชนะอื่นร่วงและเติมใหม่", "Winning gold frames turn into WILD; other winning symbols tumble and refill"], ["SCATTER 4 ชิ้นพร้อมกันบนกระดานสปินหลักให้ 10 ฟรีสปิน", "4 simultaneous base-spin SCATTERS award 10 free spins"]],
-    note: ["โหมดทดลองไม่ใช้เงินจริง โหมดกระเป๋าเว็บใช้พอยต์จริงและต้องยืนยันสิทธิ์ก่อนเล่น ตารางจ่ายปรับได้แบบค่ากลาง ไม่ใช่ RTP ที่รับรอง", "Demo does not touch real funds. Site-wallet mode spends real points and requires eligibility confirmation. Global paytable settings are disclosed, not certified RTP."],
-    details: [["6 วงล้อหลักสูงวงละ 5 หน่วย และแถวบนอีก 4 ช่อง ชิ้นขนาด 1–3 หน่วยนับเป็นสัญลักษณ์เดียว สูงสุด 32,400 วิธี", "Six main reels, each five units high, plus four top cells. Each 1–3-unit tile counts once; up to 32,400 ways."], ["ตัวคูณการร่วง ×1 / ×2 / ×3 / ×5 สูงสุด 8 กระดานที่ประเมินต่อสปิน ฟรีสปินใช้ ×2 / ×4 / ×6 / ×10 และไม่มีรีทริกเกอร์", "Cascade multipliers ×1 / ×2 / ×3 / ×5, up to 8 evaluations per spin. Free spins use ×2 / ×4 / ×6 / ×10, without retriggers."], ["SCATTER ที่เกิน 4 ชิ้นเพิ่มฟรีสปินชิ้นละ 2 สูงสุด 20 ครั้ง รวมรอบและโบนัสไม่เกิน 2,000× เดิมพัน ไม่มี RNG/RTP ที่ผ่านการรับรอง", "Each Scatter beyond four adds two free spins, up to 20. Total round including bonus is capped at 2,000× bet. No certified RNG/RTP claim."]],
-    tips: [["เปิดเมนูในเกมเพื่อดูตารางจ่าย กติกา ประวัติ และเติมเครดิตฟรี", "Open the game menu for the paytable, rules, history and free demo refills"], ["ชมโบนัสฟรีได้ โดยบันทึกแยกจากรอบปกติ ไม่สะท้อนโอกาสเกิดโบนัสจริง", "A free bonus preview is labelled separately and does not represent normal bonus frequency"]],
-  },
-  {
-    id: "solara", title: "Solara", titleTh: "วิหารสุริยัน", href: "/games/solara", chapter: "slots", cover: COVERS.solara,
-    summary: ["สล็อตต้นฉบับ 5×4 เลือกบัญชีทดลองหรือกระเป๋าเว็บก่อนเข้าเกม", "An original 5×4 slot. Choose demo or site-wallet mode before entering."],
-    steps: [["เลือกเดิมพันทดลองแล้วกดหมุน", "Choose a demo bet and spin"], ["สัญลักษณ์เดียวกัน 3 วงล้อติดกันจากซ้ายให้รางวัลต่อวิธี", "Match on 3+ consecutive reels from the left; every way pays"], ["สัญลักษณ์ชนะร่วงต่อเนื่อง พร้อมตัวคูณ ×1 / ×2 / ×3 / ×5", "Winning symbols tumble with ×1 / ×2 / ×3 / ×5 multipliers"], ["SCATTER 3 ตัวพร้อมกันให้ฟรีสปิน 8 ครั้ง ไม่รีทริกเกอร์", "3 simultaneous SCATTERS award 8 free spins, with no retriggers"]],
-    note: ["บัญชีทดลองไม่ใช้ยอดจริง บัญชีจริงเปิดให้เล่นเมื่อแอดมินเปิดระบบและบัญชีผ่านเกณฑ์อายุ/สถานะ รางวัลปัดลงเป็นพอยต์เต็มจำนวน", "Demo never spends real points. Site-wallet mode requires admin activation and an eligible account. Wallet rewards floor to whole points."],
-    details: [["WILD อยู่บนวงล้อ 2–4 แทนสัญลักษณ์ทั่วไป ฟรีสปินใช้ตัวคูณ ×2 / ×4 / ×6 / ×10", "WILD appears on reels 2–4 and replaces regular symbols. Free spins use ×2 / ×4 / ×6 / ×10."], ["สูงสุด 8 ชุดการประเมินต่อสปิน รางวัลรวมหนึ่งรอบรวมฟรีสปินไม่เกิน 2,000 เท่า ไม่อ้าง RTP หรือ RNG ที่ผ่านการรับรอง", "Up to 8 evaluations per spin. A round including free spins is capped at 2,000×. No certified RNG or RTP claim."], ["ปุ่มชมโบนัสเปิดตัวอย่างฟรีสปินโดยไม่หักเครดิต ไม่ได้สะท้อนโอกาสเกิดโบนัสตามปกติ", "Bonus preview costs no demo credits and does not represent the natural bonus frequency."]],
-    tips: [["เปิดกติกาในเกมเพื่อดูตารางจ่ายทั้งหมด", "Open the in-game rules for the full paytable"], ["ประวัติและเครดิตเก็บในเบราว์เซอร์นี้เท่านั้น เติมเครดิตทดลองได้ฟรี", "History and credits are stored in this browser only. Refills are free."]],
-  },
-  {
-    id: "ayutthaya", title: "Ayutthaya Gold", titleTh: "สมบัติอยุธยา", href: "/games/ayutthaya", chapter: "slots", cover: COVERS.ayutthaya,
-    summary: ["สล็อต 3×3 ห้าแถวคงที่ พร้อม Golden Respin ×10 เลือกทดลองหรือกระเป๋าเว็บ", "A 3×3 five-line slot with the Golden Respin ×10 chain. Choose demo or site-wallet mode."],
-    steps: [["เลือกเดิมพันแล้วกดหมุน (หรือกด Space)", "Choose a bet and spin (or press Space)"], ["สัญลักษณ์เดียวกัน 3 ช่องติดกันบน 5 แถวคงที่ รวม WILD ทดแทน", "Three matching symbols on any of the 5 fixed lines win; WILD substitutes"], ["กระดานสัญลักษณ์เดียว (WILD ทดแทนได้) ชนะรวม ×10 และได้ Respin ฟรี ต่อเนื่องได้", "A one-kind board (WILDs substituting) pays the total ×10 and grants a free respin, chainable"], ["รางวัลรวมทั้งรอบไม่เกิน 2,000 เท่าของเดิมพัน", "A whole round is capped at 2,000× bet"]],
-    note: ["โหมดทดลองไม่ใช้ยอดจริง โหมดกระเป๋าเว็บใช้พอยต์จริงและต้องบัญชีผ่านเกณฑ์อายุ/สถานะ รางวัลปัดลงเป็นพอยต์เต็มจำนวน", "Demo never spends real points. Site-wallet mode needs an eligible account. Wallet rewards floor to whole points."],
-    details: [["ตารางจ่ายออกแบบให้ RTP เชิงทฤษฎีของตารางฐานอยู่ที่ 97.0% แบบปิดรูป (ไม่ใช่การจำลอง) ที่ payout_percent 100 และลดลงตามเปอร์เซ็นต์ที่แอดมินตั้งเท่านั้น ไม่ใช่ RNG/RTP ที่ผ่านการรับรอง", "The base paytable is calibrated to an exact closed-form theoretical RTP of 97.0% (not a simulation) at payout_percent 100, scaling only downward with the admin setting. No certified RNG/RTP claim."], ["สัญลักษณ์ 9 ชนิดถ่วงน้ำหนักต่อ 1,000 ช่อง สูงสุด 8 สปินต่อรอบ (สปินหลัก + รีสปินทองคำต่อเนื่อง)", "Nine weighted symbols per 1,000 cells; up to 8 spins per round (base spin plus chained golden respins)"], ["ผลลัพธ์ทุกชุดสร้างก่อนการแสดงผล: ทดลองใช้ Web Crypto ฝั่งเบราว์เซอร์ กระเป๋าจริงใช้ CSPRNG ฝั่งเซิร์ฟเวอร์และ settle แบบ atomic", "Outcomes are drawn before playback: demo uses browser Web Crypto; wallet play uses a server CSPRNG with atomic settlement"]],
-    tips: [["กด Space เพื่อหมุน และดูตารางจ่ายเต็มจากปุ่ม ? ในเกม", "Press Space to spin; open the in-game ? menu for the full paytable"], ["โหมดทดลองเติมเครดิตฟรีได้ตลอดจากเมนูประวัติ", "Demo credits refill for free from the history menu"]],
-  },
   {
     id: "upgrade",
     title: "Card Upgrade",

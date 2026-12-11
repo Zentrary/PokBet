@@ -1,40 +1,4 @@
 {
-  "aztec": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 622,
-      "height": 600
-    }
-  ],
-  "solara": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 640
-    }
-  ],
   "upgrade": [
     {
       "width": 560,
@@ -663,24 +627,6 @@
     {
       "width": 824,
       "height": 550
-    }
-  ],
-  "ayutthaya": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 640
     }
   ]
 }

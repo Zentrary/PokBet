@@ -9,7 +9,6 @@ import { gameGuide, type GuideEntry } from "@/lib/game-guide";
 const chapters: { id: GuideEntry["chapter"]; th: string; en: string }[] = [
   { id: "cards", th: "เกมการ์ด", en: "Card games" },
   { id: "points", th: "เกมเดิมพันพอยต์", en: "Point games" },
-  { id: "slots", th: "สล็อต", en: "Slots" },
   { id: "collection", th: "กล่องสุ่ม", en: "Loot boxes" },
   { id: "lottery", th: "หวย", en: "Lottery" },
 ];

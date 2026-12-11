@@ -1,4 +1,10 @@
 import type { NextConfig } from "next";
+import { DEMO_SLOTS } from "./src/lib/demo-slots";
+
+// Every partner demo domain the in-site iframe player embeds. Derived from the catalogue so a
+// new provider host can never be missing from frame-src (default-src 'self' alone blocks the
+// frames with Chrome's "This content is blocked" error).
+const demoFrameSrc = [...new Set(DEMO_SLOTS.map((slot) => new URL(slot.url).origin))].join(" ");
 
 // The sandbox preview is embedded in the editor; keep production's anti-framing policy intact.
 const sandboxPreview = process.env.NODE_ENV === "development" && Boolean(process.env.E2B_SANDBOX_ID);
@@ -34,6 +40,9 @@ const securityHeaders = [
       // browser silently swaps every repaired card back to the fallback plate
       "img-src 'self' data: blob: https://assets.tcgdex.net https://*.supabase.co https://images.pokemontcg.io https://raw.githubusercontent.com https://images.scrydex.com",
       "connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co",
+      // Demo slots play inside the site: the provider launch urls are embedded in iframes on
+      // /games/demo-slots/[gameId], so their origins must pass frame-src.
+      `frame-src 'self' ${demoFrameSrc}`,
       sandboxPreview ? "frame-ancestors *" : "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",

@@ -82,11 +82,6 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/bars$/, th: "แท่งไม้วัด", en: "Bar Gauge" },
   { pattern: /^\/games\/packs$/, th: "ซองการ์ด", en: "Card Packs" },
   { pattern: /^\/games\/rps$/, th: "เป่ายิ้งฉุบต่อเนื่อง", en: "RPS Chain" },
-  { pattern: /^\/games\/aztec$/, th: "สมบัติแห่งแอซเทก · ระบบอิสระ", en: "Treasures of Aztec · Independent game" },
-  { pattern: /^\/games\/solara$/, th: "วิหารสุริยัน", en: "Solara" },
-  { pattern: /^\/games\/ayutthaya$/, th: "สมบัติอยุธยา", en: "Ayutthaya Gold" },
-  { pattern: /^\/games\/mahjong$/, th: "มาจองสยาม", en: "Mahjong Siam" },
-  { pattern: /^\/games\/pgsoft$/, th: "คลังเกมผู้ให้บริการ", en: "Provider Games" },
   { pattern: /^\/games\/tome$/, th: "คัมภีร์สมุนไพร", en: "Herbal Tome" },
 
   { pattern: /^\/leaderboard$/, th: "กระดานผู้นำ", en: "Leaderboard" },
