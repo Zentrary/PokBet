@@ -13,6 +13,8 @@ import { settleCraps, simulateHand, type CrapsBets } from "@/lib/craps";
 import {
   PENALTY_GOAL_CHANCE,
   PENALTY_SHOTS,
+  PENALTY_ZONES,
+  keeperFromRoll,
   penaltyLadder,
   penaltyPayout,
   penaltyRtpAtStep,
@@ -228,29 +230,47 @@ describe("แครปส์ (craps)", () => {
 });
 
 describe("ยิงจุดโทษ (penalty shootout)", () => {
-  it("ships a five-rung ladder from 1.38× to 5.99× at 96% RTP per rung", () => {
+  it("ships six spots and a five-rung ladder built for 5/6 per shot", () => {
+    expect(PENALTY_ZONES).toEqual(["tl", "tc", "tr", "bl", "bc", "br"]);
+    expect(PENALTY_GOAL_CHANCE).toBeCloseTo(5 / 6, 6);
     const ladder = penaltyLadder(100);
-    expect(ladder).toEqual([1.38, 2, 2.88, 4.15, 5.99]);
+    expect(ladder).toEqual([1.15, 1.38, 1.66, 1.99, 2.39]);
     for (let k = 1; k <= PENALTY_SHOTS; k += 1) expect(penaltyRtpAtStep(k, 100)).toBeCloseTo(0.96, 2);
   });
 
   it("scales the ladder with the admin knob", () => {
-    expect(penaltyLadder(50)).toEqual([0.69, 1, 1.44, 2.08, 3]);
-    expect(penaltyLadder(150)[4]).toBeCloseTo(8.99, 2);
+    expect(penaltyLadder(50)).toEqual([0.58, 0.69, 0.83, 1, 1.19]);
+    expect(penaltyLadder(150)[4]).toBeCloseTo(3.58, 2);
   });
 
   it("pays the ladder rung for the goals scored", () => {
     expect(penaltyPayout(1000, 0, 100)).toBe(0);
-    expect(penaltyPayout(1000, 3, 100)).toBe(2880);
-    expect(penaltyPayout(1000, 5, 100)).toBe(5990);
+    expect(penaltyPayout(1000, 3, 100)).toBe(1660);
+    expect(penaltyPayout(1000, 5, 100)).toBe(2390);
   });
 
-  it("leaves a ~69.3% chance of scoring against a diving keeper", () => {
-    expect(PENALTY_GOAL_CHANCE).toBeCloseTo(1 - (0.72 + 2 * 0.1) / 3, 5);
-    expect(saveChance("left", "left")).toBe(0.72);
-    expect(saveChance("left", "right")).toBe(0.1);
-    expect(resolveShot("center", "center", 0.5).saved).toBe(true);
-    expect(resolveShot("center", "center", 0.9).scored).toBe(true);
-    expect(resolveShot("left", "right", 0.2).scored).toBe(true);
+  it("only concedes when the keeper is standing on the chosen spot", () => {
+    // The keeper has one spot; the other five always go in. This is the fix for the
+    // "keeper dived left, ball went centre, game said lost" mismatch players reported.
+    for (const keeper of PENALTY_ZONES) {
+      expect(saveChance(keeper, keeper)).toBe(1);
+      for (const zone of PENALTY_ZONES) {
+        if (zone === keeper) continue;
+        expect(saveChance(zone, keeper)).toBe(0);
+        expect(resolveShot(zone, keeper).scored).toBe(true);
+      }
+    }
+    expect(resolveShot("tc", "tc").saved).toBe(true);
+    expect(resolveShot("bl", "tr", 0.99).scored).toBe(true);
+  });
+
+  it("maps the keeper's roll onto exactly one of the six spots", () => {
+    expect(keeperFromRoll(0)).toBe("tl");
+    expect(keeperFromRoll(0.999999)).toBe("br");
+    expect(keeperFromRoll(0.5)).toBe("bl");
+    const spread = new Set(
+      Array.from({ length: 6000 }, (_, i) => keeperFromRoll((i + 0.5) / 6000)),
+    );
+    expect(spread.size).toBe(6);
   });
 });

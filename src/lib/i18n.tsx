@@ -4,6 +4,8 @@ import { createContext, useContext, useMemo, useState } from "react";
 
 import * as React from "react";
 export type Lang = "th" | "en";
+/** The dictionary lookup returned by `useI18n()` — same signature everywhere it is passed around. */
+export type Translate = (k: Key) => string;
 
 const dict = {
   "nav.home": ["หน้าแรก", "Home"],
