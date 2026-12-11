@@ -2,28 +2,49 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ExternalLink, RotateCw } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { DemoSlot } from "@/lib/demo-slots";
 import "./demo-slots.css";
 
 const SLOW_LOAD_MS = 12000;
 
-/** In-site player for one partner demo. The provider URL is used only as the iframe source. */
+/** In-site player for one partner demo, with a direct-provider fallback when embedding fails. */
 export function DemoSlotPlayer({ game }: { game: DemoSlot }) {
   const { lang } = useI18n();
   const th = lang === "th";
-  const [loaded, setLoaded] = useState(false);
+  const [frameLoaded, setFrameLoaded] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
+  // An iframe load event only confirms that its document navigated; it does not prove that the
+  // cross-origin game's canvas rendered or became playable. Keep the direct fallback visible.
   useEffect(() => {
-    if (loaded) return;
-    const timer = setTimeout(() => setSlow(true), SLOW_LOAD_MS);
-    return () => clearTimeout(timer);
-  }, [loaded]);
+    if (frameLoaded) return;
+    const timer = window.setTimeout(() => setSlow(true), SLOW_LOAD_MS);
+    return () => window.clearTimeout(timer);
+  }, [attempt, frameLoaded]);
+
+  const retry = () => {
+    setFrameLoaded(false);
+    setSlow(false);
+    setAttempt((value) => value + 1);
+  };
+
+  const status = frameLoaded
+    ? th
+      ? "หน้าเกมตอบกลับแล้ว แต่เว็บไซต์ตรวจสอบการเริ่มเล่นใน iframe ไม่ได้ หากจอดำให้เปิดตรงกับผู้ให้บริการ"
+      : "The game page responded, but this site cannot verify play inside the iframe. If it stays black, open it directly."
+    : slow
+      ? th
+        ? "ยังไม่ได้รับการตอบกลับจากผู้ให้บริการ ลองใหม่หรือเปิดเกมโดยตรง"
+        : "The provider has not responded yet. Retry or open the game directly."
+      : th
+        ? "กำลังเชื่อมต่อเกมจากผู้ให้บริการ…"
+        : "Connecting to the game provider…";
 
   return (
-    <div className="dsl-frame" role="dialog" aria-modal="true" aria-label={game.name}>
+    <div className="dsl-frame" role="region" aria-label={th ? `เกมเดโม ${game.name}` : `Demo player: ${game.name}`}>
       <header className="dsl-frame-bar">
         <Link href="/games/demo-slots" className="dsl-back">
           <ArrowLeft aria-hidden="true" />
@@ -32,24 +53,60 @@ export function DemoSlotPlayer({ game }: { game: DemoSlot }) {
         <strong>{game.name}</strong>
         <span className="dsl-frame-provider">{game.provider}</span>
       </header>
-      <div className={loaded ? "dsl-loading gone" : "dsl-loading"} aria-live="polite">
-        <span className="dsl-spinner" aria-hidden="true" />
-        <span className="dsl-loading-message">
-          {slow
-            ? th
-              ? "เกมใช้เวลาโหลดนาน ผู้ให้บริการอาจยังไม่อนุญาตให้ฝังเกมในเว็บไซต์นี้ ลองเกมอื่นหรือติดต่อทีมงาน"
-              : "This game is taking longer than usual. The provider may not allow embedding on this site; try another title or contact support."
-            : th
-              ? "กำลังโหลดเกมจากผู้ให้บริการ…"
-              : "Loading the game from the provider…"}
-        </span>
+
+      <div className={slow || frameLoaded ? "dsl-frame-actions is-warning" : "dsl-frame-actions"}>
+        <p className="dsl-frame-status" role="status" aria-live="polite">
+          <span className="dsl-status-dot" aria-hidden="true" />
+          <span className="dsl-frame-status-text">{status}</span>
+        </p>
+        <button
+          type="button"
+          className="dsl-retry"
+          onClick={retry}
+          aria-label={th ? "ลองโหลดเกมอีกครั้ง" : "Retry loading the game"}
+        >
+          <RotateCw aria-hidden="true" />
+          <span>{th ? "ลองใหม่" : "Retry"}</span>
+        </button>
+        <a
+          className="dsl-direct-link"
+          href={game.url}
+          target="_blank"
+          rel="noopener"
+          referrerPolicy="strict-origin"
+          aria-label={th ? `เปิด ${game.name} โดยตรงกับผู้ให้บริการในแท็บใหม่` : `Open ${game.name} directly with the provider in a new tab`}
+        >
+          <ExternalLink aria-hidden="true" />
+          <span>{th ? "เปิดตรง" : "Open directly"}</span>
+        </a>
       </div>
+
+      {!frameLoaded && (
+        <div className={slow ? "dsl-loading is-slow" : "dsl-loading"} aria-hidden="true">
+          {slow ? <AlertTriangle className="dsl-load-warning-icon" /> : <span className="dsl-spinner" />}
+          <span className="dsl-loading-message">
+            {slow
+              ? th
+                ? "ยังไม่ยืนยันว่าเกมแสดงผลได้ ลองเปิดตรงกับผู้ให้บริการ"
+                : "The game has not been confirmed playable. Try opening it directly with the provider."
+              : th
+                ? "กำลังโหลดหน้าเกมจากผู้ให้บริการ…"
+                : "Loading the game page from the provider…"}
+          </span>
+        </div>
+      )}
+
       <iframe
+        key={attempt}
         src={game.url}
         title={game.name}
-        allow="fullscreen; autoplay"
+        allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope"
+        allowFullScreen
         referrerPolicy="strict-origin"
-        onLoad={() => setLoaded(true)}
+        onLoad={() => {
+          setFrameLoaded(true);
+          setSlow(false);
+        }}
       />
     </div>
   );

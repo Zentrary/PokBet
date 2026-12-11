@@ -350,7 +350,7 @@
   text-align: center;
 }
 
-/* The player is an in-site surface; it has no external-window fallback. */
+/* A provider iframe may fire load without rendering a playable game; keep recovery actions visible. */
 .dsl-frame {
   position: fixed;
   z-index: 140;
@@ -395,6 +395,104 @@
   white-space: nowrap;
 }
 
+.dsl-frame-actions {
+  min-height: 50px;
+  padding: 0.2rem 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0b1116;
+}
+
+.dsl-frame-actions.is-warning {
+  border-bottom-color: rgba(244, 190, 94, 0.28);
+}
+
+.dsl-frame-status {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(237, 241, 235, 0.62);
+  font-size: 0.67rem;
+  line-height: 1.35;
+}
+
+.dsl-frame-status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsl-status-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #efb957;
+  box-shadow: 0 0 0 3px rgba(239, 185, 87, 0.1);
+}
+
+.dsl-load-warning-icon {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  color: #efb957;
+}
+
+.dsl-retry,
+.dsl-direct-link {
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 0 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 0.65rem;
+  color: rgba(237, 241, 235, 0.78);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dsl-retry {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.dsl-direct-link {
+  border-color: rgba(75, 226, 139, 0.34);
+  background: rgba(75, 226, 139, 0.1);
+  color: #a8e2b8;
+}
+
+.dsl-retry svg,
+.dsl-direct-link svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.dsl-retry:hover,
+.dsl-direct-link:hover {
+  border-color: rgba(75, 226, 139, 0.55);
+  color: #c5f0d0;
+}
+
+.dsl-retry:focus-visible,
+.dsl-direct-link:focus-visible {
+  outline: 2px solid #83d99b;
+  outline-offset: 2px;
+}
+
 .dsl-frame iframe {
   min-height: 0;
   flex: 1;
@@ -406,7 +504,7 @@
 .dsl-loading {
   position: absolute;
   z-index: 1;
-  inset: 58px 0 0;
+  inset: 108px 0 0;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -421,8 +519,8 @@
   pointer-events: none;
 }
 
-.dsl-loading.gone {
-  display: none;
+.dsl-loading.is-slow {
+  background: rgba(5, 8, 12, 0.7);
 }
 
 .dsl-loading-message {
@@ -558,8 +656,27 @@
     font-size: 0.72rem;
   }
 
+  .dsl-frame-actions {
+    min-height: 50px;
+    padding-inline: 0.4rem;
+    gap: 0.25rem;
+  }
+
+  .dsl-frame-status {
+    gap: 0.35rem;
+    font-size: 0.6rem;
+  }
+
+  .dsl-retry,
+  .dsl-direct-link {
+    min-height: 44px;
+    gap: 0.25rem;
+    padding-inline: 0.45rem;
+    font-size: 0.62rem;
+  }
+
   .dsl-loading {
-    inset-block-start: 54px;
+    inset-block-start: 104px;
     padding: 1rem;
   }
 }
