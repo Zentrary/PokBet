@@ -13,6 +13,9 @@ import { sfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Coin Flip (Round 52): call Poké Ball (heads) or the star coin (tails) against the
@@ -46,6 +49,12 @@ export function CoinflipGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: history, reload: reloadHistory } = useRoundHistory("coinflip", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [pointsText, setPointsText] = useState("100");
   const [side, setSide] = useState<Side>("heads");

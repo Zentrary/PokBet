@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { realtimeClient, TournamentUpdate, LeaderboardEntry } from "@/lib/realtime";
@@ -660,7 +661,7 @@ export function useTournament(tournamentId: string) {
   const register = useCallback(async () => {
     if (!profile) return;
     try {
-      const reg = await tournamentManager.registerForTournament(tournamentId, profile.id, profile.username || "Player", "");
+      const reg = await tournamentManager.registerForTournament(tournamentId, profile.id, profile.username || "Player", profile.avatar_url ?? undefined);
       setRegistration(reg);
     } catch (error: any) {
       throw error;
@@ -749,7 +750,7 @@ export function TournamentCard({
   const canRegister = profile && tournament.status === "registering" && tournament.currentParticipants < tournament.maxParticipants;
   const isFull = tournament.currentParticipants >= tournament.maxParticipants;
   const isVipOnly = tournament.tags.includes("vip");
-  const isVip = profile?.role === "admin";
+  const isVip = profile?.status === "vip" || profile?.role === "admin";
 
   const formatNumber = (num: number) => {
     if (num >= 1e6) return (num / 1e6).toFixed(1) + "M";

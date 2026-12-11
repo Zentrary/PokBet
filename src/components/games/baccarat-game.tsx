@@ -12,6 +12,9 @@ import { sfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Baccarat (Round 64): the full casino game against the points wallet. One RPC
@@ -179,6 +182,12 @@ export function BaccaratGame() {
   const { rows: history, reload: reloadHistory } = useRoundHistory("baccarat", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
 
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
+
   const [pointsText, setPointsText] = useState("100");
   const [side, setSide] = useState<Side>("player");
   const [busy, setBusy] = useState(false);
@@ -278,6 +287,23 @@ export function BaccaratGame() {
       } else {
         if (typeof balanceAfter === "number") setWallet(balanceAfter);
         void reloadHistory();
+      }
+
+      // Enhancement: RTP tracking
+      rtpEngine.recordRound("baccarat", stakeValue, payout, demo);
+
+      // Enhancement: Win celebration for big wins
+      const multiplier = stakeValue > 0 ? payout / stakeValue : 1;
+      if (multiplier >= 5) {
+        celebrateWin({
+          tier: multiplier >= 100 ? "jackpot" : multiplier >= 20 ? "huge" : multiplier >= 10 ? "big" : "medium",
+          multiplier,
+          payout,
+          stake: stakeValue,
+          gameId: "baccarat",
+          onComplete: () => {},
+        });
+        triggerParticles("bigWin", window.innerWidth / 2, window.innerHeight / 2);
       }
     }, 2350);
   };

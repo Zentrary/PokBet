@@ -13,6 +13,9 @@ import { sfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Limbo (Round 52): set a target multiplier, one tap draws a result from the Crash
@@ -37,6 +40,12 @@ export function LimboGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: history, reload: reloadHistory } = useRoundHistory("limbo", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [pointsText, setPointsText] = useState("100");
   const [targetText, setTargetText] = useState("2");

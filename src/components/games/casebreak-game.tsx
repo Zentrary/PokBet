@@ -18,6 +18,9 @@ import { supabase } from "@/lib/supabase";
 import { fmt, uid } from "@/lib/utils";
 import { sfx } from "@/lib/sound";
 import { useGameConfig, useRoundHistory } from "@/lib/use-game-config";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Case Break.

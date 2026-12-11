@@ -14,6 +14,9 @@ import { sfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Plinko (Round 52): drop a ball through 8–16 peg rows; each row deflects it left
@@ -135,6 +138,12 @@ export function PlinkoGame() {
   const { rows: history, reload: reloadHistory } = useRoundHistory("plinko", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
 
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
+
   const [pointsText, setPointsText] = useState("100");
   const [rows, setRows] = useState(12);
   const [risk, setRisk] = useState<PlinkoRisk>("med");
@@ -223,6 +232,23 @@ export function PlinkoGame() {
       }
       inFlight.current = Math.max(0, inFlight.current - 1);
       if (inFlight.current === 0) void reloadHistory();
+    }
+
+    // Enhancement: RTP tracking
+    rtpEngine.recordRound("plinko", b.stake, b.payout, demo);
+
+    // Enhancement: Win celebration for big wins
+    const multiplier = b.stake > 0 ? b.payout / b.stake : 1;
+    if (multiplier >= 5) {
+      celebrateWin({
+        tier: multiplier >= 100 ? "jackpot" : multiplier >= 20 ? "huge" : multiplier >= 10 ? "big" : "medium",
+        multiplier,
+        payout: b.payout,
+        stake: b.stake,
+        gameId: "plinko",
+        onComplete: () => {},
+      });
+      triggerParticles("bigWin", window.innerWidth / 2, window.innerHeight / 2);
     }
   }, [demo, demoWallet, reloadHistory, setWallet, th]);
 

@@ -17,6 +17,9 @@ import { supabase } from "@/lib/supabase";
 import { fmt, uid } from "@/lib/utils";
 import { sfx } from "@/lib/sound";
 import { useGameConfig, useRoundHistory } from "@/lib/use-game-config";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Card Mines.
@@ -103,6 +106,12 @@ export function MinesGame() {
   const demoGain = demoWallet.gain;
   const demoBalance = demoWallet.balance;
   const demoMinesRef = useRef<number[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
   const [demoRounds, setDemoRounds] = useState<
     { created_at: string; won: boolean; stake_value: number; payout_value: number; detail: { mines_count: number; picks_count: number } }[]
   >([]);
@@ -427,6 +436,24 @@ export function MinesGame() {
     if (typeof payload.balance === "number") setWallet(payload.balance);
     void reloadHistory();
     void refresh();
+
+    // Enhancement: RTP tracking
+    const payout = Number(payload.payout_points) || 0;
+    rtpEngine.recordRound("mines", stake, payout, demo);
+
+    // Enhancement: Win celebration for big wins
+    const payoutMultiplier = stake > 0 ? payout / stake : 1;
+    if (payoutMultiplier >= 5) {
+      celebrateWin({
+        tier: payoutMultiplier >= 100 ? "jackpot" : payoutMultiplier >= 20 ? "huge" : payoutMultiplier >= 10 ? "big" : "medium",
+        multiplier: payoutMultiplier,
+        payout,
+        stake,
+        gameId: "mines",
+        onComplete: () => {},
+      });
+      triggerParticles("bigWin", window.innerWidth / 2, window.innerHeight / 2);
+    }
   };
 
   if (authLoading || configLoading) {

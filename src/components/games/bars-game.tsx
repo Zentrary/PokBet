@@ -93,6 +93,7 @@ export function BarsGame() {
   const idem = useIdem();
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
 
+
   const [pointsText, setPointsText] = useState("100");
   const [diff, setDiff] = useState<Diff>("easy");
   const [cellsChoice, setCellsChoice] = useState(1);

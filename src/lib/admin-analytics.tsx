@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { realtimeClient, RealtimeEvent } from "@/lib/realtime";
 import { fmt } from "@/lib/utils";
@@ -479,12 +480,6 @@ export function GameMonitorDashboard({ className = "", style = {} }: GameMonitor
   );
 }
 
-const monitorStatusColors: Record<GameMonitorMetrics["status"], string> = {
-  healthy: "#34d399",
-  warning: "#f5c24b",
-  critical: "#ef4444",
-  offline: "#6b7280",
-};
 
 
 /**
@@ -936,7 +931,7 @@ export function useSessionReplay(sessionId: string) {
   }, []);
 
   const seek = useCallback((index: number) => {
-    setCurrentEventIndex(Math.max(0, Math.min(index, (session?.events.length ?? 1) - 1)));
+    setCurrentEventIndex(Math.max(0, Math.min(index, Math.max(0, (session?.events?.length ?? 0) - 1))));
   }, [session]);
 
   const reset = useCallback(() => {
@@ -1368,11 +1363,4 @@ const severityColors: Record<FraudAlert["severity"], string> = {
   medium: "#f5c24b",
   high: "#f97316",
   critical: "#ef4444",
-};
-
-const fraudStatusColors: Record<FraudAlert["status"], string> = {
-  open: "#22d3ee",
-  investigating: "#f5c24b",
-  resolved: "#34d399",
-  false_positive: "#6b7280",
 };

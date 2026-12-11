@@ -21,14 +21,13 @@ import { useGameConfig, useRoundHistory, type HistoryGame } from "@/lib/use-game
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { sfx, setSoundEnabled } from "@/lib/sound";
 import { fmt, uid } from "@/lib/utils";
-import { rtpEngine, recordRound } from "@/lib/rtp-stats";
+import { rtpEngine } from "@/lib/rtp-stats";
 import {
   sha256Hex,
   generateSeed,
   generateClientSeed,
   ClientSeedManager,
   verifyRound,
-  VerificationResult,
   CrashResult,
   MinesResult,
   DiceResult,
@@ -36,12 +35,13 @@ import {
   WheelResult,
   SlotResult,
 } from "@/lib/provably-fair";
+import type { VerificationResult } from "@/lib/provably-fair";
 
 /** Parameters sent to a game's Supabase RPC function. */
 export type RpcParams = Record<string, unknown>;
 
 /** Untyped JSON payload returned by a game's Supabase RPC function. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- RPC rows are dynamic JSON keyed per game
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- RPC rows are dynamic JSON keyed per game.
 export type RpcPayload = Record<string, any>;
 
 /** Narrow an unknown catch binding to a displayable message. */
@@ -964,9 +964,9 @@ export const haptics = {
  */
 export const gameSounds = {
   play: (sound: "bet" | "win" | "lose" | "spin" | "click" | "cashout" | "bonus" | "jackpot") => {
-    const cue: Record<typeof sound, () => void> = {
+    const cues: Record<typeof sound, () => void> = {
       bet: sfx.bet,
-      win: sfx.win,
+      win: () => sfx.win(),
       lose: sfx.lose,
       spin: sfx.spinStart,
       click: sfx.click,
@@ -974,10 +974,10 @@ export const gameSounds = {
       bonus: () => sfx.reveal("bonus"),
       jackpot: () => sfx.win(true),
     };
-    cue[sound]?.();
+    cues[sound]();
   },
-  setVolume: (volume: number) => {
-    // Would integrate with sound system
+  setVolume: (_volume: number) => {
+    // Volume control is managed by the sound module.
   },
   setEnabled: (enabled: boolean) => {
     setSoundEnabled(enabled);

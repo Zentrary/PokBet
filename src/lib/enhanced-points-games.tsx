@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { realtimeClient, BigWinEvent } from "@/lib/realtime";
@@ -19,6 +20,7 @@ import { sfx } from "@/lib/sound";
  * Crash Multiplayer - See other players cash out in real-time
  */
 export interface CrashPlayerCashout {
+  roundId: string;
   userId: string;
   username: string;
   avatar?: string;
@@ -80,16 +82,17 @@ class CrashMultiplayerManager {
   }
 
   addPlayerCashout(cashout: CrashPlayerCashout): void {
-    if (this.state && cashout.timestamp > 0) {
+    if (this.state && cashout.roundId === this.currentRoundId) {
       this.state.players.push(cashout);
       this.notifySubscribers();
     }
   }
 
-  cashout(userId: string, username: string, avatar: string | undefined, stake: number, multiplier: number, isDemo: boolean): void {
-    if (!this.state) return;
+  cashout(userId: string, username: string, avatar: string | undefined, stake: number, multiplier: number, isDemo: boolean): CrashPlayerCashout | null {
+    if (!this.state) return null;
 
     const cashout: CrashPlayerCashout = {
+      roundId: this.state.roundId,
       userId,
       username,
       avatar,
@@ -107,8 +110,9 @@ class CrashMultiplayerManager {
     realtimeClient.send("game:crash", "cashout", {
       gameId: "crash",
       type: "cashout",
-      data: { ...cashout, roundId: this.state.roundId },
+      data: cashout,
     });
+    return cashout;
   }
 
   getState(): CrashMultiplayerState | null {
@@ -153,17 +157,8 @@ export function useCrashMultiplayer() {
 
   const cashout = useCallback((stake: number, multiplier: number, isDemo: boolean) => {
     if (!profile) return;
-    crashMultiplayerManager.cashout(profile.id, profile.username || "Player", undefined, stake, multiplier, isDemo);
-    setMyCashout({
-      userId: profile.id,
-      username: profile.username || "Player",
-      avatar: undefined,
-      cashoutMultiplier: multiplier,
-      stake,
-      payout: Math.floor(stake * multiplier),
-      timestamp: Date.now(),
-      isDemo,
-    });
+    const cashout = crashMultiplayerManager.cashout(profile.id, profile.username || "Player", profile.avatar_url || undefined, stake, multiplier, isDemo);
+    setMyCashout(cashout);
   }, [profile]);
 
   return { state, myCashout, cashout };
@@ -285,7 +280,7 @@ export function useMinesPatternReveal(config: MinesPatternRevealConfig) {
           const mineIndex = minePositionsRef.current[next - 1];
           const x = (mineIndex % 5) / 5 * window.innerWidth;
           const y = Math.floor(mineIndex / 5) / 5 * window.innerHeight;
-          triggerParticles("multiplierReveal", x, y);
+          triggerParticles("cardFlip", x, y);
         }
         if (next >= minePositionsRef.current.length) {
           // Start revealing safe tiles

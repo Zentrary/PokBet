@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef, useCallback, useState } from "react";
+import * as React from "react";
 import { animations, haptics } from "@/lib/game-framework";
 import { particlePresets, useFullscreenParticles } from "@/lib/particles";
 
@@ -161,9 +162,10 @@ export function useWinCelebration() {
  * Create win animation elements based on tier
  */
 function createWinElements(config: WinAnimationConfig): WinElement[] {
-  const { tier, multiplier, payout, stake, gameId, duration = 3000 } = config;
+  const { tier, multiplier, payout, stake, gameId } = config;
   const elements: WinElement[] = [];
   const now = performance.now();
+  const duration = tier === "jackpot" ? 5000 : tier === "huge" ? 4000 : tier === "big" ? 3000 : 2000;
 
   // Screen shake for big+ wins
   if (tier === "big" || tier === "huge" || tier === "jackpot") {

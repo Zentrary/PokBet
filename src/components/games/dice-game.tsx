@@ -13,6 +13,9 @@ import { sfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Dice (Round 52): slide the win chance (1–95%), roll 0.00–99.99 under it to win
@@ -31,6 +34,12 @@ export function DiceGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: history, reload: reloadHistory } = useRoundHistory("dice", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [pointsText, setPointsText] = useState("100");
   const [chance, setChance] = useState(50);
@@ -102,6 +111,23 @@ export function DiceGame() {
       } else {
         if (typeof balanceAfter === "number") setWallet(balanceAfter);
         void reloadHistory();
+      }
+
+      // Enhancement: RTP tracking
+      rtpEngine.recordRound("dice", stakeValue, payout, demo);
+
+      // Enhancement: Win celebration for big wins
+      const multiplier = stakeValue > 0 ? payout / stakeValue : 1;
+      if (multiplier >= 5) {
+        celebrateWin({
+          tier: multiplier >= 100 ? "jackpot" : multiplier >= 20 ? "huge" : multiplier >= 10 ? "big" : "medium",
+          multiplier,
+          payout,
+          stake: stakeValue,
+          gameId: "dice",
+          onComplete: () => {},
+        });
+        triggerParticles("bigWin", window.innerWidth / 2, window.innerHeight / 2);
       }
     };
     rafRef.current = requestAnimationFrame(tick);

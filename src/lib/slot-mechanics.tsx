@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { particlePresets, useFullscreenParticles } from "@/lib/particles";
 import { animations, haptics } from "@/lib/game-framework";
 import { useBonusBuy } from "@/lib/enhanced-slots";
@@ -110,7 +111,7 @@ export function useExpandingWilds(
         // Trigger particles
         const x = (reel / reelCount) * window.innerWidth;
         const y = (row / rowCount) * window.innerHeight;
-        triggerParticles("wildExpansion", x, y);
+        triggerParticles("multiplierReveal", x, y);
 
         // Haptic feedback
         haptics.success();
@@ -241,7 +242,7 @@ export function useClusterPays(
       const centerRow = cluster.positions.reduce((sum, p) => sum + p.row, 0) / cluster.positions.length;
       const x = (centerReel / (grid[0]?.length || 1)) * window.innerWidth;
       const y = (centerRow / (grid.length || 1)) * window.innerHeight;
-      triggerParticles("clusterWin", x, y);
+      triggerParticles("bigWin", x, y);
     });
 
     // Haptic feedback
@@ -570,13 +571,15 @@ export function useNagaFortuneWilds(
   rowCount: number,
   onWildTriggered?: (reel: number, rows: number[]) => void
 ) {
-  const { wilds, triggerExpansion, clearWilds } = useExpandingWilds(
-    reelCount,
-    rowCount,
-    onWildTriggered
-      ? (expanded) => expanded.forEach((w) => onWildTriggered(w.reel, [w.row]))
-      : undefined
-  );
+  const handleExpansionComplete = useCallback((expandedWilds: ExpandingWildState[]) => {
+    const wild = expandedWilds[expandedWilds.length - 1];
+    if (!wild) return;
+    const rows = wild.direction === "full_reel"
+      ? Array.from({ length: rowCount }, (_, index) => index)
+      : [wild.row];
+    onWildTriggered?.(wild.reel, rows);
+  }, [onWildTriggered, rowCount]);
+  const { wilds, triggerExpansion, clearWilds } = useExpandingWilds(reelCount, rowCount, handleExpansionComplete);
 
   const tryTriggerDragonWild = useCallback((
     reel: number,
@@ -646,7 +649,7 @@ export function useSolaraBonusBuy(
   const { options, purchaseCounts, canPurchase, purchase } = useBonusBuy("solara", userId);
 
   const buyFreeSpins = useCallback(async () => {
-    const option = options.find((o: { id: string }) => o.id === "solara-free-spins");
+    const option = options.find((o) => o.id === "solara-free-spins");
     if (!option) return;
     const result = await purchase(option.id, betAmount);
     onFeatureTriggered?.("free_spins", result.featureConfig);
@@ -654,7 +657,7 @@ export function useSolaraBonusBuy(
   }, [options, betAmount, purchase, onFeatureTriggered]);
 
   const buySuperFreeSpins = useCallback(async () => {
-    const option = options.find((o: { id: string }) => o.id === "solara-super-free-spins");
+    const option = options.find((o) => o.id === "solara-super-free-spins");
     if (!option) return;
     const result = await purchase(option.id, betAmount);
     onFeatureTriggered?.("super_free_spins", result.featureConfig);
@@ -662,7 +665,7 @@ export function useSolaraBonusBuy(
   }, [options, betAmount, purchase, onFeatureTriggered]);
 
   const buyGuaranteedWin = useCallback(async () => {
-    const option = options.find((o: { id: string }) => o.id === "solara-guaranteed-win");
+    const option = options.find((o) => o.id === "solara-guaranteed-win");
     if (!option) return;
     const result = await purchase(option.id, betAmount);
     onFeatureTriggered?.("guaranteed_win", result.featureConfig);

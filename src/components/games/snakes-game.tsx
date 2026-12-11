@@ -17,6 +17,9 @@ import { tumblingFace, useAnimation, useMotionScale, useSleep } from "@/lib/tabl
 import { Die3D } from "@/lib/table-art";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Snakes & Ladders. Two dice walk a token round an eleven-tile circuit; each

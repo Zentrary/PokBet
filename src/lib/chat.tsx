@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 
@@ -172,12 +173,16 @@ class ChatManager {
   private messages = new Map<string, ChatMessage[]>();
   private users = new Map<string, ChatUser>();
   private subscriptions = new Map<string, any>();
-  currentUserId: string | null = null;
+  private currentUserId: string | null = null;
   private currentUsername: string = "";
   private currentAvatar: string = "";
   private currentRole: ChatMessage["role"] = "user";
   private typingTimers = new Map<string, NodeJS.Timeout>();
   private messageCache = new Map<string, ChatMessage[]>();
+
+  getCurrentUserId(): string | null {
+    return this.currentUserId;
+  }
 
   initialize(userId: string, username: string, avatar: string, role: ChatMessage["role"] = "user"): void {
     this.currentUserId = userId;
@@ -655,8 +660,9 @@ export function useChat(channel: ChatChannel, gameId?: string) {
       return;
     }
 
-    // Initialize chat manager
-    chatManager.initialize(profile.id, profile.username || "Player", "", profile.role === "admin" ? "admin" : profile.role === "staff" ? "moderator" : "user");
+    // Map the application's roles to the chat role vocabulary.
+    const chatRole = profile.role === "admin" ? "admin" : profile.role === "staff" ? "moderator" : "user";
+    chatManager.initialize(profile.id, profile.username || "Player", profile.avatar_url || "", chatRole);
 
     // Load initial messages
     const initialMessages = chatManager.getMessages(channel, gameId);
@@ -879,7 +885,7 @@ export function ChatWindow({ channel, gameId, className = "", style = {}, height
           <ChatMessageComponent
             key={msg.id}
             message={msg}
-            isOwn={msg.userId === chatManager.currentUserId}
+            isOwn={msg.userId === chatManager.getCurrentUserId()}
             onAddReaction={addReaction}
             onRemoveReaction={removeReaction}
           />

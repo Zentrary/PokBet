@@ -23,6 +23,9 @@ import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 const CHIPS = [10, 25, 50, 100, 250, 500];
 const FINE_CHIPS = [1, 5, 10, 25, 50, 100, 250, 500];
@@ -88,6 +91,12 @@ export function SicBoGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: realHistory, reload: reloadHistory } = useRoundHistory("sicbo", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [chip, setChip] = useState(25);
   const [bets, setBets] = useState<BetMap>({});
@@ -265,6 +274,23 @@ export function SicBoGame() {
     } else {
       if (typeof balanceAfter === "number") setWallet(balanceAfter);
       void reloadHistory();
+    }
+
+    // Enhancement: RTP tracking
+    rtpEngine.recordRound("sicbo", stakeValue, payout, demoRound);
+
+    // Enhancement: Win celebration for big wins
+    const multiplier = stakeValue > 0 ? payout / stakeValue : 1;
+    if (multiplier >= 5) {
+      celebrateWin({
+        tier: multiplier >= 100 ? "jackpot" : multiplier >= 20 ? "huge" : multiplier >= 10 ? "big" : "medium",
+        multiplier,
+        payout,
+        stake: stakeValue,
+        gameId: "sicbo",
+        onComplete: () => {},
+      });
+      triggerParticles("bigWin", window.innerWidth / 2, window.innerHeight / 2);
     }
   };
 

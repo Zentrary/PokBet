@@ -26,7 +26,7 @@ export default async function DemoSlotGamePage({ params }: Props) {
   return (
     <SlotGate>
       <main>
-        <DemoSlotPlayer game={game} />
+        <DemoSlotPlayer key={game.id} game={game} />
       </main>
     </SlotGate>
   );

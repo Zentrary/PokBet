@@ -52,6 +52,7 @@ export function DartsGame() {
   const idem = useIdem();
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
 
+
   const [pointsText, setPointsText] = useState("100");
   const [diff, setDiff] = useState<Diff>("easy");
   const [busy, setBusy] = useState(false);

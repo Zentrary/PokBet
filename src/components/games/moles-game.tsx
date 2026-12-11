@@ -16,6 +16,9 @@ import { useMotionScale, useShake, useSleep } from "@/lib/table-fx";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Moles. Ten holes dug in a hexagon cluster inside a pit, 1–6 of them hold a

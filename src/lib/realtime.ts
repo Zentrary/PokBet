@@ -67,7 +67,6 @@ export interface LeaderboardUpdate {
   entries: LeaderboardEntry[];
   userRank?: number;
   userEntry?: LeaderboardEntry;
-  /** Epoch ms of the last time this leaderboard payload was produced. */
   lastUpdated?: number;
 }
 

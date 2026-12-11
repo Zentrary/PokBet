@@ -18,6 +18,11 @@ import { fmt, uid } from "@/lib/utils";
 import { sfx } from "@/lib/sound";
 import { cashOutEstimate, chartX, chartY, CRASH_STEP_MS, displayFromMultiplier } from "@/lib/crash-display";
 import { useGameConfig, useRoundHistory } from "@/lib/use-game-config";
+import { useGame } from "@/lib/game-framework";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
+import { useCrashMultiplayer } from "@/lib/enhanced-points-games";
 
 /**
  * Crash.
@@ -93,6 +98,15 @@ export function CrashGame() {
   const demoSpend = demoWallet.spend;
   const demoGain = demoWallet.gain;
   const demoBalance = demoWallet.balance;
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
+
+  // Enhancement: Crash Multiplayer
+  const { state: multiplayerState, myCashout, cashout: multiplayerCashout } = useCrashMultiplayer();
   const roundDemoRef = useRef(false);
   const demoDeathRef = useRef(1);
   const demoStakeRef = useRef(0);
@@ -311,8 +325,27 @@ export function CrashGame() {
       void refresh();
       void reloadHistory();
       if (typeof payload.balance === "number") setWallet(payload.balance);
+
+      // Enhancement: RTP tracking
+      const stake = stakeValue;
+      const payout = Number(payload.payout_points) || 0;
+      rtpEngine.recordRound("crash", stake, payout, demo);
+
+      // Enhancement: Win celebration for big wins
+      const multiplier = stake > 0 ? payout / stake : 1;
+      if (multiplier >= 5) {
+        celebrateWin({
+          tier: multiplier >= 100 ? "jackpot" : multiplier >= 20 ? "huge" : multiplier >= 10 ? "big" : "medium",
+          multiplier,
+          payout,
+          stake,
+          gameId: "crash",
+          onComplete: () => {},
+        });
+        triggerParticles("bigWin", window.innerWidth / 2, window.innerHeight / 2);
+      }
     },
-    [refresh, reloadHistory],
+    [refresh, reloadHistory, demo, stakeValue],
   );
 
   const cashOut = useCallback(async () => {
@@ -1316,6 +1349,60 @@ export function CrashGame() {
             ? { won: false, text: `${th ? "แตกที่" : "Busted at"} ×${Math.max(0, multiplier - 1).toFixed(2)}`, sub: `${th ? "เสียเดิมพัน" : "Stake lost"} ${fmt(round?.stake_value ?? 0)} ${th ? "พอยต์" : "pts"}` }
             : null}
       />
+
+      {/* Enhancement: Win Celebration Overlay */}
+      {winState.active && (
+        <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
+          <div className="text-center">
+            <div
+              className="font-display font-black tabular-nums"
+              style={{
+                fontSize: winState.tier === "jackpot" ? "120px" : winState.tier === "huge" ? "96px" : winState.tier === "big" ? "80px" : "64px",
+                color: winState.tier === "jackpot" ? "#f5c24b" : winState.tier === "huge" ? "#f472b6" : winState.tier === "big" ? "#f5c24b" : "#34d399",
+                textShadow: "0 0 40px currentColor",
+              }}
+            >
+              ×{shown.toFixed(2)}
+            </div>
+            <div className="mt-4 text-2xl font-bold text-white animate-pulse">
+              {winState.tier === "jackpot" ? "JACKPOT!" : winState.tier === "huge" ? "MEGA WIN!" : winState.tier === "big" ? "BIG WIN!" : "WIN!"}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Enhancement: Multiplayer Cashout Feed */}
+      {multiplayerState && multiplayerState.players.length > 0 && (
+        <div className="fixed bottom-24 left-4 right-4 z-50 pointer-events-none">
+          <div className="mx-auto max-w-md pointer-events-auto">
+            <div className="bg-black/80 border border-white/10 rounded-xl p-4 backdrop-blur-sm">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">Live Cashouts</span>
+                <span className="text-xs text-white/50">{multiplayerState.players.length} players</span>
+              </div>
+              <div className="space-y-1">
+                {multiplayerState.players.slice(0, 5).map((player) => (
+                  <div key={player.userId} className="flex items-center justify-between py-1">
+                    <div className="flex items-center gap-2">
+                      {player.avatar && (
+                        <img src={player.avatar} className="w-6 h-6 rounded-full" alt={player.username} />
+                      )}
+                      <span className="text-xs text-white/80 truncate w-20">{player.username}</span>
+                    </div>
+                    <div className="text-xs font-mono font-bold text-emerald-400">
+                      ×{player.cashoutMultiplier.toFixed(2)}
+                    </div>
+                    <div className="text-xs text-white/50">
+                      +{fmt(player.payout)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div aria-hidden className="mobile-play-bar-spacer h-[calc(10rem+env(safe-area-inset-bottom))] max-[360px]:h-[calc(11rem+env(safe-area-inset-bottom))]" />
     </div>
   );
