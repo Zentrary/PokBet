@@ -5,6 +5,7 @@ import { RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { BetPlaque, Chip, ChipStack, CoinSplash, LampCone, Rivet, RoomGlow } from "@/components/games/casino/stage";
 import { FpcArt, SymbolTile } from "@/components/games/casino/fpc-art";
+import { FpcCloth, FpcTray } from "@/components/games/casino/fpc-board";
 import { useAuth, useToast } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
@@ -285,207 +286,83 @@ export function FpcGame() {
       title={th ? "น้ำเต้า ปู ปลา" : "Fish–Prawn–Crab"}
       sub={th ? "ลูกเต๋าสามลูกใต้ฝาทองเหลือง · วางชิปได้ทุกหน้า" : "Three dice under the brass dome · bet any symbol"}
       stage={
-        <RoomGlow className="casino-fx relative flex w-full min-h-[36rem] flex-col items-center overflow-hidden px-3 py-6 sm:px-6 sm:py-8" warm="#ffcf7d">
-          <LampCone x="50%" width={78} intensity={0.7} />
+        <div className="relative flex w-full flex-col items-center overflow-hidden px-2 py-4 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-          {/* ── the table ───────────────────────────────────────────── */}
-          <div className="relative mt-2 w-full max-w-[44rem]" style={{ perspective: "1250px" }}>
-            {/* back rail */}
-            <div
-              aria-hidden
-              className="absolute inset-x-3 -top-3 h-8 rounded-t-[40%]"
-              style={{
-                background: "linear-gradient(180deg, #5b3a1d 0%, #3d2611 55%, #24160a 100%)",
-                boxShadow: "inset 0 1px 0 rgba(255,214,150,0.35), 0 10px 24px -12px #000",
-              }}
-            />
-            <div
-              className="relative overflow-hidden rounded-[2rem] border border-[#d8b25c]/25"
-              style={{
-                transform: "rotateX(17deg)",
-                transformOrigin: "50% 0%",
-                background:
-                  "radial-gradient(ellipse at 50% 12%, #1a7a58 0%, #126146 34%, #0b4531 62%, #062a1e 88%, #041c14 100%)",
-                boxShadow:
-                  "inset 0 1px 0 rgba(255,225,170,0.3), inset 0 -30px 60px rgba(0,0,0,0.55), 0 34px 60px -30px rgba(0,0,0,0.95)",
-              }}
-            >
-              {/* felt weave + printed arcs */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    "repeating-linear-gradient(45deg, rgba(255,255,255,0.028) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgba(0,0,0,0.06) 0 1px, transparent 1px 3px)",
-                  mixBlendMode: "overlay",
-                }}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-[6%] top-[8%] bottom-[10%] rounded-[50%] border border-[#d8b25c]/25"
-                style={{ boxShadow: "inset 0 0 40px rgba(0,0,0,0.35)" }}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-[13%] top-[20%] bottom-[22%] rounded-[50%] border border-[#d8b25c]/12"
-              />
-              <Rivet className="left-4 top-4" />
-              <Rivet className="right-4 top-4" />
-              <Rivet className="left-4 bottom-4" />
-              <Rivet className="right-4 bottom-4" />
+          <div className="relative w-full max-w-[44rem]">
+            <FpcCloth>
+              <div className="relative flex flex-col gap-2 px-[5%] py-[4%]">
+                {/* the tray at the head of the cloth: the dice sit on the plate, the dome
+                    drops over them (fixed-size block so the two stay locked together) */}
+                <div className="relative mx-auto h-[150px] w-[228px] max-w-full">
+                  <FpcTray
+                    shaking={phase === "shake"}
+                    lifted={phase === "reveal"}
+                    className="absolute inset-x-0 top-0 mx-auto w-[92%]"
+                  />
+                  <div className="absolute inset-x-0 top-[58px] flex items-end justify-center gap-1.5">
+                    {(dice ?? [FPC_SYMBOLS[0].id, FPC_SYMBOLS[2].id, FPC_SYMBOLS[4].id]).map((symbol, i) => {
+                      const shown = phase === "reveal" ? i < revealed : false;
+                      return (
+                        <div
+                          key={i}
+                          className="relative transition-transform duration-300"
+                          style={{
+                            transform: shown ? "rotateY(0deg)" : "rotateY(90deg)",
+                            transformStyle: "preserve-3d",
+                            opacity: shown ? 1 : 0.14,
+                          }}
+                        >
+                          <SymbolTile symbol={symbol as FpcSymbol} size={46} glow={shown} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
 
-              {/* plaques */}
-              <div className="relative grid grid-cols-3 gap-2 px-3 pb-4 pt-[13rem] sm:gap-3 sm:px-6 sm:pt-[13.8rem]">
-                {[0, 1, 2, 3, 4, 5].map((i) => {
-                  const symbol = FPC_SYMBOLS[i];
-                  const amount = bets[symbol.id] ?? 0;
-                  const state = stateFor(symbol.id);
-                  return (
-                    <BetPlaque
-                      key={symbol.id}
-                      amount={amount}
-                      state={state}
-                      disabled={playing}
-                      ariaLabel={th ? symbol.th : symbol.en}
-                      onClick={() => (removeMode ? pullChip(symbol.id) : addChip(symbol.id))}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        pullChip(symbol.id);
-                      }}
-                      className={cn("min-h-[5.6rem] overflow-visible", removeMode && "ring-1 ring-rose-400/40")}
-                    >
-                      <span className="relative flex items-center gap-2">
-                        <FpcArt symbol={symbol.id} size={30} />
-                        <span className="font-display text-[13px] font-bold leading-tight sm:text-sm">
-                          {th ? symbol.th : symbol.en}
-                        </span>
-                      </span>
-                      <span className="font-mono text-[10px] font-semibold text-[#f0cf85]/80">
-                        {plaquePayout} {hitLabel}
-                      </span>
-                      {state === "win" && (
-                        <span className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2">
-                          <Sparkles className="h-3.5 w-3.5 text-[#8affc0]" />
-                        </span>
-                      )}
-                      {amount > 0 && (
-                        <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2">
-                          <ChipStack amount={amount} size={22} max={4} />
-                        </span>
-                      )}
-                    </BetPlaque>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* ── dome + tray, standing on the felt ───────────────────── */}
-          <div className="pointer-events-none absolute inset-x-0 top-[3.9rem] z-20 flex justify-center sm:top-[4.4rem]">
-            <div className="relative" style={{ width: "min(16rem, 68vw)" }}>
-              {/* contact shadow */}
-              <div
-                aria-hidden
-                className="absolute inset-x-3 bottom-1 h-9 rounded-[50%] bg-black/55 blur-[10px]"
-              />
-              {/* tray */}
-              <div
-                className="relative mx-auto flex h-[5.4rem] w-full items-center justify-center rounded-[50%] border border-[#c9a15a]/40"
-                style={{
-                  background: "radial-gradient(ellipse at 50% 38%, #3a2a17 0%, #241a0f 68%, #120c06 100%)",
-                  boxShadow: "inset 0 6px 16px rgba(0,0,0,0.75), inset 0 -2px 4px rgba(255,210,150,0.18), 0 12px 22px -14px #000",
-                }}
-              >
-                {/* dice on the tray */}
-                <div className="flex items-end gap-2 sm:gap-3">
-                  {(dice ?? [FPC_SYMBOLS[0].id, FPC_SYMBOLS[2].id, FPC_SYMBOLS[4].id]).map((symbol, i) => {
-                    const shown = phase === "reveal" ? i < revealed : false;
+                {/* six symbol cards, two rows of three, like the paper boards */}
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                  {[0, 1, 2, 3, 4, 5].map((i) => {
+                    const symbol = FPC_SYMBOLS[i];
+                    const amount = bets[symbol.id] ?? 0;
+                    const state = stateFor(symbol.id);
                     return (
-                      <div
-                        key={i}
-                        className="relative transition-transform duration-300"
-                        style={{
-                          transform: shown ? "rotateY(0deg)" : "rotateY(90deg)",
-                          transformStyle: "preserve-3d",
-                          opacity: shown ? 1 : 0.15,
-                          filter: shown ? undefined : "blur(1px)",
+                      <BetPlaque
+                        key={symbol.id}
+                        amount={amount}
+                        state={state}
+                        disabled={playing}
+                        ariaLabel={th ? symbol.th : symbol.en}
+                        onClick={() => (removeMode ? pullChip(symbol.id) : addChip(symbol.id))}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          pullChip(symbol.id);
                         }}
+                        className={cn("min-h-[5.2rem] overflow-visible border-[#ffe9ae]/30 bg-[#052a1d]/55", removeMode && "ring-1 ring-rose-400/40")}
                       >
-                        <SymbolTile symbol={symbol as FpcSymbol} size={54} glow={shown} />
-                      </div>
+                        <span className="flex flex-col items-center gap-0.5">
+                          <FpcArt symbol={symbol.id} size={40} />
+                          <span className="font-display text-[12px] font-bold leading-tight text-[#fff6dc] sm:text-[13px]">
+                            {th ? symbol.th : symbol.en}
+                          </span>
+                          <span className="font-mono text-[9px] font-semibold text-[#ffe9ae]/80">
+                            {plaquePayout} {hitLabel}
+                          </span>
+                        </span>
+                        {state === "win" && (
+                          <span className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2">
+                            <Sparkles className="h-3.5 w-3.5 text-[#8affc0]" />
+                          </span>
+                        )}
+                      </BetPlaque>
                     );
                   })}
                 </div>
-                {/* the dome */}
-                {(phase === "idle" || phase === "shake") && (
-                  <div
-                    aria-hidden
-                    className="absolute inset-x-0 -top-8 flex justify-center"
-                    style={{
-                      animation:
-                        phase === "shake" ? "fpc-bowl-shake 620ms cubic-bezier(0.36,0.07,0.19,0.97) 2" : undefined,
-                    }}
-                  >
-                    <svg viewBox="0 0 240 150" className="w-[104%]">
-                      <defs>
-                        <linearGradient id="brassBody" x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%" stopColor="#fff2c4" />
-                          <stop offset="22%" stopColor="#e8bb63" />
-                          <stop offset="52%" stopColor="#a97a29" />
-                          <stop offset="74%" stopColor="#d7a748" />
-                          <stop offset="100%" stopColor="#6e4a12" />
-                        </linearGradient>
-                        <radialGradient id="brassGlow" cx="34%" cy="18%" r="72%">
-                          <stop offset="0%" stopColor="#fff8dc" stopOpacity="0.95" />
-                          <stop offset="46%" stopColor="#ffe7a8" stopOpacity="0.15" />
-                          <stop offset="100%" stopColor="#000000" stopOpacity="0.35" />
-                        </radialGradient>
-                      </defs>
-                      <ellipse cx="120" cy="132" rx="112" ry="14" fill="rgba(0,0,0,0.45)" />
-                      <path d="M14 128c0-62 47-112 106-112s106 50 106 112z" fill="url(#brassBody)" />
-                      <path d="M14 128c0-62 47-112 106-112s106 50 106 112z" fill="url(#brassGlow)" />
-                      <ellipse cx="120" cy="128" rx="106" ry="12" fill="none" stroke="#5d3d0e" strokeOpacity="0.6" strokeWidth="2" />
-                      <ellipse cx="120" cy="126" rx="100" ry="10" fill="#2a1c0a" opacity="0.5" />
-                      <path d="M52 52c14-22 36-33 60-34-26 8-46 24-58 46z" fill="#fff6d8" opacity="0.55" />
-                      <circle cx="120" cy="14" r="9" fill="url(#brassBody)" stroke="#6e4a12" strokeWidth="1.5" />
-                      <circle cx="118" cy="11" r="3" fill="#fff6d8" opacity="0.7" />
-                    </svg>
-                  </div>
-                )}
-                {phase === "reveal" && (
-                  <div
-                    aria-hidden
-                    className="absolute inset-x-0 -top-8 flex justify-center"
-                    style={{ animation: "fpc-bowl-lift 620ms cubic-bezier(0.3,0.7,0.3,1) both" }}
-                  >
-                    <svg viewBox="0 0 240 150" className="w-[104%]">
-                      <defs>
-                        <linearGradient id="brassBody2" x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%" stopColor="#fff2c4" />
-                          <stop offset="22%" stopColor="#e8bb63" />
-                          <stop offset="52%" stopColor="#a97a29" />
-                          <stop offset="74%" stopColor="#d7a748" />
-                          <stop offset="100%" stopColor="#6e4a12" />
-                        </linearGradient>
-                        <radialGradient id="brassGlow2" cx="34%" cy="18%" r="72%">
-                          <stop offset="0%" stopColor="#fff8dc" stopOpacity="0.95" />
-                          <stop offset="46%" stopColor="#ffe7a8" stopOpacity="0.15" />
-                          <stop offset="100%" stopColor="#000000" stopOpacity="0.35" />
-                        </radialGradient>
-                      </defs>
-                      <path d="M14 128c0-62 47-112 106-112s106 50 106 112z" fill="url(#brassBody2)" />
-                      <path d="M14 128c0-62 47-112 106-112s106 50 106 112z" fill="url(#brassGlow2)" />
-                      <ellipse cx="120" cy="128" rx="106" ry="12" fill="none" stroke="#5d3d0e" strokeOpacity="0.6" strokeWidth="2" />
-                      <circle cx="120" cy="14" r="9" fill="url(#brassBody2)" stroke="#6e4a12" strokeWidth="1.5" />
-                    </svg>
-                  </div>
-                )}
               </div>
-            </div>
+            </FpcCloth>
           </div>
           {banner?.won && <CoinSplash seed={splash} count={18} className="z-30" />}
-        </RoomGlow>
+        </div>
       }
       panel={
         <>
