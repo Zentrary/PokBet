@@ -163,10 +163,13 @@ export function ShellGame() {
     !(demo && pick !== null);
   const shownBalance = stakeCommitted && typeof balance === "number" ? Math.max(0, balance - (stake ?? 0)) : balance;
 
-  const resetTable = () => {
+  /* `keepKey` is for the failure path: if the RPC reply was lost *after* the server
+     committed, replaying the same idempotency key returns that round instead of charging a
+     second stake. A round that settles clears the key through the normal reset. */
+  const resetTable = (keepKey = false) => {
     clearTimers();
     busy.current = false;
-    operationKey.current = null;
+    if (!keepKey) operationKey.current = null;
     setRaised([]);
     setBallVisible(false);
     setBallCup(null);
@@ -204,7 +207,6 @@ export function ShellGame() {
     const reduced = reducedMotion();
     const stakeValue = points;
     busy.current = false;
-    operationKey.current = null;
     setBanner(null);
     setPick(null);
     setStake(stakeValue);
@@ -328,11 +330,12 @@ export function ShellGame() {
       p_legal: true,
     });
     if (error) {
-      busy.current = false;
-      operationKey.current = null;
-      setPick(null);
+      // Nothing was charged: the stake only leaves the wallet when the RPC commits. Put the
+      // table back to idle (keeping the key, see resetTable) so a failure can never leave
+      // the player staring at a dead pick screen.
       push(arcadeError(error, th), "error");
       sfx.error();
+      resetTable(true);
       return;
     }
     const payload = data as ShellPayload;
@@ -380,29 +383,6 @@ export function ShellGame() {
         ? "พร้อมเล่น"
         : "Ready";
 
-  const chip = banner
-    ? { tone: banner.won ? "won" : "lost", text: banner.text, sub: banner.sub }
-    : phase === "reveal"
-      ? {
-          tone: "gold",
-          text: th ? "ลูกบอลสีแดงอยู่ใต้ถ้วยกลาง" : "The red ball is under the middle cup",
-        }
-      : phase === "close"
-        ? { tone: "play", text: th ? "ปิดถ้วย…" : "Cups coming down…" }
-        : phase === "shuffle"
-          ? { tone: "play", text: th ? "สลับถ้วยเร็ว…" : "Fast shuffle…" }
-          : picking
-            ? {
-                tone: "gold",
-                text: th ? "เลือกถ้วยที่มีลูกบอล" : "Pick the cup with the ball",
-              }
-            : phase === "settle"
-              ? { tone: "play", text: th ? "เปิดถ้วย…" : "Opening the cup…" }
-              : {
-                  tone: "idle",
-                  text: th ? "กดเล่น · ลูกบอลสีแดง 1 ลูก ใต้ 3 ถ้วย" : "Press play · one red ball, three cups",
-                };
-
   /* ---------------- scene ---------------- */
 
   const scene = (
@@ -424,52 +404,37 @@ export function ShellGame() {
         el.style.setProperty("--py", "0");
       }}
     >
-      {/* ── room behind the table ───────────────────────────────────────── */}
+      {/* ── the room: a dark hall with one lamp hanging over the table ──── */}
       <div
         aria-hidden
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 80% at 50% -12%, #33203a 0%, #1d1224 42%, #0c0710 78%, #060407 100%)",
+            "radial-gradient(120% 90% at 50% -8%, #2b1c33 0%, #1a1122 40%, #0b0711 74%, #050308 100%)",
         }}
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* the light pool thrown up onto the back wall */}
         <div
-          className="absolute left-1/2 top-[-14%] h-[46%] w-[62%] -translate-x-1/2 rounded-[50%]"
+          className="absolute left-1/2 top-[-16%] h-[44%] w-[64%] -translate-x-1/2 rounded-[50%]"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 45%, rgba(255,216,158,0.38) 0%, rgba(255,182,112,0.12) 44%, transparent 72%)",
-            filter: "blur(9px)",
+              "radial-gradient(ellipse at 50% 45%, rgba(255,216,158,0.34) 0%, rgba(255,182,112,0.11) 46%, transparent 74%)",
+            filter: "blur(10px)",
             transform: "translate3d(calc(-50% + var(--px, 0) * -5px), calc(var(--py, 0) * -4px), 0)",
           }}
         />
-        {/* velvet drapes on both wings */}
+        {/* the cone of lamplight falling from the shade onto the felt */}
         <div
-          className="absolute inset-y-0 left-0 w-[17%]"
+          className="absolute left-1/2 top-0 h-[62%] w-[80%] -translate-x-1/2"
           style={{
+            clipPath: "polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%)",
             background:
-              "repeating-linear-gradient(96deg, rgba(134,44,70,0.55) 0 9px, rgba(44,12,24,0.78) 9px 21px)",
-            boxShadow: "inset -22px 0 34px -14px rgba(0,0,0,0.85)",
+              "linear-gradient(180deg, rgba(255,232,184,0.22) 0%, rgba(255,214,160,0.08) 46%, rgba(255,200,140,0.02) 76%, transparent 100%)",
+            filter: "blur(6px)",
           }}
         />
-        <div
-          className="absolute inset-y-0 right-0 w-[17%]"
-          style={{
-            background:
-              "repeating-linear-gradient(84deg, rgba(134,44,70,0.55) 0 9px, rgba(44,12,24,0.78) 9px 21px)",
-            boxShadow: "inset 22px 0 34px -14px rgba(0,0,0,0.85)",
-          }}
-        />
-        {/* the lamp's beam falling through the smoke of the room onto the felt */}
-        <div
-          className="absolute left-1/2 top-0 h-[74%] w-[78%] -translate-x-1/2"
-          style={{
-            clipPath: "polygon(43% 0%, 57% 0%, 100% 100%, 0% 100%)",
-            background:
-              "linear-gradient(180deg, rgba(255,228,176,0.20) 0%, rgba(255,214,160,0.07) 44%, rgba(255,200,140,0.02) 74%, transparent 100%)",
-            filter: "blur(5px)",
-          }}
-        />
+        {/* dust hanging in the beam */}
         {BOKEH.map((b) => (
           <span
             key={`${b.x}-${b.y}`}
@@ -486,65 +451,99 @@ export function ShellGame() {
           />
         ))}
         <div
-          className="absolute inset-x-0 top-[30%] h-[26%]"
-          style={{ background: "radial-gradient(58% 70% at 50% 40%, rgba(255,196,140,0.12), transparent 72%)" }}
+          aria-hidden
+          className="absolute inset-0"
+          style={{ background: "radial-gradient(118% 100% at 50% 44%, transparent 40%, rgba(0,0,0,0.58) 100%)" }}
         />
       </div>
 
-      {/* ── the table ───────────────────────────────────────────────────── */}
+      {/* ── the table ──────────────────────────────────────────────────────
+          Drawn, not painted: one oval slab whose near edge runs off the bottom
+          of the camera (so the player is clearly sitting at the table), a
+          leather-padded rail around it, green baize, and the three spots the
+          cups live on marked with two concentric rings each. Everything is a
+          gradient or a border, so it scales to any screen without an image. */}
       <div
         className="absolute inset-0"
         style={{
-          transform:
-            "translate3d(calc(var(--px, 0) * 2.5px), calc(var(--py, 0) * 1.5px), 0)",
+          transform: "translate3d(calc(var(--px, 0) * 2.5px), calc(var(--py, 0) * 1.5px), 0)",
         }}
       >
-        {/* far edge rail */}
-        <div
-          aria-hidden
-          className="absolute bottom-[54%] left-1/2 h-[2.6%] w-[86%] -translate-x-1/2 rounded-[50%]"
-          style={{
-            background: "linear-gradient(180deg, #9a6a3c 0%, #5a3418 48%, #2a1609 100%)",
-            boxShadow: "0 10px 20px -4px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,214,150,0.4)",
-          }}
-        />
-
-        {/* felt */}
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 h-[54.5%] overflow-hidden"
-          style={{
-            clipPath: "polygon(7% 0%, 93% 0%, 100% 100%, 0% 100%)",
-            background:
-              "radial-gradient(130% 95% at 50% 0%, #6a2a63 0%, #4a1a47 34%, #33122f 66%, #1c0a1c 100%)",
-          }}
-        >
+        <div aria-hidden className="absolute inset-x-[-16%] bottom-[-54%] h-[128%]">
+          {/* the padded rail: leather over timber, catching the lamp on its lip */}
           <div
             className="absolute inset-0"
             style={{
-              background:
-                "repeating-linear-gradient(112deg, rgba(255,255,255,0.035) 0 1.5px, rgba(0,0,0,0.055) 1.5px 4px)",
+              borderRadius: "50% / 36%",
+              background: "linear-gradient(180deg, #8a5a2e 0%, #6a3f1e 26%, #45260f 62%, #25130a 100%)",
+              boxShadow: "0 -14px 34px -8px rgba(0,0,0,0.75), inset 0 3px 0 rgba(255,220,168,0.3)",
             }}
           />
-          {/* the pool of lamp light on the felt */}
+          {/* gold piping between rail and felt */}
           <div
-            className="absolute inset-x-0 top-0 h-[86%]"
+            className="absolute inset-[4.6%]"
             style={{
-              background:
-                "radial-gradient(62% 76% at 50% 6%, rgba(255,232,182,0.30) 0%, rgba(255,198,140,0.10) 46%, transparent 74%)",
+              borderRadius: "50% / 36%",
+              background: "linear-gradient(180deg, #f7db9f 0%, #c2943f 38%, #7a4f17 72%, #4a2c0c 100%)",
+              opacity: 0.9,
             }}
           />
-          {/* the gold inlay ring the cups are shuffled inside */}
+          {/* green baize */}
           <div
-            className="absolute left-1/2 bottom-[38%] h-[44%] w-[72%] -translate-x-1/2 rounded-[50%] border border-[#f0c987]/25"
-            style={{ boxShadow: "inset 0 0 44px rgba(0,0,0,0.25)" }}
-          />
-          <div className="absolute left-1/2 bottom-[41%] h-[38%] w-[64%] -translate-x-1/2 rounded-[50%] border border-[#f0c987]/12" />
-          {/* near felt shading, so the table reads as receding */}
-          <div
-            className="absolute inset-x-0 bottom-0 h-[46%]"
-            style={{ background: "linear-gradient(0deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.18) 42%, transparent 100%)" }}
-          />
+            className="absolute inset-[6.6%] overflow-hidden"
+            style={{
+              borderRadius: "50% / 36%",
+              background:
+                "radial-gradient(72% 78% at 50% 24%, #1e7d54 0%, #15614a 34%, #0e4231 66%, #06251a 100%)",
+              boxShadow: "inset 0 20px 48px rgba(0,0,0,0.55), inset 0 -12px 34px rgba(0,0,0,0.45)",
+            }}
+          >
+            {/* the weave of the cloth */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "repeating-linear-gradient(112deg, rgba(255,255,255,0.035) 0 1.5px, rgba(0,0,0,0.055) 1.5px 4px)",
+              }}
+            />
+            {/* the pool of lamp light on the cloth */}
+            <div
+              className="absolute inset-x-0 top-0 h-[84%]"
+              style={{
+                background:
+                  "radial-gradient(56% 70% at 50% 2%, rgba(255,238,200,0.26) 0%, rgba(255,208,150,0.08) 48%, transparent 76%)",
+              }}
+            />
+            {/* the dealer's ring, inlaid in gold */}
+            <div className="absolute left-1/2 top-[24%] h-[54%] w-[72%] -translate-x-1/2 rounded-[50%] border border-[#f0c987]/22" />
+            <div className="absolute left-1/2 top-[29%] h-[44%] w-[62%] -translate-x-1/2 rounded-[50%] border border-[#f0c987]/13" />
+            {/* shading where the cloth tucks under the near rail */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-[34%]"
+              style={{ background: "linear-gradient(0deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.14) 46%, transparent 100%)" }}
+            />
+          </div>
+        </div>
+
+        {/* the three spots: two concentric rings each, one per cup */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[21%] z-10">
+          {CUP_X.map((x) => (
+            <div key={x} className="absolute w-[27%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%` }}>
+              <div
+                className={cn(
+                  "shell-spot relative aspect-[4/1] w-full rounded-[50%] border border-[#f0c987]/40",
+                  picking && "shell-spot-live",
+                )}
+                style={{
+                  background:
+                    "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.12) 58%, transparent 78%)",
+                  boxShadow: "inset 0 1px 2px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,214,150,0.08)",
+                }}
+              >
+                <div className="absolute inset-[19%] rounded-[50%] border border-[#f0c987]/30" />
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* the cups */}
@@ -580,7 +579,7 @@ export function ShellGame() {
                 {/* the red ball, on the felt, painted behind the cup */}
                 <span
                   aria-hidden
-                  className="absolute left-1/2 bottom-[4%] z-0 block w-[36%] -translate-x-1/2"
+                  className="absolute left-1/2 bottom-[6%] z-0 block w-[34%] -translate-x-1/2"
                   style={{
                     opacity: isBall && ballVisible ? 1 : 0,
                     transform: `translateX(-50%) scale(${isBall && ballVisible ? 1 : 0.72})`,
@@ -620,7 +619,7 @@ export function ShellGame() {
                   )}
                   style={{
                     transform: isRaised
-                      ? "translateY(-30%) rotate(-6deg)"
+                      ? "translateY(-26%) rotate(-3deg)"
                       : isMoving
                         ? "translateY(-9%)"
                         : lit || isPicked
@@ -647,26 +646,6 @@ export function ShellGame() {
                   )}
                 </button>
 
-                {/* tap affordance on the felt while the table is waiting for a pick */}
-                {picking && (
-                  <>
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-x-[6%] bottom-[-3%] h-[13%] rounded-[50%]"
-                      style={{
-                        background:
-                          "radial-gradient(ellipse at center, rgba(255,209,102,0.5) 0%, rgba(255,209,102,0.18) 52%, transparent 76%)",
-                        animation: "shell-pick-pulse 1.7s ease-in-out infinite",
-                      }}
-                    />
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-x-[10%] bottom-[-2%] h-[9%] rounded-[50%] border border-[#ffd166]/55"
-                      style={{ animation: "shell-pick-pulse 1.7s ease-in-out infinite" }}
-                    />
-                  </>
-                )}
-
               </div>
             );
           })}
@@ -674,15 +653,16 @@ export function ShellGame() {
 
         {/* your stake, pushed out on the felt as chips */}
         {stake !== null && (
-          <div className="pointer-events-none absolute bottom-[11%] left-[4%] z-20 flex flex-col items-start gap-1">
-            <span className="rounded-full border border-[#ffd166]/30 bg-black/45 px-2 py-[1px] font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#ffe0a3]">
+          <div className="pointer-events-none absolute bottom-[2.5%] right-[4%] z-40 flex flex-col items-end gap-1">
+            <span className="rounded-full border border-[#ffd166]/30 bg-black/50 px-2 py-[1px] font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#ffe0a3]">
               {th ? "เดิมพัน" : "Stake"} {fmt(stake)}
             </span>
             <ChipStack amount={stake} size={20} max={4} />
           </div>
         )}
 
-        {/* the front rail: closest thing to the camera, so it laps over the felt */}
+        {/* the player's armrest: the closest thing to the camera, so it laps over
+            the cloth. Leather, with the stitching you would run a thumb along */}
         <div
           aria-hidden
           className="absolute inset-x-[-4%] bottom-0 z-30 h-[10.5%]"
@@ -690,35 +670,24 @@ export function ShellGame() {
             borderTopLeftRadius: "44% 22%",
             borderTopRightRadius: "44% 22%",
             background:
-              "linear-gradient(180deg, #b07a42 0%, #8a5628 16%, #61371a 48%, #3a1e0d 78%, #201006 100%)",
+              "linear-gradient(180deg, #6e4622 0%, #573417 20%, #3a2110 56%, #241208 82%, #150b05 100%)",
             boxShadow:
-              "0 -12px 26px -8px rgba(0,0,0,0.75), inset 0 2px 0 rgba(255,224,168,0.45), inset 0 -10px 18px rgba(0,0,0,0.6)",
+              "0 -14px 30px -8px rgba(0,0,0,0.8), inset 0 2px 0 rgba(255,214,150,0.35), inset 0 -10px 18px rgba(0,0,0,0.65)",
           }}
         >
+          {/* a seam of stitching along the leather */}
           <span
-            className="absolute inset-x-[8%] top-[26%] h-[2px] rounded-full"
-            style={{ background: "linear-gradient(90deg, transparent, rgba(255,226,175,0.5), transparent)" }}
+            className="absolute inset-x-[7%] top-[22%] h-[1px]"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(90deg, rgba(255,226,175,0.55) 0 5px, transparent 5px 11px)",
+            }}
           />
-        </div>
-
-        {/* instruction / result chip */}
-        <div className="pointer-events-none absolute inset-x-0 top-[3.5%] z-40 flex justify-center px-3">
-          <div
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            className={cn(
-              "max-w-[94%] rounded-full border px-3 py-1 text-center text-[11px] font-bold leading-tight shadow-[0_8px_20px_-8px_rgba(0,0,0,0.9)] backdrop-blur-sm sm:text-xs",
-              chip.tone === "won" && "border-emerald-300/60 bg-[#06382c]/85 text-emerald-50",
-              chip.tone === "lost" && "border-rose-300/60 bg-[#3d1419]/85 text-rose-50",
-              chip.tone === "gold" && "border-[#ffd166]/60 bg-[#241505]/85 text-[#ffe6a6]",
-              chip.tone === "play" && "border-sky-300/40 bg-[#071a26]/85 text-sky-100",
-              chip.tone === "idle" && "border-white/15 bg-black/45 text-white/60",
-            )}
-          >
-            {chip.text}
-            {chip.sub && <span className="ml-1.5 font-mono text-[10px] font-black opacity-90">{chip.sub}</span>}
-          </div>
+          {/* the lamp catching the rolled edge */}
+          <span
+            className="absolute inset-x-[6%] top-0 h-[2px] rounded-full"
+            style={{ background: "linear-gradient(90deg, transparent, rgba(255,226,175,0.6), transparent)" }}
+          />
         </div>
 
         {banner?.won && <CoinSplash seed={splash} count={16} className="z-40" />}
@@ -767,11 +736,14 @@ export function ShellGame() {
 
           {scene}
 
+          {/* the one line of narration under the table. The pill that used to sit
+              on top of the cloth said the same thing twice, so it is gone. */}
+          <div role="status" aria-live="polite" aria-atomic="true" className="relative z-30 mx-auto mb-1 mt-2 w-full max-w-[44rem]">
           <TableStatus
             state={playing ? "active" : banner ? (banner.won ? "won" : "lost") : "ready"}
             label={statusLabel}
             icon={<Hand className="h-3.5 w-3.5 text-gold" />}
-            className="relative z-30 mx-auto mb-1 mt-2 max-w-[44rem]"
+            className="mx-auto"
           >
             <span className="flex min-w-0 flex-wrap items-center gap-x-2">
               <span>
@@ -800,6 +772,7 @@ export function ShellGame() {
               </span>
             </span>
           </TableStatus>
+          </div>
         </RoomGlow>
       }
       panel={
@@ -931,6 +904,9 @@ export function ShellGame() {
  * pick.
  */
 function CupArt({ glow, bob = false }: { glow: boolean; bob?: boolean }) {
+  // An INVERTED cup: mouth down on the cloth, closed base facing the lamp, bell profile with
+  // a real lip. It has to read as a shell you could put your hand over — never as an open
+  // vessel — so there is no dark opening anywhere in this drawing.
   return (
     <svg
       viewBox="0 0 120 156"
@@ -943,46 +919,59 @@ function CupArt({ glow, bob = false }: { glow: boolean; bob?: boolean }) {
       aria-hidden
     >
       <defs>
-        <linearGradient id="cupBrass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fff6d6" />
-          <stop offset="16%" stopColor="#f4d085" />
-          <stop offset="42%" stopColor="#c1903a" />
-          <stop offset="60%" stopColor="#efc46d" />
-          <stop offset="82%" stopColor="#a06f22" />
-          <stop offset="100%" stopColor="#6a450f" />
+        <linearGradient id="cupBrass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#5d3a0b" />
+          <stop offset="8%" stopColor="#a97a28" />
+          <stop offset="24%" stopColor="#eccb87" />
+          <stop offset="38%" stopColor="#fff6da" />
+          <stop offset="54%" stopColor="#e6bb6a" />
+          <stop offset="72%" stopColor="#a97a28" />
+          <stop offset="88%" stopColor="#d8ae64" />
+          <stop offset="100%" stopColor="#573508" />
         </linearGradient>
-        <linearGradient id="cupShade" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#000000" stopOpacity="0.4" />
-          <stop offset="24%" stopColor="#000000" stopOpacity="0" />
-          <stop offset="74%" stopColor="#000000" stopOpacity="0" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0.48" />
+        <linearGradient id="cupShade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fff3cd" stopOpacity="0.4" />
+          <stop offset="46%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.42" />
         </linearGradient>
-        <radialGradient id="cupMouth" cx="50%" cy="50%" r="60%">
-          <stop offset="0%" stopColor="#120a03" />
-          <stop offset="70%" stopColor="#2a1a08" />
-          <stop offset="100%" stopColor="#4a3010" />
+        <radialGradient id="cupBase" cx="40%" cy="26%" r="80%">
+          <stop offset="0%" stopColor="#f6e7bf" />
+          <stop offset="46%" stopColor="#dcb877" />
+          <stop offset="82%" stopColor="#a87c30" />
+          <stop offset="100%" stopColor="#6b4611" />
         </radialGradient>
       </defs>
-      {/* a whisper of ambient occlusion at the base — the cast shadow lives on the felt
-          (outside this SVG) so it stays put while the cup lifts */}
-      <ellipse cx="60" cy="152" rx="33" ry="5" fill="rgba(0,0,0,0.35)" />
-      {/* body */}
-      <path d="M19 29h82l-10 102c-1 12-16 21-31 21s-30-9-31-21z" fill="url(#cupBrass)" />
-      <path d="M19 29h82l-10 102c-1 12-16 21-31 21s-30-9-31-21z" fill="url(#cupShade)" />
-      {/* inside the mouth, so an open cup reads as hollow */}
-      <ellipse cx="60" cy="29" rx="41" ry="10" fill="url(#cupBrass)" />
-      <ellipse cx="60" cy="30" rx="35" ry="6.4" fill="url(#cupMouth)" />
-      <ellipse cx="60" cy="29" rx="41" ry="10" fill="none" stroke="#5c3b0c" strokeOpacity="0.6" strokeWidth="1.6" />
-      <ellipse cx="60" cy="30" rx="35" ry="6.4" fill="none" stroke="#ffe9ac" strokeOpacity="0.4" strokeWidth="1" />
-      {/* specular sweep */}
-      <path d="M31 40c2 24 3 50 5 72 1 8 3 14 6 18-9-8-14-20-15-34z" fill="#fff9e3" opacity="0.55" />
-      <path d="M88 44c-2 22-4 44-6 64" stroke="#fff3cd" strokeOpacity="0.3" strokeWidth="5" strokeLinecap="round" fill="none" />
-      {/* base ring */}
-      <ellipse cx="60" cy="149" rx="31" ry="7" fill="#6a450f" opacity="0.85" />
-      <ellipse cx="60" cy="148" rx="26" ry="5" fill="#c99a45" opacity="0.6" />
+
+      {/* the mouth, planted on the cloth */}
+      <ellipse cx="60" cy="146" rx="45" ry="8" fill="rgba(0,0,0,0.34)" />
+
+      {/* bell body: curved flanks, rounded shoulder */}
+      <path
+        d="M32 36 C 26 66, 18 110, 14 142 Q 60 161 106 142 C 102 110, 94 66, 88 36 Q 60 25 32 36 Z"
+        fill="url(#cupBrass)"
+      />
+      <path
+        d="M32 36 C 26 66, 18 110, 14 142 Q 60 161 106 142 C 102 110, 94 66, 88 36 Q 60 25 32 36 Z"
+        fill="url(#cupShade)"
+      />
+
+      {/* the lip: dark band, bright catch on its front edge */}
+      <path d="M14 142 Q 60 161 106 142" fill="none" stroke="#4d2f07" strokeOpacity="0.5" strokeWidth="6" strokeLinecap="round" />
+      <path d="M16 143 Q 60 158 104 143" fill="none" stroke="#fff3cd" strokeOpacity="0.55" strokeWidth="1.7" strokeLinecap="round" />
+
+      {/* one crease of light down the left flank, one soft bounce on the right */}
+      <path d="M37 48 C 31 80, 25 116, 22 137 C 27 114, 34 79, 41 48 Z" fill="#fffaea" opacity="0.45" />
+      <path d="M82 52 C 89 94, 95 124, 99 137" stroke="#fff3cd" strokeOpacity="0.18" strokeWidth="5" strokeLinecap="round" fill="none" />
+
+      {/* the base, now on top: a disc with a recessed foot */}
+      <ellipse cx="60" cy="36" rx="28" ry="9" fill="url(#cupBase)" />
+      <ellipse cx="60" cy="36" rx="28" ry="9" fill="none" stroke="#6b4611" strokeOpacity="0.45" strokeWidth="1.4" />
+      <ellipse cx="60" cy="37" rx="19" ry="5.6" fill="none" stroke="#8a6423" strokeOpacity="0.4" strokeWidth="1.4" />
+      <ellipse cx="60" cy="36.5" rx="12" ry="3.3" fill="#fff8e2" fillOpacity="0.22" />
+      <ellipse cx="60" cy="34.6" rx="23" ry="6.4" fill="none" stroke="#fffdf2" strokeOpacity="0.42" strokeWidth="1.1" />
+
       {/* rim sparkle */}
-      <circle cx="33" cy="25" r="2.4" fill="#fffdf0" opacity="0.95" />
-      <circle cx="85" cy="27" r="1.7" fill="#fffdf0" opacity="0.7" />
+      <circle cx="47" cy="31" r="1.9" fill="#fffdf0" opacity="0.8" />
     </svg>
   );
 }

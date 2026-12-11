@@ -18,6 +18,14 @@ no emoji, no flat grids.
 | แครปส์ (Craps) | `/games/craps` | `tcg_craps_hand(jsonb, text, boolean)` | green felt, pass/don't/field/props, point puck |
 | ยิงจุดโทษ (Penalty shootout) | `/games/penalty` | `tcg_penalty_start` · `tcg_penalty_shoot` · `tcg_penalty_cashout` | stadium, keeper who dives, net that bulges |
 
+> **Hosted-project repair.** On the deployed project this migration had not been applied,
+> so every real-mode ถ้วยสลับ pick failed with `Could not find the function
+> public.tcg_shell_play(p_idem, p_legal, p_pick, p_points)` — and, once the function existed,
+> the round INSERT hit `tcg_game_rounds_game_check`, which did not list `shell` either.
+> `20261220000000_shell_play_rpc.sql` re-applies just what ถ้วยสลับ needs (settings, the RPC,
+> the game-check entry, the public config) and is idempotent, so it is safe on a database
+> where the five-games migration ran in full, in part, or not at all.
+
 All five follow the existing settlement contract:
 
 ```
@@ -78,10 +86,17 @@ void on a triple.
   cannot be tracked. The pick is the only call that reaches `tcg_shell_play`, which draws
   the winning slot server-side at that moment — the shuffle on screen carries no
   information the player (or a patched client) could use, and abandoned rounds cost
-  nothing. Depth comes from a trapezoid felt receding to a far rail, a foreground rail
-  that laps over it, cast shadows that stay on the felt when a cup lifts, contact
-  shadows/ highlights on the brass, a hanging beam of light through the room haze, and a
-  pointer parallax on the table group (`--px/--py`, mouse only).
+  nothing.
+  The cups are **inverted** — mouth down on the cloth, closed base to the lamp — so lifting
+  one is what reveals the ball, and a wrong pick lifts an empty cup before the ball's cup
+  follows a beat later. The table itself is drawn from gradients: one oval slab whose near
+  edge runs off the bottom of the camera (you are sitting at it), a leather-padded rail with
+  a stitched armrest, gold piping, green baize with a lamb's-wool weave, and the three spots
+  marked by two concentric rings each; those rings are the tap targets and catch the lamp
+  while the table waits for a pick. A hanging beam of light, dust in the air and a pointer
+  parallax on the table group (`--px/--py`, mouse only) finish the depth. The narration
+  lives in one strip under the table — the pill that used to float over the cloth said the
+  same thing twice and is gone.
 * **Craps** — the dice are thrown from the rail with rotation, the puck flips to ON when
   a point is established, and long hands fast-forward the middle rolls.
 * **Penalty** — the keeper commits to a side and dives (`keeper-dive`/`keeper-catch`),
