@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { GameTile } from "@/components/game-tile";
+import { DEMO_SLOTS } from "@/lib/demo-slots";
 import { games } from "@/lib/games";
 import { useI18n } from "@/lib/i18n";
 import { useSlotsVisible } from "@/lib/slot-visibility";
@@ -45,6 +47,49 @@ export function GamesHub() {
       {shelf(th ? "เกมการ์ด" : "Card Games", th ? "ใช้การ์ดสะสม" : "Stake your cards", cardShelf, <Layers className="h-4 w-4" />)}
       {shelf(th ? "สล็อต" : "Slots", th ? "หมุนวงล้อ & แจ็คพอต" : "Spin & win", slotShelf, <Sparkles className="h-4 w-4" />)}
       {shelf(th ? "เกมพอยต์" : "Points Games", th ? "ออลดั้งเดิม & คาสิโน" : "Originals & casino", pointShelf, <Dices className="h-4 w-4" />)}
+      {/* Separate shelf for the partner demo catalogue — its own banner and its own lobby
+          (/games/demo-slots); these tiles never join the in-house slot shelf above. */}
+      {slotsVisible && (
+        <section className="mt-8 sm:mt-10">
+          <Link
+            href="/games/demo-slots"
+            className="block rounded-2xl border border-[#33ff88]/25 bg-gradient-to-br from-[#12233a] to-[#0b1526] p-4 transition hover:border-[#33ff88]/60 sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-[15px] font-extrabold text-white sm:text-lg">
+                  {th ? "สล็อตเดโม · ค่ายพันธมิตร" : "Demo slots · partner providers"}
+                </h2>
+                <p className="mt-0.5 text-xs text-white/40">
+                  {th
+                    ? "100 เกมทดลองเล่นฟรีจาก PG Soft, Pragmatic Play, JILI และ BGaming · เล่นในเว็บ ไม่ใช้พอยต์"
+                    : "100 free demo games from PG Soft, Pragmatic Play, JILI & BGaming · played in-site, no points"}
+                </p>
+              </div>
+              <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-[#33ff88]">
+                {th ? "ดูทั้งหมด" : "View all"} <ArrowRight className="h-3 w-3" />
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8">
+              {DEMO_SLOTS.slice(0, 8).map((slot) => (
+                <span
+                  key={slot.id}
+                  className="relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10"
+                >
+                  <Image
+                    src={slot.image}
+                    alt={slot.name}
+                    fill
+                    sizes="(max-width: 640px) 22vw, 11vw"
+                    loading="lazy"
+                    className="object-cover"
+                  />
+                </span>
+              ))}
+            </div>
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

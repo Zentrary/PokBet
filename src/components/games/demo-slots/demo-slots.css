@@ -1,0 +1,261 @@
+/* Demo slot lobby + player — deep navy shell with the site's green accent, kept visually
+   separate from the gold provider lobby so the two shelves never read as one. */
+.dsl-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem clamp(0.9rem, 3vw, 2rem) 1.8rem;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(51, 255, 136, 0.12), transparent 60%),
+    linear-gradient(180deg, #0b1626 0%, #0a1120 60%, #070d18 100%);
+  color: #eaf6ee;
+  font-family: "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+}
+.dsl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  width: min(94vw, 72rem);
+  margin: 0 auto;
+}
+.dsl-back {
+  color: rgba(234, 246, 238, 0.85);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dsl-title {
+  text-align: center;
+  line-height: 1.25;
+}
+.dsl-title span {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #7dffb0;
+}
+.dsl-title small {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(234, 246, 238, 0.6);
+}
+.dsl-count {
+  text-align: right;
+  white-space: nowrap;
+}
+.dsl-count small {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.dsl-count strong {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  color: #b8ffd4;
+}
+.dsl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(94vw, 72rem);
+  margin: 0 auto;
+}
+.dsl-chip {
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(51, 255, 136, 0.35);
+  background: rgba(51, 255, 136, 0.08);
+  color: #b8ffd4;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dsl-chip.on {
+  background: rgba(51, 255, 136, 0.9);
+  color: #06180d;
+  border-color: transparent;
+}
+.dsl-search {
+  flex: 1 1 12rem;
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(234, 246, 238, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eaf6ee;
+  font-size: 0.9rem;
+}
+.dsl-search::placeholder {
+  color: rgba(234, 246, 238, 0.4);
+}
+.dsl-note {
+  width: min(94vw, 72rem);
+  margin: 0 auto;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: rgba(234, 246, 238, 0.66);
+}
+.dsl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.85rem;
+  width: min(94vw, 72rem);
+  margin: 0 auto;
+}
+.dsl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.55rem;
+  border-radius: 1.05rem;
+  border: 1px solid rgba(51, 255, 136, 0.22);
+  background: linear-gradient(165deg, #12233a, #0b1526);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.dsl-card:hover,
+.dsl-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(51, 255, 136, 0.55);
+}
+.dsl-cover {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #0a1120;
+}
+.dsl-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.dsl-badge {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(6, 24, 13, 0.78);
+  border: 1px solid rgba(51, 255, 136, 0.45);
+  color: #b8ffd4;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dsl-card h2 {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  color: #eaf6ee;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dsl-play {
+  margin-top: auto;
+  min-height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #4dffa0, #22c96d);
+  color: #06180d;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.dsl-empty {
+  width: min(94vw, 72rem);
+  margin: 2rem auto;
+  text-align: center;
+  color: rgba(234, 246, 238, 0.6);
+}
+
+/* Full-screen player frame — the game stays inside the site. */
+.dsl-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  background: #05090f;
+}
+.dsl-frame-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(51, 255, 136, 0.3);
+  background: #0a1120;
+}
+.dsl-frame-bar strong {
+  color: #7dffb0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dsl-frame-bar .dsl-badge {
+  position: static;
+}
+.dsl-frame-bar a {
+  color: #cfe4ff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.dsl-frame-bar a.dsl-back {
+  color: rgba(234, 246, 238, 0.85);
+}
+.dsl-frame-bar .dsl-external {
+  margin-left: auto;
+}
+.dsl-frame iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #0a1120;
+}
+.dsl-loading {
+  position: absolute;
+  inset: 3rem 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  color: rgba(234, 246, 238, 0.7);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem;
+  pointer-events: none;
+}
+.dsl-loading.gone {
+  display: none;
+}
+.dsl-spinner {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  border: 3px solid rgba(51, 255, 136, 0.2);
+  border-top-color: #33ff88;
+  animation: dsl-spin 900ms linear infinite;
+}
+@keyframes dsl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.dsl-loading a {
+  pointer-events: auto;
+  color: #cfe4ff;
+  font-size: 0.85rem;
+}
