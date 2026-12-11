@@ -14,7 +14,7 @@ no emoji, no flat grids.
 |---|---|---|---|
 | น้ำเต้า ปู ปลา (Fish–Prawn–Crab) | `/games/fpc` | `tcg_fpc_play(jsonb, text, boolean)` | brass dome over three symbol dice, six printed plaques |
 | ไฮโลไทย (Thai Hi-Lo) | `/games/hilothai` | `tcg_hilothai_play(jsonb, text, boolean)` | rattan mat, coconut bowl, three ivory dice |
-| ถ้วยสลับ (Shell shuffle) | `/games/shell` | `tcg_shell_play(int, bigint, text, boolean)` | three brass cups, one pearl, twelve honest swaps |
+| ถ้วยสลับ (Shell shuffle) | `/games/shell` | `tcg_shell_play(int, bigint, text, boolean)` | first-person table, three brass cups, one red ball, bet → reveal → fast shuffle → pick |
 | แครปส์ (Craps) | `/games/craps` | `tcg_craps_hand(jsonb, text, boolean)` | green felt, pass/don't/field/props, point puck |
 | ยิงจุดโทษ (Penalty shootout) | `/games/penalty` | `tcg_penalty_start` · `tcg_penalty_shoot` · `tcg_penalty_cashout` | stadium, keeper who dives, net that bulges |
 
@@ -71,10 +71,17 @@ void on a triple.
   then three ivory tiles flip one at a time; matching plaques light up and coins splash.
 * **Hi-Lo** — coconut bowl rattles over the dice, lifts, and the 3D dice settle on the
   numbers the RPC rolled (`Die3D` from `@/lib/table-art`).
-* **Shell** — the dealer shows the pearl, covers it, then performs the server's exact
-  12-swap trail one swap at a time; the cups lift, cross in front of each other
-  (alternating z-order) and drop. The pearl is under the cup that **ends** in the
-  winning slot, so the reveal and the settlement always point at the same cup.
+* **Shell** — the 2.5D table plays the round in the fairground order instead of asking for
+  a cup first: Play commits the stake, all three cups lift so the **red ball** is visible
+  under the middle cup, the cups drop and the dealer shuffles fast (12 swaps, 190 ms each),
+  and only then does the player pick. The ball is hidden for the whole shuffle, so it
+  cannot be tracked. The pick is the only call that reaches `tcg_shell_play`, which draws
+  the winning slot server-side at that moment — the shuffle on screen carries no
+  information the player (or a patched client) could use, and abandoned rounds cost
+  nothing. Depth comes from a trapezoid felt receding to a far rail, a foreground rail
+  that laps over it, cast shadows that stay on the felt when a cup lifts, contact
+  shadows/ highlights on the brass, a hanging beam of light through the room haze, and a
+  pointer parallax on the table group (`--px/--py`, mouse only).
 * **Craps** — the dice are thrown from the rail with rotation, the puck flips to ON when
   a point is established, and long hands fast-forward the middle rolls.
 * **Penalty** — the keeper commits to a side and dives (`keeper-dive`/`keeper-catch`),

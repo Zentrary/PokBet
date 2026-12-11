@@ -1283,6 +1283,17 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
+/* Shell pick: the warm halo on the felt under each cup while the table waits. */
+@keyframes shell-pick-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.94); }
+  50% { opacity: 0.95; transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The halo still marks the tap targets, it just stops breathing. */
+  [style*="shell-pick-pulse"] { animation: none !important; opacity: 0.6; }
+}
+
 /* Craps: the rail-to-felt throw. */
 @keyframes craps-toss {
   0%   { transform: translate3d(-16%, 34%, 0) rotate(-320deg) scale(0.86); opacity: 0; }
@@ -1394,6 +1405,13 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   position: relative;
   isolation: isolate;
   min-height: 100%;
+  /* CHANGED: the decorative blurred glow in ::after spills ~120px past the right edge on a
+     phone. A plain overflow-x:hidden would turn this into a scroll container and break the
+     sticky bet panel, so clip the glow instead: `clip` trims the paint without creating a
+     scrollport. Without this, the overflowing glow widened the mobile layout viewport
+     (390 → 509px) and Chrome shrank the whole page to fit, which is why the game looked
+     glued to the left edge with a strip of room art down the right side. */
+  overflow-x: clip;
 }
 
 .points-game-environment__backdrop {

@@ -1,9 +1,11 @@
 /**
  * ถ้วยสลับ (Shell Game).
  *
- * Three cups, one ball. The player picks a cup; the server decides where the ball started and sends
- * back the exact swap sequence, so the shuffling the player watches is the same shuffle that decided
- * the round — no client-side sleight of hand in either direction.
+ * Three cups, one red ball. The round now runs in the fairground order: the player places the bet,
+ * the dealer shows the ball under the middle cup, the cups close and shuffle fast, and only then
+ * does the player pick. The winning slot is drawn server-side when the pick arrives
+ * (`tcg_shell_play`), so the shuffle the player watched carries no information about the result —
+ * the pick is a clean 1-in-3 for the player and a clean 1-in-3 for the house.
  *
  * Payout is a flat multiple of the stake (default 2.85× on three cups → 95% RTP), tunable from
  * Admin → Games. The animation difficulty (number of swaps) is cosmetic and never changes the odds.
