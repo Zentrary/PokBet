@@ -1,9 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { AztecGoldSettings } from "@/components/admin/aztec-gold-settings";
-import { AztecSettings } from "@/components/admin/aztec-settings";
-import { SlotRealPlayPanel } from "@/components/admin/slot-real-play-panel";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, ExternalLink, Gem } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -77,24 +74,14 @@ export default function AdminGameSettings() {
         </Link>
       </div>
 
-      {game.category === "slots" && (
-        <div className="mt-5">
-          <SlotRealPlayPanel />
-        </div>
-      )}
-
-      {game.id === "aztec-gold" ? <AztecGoldSettings /> : game.id === "aztec" || game.id === "solara" ? (
-        <AztecSettings key={game.id} game={game.id} />
-      ) : (
-        <SettingsForm
-          fields={game.fields}
-          sections={sections}
-          defaults={game.defaults}
-          groupSave={game.groupSave}
-          validate={game.validate}
-          stickySave
-        />
-      )}
+      <SettingsForm
+        fields={game.fields}
+        sections={sections}
+        defaults={game.defaults}
+        groupSave={game.groupSave}
+        validate={game.validate}
+        stickySave
+      />
 
       {/* CHANGED: loot boxes are content, and content has its own pages. This screen only
           carries the game settings, with one link into the box list — no second create flow. */}

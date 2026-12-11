@@ -29,9 +29,9 @@ const GAME_SLUGS = [
   "videopoker",
   "bingo",
   "fishing",
-  // CHANGED: both slot cabinets were removed at the owner's request.
-  // CHANGED (Round 72): the slot shelf is closed by default and switched from Admin → Games, so
-  // its routes (solara / ayutthaya / mahjong / pgsoft) are not advertised to crawlers.
+  // 2026-12-11: the in-house slot cabinets were removed at the owner's request; the partner
+  // demo-slot lobby is the only slot shelf left, and it is advertised here.
+  "demo-slots",
   // 2026-12-08: the ten Stake-style originals.
   "drill",
   "moles",

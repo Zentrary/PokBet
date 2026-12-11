@@ -39,19 +39,6 @@ export default function AdminGames() {
         });
         setEnabled((old) => ({ ...old, ...map }));
       });
-    for (const game of ["aztec", "solara"])
-      void supabase
-        .from(`tcg_${game}_config`)
-        .select("enabled")
-        .eq("id", true)
-        .single()
-        .then(({ data }) => {
-          if (data)
-            setEnabled((old) => ({
-              ...old,
-              [`${game}_enabled`]: data.enabled === true,
-            }));
-        });
   }, []);
 
   // CHANGED (Round 71): the plain icon-and-two-buttons card was the dullest thing in the back
@@ -59,11 +46,7 @@ export default function AdminGames() {
   // status badge on the picture and the actions sitting on the scrim underneath.
   const gameCard = (game: GameEntry) => {
     const enabledKey = game.keys.find((k) => k.endsWith("_enabled"));
-    const isOn = ["aztec", "solara"].includes(game.id)
-      ? enabled[`${game.id}_enabled`]
-      : enabledKey
-        ? enabled[enabledKey]
-        : undefined;
+    const isOn = enabledKey ? enabled[enabledKey] : undefined;
     const cover = lobbyGames.find((g) => g.id === game.id);
     const image = cover?.image ?? game.image ?? "/games/lootbox.jpg";
     return (
@@ -142,11 +125,6 @@ export default function AdminGames() {
       category: "points",
       title: th ? "เกมพอยต์" : "Points games",
       sub: th ? "เดิมพันด้วยพอยต์ล้วน ๆ" : "Staked in points only",
-    },
-    {
-      category: "slots",
-      title: th ? "สล็อต" : "Slots",
-      sub: th ? "วงล้อออริจินัล เดิมพันเป็นจำนวนเต็ม" : "Original reels, whole-point stakes",
     },
   ];
 
