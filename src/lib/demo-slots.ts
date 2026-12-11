@@ -4,8 +4,8 @@
  * Source: the operator's launch-url export (`launch_urls.json`, captured 2026-12-11), transcribed
  * verbatim: every id, name, provider and launch url below is exactly as listed there. These games
  * are NOT part of the in-house slot shelf (`src/lib/games.ts`); they live on their own lobby
- * (`/games/demo-slots`) and each opens inside the site in an iframe — the provider url is never
- * used as a top-level navigation.
+ * (`/games/demo-slots`) and opens in an in-site iframe by default. The player keeps an explicit
+ * provider-tab link as an optional fallback when a provider refuses embedded launches.
  *
  * Cover art: one 440x330 webp per game in `public/games/demo-slots/<id>.webp`. The operator's
  * Google Drive folder stored every cover under a filename equal to the game id used here, so the
