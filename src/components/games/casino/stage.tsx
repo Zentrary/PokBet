@@ -161,6 +161,7 @@ export function BetPlaque({
   onContextMenu,
   disabled,
   state = "idle",
+  tone = "felt",
   className,
   hint,
   ariaLabel,
@@ -171,6 +172,8 @@ export function BetPlaque({
   onContextMenu?: (e: MouseEvent) => void;
   disabled?: boolean;
   state?: "idle" | "hot" | "win" | "lose" | "selected";
+  /** `felt` = the dark cloth used by most tables, `paper` = the cream printed boards */
+  tone?: "felt" | "paper";
   className?: string;
   hint?: ReactNode;
   ariaLabel?: string;
@@ -183,24 +186,42 @@ export function BetPlaque({
       onClick={onClick}
       onContextMenu={onContextMenu}
       className={cn(
-        "group relative flex flex-col items-center justify-center gap-0.5 rounded-[10px] px-2 py-2 text-center",
-        "border border-[#d8b25c]/40 bg-[#0a2019]/55 text-[#f3ead2] backdrop-blur-[1px]",
-        "shadow-[inset_0_1px_0_rgba(255,240,200,0.22),inset_0_-6px_14px_rgba(0,0,0,0.45),0_6px_14px_-8px_rgba(0,0,0,0.8)]",
+        "group relative flex flex-col items-center justify-center gap-0.5 px-2 py-2 text-center",
         "transition-[transform,box-shadow,border-color,background-color] duration-150",
-        "hover:-translate-y-[1px] hover:border-[#ffd166]/80 hover:bg-[#0d2a20]/75",
+        tone === "paper"
+          ? "rounded-[4px] border border-[#8e2418]/40 bg-[#faf4e6]/90 text-[#4d150e] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-5px_12px_rgba(120,80,40,0.14),0_2px_3px_-2px_rgba(60,30,20,0.4)] hover:-translate-y-[1px] hover:border-[#8e2418]/70 hover:bg-[#fffdf5]"
+          : "rounded-[10px] border border-[#d8b25c]/40 bg-[#0a2019]/55 text-[#f3ead2] backdrop-blur-[1px] shadow-[inset_0_1px_0_rgba(255,240,200,0.22),inset_0_-6px_14px_rgba(0,0,0,0.45),0_6px_14px_-8px_rgba(0,0,0,0.8)] hover:-translate-y-[1px] hover:border-[#ffd166]/80 hover:bg-[#0d2a20]/75",
         "disabled:cursor-not-allowed disabled:opacity-60",
-        state === "selected" && "border-[#ffd166] bg-[#12352a] shadow-[inset_0_0_0_1px_rgba(255,209,102,0.55),0_0_22px_-6px_rgba(255,209,102,0.55)]",
+        state === "selected" &&
+          (tone === "paper"
+            ? "border-[#b8402c] bg-[#fff8e8] shadow-[inset_0_0_0_2px_rgba(184,64,44,0.45)]"
+            : "border-[#ffd166] bg-[#12352a] shadow-[inset_0_0_0_1px_rgba(255,209,102,0.55),0_0_22px_-6px_rgba(255,209,102,0.55)]"),
         state === "win" && "border-[#5cf2a8]/80 bg-[#12402c] shadow-[0_0_26px_-4px_rgba(92,242,168,0.65)]",
         state === "lose" && "opacity-55 saturate-50",
         state === "hot" && "border-[#ffd166]/70",
         className,
       )}
     >
-      <span className="pointer-events-none absolute inset-0 rounded-[10px] opacity-0 transition group-hover:opacity-100"
-        style={{ background: "radial-gradient(120% 80% at 50% 0%, rgba(255,209,102,0.16), transparent 65%)" }}
+      <span
+        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition group-hover:opacity-100"
+        style={{
+          background:
+            tone === "paper"
+              ? "radial-gradient(120% 80% at 50% 0%, rgba(184,64,44,0.10), transparent 65%)"
+              : "radial-gradient(120% 80% at 50% 0%, rgba(255,209,102,0.16), transparent 65%)",
+        }}
       />
       {children}
-      {hint && <span className="relative mt-0.5 font-mono text-[10px] font-semibold text-[#f0cf85]/85">{hint}</span>}
+      {hint && (
+        <span
+          className={cn(
+            "relative mt-0.5 font-mono text-[10px] font-semibold",
+            tone === "paper" ? "text-[#a8392a]" : "text-[#f0cf85]/85",
+          )}
+        >
+          {hint}
+        </span>
+      )}
       {amount > 0 && (
         <span className="absolute -right-2 -top-2 z-20 rounded-full border border-[#0a1a12] bg-[#f5c24b] px-1.5 py-[1px] font-mono text-[10px] font-black leading-none text-[#0a1a12] shadow-[0_4px_12px_rgba(0,0,0,0.55)]">
           {fmt(amount)}

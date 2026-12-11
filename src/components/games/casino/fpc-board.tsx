@@ -16,53 +16,47 @@ export function FpcCloth({ className, children }: { className?: string; children
     <div className={cn("relative w-full overflow-hidden", className)}>
       <svg viewBox="0 0 900 720" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden>
         <defs>
-          <radialGradient id="fpCloth" cx="50%" cy="34%" r="76%">
-            <stop offset="0%" stopColor="#1b8a62" />
-            <stop offset="38%" stopColor="#126d4c" />
-            <stop offset="72%" stopColor="#0a4c35" />
-            <stop offset="100%" stopColor="#052a1d" />
-          </radialGradient>
-          <linearGradient id="fpTrim" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ffe9ae" />
-            <stop offset="40%" stopColor="#d4ab55" />
-            <stop offset="100%" stopColor="#8c6722" />
+          <linearGradient id="fpPaper" x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0%" stopColor="#fbf6e9" />
+            <stop offset="40%" stopColor="#f4ecda" />
+            <stop offset="80%" stopColor="#e8dcc2" />
+            <stop offset="100%" stopColor="#d3c3a2" />
           </linearGradient>
-          <radialGradient id="fpGlow" cx="50%" cy="16%" r="58%">
-            <stop offset="0%" stopColor="#ffe6b0" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#ffe6b0" stopOpacity="0" />
+          <radialGradient id="fpPaperGlow" cx="46%" cy="14%" r="70%">
+            <stop offset="0%" stopColor="#fffdf6" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#fffdf6" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="fpPaperShade" cx="50%" cy="46%" r="66%">
+            <stop offset="62%" stopColor="#6b5330" stopOpacity="0" />
+            <stop offset="100%" stopColor="#6b5330" stopOpacity="0.2" />
+          </radialGradient>
+          <linearGradient id="fpFrame" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0%" stopColor="#cf4433" />
+            <stop offset="45%" stopColor="#a52c1f" />
+            <stop offset="100%" stopColor="#70190f" />
+          </linearGradient>
           <filter id="fpGrain" x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3" />
             <feColorMatrix type="saturate" values="0" />
           </filter>
-          <pattern id="fpWeave" width="8" height="8" patternUnits="userSpaceOnUse">
-            <path d="M0 4 H8" stroke="#ffffff" strokeOpacity="0.03" strokeWidth="1" />
-            <path d="M4 0 V8" stroke="#000000" strokeOpacity="0.07" strokeWidth="1" />
+          <pattern id="fpFibre" width="9" height="9" patternUnits="userSpaceOnUse">
+            <path d="M0 4.5 H9" stroke="#7d5a2a" strokeOpacity="0.05" strokeWidth="1" />
+            <path d="M4.5 0 V9" stroke="#7d5a2a" strokeOpacity="0.04" strokeWidth="1" />
           </pattern>
         </defs>
 
-        <rect width="900" height="720" rx="40" fill="url(#fpCloth)" />
-        <rect width="900" height="720" rx="40" fill="url(#fpWeave)" />
-        <rect width="900" height="720" rx="40" fill="url(#fpGlow)" />
-        <rect width="900" height="720" rx="40" filter="url(#fpGrain)" opacity="0.055" style={{ mixBlendMode: "overlay" }} />
-        <rect x="14" y="14" width="872" height="692" rx="32" fill="none" stroke="#000" strokeOpacity="0.5" strokeWidth="14" />
-        <path d="M0 0 L500 0 L120 720 L0 720 Z" fill="#ffffff" opacity="0.022" />
-        <rect x="8" y="8" width="884" height="704" rx="36" fill="none" stroke="url(#fpTrim)" strokeWidth="4" />
-        <rect x="20" y="20" width="860" height="680" rx="28" fill="none" stroke="#ffe9ae" strokeOpacity="0.22" strokeWidth="1.5" />
-        <rect x="26" y="26" width="848" height="668" rx="24" fill="none" stroke="#000" strokeOpacity="0.35" strokeWidth="2" />
+        <rect width="900" height="720" rx="18" fill="url(#fpPaper)" />
+        <rect width="900" height="720" rx="18" fill="url(#fpFibre)" />
+        <rect width="900" height="720" rx="18" filter="url(#fpGrain)" opacity="0.05" style={{ mixBlendMode: "multiply" }} />
+        <rect width="900" height="720" rx="18" fill="url(#fpPaperGlow)" />
+        <rect width="900" height="720" rx="18" fill="url(#fpPaperShade)" />
 
-        {/* header band */}
-        <path d="M46 96 H854" stroke="#ffe9ae" strokeOpacity="0.2" strokeWidth="1.5" />
+        {/* the red printed frame */}
+        <rect x="0" y="0" width="900" height="720" rx="18" fill="none" stroke="url(#fpFrame)" strokeWidth="16" />
+        <rect x="16.5" y="16.5" width="867" height="687" rx="13" fill="none" stroke="#5f1710" strokeOpacity="0.7" strokeWidth="1.5" />
+        <rect x="23" y="23" width="854" height="674" rx="10" fill="none" stroke="#fbf6e9" strokeOpacity="0.55" strokeWidth="1" />
 
-        <text x="450" y="62" textAnchor="middle" fill="#fff3d2" fillOpacity="0.9" fontFamily="ui-sans-serif, system-ui" fontSize="28" fontWeight="800" letterSpacing="10">
-          FISH · PRAWN · CRAB
-        </text>
-
-        {/* the tray dock */}
-        <ellipse cx="450" cy="176" rx="150" ry="76" fill="#052018" opacity="0.55" />
-        <ellipse cx="450" cy="176" rx="150" ry="76" fill="none" stroke="#ffe9ae" strokeOpacity="0.22" strokeWidth="2" strokeDasharray="9 11" />
-        <ellipse cx="450" cy="176" rx="124" ry="60" fill="none" stroke="#ffe9ae" strokeOpacity="0.1" strokeWidth="1" />
-
+        <path d="M60 40 H840" stroke="#a52c1f" strokeOpacity="0.18" strokeWidth="1.5" />
       </svg>
       {children}
     </div>

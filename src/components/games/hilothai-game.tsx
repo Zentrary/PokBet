@@ -297,7 +297,8 @@ export function HiLoThaiGame() {
         e.preventDefault();
         pullChip(key);
       }}
-      className={cn("min-h-[3.3rem] border-[#d8b25c]/35 bg-[#33110a]/55 text-[#f8ecd4] hover:bg-[#431708]/70", className)}
+      tone="paper"
+      className={cn("min-h-[3.3rem]", className)}
       ariaLabel={ariaLabel}
     >
       {node}
@@ -319,7 +320,15 @@ export function HiLoThaiGame() {
             <HiLoMat>
               {/* flow layout: every printed row keeps its size and the cloth grows with it */}
               <div className="relative flex flex-col gap-1.5 px-[4%] py-[4%]">
-                <div className="flex items-center justify-center pb-1 pt-6">
+                {/* the board's printed head, set as type so it keeps its proportion on a
+                    phone and the dice can never land on top of it */}
+                <div className="flex flex-col items-center pb-0.5">
+                  <div className="font-display text-[24px] font-extrabold leading-none tracking-[0.34em] text-[#8e2418] sm:text-[38px] sm:tracking-[0.4em]">
+                    HI · LO
+                  </div>
+                  <div className="mt-1.5 h-px w-3/5 bg-[#8e2418]/30" />
+                </div>
+                <div className="flex items-center justify-center pb-1 pt-1">
                   <div className="relative flex items-center justify-center">
                     <div className={cn("transition-opacity duration-200", covered && "opacity-0")}>
                       <TriangleDice faces={dice} rolling={rolling} size={50} />
@@ -331,9 +340,9 @@ export function HiLoThaiGame() {
                     )}
                   </div>
                   {result && (
-                    <span className="ml-3 rounded-full border border-[#f3d79b]/30 bg-black/45 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#ffe9bd]">
+                    <span className="ml-3 rounded-full border border-[#8e2418]/35 bg-[#f8f2e2]/90 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#8e2418]">
                       {result.sum}
-                      {result.triple && <span className="ml-1 text-[#8affc0]">· {th ? "ตอง" : "TRIPLE"}</span>}
+                      {result.triple && <span className="ml-1 text-[#2f7a4a]">· {th ? "ตอง" : "TRIPLE"}</span>}
                     </span>
                   )}
                 </div>
@@ -342,59 +351,79 @@ export function HiLoThaiGame() {
                   {spot(
                     "low",
                     <span className="flex flex-col items-center">
-                      <span className="font-display text-[14px] font-extrabold text-[#ffe2ab] sm:text-[15px]">{th ? "ต่ำ 4–10" : "LOW 4–10"}</span>
-                      <span className="text-[9px] text-[#f0cf85]/70">{th ? "ตองเสีย" : "triple loses"}</span>
+                      <span className="whitespace-nowrap font-display text-[13px] font-extrabold text-[#8e2418] sm:text-[15px]">{th ? "ต่ำ 4–10" : "LOW 4–10"}</span>
+                      <span className="text-[9px] text-[#8e2418]/55">{th ? "ตองเสีย" : "triple loses"}</span>
                     </span>,
                     `1:${payouts.lowHigh}`,
-                    "bg-[#123f2c]/60",
+                    "bg-[#e8efdb]",
                   )}
                   {spot(
                     "high",
                     <span className="flex flex-col items-center">
-                      <span className="font-display text-[14px] font-extrabold text-[#ffe2ab] sm:text-[15px]">{th ? "สูง 11–17" : "HIGH 11–17"}</span>
-                      <span className="text-[9px] text-[#f0cf85]/70">{th ? "ตองเสีย" : "triple loses"}</span>
+                      <span className="whitespace-nowrap font-display text-[13px] font-extrabold text-[#8e2418] sm:text-[15px]">{th ? "สูง 11–17" : "HIGH 11–17"}</span>
+                      <span className="text-[9px] text-[#8e2418]/55">{th ? "ตองเสีย" : "triple loses"}</span>
                     </span>,
                     `1:${payouts.lowHigh}`,
-                    "bg-[#4a1220]/60",
+                    "bg-[#f7e1d9]",
                   )}
-                  {spot("odd", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คี่" : "ODD"}</span>, `1:${payouts.oddEven}`, "bg-[#3d2a0e]/60")}
-                  {spot("even", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คู่" : "EVEN"}</span>, `1:${payouts.oddEven}`, "bg-[#33121f]/60")}
+                  {spot("odd", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คี่" : "ODD"}</span>, `1:${payouts.oddEven}`, "bg-[#f7eed6]")}
+                  {spot("even", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คู่" : "EVEN"}</span>, `1:${payouts.oddEven}`, "bg-[#f2e2e4]")}
                 </div>
 
+                <div className="mt-0.5 flex items-center gap-2 px-0.5">
+                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8e2418]/85">{th ? "หน้าเดียว" : "SINGLE"}</span>
+                  <span className="h-px flex-1 bg-[#8e2418]/25" />
+                  <span className="text-[9px] text-[#8e2418]/55">{th ? "ออกกี่ลูกก็ได้" : "every die counts"}</span>
+                </div>
                 <div className="grid grid-cols-6 gap-1">
                   {[1, 2, 3, 4, 5, 6].map((n) =>
                     spot(`single:${n}`, <span className="flex flex-col items-center gap-0.5">{dieValue(n)}</span>, `${payouts.single3}:1`, "py-1", `${th ? "หน้า" : "Face"} ${n}`),
                   )}
                 </div>
 
+                <div className="mt-0.5 flex items-center gap-2 px-0.5">
+                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8e2418]/85">{th ? "คู่" : "PAIR"}</span>
+                  <span className="h-px flex-1 bg-[#8e2418]/25" />
+                  <span className="text-[9px] text-[#8e2418]/55">{th ? "ออกอย่างน้อย 2 ลูก" : "at least two dice"}</span>
+                </div>
                 <div className="grid grid-cols-6 gap-1">
                   {[1, 2, 3, 4, 5, 6].map((n) =>
                     spot(`pair:${n}`, <span className="flex items-center gap-1 opacity-90">{dieValue(n)}<MiniFace value={n} size={20} /></span>, `${payouts.pair}:1`, "py-1", `${th ? "คู่" : "Pair"} ${n}`),
                   )}
                 </div>
 
+                <div className="mt-0.5 flex items-center gap-2 px-0.5">
+                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8e2418]/85">{th ? "ตอง" : "TRIPLE"}</span>
+                  <span className="h-px flex-1 bg-[#8e2418]/25" />
+                  <span className="text-[9px] text-[#8e2418]/55">{th ? "ออกเหมือนกันทั้ง 3 ลูก" : "all three the same"}</span>
+                </div>
                 <div className="grid grid-cols-7 gap-1">
                   {spot(
                     "anytriple",
                     <span className="font-display text-[10px] font-bold leading-tight">{th ? "ตองรวม" : "ANY TRIPLE"}</span>,
                     `${payouts.anyTriple}:1`,
-                    "bg-[#123f2c]/40",
+                    "bg-[#e8efdb]",
                   )}
                   {[1, 2, 3, 4, 5, 6].map((n) =>
                     spot(`triple:${n}`, <span className="flex items-center justify-center gap-0.5">{dieValue(n)}{dieValue(n)}</span>, `${payouts.triple}:1`, "px-1 py-1"),
                   )}
                 </div>
 
+                <div className="mt-0.5 flex items-center gap-2 px-0.5">
+                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8e2418]/85">{th ? "แตงแต้ม" : "TOTAL"}</span>
+                  <span className="h-px flex-1 bg-[#8e2418]/25" />
+                  <span className="text-[9px] text-[#8e2418]/55">{th ? "ทายผลรวม 4–17" : "call the total"}</span>
+                </div>
                 <div className="grid grid-cols-7 gap-1">
                   {Array.from({ length: 14 }, (_, i) => i + 4).map((n) =>
                     spot(
                       `sum:${n}`,
                       <span className="flex flex-col items-center leading-none">
                         <span className="font-mono text-[13px] font-black">{n}</span>
-                        <span className="text-[8px] text-[#ffdc9a]/60">{sumPayout(n)}</span>
+                        <span className="text-[8px] text-[#8e2418]/55">{sumPayout(n)}</span>
                       </span>,
                       null,
-                      "py-0.5 bg-[#241005]/50",
+                      "py-0.5 bg-[#f7f2e6]",
                     ),
                   )}
                 </div>
