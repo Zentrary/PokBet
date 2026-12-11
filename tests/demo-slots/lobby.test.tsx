@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   DEMO_SLOTS,
   demoSlotCounts,
@@ -13,9 +13,7 @@ import { DemoSlotPlayer } from "@/components/games/demo-slots/demo-slot-player";
 
 // next/image and next/link need the Next runtime; the lobby only relies on their anchor/img output.
 vi.mock("next/image", () => ({
-  default: ({ fill, sizes, priority, ...rest }: Record<string, unknown>) => (
-    <img {...(rest as object)} />
-  ),
+  default: () => <span aria-hidden="true" />,
 }));
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: Record<string, unknown>) => (
@@ -25,7 +23,10 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("demo slot catalogue", () => {
   it("holds all 100 exported launch urls with unique ids", () => {
@@ -107,9 +108,24 @@ describe("demo slot player", () => {
     expect(frame).toBeTruthy();
     expect(frame?.getAttribute("src")).toBe(game.url);
     expect(frame?.getAttribute("allow")).toContain("fullscreen");
+    expect(frame?.getAttribute("referrerpolicy")).toBe("strict-origin");
+    expect(container.querySelectorAll(`a[href="${game.url}"]`)).toHaveLength(0);
+    expect(container.querySelectorAll('a[target="_blank"]')).toHaveLength(0);
     // Back to the lobby, not to the provider.
     expect(screen.getByRole("link", { name: /คลังเดโม/ }).getAttribute("href")).toBe(
       "/games/demo-slots",
     );
+  });
+
+  it("keeps the slow-load recovery inside the site", () => {
+    vi.useFakeTimers();
+    const game = DEMO_SLOTS[0];
+    const { container } = render(<DemoSlotPlayer game={game} />);
+
+    act(() => vi.advanceTimersByTime(12000));
+
+    expect(screen.getByText(/เกมใช้เวลาโหลดนาน/)).toBeTruthy();
+    expect(container.querySelectorAll(`a[href="${game.url}"]`)).toHaveLength(0);
+    expect(container.querySelectorAll('a[target="_blank"]')).toHaveLength(0);
   });
 });

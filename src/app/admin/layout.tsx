@@ -131,7 +131,7 @@ export default function AdminLayout({
   return (
     <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <aside className="hidden w-52 shrink-0 lg:block">
-        <Card className="sticky top-[72px] max-h-[calc(100svh-5.5rem)] overflow-y-auto overscroll-contain scroll-slim p-2 [touch-action:pan-y]">
+        <Card className="sticky top-4 max-h-[calc(100svh-2rem)] overflow-y-auto overscroll-contain scroll-slim p-2 [touch-action:pan-y]">
           <Link href="/" className="mb-2 flex items-center gap-2 rounded-xl bg-[#33ff88]/10 border border-[#33ff88]/20 px-3 py-2.5 text-xs font-bold text-[#33ff88] hover:bg-[#33ff88]/15 transition">
             <ArrowLeft className="h-3.5 w-3.5" /> {lang === "th" ? "กลับหน้าเว็บ" : "Back to site"} <Home className="ml-auto h-3.5 w-3.5 opacity-60" />
           </Link>
@@ -142,8 +142,8 @@ export default function AdminLayout({
         </Card>
       </aside>
       <div className="min-w-0 flex-1 pb-10">
-        {/* tablet/mobile bar: sits BELOW the 56px site header instead of fighting it for z-index */}
-        <div className="sticky top-[56px] z-20 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#0e1116]/95 px-4 py-3 backdrop-blur-sm md:hidden">
+        {/* Admin routes bypass the storefront header, so this bar sticks to the viewport edge. */}
+        <div className="sticky top-0 z-20 -mx-4 mb-5 flex items-center gap-3 border-b border-white/10 bg-[#0e1116]/95 px-4 py-3 backdrop-blur-sm md:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
