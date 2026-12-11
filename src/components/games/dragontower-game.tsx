@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Crown } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, scrollToGameStage, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -492,6 +492,26 @@ export function DragonTowerGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={live ? (th ? "ถอนได้ตอนนี้" : "Cash-out value") : th ? "เดิมพัน" : "Stake"}
+          value={live ? `${fmt(Math.floor(points * (row > 0 ? table[row - 1] : 1)))} ${th ? "พอยต์" : "pts"} · ×${fmtMult(row > 0 ? table[row - 1] : 1)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={live ? row === 0 ? (th ? "เลือกช่องแรก" : "Choose first tile") : th ? "เก็บ" : "Cash out" : th ? "เริ่มไต่" : "Start climb"}
+          onAction={() => {
+            if (!live) void start();
+            else if (row === 0) scrollToGameStage();
+            else void cashout();
+          }}
+          disabled={busy || (!live && !canStart)}
+          loading={busy}
+          secondary={live ? (
+            <MobileBarButton label={th ? "ไปยังกระดานมังกร" : "Go to dragon tower board"} onClick={scrollToGameStage}>
+              {th ? "กระดาน" : "Board"}
+            </MobileBarButton>
+          ) : null}
+        />
       }
     />
   );

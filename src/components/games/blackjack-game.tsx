@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HandCoins, Layers, Play, Plus, Spade } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -714,6 +714,27 @@ export function BlackjackGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={status === "alive" ? (th ? "แต้มในมือ · เดิมพัน" : "Hand · stake") : th ? "เดิมพัน" : "Stake"}
+          value={status === "alive" ? `${playerValue} · ${fmt(stakeTotal)} ${th ? "พอยต์" : "pts"}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={status === "alive" ? (th ? "จั่ว" : "Hit") : th ? "แจกไพ่" : "Deal"}
+          onAction={() => void (status === "alive" ? action("hit") : start())}
+          disabled={status === "alive" ? busy || animating : !canStart}
+          loading={busy || animating}
+          secondary={status === "alive" ? (
+            <div className="flex gap-1.5">
+              <MobileBarButton label={th ? "หยุดจั่วและยืน" : "Stand on this hand"} onClick={() => void action("stand")} disabled={busy || animating}>
+                {th ? "หยุด" : "Stand"}
+              </MobileBarButton>
+              <MobileBarButton label={th ? "เพิ่มเดิมพันเป็นสองเท่า" : "Double the stake"} onClick={() => void action("double")} disabled={busy || animating || !canDouble}>
+                ×2
+              </MobileBarButton>
+            </div>
+          ) : null}
+        />
       }
     />
   );

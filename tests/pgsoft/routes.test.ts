@@ -69,6 +69,39 @@ describe("PG Soft bridge route contract (no credentials configured)", () => {
       req("http://x/api/games/pgsoft/callback", { action: "get_balance", player_id: "u" }),
     );
     expect(noCreds.status).toBe(401);
+    const sessionIsNotWalletAuth = await callback(
+      req("http://x/api/games/pgsoft/callback", {
+        action: "credit",
+        session: "session-token-attacker-controlled",
+        round_id: "round-1",
+        txn_id: "txn-1",
+        amount: 100000,
+      }),
+    );
+    expect(sessionIsNotWalletAuth.status).toBe(401);
+
+    process.env.PGSOFT_OPERATOR_TOKEN = "trusted-operator";
+    process.env.PGSOFT_SECRET_KEY = "trusted-secret";
+    try {
+      const verifyWithoutSession = await verifySession(
+        form({ operator_token: "trusted-operator", secret_key: "trusted-secret" }),
+      );
+      expect(verifyWithoutSession.status).toBe(400);
+
+      const playerIdIsNotASession = await callback(
+        req("http://x/api/games/pgsoft/callback", {
+          action: "get_balance",
+          operator_token: "trusted-operator",
+          secret_key: "trusted-secret",
+          player_id: "u",
+        }),
+      );
+      expect(playerIdIsNotASession.status).toBe(400);
+      expect((await playerIdIsNotASession.json()).message).toBe("INVALID_REQUEST");
+    } finally {
+      delete process.env.PGSOFT_OPERATOR_TOKEN;
+      delete process.env.PGSOFT_SECRET_KEY;
+    }
   });
 
   test("with credentials set, the documented launch URL is built from env", () => {
@@ -84,31 +117,47 @@ describe("PG Soft bridge route contract (no credentials configured)", () => {
     expect(url).toBe(
       "https://launch.example-provider.com/fortune-tiger/?btt=1&ot=op-token-123&ops=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee&l=en",
     );
-    // The sandbox URL keeps the same session and mode contract, same-origin.
-    expect(sandboxGameUrl({ gameId: "fortune-tiger", mode: "demo", playerSession: "tok-tok-tok-tok-tok-1" })).toBe(
-      "/api/games/pgsoft/mock/game?game=fortune-tiger&mode=demo&session=tok-tok-tok-tok-tok-1",
+    // Demo launch is same-origin but deliberately carries no session token.
+    expect(sandboxGameUrl({ gameId: "fortune-tiger" })).toBe(
+      "/api/games/pgsoft/mock/game?game=fortune-tiger&mode=demo",
     );
     delete process.env.PGSOFT_OPERATOR_TOKEN;
     delete process.env.PGSOFT_SECRET_KEY;
     delete process.env.PGSOFT_PUBLIC_DOMAIN;
   });
 
-  test("the sandbox client page renders and speaks the wallet contract", async () => {
+  test("the sandbox client is demo-only and cannot reach wallet callbacks", async () => {
     const response = await mockGame(
-      new Request(
-        "http://x/api/games/pgsoft/mock/game?session=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee&mode=real&game=fortune-tiger",
-      ),
+      new Request("http://x/api/games/pgsoft/mock/game?mode=demo&game=fortune-tiger"),
     );
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/html");
     const html = await response.text();
-    expect(html).toContain("Sandbox provider mock");
-    expect(html).toContain("/api/games/pgsoft/callback");
-    expect(html).toContain("debit");
-    expect(html).toContain("credit");
-    expect(html).toContain("rollback");
-    // A malformed session is refused outright.
-    const bad = await mockGame(new Request("http://x/api/games/pgsoft/mock/game?session=short"));
-    expect(bad.status).toBe(400);
+    expect(html).toContain("Demo mock — isolated free credits");
+    expect(html).toContain("Demo credits");
+    expect(html).not.toContain("/api/games/pgsoft/callback");
+    expect(html).not.toContain("txn_id");
+
+    const real = await mockGame(
+      new Request("http://x/api/games/pgsoft/mock/game?mode=real&game=fortune-tiger"),
+    );
+    expect(real.status).toBe(403);
+  });
+
+  test("PGSoft body parsers reject oversize streaming requests before auth", async () => {
+    const body = JSON.stringify({ action: "get_balance", padding: "x".repeat(9000) });
+    const callbackResponse = await callback(
+      req("http://x/api/games/pgsoft/callback", body),
+    );
+    expect(callbackResponse.status).toBe(413);
+
+    const verifyResponse = await verifySession(
+      req(
+        "http://x/api/games/pgsoft/verify-session",
+        new URLSearchParams({ operator_token: "x", padding: "x".repeat(9000) }).toString(),
+        "application/x-www-form-urlencoded",
+      ),
+    );
+    expect(verifyResponse.status).toBe(413);
   });
 });

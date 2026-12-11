@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Crosshair, Flag, Target, Trophy } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { CoinSplash } from "@/components/games/casino/stage";
+import { CoinSplash, TableStatus } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { Button, Card } from "@/components/ui";
@@ -18,7 +18,7 @@ import {
   resolveShot,
   type Direction,
 } from "@/lib/penalty";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
@@ -184,16 +184,16 @@ export function PenaltyGame() {
     const aim = AIM[shot.dir];
     setPhase("flying");
     setKeeper({ dir: shot.keeper, saved: shot.saved, key: nowKey() });
-    sfx.dice();
     await wait(reduced ? 120 : 320);
-    // strike
+    // Strike at the same beat as the ball leaves the spot.
+    tableSfx.penaltyKick();
     setBall({ x: aim.x, y: aim.y, scale: 0.58, spin: shot.dir === "left" ? -1 : 1, hidden: false });
     await wait(reduced ? 160 : 520);
     if (shot.saved) {
       // the keeper gets a glove to it and the ball is pushed wide
       const away = DIVE[shot.keeper].x * 0.9;
       setBall({ x: 320 + away + (shot.dir === "left" ? -40 : 40), y: 232, scale: 0.5, spin: 2, hidden: false });
-      sfx.land(false);
+      tableSfx.keeperSave();
       setBanner({ won: false, text: th ? "เซฟ!" : "Saved!", sub: th ? `ผู้รักษาประตูไปทาง${KEEPER_COLOR[shot.keeper]}` : `Keeper went ${shot.keeper}` });
       await wait(reduced ? 200 : 900);
       setBall((b) => ({ ...b, hidden: true }));
@@ -203,7 +203,7 @@ export function PenaltyGame() {
     if (outcome.scored) {
       setImpact({ x: aim.x, y: aim.y, key: nowKey() });
       setShake((n) => n + 1);
-      sfx.win();
+      tableSfx.goalNet();
       setSplash((n) => n + 1);
       setBanner({
         won: true,
@@ -651,6 +651,20 @@ export function PenaltyGame() {
           </div>
 
           {banner?.won && <CoinSplash seed={splash} count={16} />}
+          <TableStatus
+            state={phase === "flying" ? "active" : session ? "ready" : banner ? banner.won ? "won" : "lost" : "ready"}
+            label={phase === "flying" ? (th ? "ลูกกำลังพุ่ง" : "Shot in flight") : session ? (th ? "พร้อมยิง" : "Ready to shoot") : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (th ? "พร้อมเริ่ม" : "Ready")}
+            icon={<Target className="h-3.5 w-3.5 text-gold" />}
+            className="mx-auto mt-3 px-3"
+          >
+            {phase === "flying"
+              ? th ? "รอผลลูกยิงนี้…" : "Waiting for this shot to resolve…"
+              : session
+                ? goals > 0
+                  ? th ? `ยิงต่อหรือถอนตอนนี้ · ${fmt(cashValue)} พอยต์` : `Take another shot or cash out · ${fmt(cashValue)} points`
+                  : th ? "แตะโซนในประตูเพื่อยิงลูกแรก" : "Tap a goal zone to take your first shot"
+                : th ? "ตั้งเดิมพันแล้วเริ่มการดวลจุดโทษ" : "Set your stake, then start the shootout"}
+          </TableStatus>
         </div>
       }
       panel={
@@ -702,7 +716,7 @@ export function PenaltyGame() {
                       onClick={() => void shoot(dir)}
                       disabled={!canShoot}
                       className={cn(
-                        "flex flex-col items-center gap-1 rounded-xl border py-2.5 text-[12px] font-bold transition disabled:opacity-40",
+                        "flex flex-col items-center gap-1 rounded-xl border py-2.5 text-[12px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0d14] disabled:opacity-40",
                         "border-white/12 bg-white/[0.04] text-white/75 hover:border-gold/60 hover:bg-white/10",
                       )}
                     >

@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Coins, Hand } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { CoinSplash, LampCone, RoomGlow } from "@/components/games/casino/stage";
+import { CoinSplash, LampCone, RoomGlow, TableStatus } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
@@ -96,6 +96,7 @@ export function ShellGame() {
     setLifted(finalCup);
     setBallVisible(true);
     setPhase("reveal");
+    tableSfx.cupReveal();
     if (won) {
       sfx.win();
       setSplash((n) => n + 1);
@@ -169,7 +170,7 @@ export function ShellGame() {
       window.setTimeout(() => {
         setLifted(winningCup);
         setBallVisible(true);
-        sfx.select();
+        tableSfx.cupReveal();
       }, 120),
     );
     timers.current.push(
@@ -186,7 +187,7 @@ export function ShellGame() {
       timers.current.push(
         window.setTimeout(() => {
           setMoving({ cups: [swap.a, swap.b], front: i % 2 === 0 ? swap.a : swap.b });
-          if (!reduced && i % 2 === 0) sfx.click();
+          if (!reduced || i === swaps.length - 1) tableSfx.cupSlide(i);
           setOrder((prev) => {
             const next = [...prev];
             const t = next[swap.a];
@@ -376,20 +377,27 @@ export function ShellGame() {
 
           {banner?.won && <CoinSplash seed={splash} count={16} />}
 
-          <div className="mt-3 flex items-center gap-2 text-[12px] font-semibold text-white/55">
-            <Hand className="h-4 w-4 text-gold" />
-            {phase === "place"
-              ? th ? "ดีลเลอร์วางลูกมุก…" : "The dealer shows the pearl…"
-              : phase === "shuffle"
-                ? th ? "สลับถ้วย…" : "Shuffling…"
-                : phase === "reveal"
-                  ? th ? "เปิดถ้วย" : "Revealing…"
-                  : th ? "เลือกถ้วยก่อนสลับ" : "Pick a cup before the shuffle"}
-            <span className="text-white/25">·</span>
-            <span className="flex items-center gap-1">
-              <Coins className="h-3.5 w-3.5 text-gold" /> ×{mult.toFixed(2)}
+          <TableStatus
+            state={playing ? "active" : banner ? banner.won ? "won" : "lost" : "ready"}
+            label={playing ? (phase === "shuffle" ? (th ? "สลับถ้วย" : "Shuffling") : (th ? "กำลังเล่น" : "In play")) : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (th ? "เลือกถ้วย" : "Pick a cup")}
+            icon={<Hand className="h-3.5 w-3.5 text-gold" />}
+            className="mt-auto"
+          >
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+              <span>
+                {phase === "place"
+                  ? th ? "ดีลเลอร์วางลูกมุก…" : "The dealer shows the pearl…"
+                  : phase === "shuffle"
+                    ? th ? "สลับถ้วย…" : "Shuffling…"
+                    : phase === "reveal"
+                      ? th ? "เปิดถ้วย" : "Revealing…"
+                      : th ? "เลือกลูกมุกก่อนสลับ" : "Track the pearl through the shuffle"}
+              </span>
+              <span className="flex items-center gap-1 font-mono text-[10px] text-[#f0cf85]/85">
+                <Coins className="h-3 w-3 text-gold" /> ×{mult.toFixed(2)}
+              </span>
             </span>
-          </div>
+          </TableStatus>
         </RoomGlow>
       }
       panel={
@@ -413,7 +421,7 @@ export function ShellGame() {
                     }}
                     aria-pressed={pick === n}
                     className={cn(
-                      "rounded-lg border py-2 text-sm font-bold transition disabled:opacity-50",
+                      "rounded-lg border py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0d14] disabled:opacity-50",
                       pick === n
                         ? "border-[#ffd166] bg-[#ffd166]/15 text-[#ffe6a6] shadow-[0_0_18px_-6px_rgba(255,209,102,0.9)]"
                         : "border-white/10 bg-white/[0.04] text-white/60 hover:bg-white/10",

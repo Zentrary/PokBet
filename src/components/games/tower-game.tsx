@@ -2,7 +2,7 @@
 
 import { Fragment, useRef, useState } from "react";
 import { Bomb, Castle, Check, HandCoins, Lock } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, scrollToGameStage, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -433,6 +433,26 @@ export function TowerGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={status === "alive" ? (th ? "ถอนได้ตอนนี้" : "Cash-out value") : th ? "เดิมพัน" : "Stake"}
+          value={status === "alive" ? `${fmt(potential)} ${th ? "พอยต์" : "pts"} · ×${mult.toFixed(2)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={status === "alive" ? floor < 1 ? (th ? "เลือกช่องแรก" : "Choose first tile") : th ? "ถอน" : "Cash out" : th ? "เริ่มปีนหอคอย" : "Start climbing"}
+          onAction={() => {
+            if (status !== "alive") void start();
+            else if (floor < 1) scrollToGameStage();
+            else void cashout();
+          }}
+          disabled={busy || (status !== "alive" && !canStart)}
+          loading={busy}
+          secondary={status === "alive" ? (
+            <MobileBarButton label={th ? "ไปยังช่องหอคอย" : "Go to tower tiles"} onClick={scrollToGameStage}>
+              {th ? "กระดาน" : "Board"}
+            </MobileBarButton>
+          ) : null}
+        />
       }
     />
   );

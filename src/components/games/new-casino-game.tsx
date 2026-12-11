@@ -189,5 +189,19 @@ export function NewCasinoGame({ game }: { game: Game }) {
     {pending && <p role="alert" className="mt-3 text-xs text-amber-200">{th ? `มีรายการค้าง: ตัวเลือก ${pending.choice}, ${fmt(pending.stake)} พอยต์ โปรดใช้โหมดเล่นจริงเพื่อตรวจสอบรายการเดิม` : `Pending: choice ${pending.choice}, ${fmt(pending.stake)} points. Switch to real mode to retry the same request.`}</p>}
     {error && <p role="alert" className="mt-3 text-xs text-red-300">{error}</p>}
     <Button className="mt-5 w-full" size="lg" onClick={() => void play()} disabled={!canPlay || !pendingLoaded || busy || revealing} loading={busy || revealing}>{pending ? th ? "ตรวจสอบรายการเดิม" : "Retry pending round" : demo ? th ? "เล่นเดโม่" : "Play demo" : th ? "ยืนยันเดิมพัน" : "Place bet"}</Button>
-  </Card><ArcadeHistory rows={revealing ? (demo ? demoHistory.slice(1) : []) : (demo ? demoHistory : history)} th={th} /></>} mobileBar={<MobilePlayBar label={th ? "เดิมพัน" : "Stake"} value={`${fmt(pending?.stake ?? stake)} pts`} actionLabel={pending ? (th ? "ตรวจสอบรายการเดิม" : "Retry") : (th ? "เริ่มเล่น" : "Play")} onAction={() => void play()} disabled={!canPlay || !pendingLoaded || busy || revealing} loading={busy || revealing} />} />;
+  </Card><ArcadeHistory rows={revealing ? (demo ? demoHistory.slice(1) : []) : (demo ? demoHistory : history)} th={th} /></>} mobileBar={
+    <MobilePlayBar
+      result={!revealing && outcome ? {
+        won: Number(outcome.payout_points) >= Number(outcome.stake_value),
+        text: game === "fantan" ? `${th ? "เศษ" : "Remainder"} ${outcome.result}` : `${th ? "ม้าที่ชนะ" : "Winning horse"} ${outcome.result}`,
+        sub: `${th ? "รับคืน" : "Return"} ${fmt(outcome.payout_points)} pts · ${th ? "สุทธิ" : "net"} ${fmt(outcome.payout_points - outcome.stake_value)}`,
+      } : null}
+      label={th ? "เดิมพัน" : "Stake"}
+      value={`${fmt(pending?.stake ?? stake)} pts`}
+      actionLabel={pending ? (th ? "ตรวจสอบรายการเดิม" : "Retry") : (th ? "เริ่มเล่น" : "Play")}
+      onAction={() => void play()}
+      disabled={!canPlay || !pendingLoaded || busy || revealing}
+      loading={busy || revealing}
+    />
+  } />;
 }

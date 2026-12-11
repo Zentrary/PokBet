@@ -1,6 +1,6 @@
 # PG Soft seamless-wallet bridge — รวมเกมของผู้ให้บริการเข้าเว็บอย่างถูกลิขสิทธิ์
 
-เดท: 2026-12-10 · เส้นทาง `/games/pgsoft` · ทำงานแบบ **demo + กระเป๋าพอยต์จริง** ทั้งคู่
+เดท: 2026-12-10 · เส้นทาง `/games/pgsoft` · **demo ใช้เครดิตจำลองเท่านั้น; real play ต้องผ่าน PGSoft/aggregator ที่ตั้งค่า Live แล้ว**
 
 ## 1. หลักการสำคัญ (ทำไมไม่ดูดไฟล์เกมจากเว็บเดโม่)
 
@@ -17,7 +17,7 @@
 | เปิดเซสชันเกม | `src/app/api/games/pgsoft/launch/route.ts` |
 | VerifySession (PG Soft เรียกหาเรา) | `src/app/api/games/pgsoft/verify-session/route.ts` |
 | Wallet callbacks (get_balance/debit/credit/rollback) | `src/app/api/games/pgsoft/callback/route.ts` |
-| Sandbox provider client (เกมจำลองเล่นได้จริง) | `src/app/api/games/pgsoft/mock/game/route.ts` |
+| Demo mock (เครดิต local ในหน้าเกม; ไม่เรียก wallet) | `src/app/api/games/pgsoft/mock/game/route.ts` |
 | ล็อบบี้ + iframe launcher | `src/components/games/pgsoft/pgsoft-lobby.tsx` + `pgsoft.css`, `src/app/games/pgsoft/page.tsx` |
 | Tests (PGlite + route contract) | `tests/pgsoft/{database,wallet,routes}.test.ts` |
 
@@ -26,17 +26,17 @@
 **เปิดเกม (ฝั่งเราสร้าง URL — URL scheme mode):**
 
 ```
-{PgSoftPublicDomain}/{GameId}/?btt={real|demo}&ot={operator_token}&ops={session_guid}&l={lang}
+{PgSoftPublicDomain}/{GameId}/?btt={PGSOFT_BTT_REAL}&ot={operator_token}&ops={session_guid}&l={lang}
 ```
 
-`ops` = GUID ที่เราสร้าง (เก็บใน `tcg_pgsoft_sessions.player_session`) · web-lobby แบบรวมทุกเกม: `{domain}/web-lobby/games?ot=&ops=&l=`
+`ops` = GUID ที่เราสร้าง (เก็บใน `tcg_pgsoft_sessions.player_session`) · web-lobby แบบรวมทุกเกม: `{domain}/web-lobby/games?ot=&ops=&l=` · local demo ไม่ใช้ launch URL ของ provider
 
 **PG Soft เรียก API ของเรา (Operator Provided API, form-urlencoded):**
 
 | Endpoint ของเรา | เมื่อไร | พารามิเตอร์หลัก |
 |---|---|---|
 | `POST /api/games/pgsoft/verify-session` | ผู้เล่นเปิดเกม | `operator_token`, `secret_key`, `operator_player_session`, `game_id`, `ip`, `bet_type` |
-| `POST /api/games/pgsoft/callback` | ทุกธุรกรรม (seamless wallet) | `action` = `get_balance` / `debit` / `credit` / `rollback` + `round_id`, `txn_id`, `amount`, `session` |
+| `POST /api/games/pgsoft/callback` | ทุกธุรกรรมของ real session | `operator_token`, `secret_key`, `operator_player_session` + `action`, `round_id`, `txn_id`, `amount` |
 
 การตอบกลับเป็นรูปแบบ `{errorcode: 0, balance, ...}` — ตารางรหัส error อยู่ใน `src/app/api/games/pgsoft/callback/route.ts` (**หมายเหตุ:** ชื่อฟิลด์/รหัส error ที่แน่นอนให้ปรับตาม PDF สัญญาที่ได้รับหลังเซ็นข้อตกลง — mapping อยู่ในไฟล์เดียว)
 
@@ -46,13 +46,14 @@
 - `rollback` ของเดิมพันที่ไม่เคยมาถึง → บันทึก **tombstone** ไว้ใน slot ของ txn เดิม แล้วตอบสำเร็จ (ตามสัญญา provider) — เดิมพันที่มาช้าภายหลังถูกปฏิเสธ (`DEBIT_REVERSED`) ไม่มีทางถูกหัก
 - `rollback` ซ้ำของเดิมพันเดิม → ตอบ replay สำเร็จ (provider retry จนกว่าจะ ack) เงินคืนครั้งเดียวเสมอ
 - ทุก RPC เป็น `security definer` + revoke จาก `public/anon/authenticated` — เรียกได้เฉพาะ `service_role` (route เท่านั้น)
-- Credentials เทียบแบบ constant-time (`timingSafeEqual`); sandbox client ไม่มี secret จึงเล่นได้เฉพาะตอน `mode='sandbox'` และจำกัดอยู่ที่ user ของ session ตัวเอง
-- โหมดทดลอง **ไม่แตะกระเป๋าจริง** (เครดิตฟรีในตัวเกม) ตามมาตรฐานวงการ
-- Real play ถูก gate สองชั้น: `slotsRealPlayOpen` + `tcg_pgsoft_config.enabled` (default `false`)
+- `verify-session` และ wallet callback ทุกชนิดต้องมี `operator_token`/`secret_key` ที่ถูกต้อง **และ** session จริงที่ `mode='real'`, `status='open'`, ยังไม่หมดอายุ; `player_id` อย่างเดียวใช้เลือก wallet ไม่ได้
+- Credentials เทียบด้วย `timingSafeEqual`; demo mock ไม่มี session token และไม่มีโค้ดเรียก callback จึงแตะ wallet จริงไม่ได้
+- โหมดทดลองใช้เครดิตฟรีในหน้าเกมเท่านั้น ไม่สร้าง session/เดิมพัน/เครดิตใน site wallet
+- Real play ถูก gate ด้วย `slotsRealPlayOpen`, `tcg_pgsoft_config.enabled`, `mode='live'` และ Live credentials (config `enabled` เริ่มต้นเป็น `false`)
 
-## 5. Sandbox — เล่นได้จริงวันนี้
+## 5. Demo — ทดลองโดยไม่แตะ wallet
 
-โดยไม่ต้องมี API key ใดๆ ระบบจะเสิร์ฟ **sandbox provider client** (`mock/game`) ซึ่งเป็นเกม 3×3 ต้นฉบับ (ไม่ใช่เกมของ PG Soft) ที่พูดสัญญา wallet เดียวกันเป๊ะ: กด SPIN → `debit` → สุ่มผล → `credit` (หรือ `rollback` เมื่อเกิดข้อผิดพลาด) → ยอดพอยต์อัปเดตจริงผ่านระบบเดิมของเว็บ
+เมื่อไม่มี Live credentials ผู้เล่นยังเปิด mock 3×3 ต้นฉบับ (`mock/game`) ได้ในโหมดทดลอง โดยหน้าเกมสร้างเครดิตจำลองในหน่วยความจำของ browser และไม่เรียก `/callback`, ไม่เปิด PGSoft session, และไม่เปลี่ยนยอด Points จริง การ reload หน้าเกมจะเริ่มเครดิตทดลองใหม่ ตัว mock นี้ไม่ใช่เกมหรือบริการจาก PGSoft และไม่ควรใช้รับรอง RTP หรือ settlement ของเกมจริง
 
 ## 6. ขั้นตอนนำขึ้นจริงกับเกม PG Soft (1 เกมขึ้นไป)
 
@@ -66,10 +67,9 @@
 ## 7. วิธีรัน/ตรวจสอบ
 
 ```bash
-npx vitest run tests/pgsoft   # 9 tests: wallet RPC idempotency matrix (PGlite + migration จริง),
-                              # tombstone/DEBIT_REVERSED, gates, grants, route contract, launch URL
-npx vitest run                # ทั้ง repo 190/190
-npx tsc --noEmit              # ผ่าน
-npx next build                # ผ่าน
-npm run dev                   # เปิด /games/pgsoft → เลือกเกม → เล่น demo ได้ทันที
+npx vitest run tests/pgsoft   # PGlite wallet tests + route/security contract tests
+npx tsc --noEmit              # typecheck
+npm run lint                  # lint (warnings ที่มีอยู่แสดงตามปกติ)
+npm run build                 # production build
+npm run dev                   # เปิด /games/pgsoft → เล่น isolated demo ได้ทันที
 ```

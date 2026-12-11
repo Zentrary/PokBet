@@ -23,10 +23,10 @@ type FrameState = {
 };
 
 /**
- * Operator lobby for provider-hosted games. The game itself renders inside an
- * iframe served by the provider's domain (live credentials) or by the
- * same-origin sandbox client; this page only manages sessions, gates and the
- * points rail. Nothing from the provider is copied or hosted here.
+ * Operator lobby for provider-hosted games. Live play uses the provider's
+ * iframe; demo launches use a same-origin local-credit mock with no provider
+ * session or wallet callbacks. This page manages launch gates and the points rail.
+ * Nothing from the provider is copied or hosted here.
  */
 export function PgsoftLobby() {
   const { lang } = useI18n();
@@ -90,8 +90,8 @@ export function PgsoftLobby() {
               ? "เกมโหลดจากเซิร์ฟเวอร์ของผู้ให้บริการโดยตรง"
               : "Game is served directly by the provider"
             : th
-              ? "โหมด sandbox — ตัวเกมจำลองระบบกระเป๋าสัญญาเดียวกับของจริง"
-              : "Sandbox mode — the mock client speaks the identical wallet contract",
+              ? "โหมดทดลอง — ใช้เครดิตจำลองและไม่เรียก wallet จริง"
+              : "Demo only — local credits; no site-wallet calls",
         );
       } catch (error) {
         const code = error instanceof Error ? error.message : "unknown";
@@ -104,9 +104,13 @@ export function PgsoftLobby() {
               ? th
                 ? "โหมดนี้ยังไม่เปิดให้บริการ — ทดลองได้หรือรอแอดมินเปิดระบบ"
                 : "This mode is not open yet — use demo or wait for admin activation"
-              : th
-                ? `เปิดเกมไม่สำเร็จ (${code})`
-                : `Launch failed (${code})`,
+              : code === "PROVIDER_NOT_CONFIGURED"
+                ? th
+                  ? "โหมดเล่นจริงต้องตั้งค่า Live provider ให้ครบ — ตอนนี้ใช้โหมดทดลองได้"
+                  : "Real play needs a configured live provider. Use demo mode for now."
+                : th
+                  ? `เปิดเกมไม่สำเร็จ (${code})`
+                  : `Launch failed (${code})`,
         );
       } finally {
         setBusy(null);
@@ -146,8 +150,8 @@ export function PgsoftLobby() {
                 ? "โหมดจริง · เกมจากเซิร์ฟเวอร์ผู้ให้บริการ"
                 : "Live · provider-served games"
               : th
-                ? "โหมด sandbox · สัญญากระเป๋าเดียวกับของจริง"
-                : "Sandbox · identical wallet contract"}
+                ? "โหมดทดลอง · เครดิตจำลอง ไม่แตะ wallet จริง"
+                : "Demo · local credits, isolated from the site wallet"}
           </small>
         </div>
         <div className="pfs-balance">
@@ -167,7 +171,7 @@ export function PgsoftLobby() {
         <button
           type="button"
           className={mode === "real" ? "on" : ""}
-          disabled={!eligible || !config?.enabled || realBlocked}
+          disabled={!eligible || !config?.enabled || config.mode !== "live" || realBlocked}
           onClick={() => setMode("real")}
         >
           {th ? "กระเป๋าเว็บ (พอยต์จริง)" : "Site wallet (real points)"}
@@ -187,12 +191,16 @@ export function PgsoftLobby() {
                 ? th
                   ? "ยังไม่เปิดบัญชีจริงสำหรับเกมผู้ให้บริการ — แอดมินเปิดผ่าน tcg_admin_pgsoft_config"
                   : "Provider real play is disabled — admin enables it via tcg_admin_pgsoft_config"
-                : th
-                  ? "ทุกการเดิมพันหัก/คืนพอยต์แบบ atomic ผ่าน wallet callback ของผู้ให้บริการ"
-                  : "Every bet settles atomically against your points via the provider wallet callbacks"
+                : config.mode !== "live"
+                  ? th
+                    ? "ระบบ Live provider ยังไม่พร้อม — เปิดได้เฉพาะโหมดทดลอง"
+                    : "Live provider is not configured — demo mode is available."
+                  : th
+                    ? "การเดิมพันจริงจะผ่าน wallet callback ที่ยืนยันตัวตนจากผู้ให้บริการ"
+                    : "Real bets use provider-authenticated wallet callbacks."
           : th
-            ? "โหมดทดลองไม่ใช้พอยต์จริง — เกมให้เครดิตฟรีภายในตัวเอง"
-            : "Demo never touches real points — the game carries its own free credits."}
+            ? "โหมดทดลองไม่ใช้พอยต์จริง — เครดิตอยู่ในเกมและไม่มี wallet callback"
+            : "Demo never touches real points — credits stay local and no wallet callback runs."}
       </p>
 
       <div className="pfs-games">
@@ -223,8 +231,8 @@ export function PgsoftLobby() {
       </div>
       <p className="pfs-note">
         {th
-          ? "เกมทั้งหมดทำงานบน iframe จากผู้ให้บริการตามสัญญา Seamless Wallet (PGSoft Integration Guide) — เว็บนี้ไม่ได้เก็บหรือดัดแปลงไฟล์เกมของผู้ให้บริการรายใด"
-          : "All games run in the provider's own iframe under the Seamless Wallet contract (PGSoft Integration Guide). This site never stores or modifies provider game files."}
+          ? "โหมดจริงโหลดเกมจากผู้ให้บริการโดยตรง ส่วนโหมดทดลองเป็นเกมจำลองของเว็บที่ใช้เครดิต local และไม่แตะ wallet พอยต์จริง"
+          : "Live mode loads games from the provider. Demo uses this site's local-credit mock and never touches the real points wallet."}
       </p>
       {status && <p className="pfs-note pfs-status">{status}</p>}
 

@@ -25,6 +25,70 @@ export const pgsoftLiveConfigured = () => {
   return Boolean(env.operatorToken && env.secretKey && env.publicDomain);
 };
 
+/** Read a provider form/JSON body with a byte limit enforced while streaming. */
+export async function readPgsoftBody(
+  request: Request,
+  maxBytes = 8192,
+): Promise<Record<string, string>> {
+  if (!Number.isInteger(maxBytes) || maxBytes < 1) {
+    throw new Error("INVALID_BODY_LIMIT");
+  }
+
+  const contentLength = request.headers.get("content-length");
+  if (/^\d+$/.test(contentLength ?? "") && Number(contentLength) > maxBytes) {
+    throw new Error("TOO_LARGE");
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return {};
+
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {
+          // The size limit still wins if the client has already disconnected.
+        }
+        throw new Error("TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks));
+  const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
+  if (!contentType.includes("application/json")) {
+    return Object.fromEntries(new URLSearchParams(text));
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("INVALID_REQUEST");
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("INVALID_REQUEST");
+  }
+
+  const body: Record<string, string> = {};
+  for (const [key, value] of Object.entries(parsed)) {
+    if (value === null || typeof value === "object") {
+      throw new Error("INVALID_REQUEST");
+    }
+    body[key] = String(value);
+  }
+  return body;
+}
+
 /** Build the provider launch URL for one player session (documented shape). */
 export function buildPgsoftLaunchUrl(params: {
   gameId: string;
@@ -86,9 +150,9 @@ export function verifyBodyHmac(rawBody: string, signature: string): boolean {
 }
 
 function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a.padEnd(64, "\0"));
-  const right = Buffer.from(b.padEnd(64, "\0"));
-  return timingSafeEqual(left, right) && a.length === b.length;
+  const left = Buffer.from(a, "utf8");
+  const right = Buffer.from(b, "utf8");
+  return left.byteLength === right.byteLength && timingSafeEqual(left, right);
 }
 
 /** Canonical JSON responses in the provider's errorcode style. */
@@ -101,16 +165,8 @@ export const providerError = (errorcode: number, message: string) => ({
   message,
 });
 
-/** Sandbox mock game URL (same-origin page that speaks the wallet contract). */
-export function sandboxGameUrl(params: {
-  gameId: string;
-  mode: PgsoftMode;
-  playerSession: string;
-}): string {
-  const search = new URLSearchParams({
-    game: params.gameId,
-    mode: params.mode,
-    session: params.playerSession,
-  });
+/** Demo-only mock URL. It has no session token and never calls a wallet endpoint. */
+export function sandboxGameUrl(params: { gameId: string }): string {
+  const search = new URLSearchParams({ game: params.gameId, mode: "demo" });
   return `/api/games/pgsoft/mock/game?${search.toString()}`;
 }

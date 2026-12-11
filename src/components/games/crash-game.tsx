@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Hand, Info, ShieldQuestion, TrendingUp, Zap } from "lucide-react";
-import { ResultBanner, BalanceLine } from "@/components/arcade-ui";
+import { BalanceLine, GameSoundToggle, MobilePlayBar, ResultBanner } from "@/components/arcade-ui";
+import { PointGameIdentity } from "@/components/points-game-experience";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -598,7 +599,8 @@ export function CrashGame() {
   if (authLoading || configLoading) {
     return (
       <div className="mx-auto w-full px-3 py-4 sm:px-4">
-        <Skeleton className="h-9 w-40" />
+        <PointGameIdentity />
+        <Skeleton className="mt-2 h-9 w-40" />
         <Skeleton className="mt-6 h-[26rem]" />
       </div>
     );
@@ -651,6 +653,7 @@ export function CrashGame() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
+            <PointGameIdentity />
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">{th ? "แครช" : "Crash"}</h1>
             <p className="hidden truncate text-[12px] text-white/55 sm:block">
               {th ? "ถอนให้ทันก่อนแตก" : "The multiplier climbs every second — cash out in time"}
@@ -667,6 +670,7 @@ export function CrashGame() {
             <span className={`h-1.5 w-1.5 rounded-[3px] ${config.crash_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
             {config.crash_enabled ? (th ? "เปิดเล่น" : "LIVE") : th ? "ปิดชั่วคราว" : "PAUSED"}
           </Badge>
+          <GameSoundToggle />
         </div>
       </div>
 
@@ -716,7 +720,7 @@ export function CrashGame() {
             </div>
           </div>
         )}
-        <Card className="relative order-1 min-h-[24rem] flex-1 overflow-hidden p-0 lg:order-2">
+        <Card data-crash-state={phase} className="points-game-frame crash-stage relative order-1 min-h-[24rem] flex-1 overflow-hidden p-0 lg:order-2">
           <div
             className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
               phase === "running" ? "opacity-100" : "opacity-40"
@@ -1299,6 +1303,20 @@ export function CrashGame() {
           </p>
         </div>
       </div>
+      <MobilePlayBar
+        label={phase === "running" ? (th ? "ถอนโดยประมาณ" : "Est. cash-out") : th ? "เดิมพัน" : "Stake"}
+        value={phase === "running" ? `${fmt(potential)} · ×${shown.toFixed(2)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+        actionLabel={phase === "running" ? (th ? "ถอน" : "Cash out") : th ? "เริ่มรอบ" : "Start round"}
+        onAction={() => void (phase === "running" ? cashOut() : start())}
+        disabled={busy || (phase !== "running" && !canStart)}
+        loading={busy}
+        result={phase === "cashed" && cashed
+          ? { won: true, text: `${th ? "ถอนสำเร็จ" : "Cashed out"} +${fmt(cashed.payout_points)} ${th ? "พอยต์" : "pts"}`, sub: `${th ? "จาก" : "from"} ${fmt(cashed.stake_value)} × ${Math.max(0, cashed.multiplier - 1).toFixed(2)}` }
+          : phase === "busted"
+            ? { won: false, text: `${th ? "แตกที่" : "Busted at"} ×${Math.max(0, multiplier - 1).toFixed(2)}`, sub: `${th ? "เสียเดิมพัน" : "Stake lost"} ${fmt(round?.stake_value ?? 0)} ${th ? "พอยต์" : "pts"}` }
+            : null}
+      />
+      <div aria-hidden className="mobile-play-bar-spacer h-[calc(10rem+env(safe-area-inset-bottom))] max-[360px]:h-[calc(11rem+env(safe-area-inset-bottom))]" />
     </div>
   );
 }

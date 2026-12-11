@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bird, Flame, Footprints, HandCoins } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, scrollToGameStage, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -510,6 +510,26 @@ export function ChickenGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={status === "alive" ? (th ? "ถอนได้ตอนนี้" : "Cash-out value") : th ? "เดิมพัน" : "Stake"}
+          value={status === "alive" ? `${fmt(potential)} ${th ? "พอยต์" : "pts"} · ×${mult.toFixed(2)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={status === "alive" ? step < 1 ? (th ? "เลือกเลนแรก" : "Choose first lane") : th ? "ถอน" : "Cash out" : th ? "เริ่มข้ามถนน" : "Start crossing"}
+          onAction={() => {
+            if (status !== "alive") void start();
+            else if (step < 1) scrollToGameStage();
+            else void cashout();
+          }}
+          disabled={busy || (status !== "alive" && !canStart)}
+          loading={busy}
+          secondary={status === "alive" ? (
+            <MobileBarButton label={th ? "ไปยังถนนเพื่อเลือกเลน" : "Go to the road to choose a lane"} onClick={scrollToGameStage}>
+              {th ? "เลือกเลน" : "Choose lane"}
+            </MobileBarButton>
+          ) : null}
+        />
       }
     />
   );

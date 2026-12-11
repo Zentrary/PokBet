@@ -40,6 +40,7 @@ import { fmt } from "@/lib/utils";
 import { Button, setBodyScrollRestoreY, useBodyScrollLock } from "@/components/ui";
 import { Avatar } from "@/components/avatar";
 import { SeasonalFx } from "@/components/seasonal-fx";
+import { PointsGameExperience } from "@/components/points-game-experience";
 
 const subscribeHydration = () => () => {};
 const clientReady = () => true;
@@ -540,7 +541,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         <main id="main-content" className="flex-1">
-          {children}
+          <PointsGameExperience>{children}</PointsGameExperience>
         </main>
 
         <footer className="mt-12 border-t border-white/[0.06] bg-[#0f1115]">

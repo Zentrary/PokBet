@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -413,6 +413,30 @@ export function BaccaratGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · แทงฝั่ง" : "Stake · bet on"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ${sideName(side)}`}
+          actionLabel={busy ? (th ? "กำลังแจกไพ่…" : "Dealing…") : th ? "แจกไพ่" : "Deal cards"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={busy}
+          secondary={(
+            <div className="flex gap-1">
+              {([
+                { value: "player" as Side, short: th ? "ผู้เล่น" : "Player" },
+                { value: "banker" as Side, short: th ? "เจ้ามือ" : "Banker" },
+                { value: "tie" as Side, short: th ? "เสมอ" : "Tie" },
+              ]).map((option) => (
+                <MobileBarButton key={option.value} label={th ? `แทงฝั่ง${option.short}` : `Bet on ${option.short}`} active={side === option.value} onClick={() => setSide(option.value)} disabled={busy}>
+                  {option.value === "player" ? (th ? "ผ" : "P") : option.value === "banker" ? (th ? "จ" : "B") : (th ? "ส" : "T")}
+                </MobileBarButton>
+              ))}
+            </div>
+          )}
+        />
       }
     />
   );

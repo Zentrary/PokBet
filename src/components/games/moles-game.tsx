@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Shovel } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, scrollToGameStage, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -576,6 +576,26 @@ export function MolesGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={live ? (th ? "ถอนได้ตอนนี้" : "Cash-out value") : th ? "เดิมพัน" : "Stake"}
+          value={live ? `${fmt(Math.floor(points * mult))} ${th ? "พอยต์" : "pts"} · ×${mult.toFixed(2)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={live ? hits.length === 0 ? (th ? "เลือกหลุม" : "Choose a hole") : th ? "ถอน" : "Cash out" : th ? "เริ่ม" : "Start"}
+          onAction={() => {
+            if (!live) void start();
+            else if (hits.length === 0) scrollToGameStage();
+            else void cashout();
+          }}
+          disabled={busy || (!live && !canStart)}
+          loading={busy}
+          secondary={live ? (
+            <MobileBarButton label={th ? "ไปยังกระดานหลุม" : "Go to the mole board"} onClick={scrollToGameStage}>
+              {th ? "กระดาน" : "Board"}
+            </MobileBarButton>
+          ) : null}
+        />
       }
     />
   );

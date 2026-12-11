@@ -25,7 +25,7 @@ export type PgsoftSessionRow = {
   expires_at: string;
 };
 
-/** Wallet callback actions the provider (or the sandbox) may issue. */
+/** Wallet callback actions accepted only from the authenticated live provider. */
 export type PgsoftAction = "get_balance" | "debit" | "credit" | "rollback";
 
 /**

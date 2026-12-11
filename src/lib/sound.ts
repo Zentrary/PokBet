@@ -557,6 +557,39 @@ export const tableSfx = {
     knock(0.05, delay + 0.075, 1.3 + index * 0.06);
   },
 
+  /** A brass cup sliding across felt, pitched slightly by the shuffle step. */
+  cupSlide(step = 0) {
+    const p = 1 + Math.min(12, Math.max(0, step)) * 0.025;
+    noise(0.075, 0.045, 0, { type: "bandpass", f0: 2100 * p, f1: 820 * p, q: 1.2 });
+    knock(0.075, 0.014, 0.82 + (step % 3) * 0.08);
+  },
+
+  /** The magician lifts a cup: a light brass ring and a pearl tap. */
+  cupReveal() {
+    noise(0.09, 0.055, 0, { type: "highpass", f0: 2600, f1: 4200, q: 1.1 });
+    tone(880, 0.18, "sine", 0.035, 0.02, 1320);
+    knock(0.055, 0.1, 1.2);
+  },
+
+  /** Leather-on-ball strike, followed by a short air trail. */
+  penaltyKick() {
+    noise(0.075, 0.12, 0, { type: "lowpass", f0: 1100, f1: 260 });
+    knock(0.12, 0.018, 0.95);
+    noise(0.16, 0.045, 0.035, { type: "bandpass", f0: 680, f1: 2100, q: 0.8 });
+  },
+
+  /** A keeper's glove catches the shot and pushes it wide. */
+  keeperSave() {
+    noise(0.1, 0.085, 0, { type: "bandpass", f0: 1500, f1: 480, q: 1.1 });
+    knock(0.13, 0.025, 1.15);
+  },
+
+  /** The ball snaps the net on a goal. */
+  goalNet() {
+    noise(0.18, 0.075, 0, { type: "bandpass", f0: 1900, f1: 740, q: 0.9 });
+    tone(126, 0.18, "triangle", 0.065, 0.015, 82);
+  },
+
   /** The token stepping from one tile to the next. */
   step(step = 1) {
     const p = 1 + Math.min(step, 10) * 0.035;
@@ -880,13 +913,14 @@ export const tableSfx = {
    running and every effect actually produces signal (no speakers in CI). */
 if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
   const w = window as unknown as { __tcgSfx?: unknown };
+  const allEffects = { ...sfx, ...tableSfx };
   w.__tcgSfx = {
     state: () => ctx?.state ?? "none",
     // Lets browser regressions observe the actual game call sites in development.
-    effects: sfx,
+    effects: allEffects,
     unlock: () => unlockAudio(),
     play: (name: string, arg?: number | boolean | string) => {
-      const fn = (sfx as unknown as Record<string, unknown>)[name];
+      const fn = (allEffects as unknown as Record<string, unknown>)[name];
       if (typeof fn === "function") (fn as (a?: unknown) => void)(arg);
     },
     energy: () => {

@@ -28,10 +28,9 @@ function parseLaunch(value: unknown): LaunchBody | null {
 
 /**
  * POST /api/games/pgsoft/launch — start one provider session for the signed-in
- * member and return the URL to render in an iframe. Live mode builds the
- * documented PGSoft launch URL once credentials are configured; until then
- * (or in sandbox mode) the same-origin sandbox client speaks the identical
- * wallet contract so the whole flow stays playable and testable.
+ * member and return the URL to render in an iframe. Real mode is available only
+ * when the live provider is configured. Demo mode uses an isolated local-credit
+ * mock and never opens a site-wallet session.
  */
 export async function POST(request: Request) {
   try {
@@ -74,47 +73,50 @@ export async function POST(request: Request) {
       demo_enabled: boolean;
       mode: "sandbox" | "live";
     };
-    if (input.mode === "real") {
-      if (!config.enabled) return json({ error: "GAME_DISABLED" }, 503);
-      if (!(await slotsRealPlayOpen(db))) return json({ error: "GAME_DISABLED" }, 503);
-    } else if (!config.demo_enabled) {
-      return json({ error: "GAME_DISABLED" }, 503);
+    if (input.mode === "demo") {
+      if (!config.demo_enabled) return json({ error: "GAME_DISABLED" }, 503);
+      return json({
+        url: sandboxGameUrl({ gameId: input.gameId }),
+        sessionId: null,
+        gameId: input.gameId,
+        mode: "demo",
+        servedBy: "sandbox",
+      });
+    }
+
+    if (!config.enabled) return json({ error: "GAME_DISABLED" }, 503);
+    if (!(await slotsRealPlayOpen(db))) return json({ error: "GAME_DISABLED" }, 503);
+    if (config.mode !== "live" || !pgsoftLiveConfigured()) {
+      return json({ error: "PROVIDER_NOT_CONFIGURED" }, 503);
     }
 
     const playerSession = randomUUID();
     const opened = await db.rpc("tcg_pgsoft_session_open", {
       p_uid: uid,
       p_game: input.gameId,
-      p_mode: input.mode,
+      p_mode: "real",
       p_session: playerSession,
     });
     if (opened.error) {
       console.error("pgsoft session open failed", {
-        message: opened.error.message,
+        category: "session_open",
       });
       return json({ error: "RESULT_UNKNOWN_RETRY" }, 503);
     }
 
-    const live = config.mode === "live" && pgsoftLiveConfigured();
-    const url = live
-      ? buildPgsoftLaunchUrl({
-          gameId: input.gameId,
-          mode: input.mode,
-          playerSession,
-          language: "en",
-        })
-      : sandboxGameUrl({
-          gameId: input.gameId,
-          mode: input.mode,
-          playerSession,
-        });
+    const url = buildPgsoftLaunchUrl({
+      gameId: input.gameId,
+      mode: "real",
+      playerSession,
+      language: "en",
+    });
     return json({
       url,
       sessionId: (opened.data as { session_id: string }).session_id,
       playerSession,
       gameId: input.gameId,
-      mode: input.mode,
-      servedBy: live ? "provider" : "sandbox",
+      mode: "real",
+      servedBy: "provider",
     });
   } catch (error) {
     console.error("pgsoft launch failed", {

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Target } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -14,6 +14,7 @@ import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { fmt } from "@/lib/utils";
+import { useMotionScale, useSleep } from "@/lib/table-fx";
 
 /**
  * Darts. A dart lands somewhere on a six-ring board; the ring it hits pays its
@@ -25,6 +26,7 @@ type Diff = "easy" | "medium" | "hard" | "expert";
 
 const RING_P = [11, 9, 7, 5, 3, 1];
 const RING_R = [46, 38, 30, 22, 14, 7];
+const DART_FLIGHT_MS = 520;
 
 const TABLES: Record<Diff, number[]> = {
   easy: [0.39, 0.62, 0.94, 1.17, 2.11, 6.63],
@@ -54,8 +56,11 @@ export function DartsGame() {
   const [diff, setDiff] = useState<Diff>("easy");
   const [busy, setBusy] = useState(false);
   const [ring, setRing] = useState<number | null>(null);
+  const [flight, setFlight] = useState<{ ring: number } | null>(null);
   const [angle, setAngle] = useState(0);
   const [banner, setBanner] = useState<{ won: boolean; text: string; sub?: string } | null>(null);
+  const motionScale = useMotionScale();
+  const sleep = useSleep();
 
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.darts.max_stake || 10000);
@@ -70,35 +75,49 @@ export function DartsGame() {
     points <= maxStake &&
     (demo ? points <= demoWallet.balance : Boolean(profile) && (wallet === null || points <= wallet));
 
-  const settle = (won: boolean, payout: number, r: number, mult: number, stake: number, balanceAfter?: number) => {
-    window.setTimeout(() => {
-      setRing(r);
-      tableSfx.dartThud(r >= 5);
-      setBusy(false);
-      if (won) {
-        sfx.win(mult >= 3);
-        setBanner({ won: true, text: th ? `วงที่ ${7 - r}` : `Ring ${7 - r}`, sub: `×${fmtMult(mult)} · +${fmt(payout)}` });
-      } else {
-        sfx.land(false);
-        setBanner({ won: false, text: th ? "วงนอก" : "Outer ring", sub: `×${fmtMult(mult)}` });
-      }
-      if (demo) {
-        if (payout > 0) demoWallet.gain(payout);
-        setDemoRounds((d) => [{ created_at: new Date().toISOString(), won, stake_value: stake, payout_value: payout, detail: { ring: r, difficulty: diff } } as RoundRow, ...d].slice(0, 8));
-      } else {
-        if (typeof balanceAfter === "number") setWallet(balanceAfter);
-        void reloadHistory();
-      }
-    }, 700);
+  const settle = async (
+    won: boolean,
+    payout: number,
+    r: number,
+    mult: number,
+    stake: number,
+    landingAngle: number,
+    balanceAfter?: number,
+  ) => {
+    // Reveal the fixed server/demo result, then keep the table locked until the
+    // dart finishes its flight. The old flow unlocked play as the dart appeared.
+    setAngle(landingAngle);
+    setFlight({ ring: r });
+    tableSfx.dartThrow();
+    await sleep(Math.round(DART_FLIGHT_MS * motionScale));
+
+    setFlight(null);
+    setRing(r);
+    tableSfx.dartThud(r >= 5);
+    if (won) {
+      sfx.win(mult >= 3);
+      setBanner({ won: true, text: th ? `วงที่ ${7 - r}` : `Ring ${7 - r}`, sub: `×${fmtMult(mult)} · +${fmt(payout)}` });
+    } else {
+      sfx.land(false);
+      setBanner({ won: false, text: th ? "วงนอก" : "Outer ring", sub: `×${fmtMult(mult)}` });
+    }
+    if (demo) {
+      if (payout > 0) demoWallet.gain(payout);
+      setDemoRounds((rounds) => [{ created_at: new Date().toISOString(), won, stake_value: stake, payout_value: payout, detail: { ring: r, difficulty: diff } } as RoundRow, ...rounds].slice(0, 8));
+    } else {
+      if (typeof balanceAfter === "number") setWallet(balanceAfter);
+      void reloadHistory();
+    }
+    setBusy(false);
   };
 
   const play = async () => {
     if (!canPlay) return;
     setBusy(true);
     setRing(null);
+    setFlight(null);
     setBanner(null);
     sfx.bet();
-    tableSfx.dartThrow();
 
     if (demo) {
       demoWallet.spend(points);
@@ -110,8 +129,7 @@ export function DartsGame() {
         roll -= RING_P[i];
       }
       const mult = table[r - 1];
-      setAngle(Math.random() * 360);
-      settle(mult >= 1, Math.floor(points * mult), r, mult, points);
+      await settle(mult >= 1, Math.floor(points * mult), r, mult, points, Math.random() * 360);
       return;
     }
 
@@ -130,11 +148,19 @@ export function DartsGame() {
     }
     idem.clear();
     const payload = data as Settle & { ring: number; angle: number; won: boolean };
-    setAngle(Number(payload.angle));
-    settle(payload.won, Number(payload.payout_points), Number(payload.ring), Number(payload.multiplier), points, payload.balance);
+    await settle(
+      payload.won,
+      Number(payload.payout_points),
+      Number(payload.ring),
+      Number(payload.multiplier),
+      points,
+      Number(payload.angle),
+      payload.balance,
+    );
   };
 
-  const hitRing = ring ? RING_R[ring - 1] : null;
+  const impactRing = flight?.ring ?? ring;
+  const hitRing = impactRing ? RING_R[impactRing - 1] : null;
 
   return (
     <ArcadeLayout
@@ -192,6 +218,20 @@ export function DartsGame() {
               {RING_R.map((r, i) => (
                 <circle key={`r${i}`} cx="50" cy="50" r={r} fill="none" stroke="#0b0813" strokeWidth={i === 5 ? 1.6 : 0.55} opacity={i === 5 ? 0.9 : 0.55} />
               ))}
+              {ring !== null ? (
+                <g pointerEvents="none">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r={(RING_R[ring - 1] + (RING_R[ring] ?? 0)) / 2}
+                    fill="none"
+                    stroke="#fff0b5"
+                    strokeWidth={Math.max(1, RING_R[ring - 1] - (RING_R[ring] ?? 0) - 1)}
+                    opacity="0.22"
+                  />
+                  <circle cx="50" cy="50" r={RING_R[ring - 1]} fill="none" stroke="#fff7da" strokeWidth="0.8" opacity="0.9" />
+                </g>
+              ) : null}
               {/* the bull */}
               <circle cx="50" cy="50" r="7" fill="url(#dart-bull)" stroke="#0b0813" strokeWidth="0.7" />
               <circle cx="50" cy="50" r="3.4" fill="none" stroke="#8a5c10" strokeWidth="0.4" opacity="0.7" />
@@ -236,7 +276,10 @@ export function DartsGame() {
               {/* the dart itself: shaft, flight, and a tip buried in the ring */}
               <g transform={`rotate(${angle} 50 50)`}>
                 {hitRing !== null ? (
-                  <g className="animate-[dart-fly_520ms_cubic-bezier(0.2,0.8,0.3,1)_both]">
+                  <g
+                    className="animate-[dart-fly_520ms_cubic-bezier(0.2,0.8,0.3,1)_both]"
+                    style={{ animationDuration: `${DART_FLIGHT_MS * motionScale}ms` }}
+                  >
                     {/* flight */}
                     <path d={`M50 ${50 - hitRing - 16} l-3.4 -5.6 l6.8 0 z`} fill="#ff5d6c" stroke="#0b0813" strokeWidth="0.25" />
                     {/* shaft */}
@@ -317,6 +360,17 @@ export function DartsGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · ตัวคูณ" : "Stake · multiplier"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ${th ? "ระดับ" : "difficulty"} ${diff}`}
+          actionLabel={busy ? (th ? "กำลังขว้าง…" : "Throwing…") : th ? "ขว้างปา" : "Throw dart"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={busy}
+        />
       }
     />
   );

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bomb, Gem, Info, ShieldQuestion } from "lucide-react";
-import { ResultBanner, BalanceLine } from "@/components/arcade-ui";
+import { ArrowLeft, Bomb, Gem, ShieldQuestion } from "lucide-react";
+import { BalanceLine, GameSoundToggle, MobileBarButton, MobilePlayBar, ResultBanner, scrollToGameStage } from "@/components/arcade-ui";
+import { PointGameIdentity } from "@/components/points-game-experience";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -431,7 +432,8 @@ export function MinesGame() {
   if (authLoading || configLoading) {
     return (
       <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-4">
-        <Skeleton className="h-9 w-48" />
+        <PointGameIdentity />
+        <Skeleton className="mt-2 h-9 w-48" />
         <Skeleton className="mt-6 h-[26rem]" />
       </div>
     );
@@ -462,6 +464,7 @@ export function MinesGame() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
+            <PointGameIdentity />
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">
               {th ? "กับระเบิดการ์ด" : "Card mines"}
             </h1>
@@ -480,6 +483,7 @@ export function MinesGame() {
             <span className={`h-1.5 w-1.5 rounded-[3px] ${config.mines_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
             {config.mines_enabled ? (th ? "เปิดเล่น" : "LIVE") : th ? "ปิดชั่วคราว" : "PAUSED"}
           </Badge>
+          <GameSoundToggle />
         </div>
       </div>
 
@@ -487,14 +491,11 @@ export function MinesGame() {
 
       <div className="relative mt-5 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ── the stage (first on mobile, left-hand side on desktop) ──── */}
-        <Card className="relative overflow-hidden p-0">
-          {/* CHANGED (2026-12-05): the cover art was reused as a faint stage backdrop — that
-              is the cover image on the games page, not a second scene. The stage now sits on a
-              flat warm-plum backdrop and the glow stays the only light source. */}
+        <Card data-game-stage data-mines-state={phase} className="points-game-frame mines-stage relative overflow-hidden p-0">
           <div
             className="pointer-events-none absolute inset-0"
             style={{
-              background: "linear-gradient(to bottom, #20141d 0%, #171119 45%, #0e1116 100%)",
+              background: "linear-gradient(to bottom, rgba(32,20,29,0.48) 0%, rgba(23,17,25,0.64) 45%, rgba(14,17,22,0.84) 100%)",
             }}
           />
           <div
@@ -561,22 +562,47 @@ export function MinesGame() {
           </div>
 
           <div className="relative p-3 sm:p-5">
+            <div className="mines-board-shell">
+              <div className="mines-board-meta" aria-hidden="true">
+                <span><i />{th ? "สนามผลึก" : "CRYSTAL FIELD"}</span>
+                <span>5 × 5 <b>{String(minesCount).padStart(2, "0")} {th ? "ระเบิด" : "MINES"}</b></span>
+              </div>
             {/* CHANGED (Round 47): cap the board width — uncapped, the five aspect-square
                 columns stretched with the desktop layout and pushed the board off-screen. */}
-            <div className="mx-auto grid w-full max-w-[26rem] grid-cols-5 gap-1.5 sm:max-w-[31rem] sm:gap-2.5">
+            <div className="mines-grid mx-auto grid w-full max-w-[26rem] grid-cols-5 gap-1.5 sm:max-w-[31rem] sm:gap-2.5" data-picks-count={picks.length}>
               {Array.from({ length: TILES }).map((_, tile) => {
                 const isPicked = picks.includes(tile);
                 const isMine = positions !== null && positions.includes(tile);
                 const isHit = hitTile === tile;
                 const revealed = ended && positions !== null;
+                const tileState = isHit
+                  ? "hit"
+                  : isMine && revealed
+                    ? "mine"
+                    : isPicked
+                      ? "safe"
+                      : revealed
+                        ? "spent"
+                        : phase === "playing"
+                          ? "covered"
+                          : "sealed";
+                const tileStateLabel = {
+                  hit: th ? "โดนระเบิด" : "Mine hit",
+                  mine: th ? "ระเบิด" : "Mine revealed",
+                  safe: th ? "ปลอดภัย" : "Safe gem",
+                  spent: th ? "ช่องที่ไม่ได้เลือก" : "Unpicked tile",
+                  covered: th ? "ยังไม่เปิด" : "Unopened tile",
+                  sealed: th ? "ช่องปิด" : "Sealed tile",
+                }[tileState];
                 return (
                   <Fragment key={tile}>
                     <button
                       type="button"
                       disabled={phase !== "playing" || picking !== null || isPicked}
                       onClick={() => void pick(tile)}
-                      aria-label={`${th ? "ช่อง" : "Tile"} ${tile + 1}`}
-                      className={`relative flex aspect-square items-center justify-center rounded-xl border shadow-[0_10px_24px_-12px_rgba(0,0,0,0.9)] transition ${
+                      aria-label={`${th ? "ช่อง" : "Tile"} ${tile + 1} · ${tileStateLabel}`}
+                      data-tile-state={tileState}
+                      className={`mine-tile relative flex aspect-square items-center justify-center rounded-xl border shadow-[0_10px_24px_-12px_rgba(0,0,0,0.9)] transition ${
                         isHit
                           ? "crash-bust border-red-500 bg-red-500/25"
                           : isPicked
@@ -591,18 +617,20 @@ export function MinesGame() {
                       }`}
                     >
                       {isPicked ? (
-                        <span className="slot-pop flex flex-col items-center">
-                          <Gem className="h-6 w-6 text-emerald-300" />
-                          <span className="mt-0.5 text-[9px] font-bold tabular-nums text-emerald-200/70">
-                            {picks.indexOf(tile) + 1}
+                        <span className="mines-tile-safe-reveal slot-pop flex flex-col items-center">
+                          <Gem className="mines-tile-gem h-6 w-6 text-emerald-300" />
+                          <span className="mt-0.5 text-[9px] font-bold tabular-nums text-emerald-200/80">
+                            {String(picks.indexOf(tile) + 1).padStart(2, "0")}
                           </span>
                         </span>
                       ) : isMine && revealed ? (
-                        <Bomb className={`h-6 w-6 ${isHit ? "text-red-300" : "text-red-300/60"}`} />
+                        <Bomb className={`mines-tile-bomb h-6 w-6 ${isHit ? "text-red-200" : "text-red-300/65"}`} />
                       ) : revealed ? (
-                        <Gem className="h-4 w-4 text-white/25" />
+                        <Gem className="mines-tile-spent h-4 w-4 text-white/25" />
                       ) : (
-                        <Gem className="h-6 w-6 text-white/25" />
+                        <span className="mines-tile-seal" aria-hidden="true">
+                          <Gem className="h-5 w-5" />
+                        </span>
                       )}
                       {picking === tile && (
                         <span className="absolute inset-0 animate-pulse rounded-lg bg-white/10" aria-hidden />
@@ -611,6 +639,7 @@ export function MinesGame() {
                   </Fragment>
                 );
               })}
+            </div>
             </div>
 
             {/* CHANGED (Round 48): next-tile ladder — the multiplier (and payout) of every
@@ -828,6 +857,23 @@ export function MinesGame() {
           </p>
         </div>
       </div>
+      <MobilePlayBar
+        result={resultMessage}
+        label={phase === "playing" ? (th ? "ถอนได้ตอนนี้" : "Cash-out value") : th ? "เดิมพัน" : "Stake"}
+        value={phase === "playing" ? `${fmt(potential)} · ×${multiplier.toFixed(2)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+        actionLabel={phase === "playing"
+          ? picks.length === 0 ? (th ? "ยกเลิกรอบ · คืนเงิน" : "Cancel · full refund") : th ? "ถอน" : "Cash out"
+          : th ? "เริ่มรอบ" : "Start round"}
+        onAction={() => void (phase === "playing" ? cashOut() : start())}
+        disabled={busy || (phase !== "playing" && !canStart)}
+        loading={busy}
+        secondary={phase === "playing" ? (
+          <MobileBarButton label={th ? "ไปยังกระดานกับระเบิด" : "Go to the mine board"} onClick={scrollToGameStage}>
+            {th ? "กระดาน" : "Board"}
+          </MobileBarButton>
+        ) : null}
+      />
+      <div aria-hidden className="mobile-play-bar-spacer h-[calc(10rem+env(safe-area-inset-bottom))] max-[360px]:h-[calc(11rem+env(safe-area-inset-bottom))]" />
     </div>
   );
 }
