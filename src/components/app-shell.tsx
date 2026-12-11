@@ -35,7 +35,7 @@ import {
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/social-icons";
 import { useAuth } from "@/components/providers";
 import { supabase } from "@/lib/supabase";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { useI18n, type Lang, type Translate } from "@/lib/i18n";
 import { setSoundEnabled, sfx, unlockAudio } from "@/lib/sound";
 import { useSoundEnabled } from "@/lib/use-sound-enabled";
 import { fmt } from "@/lib/utils";
@@ -76,6 +76,58 @@ function SideLink({
     </Link>
   );
 }
+
+type NavItem = {
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  label: (th: boolean, t: Translate) => string;
+  labelClass?: string;
+};
+
+/**
+ * The left rail, in the order a player actually needs it: the games first, then what they
+ * own, then the community and the boring-but-required pages. Grouping the rows was the
+ * owner's request — the old flat list put "packs" between the casino lobby and Live, so
+ * nothing scanned.
+ */
+const NAV_GROUPS: { key: string; th: string; en: string; items: NavItem[] }[] = [
+  {
+    key: "play",
+    th: "เล่น",
+    en: "Play",
+    items: [
+      { href: "/games", icon: Gamepad2, label: (th) => (th ? "คาสิโนล็อบบี้" : "Casino Lobby") },
+      { href: "/games/demo-slots", icon: Sparkles, label: (th) => (th ? "สล็อต" : "Slots") },
+      { href: "/lottery", icon: Ticket, label: (th) => (th ? "ล็อตเตอรี่" : "Lottery") },
+      { href: "/live", icon: Zap, label: () => "Live Hits" },
+    ],
+  },
+  {
+    key: "collection",
+    th: "คอลเลกชัน",
+    en: "Collection",
+    items: [
+      { href: "/packs", icon: Layers, label: (th, t) => t("nav.packs") },
+      { href: "/lootbox", icon: Gift, label: (th, t) => t("nav.lootbox") },
+      { href: "/account/pokedex", icon: Layers, label: (th, t) => t("pokedex.title") },
+    ],
+  },
+  {
+    key: "community",
+    th: "ชุมชน & ช่วยเหลือ",
+    en: "Community & help",
+    items: [
+      { href: "/leaderboard", icon: Trophy, label: (th, t) => t("nav.leaderboard"), labelClass: "text-[#f59e0b]" },
+      { href: "/account/game-guide", icon: BookOpen, label: (th, t) => t("nav.game-guide") },
+      { href: "/help", icon: HelpCircle, label: (th) => (th ? "ช่วยเหลือ" : "Support") },
+      { href: "/legal", icon: Shield, label: (th) => (th ? "ความโปร่งใส" : "Provably Fair") },
+    ],
+  },
+];
+
+const NAV_ITEM_TONE: Record<string, string> = {
+  "/leaderboard": "text-[#f59e0b]",
+};
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
@@ -209,24 +261,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden scroll-slim px-2 py-3">
 
-          {/* Nav */}
-          <nav className="space-y-1">
-            {/* Casino shelves flattened into first-class rows (owner request 2026-12-11): one
-                SideLink each, so every rail icon sits on the same axis, plus a direct entry
-                into the demo-slot lobby. */}
-            <SideLink href="/games" collapsed={sidebarCollapsed} active={lobbyActive} icon={<Gamepad2 className="h-4 w-4" />} label={lang === "th" ? "คาสิโนล็อบบี้" : "Casino Lobby"} />
-            <SideLink href="/packs" collapsed={sidebarCollapsed} active={isActive("/packs")} icon={<Layers className="h-4 w-4" />} label={t("nav.packs")} />
-            <SideLink href="/lootbox" collapsed={sidebarCollapsed} active={isActive("/lootbox")} icon={<Gift className="h-4 w-4" />} label={t("nav.lootbox")} />
-            <SideLink href="/live" collapsed={sidebarCollapsed} active={isActive("/live")} icon={<Zap className="h-4 w-4" />} label="Live Hits" />
-            <SideLink href="/games/demo-slots" collapsed={sidebarCollapsed} active={demoSlotsActive} icon={<Sparkles className="h-4 w-4" />} label={lang === "th" ? "สล็อต" : "Slots"} />
-
-            <SideLink href="/lottery" collapsed={sidebarCollapsed} active={isActive("/lottery")} icon={<Ticket className="h-4 w-4" />} label={lang === "th" ? "ล็อตเตอรี่" : "Lottery"} />
-            <SideLink href="/account/game-guide" collapsed={sidebarCollapsed} active={isActive("/account/game-guide")} icon={<BookOpen className="h-4 w-4" />} label={t("nav.game-guide")} />
-            <SideLink href="/leaderboard" collapsed={sidebarCollapsed} active={isActive("/leaderboard")} icon={<Trophy className="h-4 w-4 text-[#f59e0b]" />} label={t("nav.leaderboard")} labelClass="text-[#f59e0b]" />
-            <SideLink href="/account/pokedex" collapsed={sidebarCollapsed} active={isActive("/account/pokedex")} icon={<Layers className="h-4 w-4" />} label={t("pokedex.title")} />
-            <SideLink href="/help" collapsed={sidebarCollapsed} active={isActive("/help")} icon={<HelpCircle className="h-4 w-4" />} label={lang === "th" ? "ช่วยเหลือ" : "Support"} />
-            <SideLink href="/legal" collapsed={sidebarCollapsed} active={isActive("/legal")} icon={<Shield className="h-4 w-4" />} label={lang === "th" ? "ความโปร่งใส" : "Provably Fair"} />
-
+          {/* Nav — three labelled groups (owner request 2026-12-11): play first, then what you
+              own, then help/transparency. Before this the list mixed casino rows with
+              collection rows and support rows, so nothing had a home. */}
+          <nav className="space-y-3">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.key}>
+                <div
+                  className={`px-2 pb-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/25 ${
+                    sidebarCollapsed ? "sr-only" : ""
+                  }`}
+                >
+                  {lang === "th" ? group.th : group.en}
+                </div>
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <SideLink
+                        key={item.href}
+                        href={item.href}
+                        collapsed={sidebarCollapsed}
+                        active={isActive(item.href) || (item.href === "/games" && lobbyActive) || (item.href === "/games/demo-slots" && demoSlotsActive)}
+                        icon={<Icon className={`h-4 w-4 ${NAV_ITEM_TONE[item.href] ?? ""}`} />}
+                        label={item.label(lang === "th", t)}
+                        labelClass={item.labelClass}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
             {isStaff && (
               <SideLink href="/admin" collapsed={sidebarCollapsed} active={isActive("/admin")} icon={<LayoutDashboard className="h-4 w-4" />} label={t("nav.admin")} />
             )}
@@ -429,30 +494,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-24 pt-2">
 
-              <div className="space-y-1">
-                {[
-                  { href: "/games", label: lang === "th" ? "คาสิโนล็อบบี้" : "Casino Lobby", icon: Gamepad2 },
-                  { href: "/packs", label: t("nav.packs"), icon: Layers },
-                  { href: "/lootbox", label: t("nav.lootbox"), icon: Gift },
-                  { href: "/live", label: "Live", icon: Zap },
-                  { href: "/games/demo-slots", label: lang === "th" ? "สล็อต" : "Slots", icon: Sparkles },
-                  { href: "/account/game-guide", label: t("nav.game-guide"), icon: BookOpen },
-                  { href: "/lottery", label: lang === "th" ? "ล็อตเตอรี่" : "Lottery", icon: Ticket },
-                  { href: "/leaderboard", label: t("nav.leaderboard"), icon: Trophy },
-                  { href: "/help", label: "Support", icon: HelpCircle },
-                  { href: "/legal", label: lang === "th" ? "ความโปร่งใส" : "Provably Fair", icon: Shield },
-                ].map((l) => (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    className={`flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
-                      itemActive(l.href)
-                        ? "border-[#33ff88]/30 bg-[#33ff88]/12 text-[#8dffb8]"
-                        : "border-white/[0.07] bg-white/[0.02] text-white/70 hover:border-white/15 hover:bg-white/[0.06] hover:text-white"
-                    }`}
-                  >
-                    <l.icon className="h-4 w-4" /> {l.label}
-                  </Link>
+              <div className="space-y-3">
+                {NAV_GROUPS.map((group) => (
+                  <div key={group.key}>
+                    <div className="px-1 pb-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/25">
+                      {lang === "th" ? group.th : group.en}
+                    </div>
+                    <div className="space-y-1">
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            className={`flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
+                              itemActive(item.href)
+                                ? "border-[#33ff88]/30 bg-[#33ff88]/12 text-[#8dffb8]"
+                                : "border-white/[0.07] bg-white/[0.02] text-white/70 hover:border-white/15 hover:bg-white/[0.06] hover:text-white"
+                            }`}
+                          >
+                            <Icon className={`h-4 w-4 ${NAV_ITEM_TONE[item.href] ?? ""}`} /> {item.label(lang === "th", t)}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
                 ))}
                 {isStaff && (
                   <Link href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/70 hover:bg-white/5">

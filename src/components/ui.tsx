@@ -33,6 +33,11 @@ function restoreScrollStyles(element: HTMLElement, saved: SavedScrollStyles) {
   }
 }
 
+/** True while a drawer, modal or fullscreen sheet is holding the document still. */
+export function isBodyScrollLocked() {
+  return bodyScrollLockCount > 0;
+}
+
 /** Let a caller (e.g. the mobile drawer on navigation) retarget the scroll-restore position. */
 export function setBodyScrollRestoreY(y: number) {
   bodyScrollRestoreY = Math.max(0, y);

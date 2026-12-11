@@ -534,54 +534,9 @@ export function CascadingCoins({ count = 50, duration = 3000, color = "#f5c24b",
     };
   }, [count, duration, color, onComplete]);
 
-  return <div ref={containerRef} style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", pointerEvents: "none", zIndex: 9997 }} />;
+  return <div ref={containerRef} style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 9997 }} />;
 }
 
-/**
- * Screen shake effect
- */
-export function useScreenShake() {
-  const shakeRef = useRef<{ intensity: number; duration: number; start: number } | null>(null);
-
-  const shake = useCallback((intensity = 10, duration = 300) => {
-    shakeRef.current = { intensity, duration, start: performance.now() };
-  }, []);
-
-  useEffect(() => {
-    const applyShake = () => {
-      if (shakeRef.current) {
-        const { intensity, duration, start } = shakeRef.current;
-        const elapsed = performance.now() - start;
-        const progress = Math.min(elapsed / duration, 1);
-        const easing = 1 - Math.pow(1 - progress, 3);
-        const currentIntensity = intensity * (1 - easing);
-        const x = (Math.random() - 0.5) * currentIntensity * 2;
-        const y = (Math.random() - 0.5) * currentIntensity * 2;
-
-        document.body.style.transform = `translate(${x}px, ${y}px)`;
-
-        if (progress < 1) {
-          requestAnimationFrame(applyShake);
-        } else {
-          document.body.style.transform = "";
-          shakeRef.current = null;
-        }
-      }
-    };
-
-    // Check for shake on each frame
-    const checkShake = () => {
-      if (shakeRef.current) {
-        applyShake();
-      }
-      requestAnimationFrame(checkShake);
-    };
-
-    requestAnimationFrame(checkShake);
-  }, []);
-
-  return { shake };
-}
 
 /**
  * Win celebration overlay component
@@ -636,10 +591,9 @@ export function WinCelebrationOverlay({ tier, multiplier, payout, stake, onCompl
       className={`win-celebration-overlay win-celebration-overlay--${tier} win-celebration-overlay--${phase}`}
       style={{
         position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
+        inset: 0,
+        width: "100%",
+        height: "100%",
         pointerEvents: "none",
         zIndex: 9999,
         display: "flex",

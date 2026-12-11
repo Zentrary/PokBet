@@ -4,6 +4,7 @@ import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/app-shell";
 import { SiteFavicon } from "@/components/site-favicon";
 import { PageTitleProvider } from "@/components/page-title";
+import { ViewportGuard } from "@/components/viewport-guard";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -77,7 +78,12 @@ export const viewport: Viewport = {
   themeColor: "#0e1116",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 5,
+  // CHANGED (owner request 2026-12-11): the site is a fixed-size cabinet. Pinch/double-tap zoom
+  // was leaving the layout scaled with dead bands on phones and players could not get back to
+  // 100% without relaunching, so zoom is locked at the viewport level as well. Layout uses dvh
+  // units throughout, so rotation still reflows; only user scaling is disabled.
+  maximumScale: 1,
+  userScalable: false,
   // CHANGED (Round 75 verification): without viewport-fit=cover every
   // env(safe-area-inset-*) resolves to 0 on a notched iPhone, so the sticky bet bar and the
   // opening studio sat flush against the home indicator.
@@ -105,6 +111,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-[100vh] min-h-[100dvh] antialiased">
+        {/* Watches rotation / tab switches / bfcache restores and strips stray geometry. */}
+        <ViewportGuard />
         <Providers>
           {/* Applies the admin-configured favicon (Admin → Settings → ไอคอนเว็บ); renders nothing. */}
           <SiteFavicon />

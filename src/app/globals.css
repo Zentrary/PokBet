@@ -638,6 +638,29 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
+/* ------------------------------------------------------------------
+   Phone hygiene (owner report 2026-12-11).
+
+   1. iOS Safari zooms the whole page when a focused control is smaller than 16px and then
+      leaves the layout scaled, which is one of the ways the site "stuck" at the wrong size.
+      The viewport lock stops pinch-zoom; this stops the focus-zoom that ignores it.
+   2. Rotating to landscape on a short phone used to leave the thumb bar with a tall spacer
+      underneath it, so the page looked cropped until a reload. The spacer follows the bar.
+   ------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .mobile-play-bar-spacer {
+    height: calc(6.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
 .short-phone-result { display: none; }
 @media (hover: none) and (pointer: coarse) and (max-width: 1023px) and (max-height: 600px) {
   .short-phone-result { display: flex; }
@@ -1321,16 +1344,35 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   100% { transform: translate3d(var(--bx), var(--by), 0) scale(1) rotate(400deg); }
 }
 
+/* Penalty: the keeper shifting his weight on the line while you pick a spot. */
 @keyframes keeper-idle {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-2px) rotate(-0.6deg); }
 }
 
-@keyframes keeper-dive {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  28%  { transform: translate3d(calc(var(--kx) * 0.2), -14px, 0) rotate(calc(var(--kr) * 0.25)) scale(1.02); }
-  100% { transform: translate3d(var(--kx), 8px, 0) rotate(var(--kr)) scale(1.01); }
+/* Penalty: the camera thump when the ball hits the mesh. Applied to the board wrapper
+   (never to <body>, which used to leave a stray transform behind and break every fixed
+   element on the page). */
+@keyframes pk-shake {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  18%  { transform: translate3d(-4px, 5px, 0) rotate(-0.25deg); }
+  38%  { transform: translate3d(5px, -4px, 0) rotate(0.22deg); }
+  60%  { transform: translate3d(-3px, 2px, 0) rotate(-0.14deg); }
+  80%  { transform: translate3d(2px, -1px, 0) rotate(0.08deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
 }
+
+.pk-shake { animation: pk-shake 440ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+/* Penalty: the result card popping in over the pitch (it is an overlay, so a big "GOAL!"
+   can never push the board down). */
+@keyframes pk-result {
+  0%   { opacity: 0; transform: translateY(-8px) scale(0.94); }
+  60%  { opacity: 1; transform: translateY(1px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pk-result { animation: pk-result 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 
 /* The net catches the ball: a ripple ring plus a mesh stretch. */
 @keyframes net-ripple {
@@ -1382,14 +1424,6 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
     animation-iteration-count: 1 !important;
     transition-duration: 120ms !important;
   }
-}
-
-/* Penalty: the keeper stops and catches a central shot. */
-@keyframes keeper-catch {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  30%  { transform: translate3d(0, -16px, 0) scale(1.03); }
-  62%  { transform: translate3d(0, -6px, 0) scale(1.01); }
-  100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 /* Penalty: the ball spinning as it is struck. */
