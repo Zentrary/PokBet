@@ -38,6 +38,10 @@ export function HiLoMat({ className, children }: { className?: string; children?
             <path d="M0 7 H14" stroke="#ffd9a8" strokeOpacity="0.045" strokeWidth="2" />
             <path d="M7 0 V14" stroke="#000000" strokeOpacity="0.10" strokeWidth="2" />
           </pattern>
+          <filter id="hmGrain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="5" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
           <pattern id="hmLattice" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <path d="M0 0 H26" stroke="#f5d98f" strokeOpacity="0.05" strokeWidth="1" />
             <path d="M0 0 V26" stroke="#f5d98f" strokeOpacity="0.05" strokeWidth="1" />
@@ -49,6 +53,12 @@ export function HiLoMat({ className, children }: { className?: string; children?
         <rect x="0" y="0" width="900" height="730" rx="46" fill="url(#hmWeave)" />
         <rect x="0" y="0" width="900" height="730" rx="46" fill="url(#hmLattice)" />
         <rect x="0" y="0" width="900" height="730" rx="46" fill="url(#hmGlow)" />
+        <rect x="0" y="0" width="900" height="730" rx="46" filter="url(#hmGrain)" opacity="0.055" style={{ mixBlendMode: "overlay" }} />
+        {/* the cushion: the cloth falls into shadow where it wraps the rail */}
+        <rect x="14" y="14" width="872" height="702" rx="40" fill="none" stroke="#000" strokeOpacity="0.5" strokeWidth="14" />
+        <rect x="0" y="0" width="900" height="730" rx="46" fill="none" stroke="#000" strokeOpacity="0.45" strokeWidth="3" />
+        {/* sheen sweeping across the weave from the top-left */}
+        <path d="M0 0 L520 0 L120 730 L0 730 Z" fill="#ffffff" opacity="0.022" />
 
         {/* gold frame, double ruled like a printed cloth */}
         <rect x="8" y="8" width="884" height="714" rx="42" fill="none" stroke="url(#hmTrim)" strokeWidth="4" />
@@ -60,28 +70,11 @@ export function HiLoMat({ className, children }: { className?: string; children?
         <text x="450" y="58" textAnchor="middle" fill="#ffe3ae" fillOpacity="0.75" fontFamily="ui-sans-serif, system-ui" fontSize="30" fontWeight="800" letterSpacing="14">
           HI-LO
         </text>
-        <text x="450" y="78" textAnchor="middle" fill="#ffe3ae" fillOpacity="0.35" fontFamily="ui-sans-serif, system-ui" fontSize="11" fontWeight="600" letterSpacing="8">
-          THAI DICE · THREE DICE · ONE CUP
-        </text>
-
         {/* the bowl dock: a printed ring where the cup sits between rounds */}
         <ellipse cx="450" cy="196" rx="150" ry="96" fill="#000" opacity="0.22" />
         <ellipse cx="450" cy="196" rx="150" ry="96" fill="none" stroke="#f0d9a4" strokeOpacity="0.20" strokeWidth="2" strokeDasharray="10 12" />
         <ellipse cx="450" cy="196" rx="124" ry="76" fill="none" stroke="#f0d9a4" strokeOpacity="0.10" strokeWidth="1" />
 
-        {/* corner ornaments */}
-        {[
-          [58, 58, 1, 1],
-          [842, 58, -1, 1],
-          [58, 672, 1, -1],
-          [842, 672, -1, -1],
-        ].map(([x, y, sx, sy], i) => (
-          <g key={i} transform={`translate(${x} ${y}) scale(${sx} ${sy})`} stroke="#f5d98f" strokeOpacity="0.4" fill="none" strokeWidth="2">
-            <path d="M0 0 H26 M0 0 V26" strokeLinecap="round" />
-            <circle cx="34" cy="0" r="3" fill="#f5d98f" stroke="none" />
-            <circle cx="0" cy="34" r="3" fill="#f5d98f" stroke="none" />
-          </g>
-        ))}
       </svg>
       {children}
     </div>

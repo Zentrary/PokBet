@@ -294,7 +294,7 @@ export function FpcGame() {
               <div className="relative flex flex-col gap-2 px-[5%] py-[4%]">
                 {/* the tray at the head of the cloth: the dice sit on the plate, the dome
                     drops over them (fixed-size block so the two stay locked together) */}
-                <div className="relative mx-auto h-[150px] w-[228px] max-w-full">
+                <div className="relative mx-auto mt-1 h-[132px] w-[186px] max-w-full">
                   <FpcTray
                     shaking={phase === "shake"}
                     lifted={phase === "reveal"}
@@ -341,7 +341,23 @@ export function FpcGame() {
                         className={cn("min-h-[5.2rem] overflow-visible border-[#ffe9ae]/30 bg-[#052a1d]/55", removeMode && "ring-1 ring-rose-400/40")}
                       >
                         <span className="flex flex-col items-center gap-0.5">
-                          <FpcArt symbol={symbol.id} size={40} />
+                          {/* the symbol sits in a printed medallion, the way a paper board
+                              rings each figure — it gives the mark something to sit on */}
+                          <span
+                            className="relative mb-0.5 flex h-[3.1rem] w-[3.1rem] items-center justify-center rounded-full"
+                            style={{
+                              background: "radial-gradient(circle at 38% 30%, #0f4a35 0%, #08301f 62%, #041a11 100%)",
+                              boxShadow:
+                                "inset 0 0 0 1.5px rgba(255,233,174,0.32), inset 0 3px 7px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.06)",
+                            }}
+                          >
+                            <span
+                              aria-hidden
+                              className="pointer-events-none absolute inset-[3px] rounded-full"
+                              style={{ boxShadow: "inset 0 0 10px rgba(0,0,0,0.55)" }}
+                            />
+                            <FpcArt symbol={symbol.id} size={40} className="relative drop-shadow-[0_3px_4px_rgba(0,0,0,0.6)]" />
+                          </span>
                           <span className="font-display text-[12px] font-bold leading-tight text-[#fff6dc] sm:text-[13px]">
                             {th ? symbol.th : symbol.en}
                           </span>

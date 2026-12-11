@@ -70,16 +70,19 @@ function ShowdownCard({
   return (
     <div
       className={cn(
-        "relative flex h-[8rem] w-[7.2rem] sm:h-[10rem] sm:w-[9rem] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 transition-all",
-        winner && "border-emerald-400/60 bg-emerald-400/[0.08] shadow-[0_0_28px_-8px_rgba(52,211,153,0.55)]",
-        loser && "border-rose-500/40 bg-rose-500/[0.06] opacity-70",
-        !winner && !loser && "border-white/12 bg-white/[0.04]",
+        "relative flex h-[8.6rem] w-[7.6rem] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border transition-all sm:h-[10.5rem] sm:w-[9.4rem]",
+        winner && "border-emerald-300/70 bg-emerald-300/[0.06] shadow-[0_0_34px_-8px_rgba(52,211,153,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]",
+        loser && "border-rose-400/40 bg-rose-500/[0.05] opacity-70",
+        !winner && !loser &&
+          "border-[#ffe9ae]/15 bg-[#02120c]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_0_-14px_28px_-22px_#000,0_14px_26px_-18px_#000]",
       )}
     >
       {hand ? (
-        <HandGlyph hand={hand} size={76} />
+        <HandGlyph hand={hand} size={96} />
       ) : (
-        <span className="font-display text-3xl font-black text-white/15">?</span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#ffe9ae]/15 bg-black/30 font-display text-2xl font-black text-[#ffe9ae]/30">
+          ?
+        </span>
       )}
       <span className={cn("text-[10px] font-bold uppercase tracking-[0.14em]", winner ? "text-emerald-300" : loser ? "text-rose-300/70" : "text-white/40")}>
         {who}
@@ -308,7 +311,7 @@ export function RpsGame() {
           </div>
 
           {/* the felt: both hands are played on the table, seen from above */}
-          <RpsTable className="mx-auto w-full max-w-[30rem] lg:max-w-[34rem]">
+          <RpsTable className="mx-auto w-full max-w-[31rem] sm:max-w-[38rem] lg:max-w-[42rem]">
           <div className="relative flex flex-col items-center justify-center gap-3 px-[6%] py-[7%]">
           {/* the showdown: two hands, dealt then revealed */}
           <div className="flex w-full items-center justify-center gap-2">

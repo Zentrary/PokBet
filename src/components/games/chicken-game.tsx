@@ -326,6 +326,16 @@ export function ChickenGame() {
             <div className="chicken-verge pointer-events-none absolute inset-x-0 bottom-0 h-7 rotate-180" />
             <div ref={scrollRef} className="relative overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:thin]">
               <div className="chicken-lanes relative flex min-w-max gap-1.5">
+                {/* the road itself — asphalt, painted lane lines and lamp pools, all under
+                    the columns so the cells read as one surface instead of a grid of boxes */}
+                <div className="pointer-events-none absolute inset-0" aria-hidden>
+                  <div className="absolute inset-x-0" style={{ top: 38, height: lanes * 50 - 6 }}>
+                    <div className="chicken-road" />
+                    {Array.from({ length: Math.max(0, lanes - 1) }, (_, i) => (
+                      <div key={i} className="chicken-lane-line" style={{ top: (i + 1) * 50 - 3 }} />
+                    ))}
+                  </div>
+                </div>
                 {/* street lamps down the verge, spaced along the whole road */}
                 {[6, 30, 54, 78].map((left) => (
                   <svg key={left} className="pointer-events-none absolute -top-1 h-14 w-10" style={{ left: `${left}%` }} viewBox="0 0 32 56" aria-hidden>
@@ -353,11 +363,16 @@ export function ChickenGame() {
                     )}
                     style={{ minHeight: `${lanes * 44 + (lanes - 1) * 6}px` }}
                   >
-                    <NestPad className="absolute bottom-2 h-16 w-16 opacity-60" />
                     {step === 0 && status !== "busted" && status !== "cashed" ? (
-                      <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop relative z-10 h-14 w-14" />
+                      <span className="relative z-10 flex flex-col items-center">
+                        <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-[3.6rem] w-[3.6rem]" />
+                        <NestPad className="-mt-5 h-10 w-14 opacity-80" />
+                      </span>
                     ) : (
-                      <Footprints className="relative z-10 h-5 w-5 text-white/25" />
+                      <span className="relative z-10 flex flex-col items-center gap-1">
+                        <Footprints className="h-5 w-5 text-white/25" />
+                        <NestPad className="h-8 w-11 opacity-40" />
+                      </span>
                     )}
                   </div>
                 </div>
@@ -384,12 +399,12 @@ export function ChickenGame() {
                         const chickenHere = status === "alive" && step > 0 && c === step - 1 && l === chickenLane;
                         const contents = isHit ? (
                           <span className="chicken-dead block">
-                            <ChickenSprite pose="dead" className="h-11 w-11" />
+                            <ChickenSprite pose="dead" className="h-12 w-12" />
                           </span>
                         ) : chickenHere ? (
-                          <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-11 w-11" />
+                          <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-12 w-12" />
                         ) : killerHere && settled ? (
-                          <RoadCar className="h-8 w-5 opacity-90" />
+                          <RoadCar className="chk-car h-9 w-[4.2rem]" />
                         ) : chosen ? (
                           <Footprints className="h-4 w-4" />
                         ) : isNext ? (
@@ -407,7 +422,7 @@ export function ChickenGame() {
                                 ? "border-emerald-300/30 bg-emerald-400/[0.09] text-emerald-300"
                                 : isNext
                                   ? "border-cyan-300/40 bg-cyan-300/[0.10] text-white/70 hover:border-cyan-300/70 hover:bg-cyan-300/20 hover:text-white cursor-pointer"
-                                  : "border-white/[0.05] bg-black/25 text-white/25";
+                                  : "border-transparent bg-transparent text-white/20 hover:border-white/10 hover:bg-white/[0.04]";
                         return isNext ? (
                           <button
                             key={l}
