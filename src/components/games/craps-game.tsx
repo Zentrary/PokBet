@@ -292,7 +292,7 @@ export function CrapsGame() {
         e.preventDefault();
         pullChip(id);
       }}
-      className={cn("min-h-[4rem] border-[#e9d59a]/35 bg-[#0a2a20]/60 text-[#f6efdb] hover:bg-[#0f3a2b]/75", className)}
+      className={cn("min-h-[4rem] border-[#e9d59a]/35 bg-[#07281d]/90 text-[#f6efdb] hover:bg-[#0d3a2a]/95", className)}
       ariaLabel={id}
     >
       {label}
@@ -327,7 +327,7 @@ export function CrapsGame() {
                   <div className="flex items-center gap-3">
                     <DiceTray faces={dice} rolling={throwing} size={58} />
                     <div className="font-mono text-[11px] leading-tight text-[#e9f7ee]/70">
-                      <div className="text-[9px] uppercase tracking-[0.18em] text-[#e9f7ee]/40">{th ? "รวมแต้ม" : "Total"}</div>
+                      <div className="text-[9px] uppercase tracking-[0.18em] text-[#e9f7ee]/60">{th ? "รวมแต้ม" : "Total"}</div>
                       <div className="text-lg font-black text-white">{dice[0] + dice[1]}</div>
                     </div>
                   </div>
@@ -363,7 +363,7 @@ export function CrapsGame() {
                     </span>
                   </span>,
                   `1:${CRAPS_RETURN.pass - 1}`,
-                  "border-[#e9d59a]/30 bg-[#0a3a2b]/40",
+                  "border-[#e9d59a]/30 bg-[#07281d]/90",
                 )}
 
                 {spot(
@@ -379,7 +379,7 @@ export function CrapsGame() {
                     </span>
                   </span>,
                   `1:${CRAPS_RETURN.field - 1}`,
-                  "border-[#e9d59a]/30 bg-[#0d4a36]/35",
+                  "border-[#e9d59a]/30 bg-[#082e22]/90",
                 )}
 
                 <div className="grid grid-cols-5 gap-1.5">
@@ -392,7 +392,7 @@ export function CrapsGame() {
                         <span className="font-display text-[10px] font-bold leading-tight sm:text-[11px]">{th ? thaName : en}</span>
                       </span>,
                       `${pays - 1}:1`,
-                      "border-[#e9d59a]/25 bg-[#0a3327]/40",
+                      "border-[#e9d59a]/25 bg-[#06241a]/90",
                     );
                   })}
                 </div>
@@ -408,7 +408,7 @@ export function CrapsGame() {
                     </span>
                   </span>,
                   `1:${CRAPS_RETURN.dontpass - 1}`,
-                  "border-[#ff9d9d]/25 bg-[#3a0f18]/45",
+                  "border-[#ff9d9d]/25 bg-[#2a0b12]/90",
                 )}
               </div>
             </CrapsFelt>

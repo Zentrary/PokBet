@@ -138,70 +138,122 @@ export function RpsHandArt({
       aria-hidden
     >
       <defs>
-        <linearGradient id="rpsSkin" x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0%" stopColor="#fff4e2" />
-          <stop offset="42%" stopColor={SKIN.base} />
-          <stop offset="100%" stopColor={SKIN.shade} />
+        <linearGradient id="rpsSkin" x1="0.15" y1="0" x2="0.75" y2="1">
+          <stop offset="0%" stopColor="#fff7ea" />
+          <stop offset="30%" stopColor="#f8dfbe" />
+          <stop offset="62%" stopColor={SKIN.base} />
+          <stop offset="100%" stopColor="#c99b6d" />
         </linearGradient>
+        <radialGradient id="rpsSheen" cx="0.34" cy="0.22" r="0.6">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.5" />
+          <stop offset="60%" stopColor="#ffffff" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="rpsCuff" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3d4b55" />
+          <stop offset="55%" stopColor="#26333c" />
+          <stop offset="100%" stopColor="#141d24" />
+        </linearGradient>
+        <filter id="rpsHandShadow" x="-30%" y="-20%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="3.4" stdDeviation="3" floodColor="#000" floodOpacity="0.5" />
+        </filter>
       </defs>
-      {hand === "rock" ? <Fist /> : hand === "scissors" ? <VSign /> : <OpenPalm />}
+      <g filter="url(#rpsHandShadow)">
+        {hand === "rock" ? <Fist /> : hand === "scissors" ? <VSign /> : <OpenPalm />}
+      </g>
     </svg>
   );
 }
 
-/** The table: green felt, brass rail, a printed medallion between the two cards. */
+/** The table: deep green felt under a brass rail, with a printed medallion. */
 export function RpsTable({ className, children }: { className?: string; children?: React.ReactNode }) {
   return (
-    <div className={cn("relative w-full overflow-hidden", className)}>
-      <svg viewBox="0 0 900 620" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden>
+    <div
+      className={cn("relative w-full overflow-hidden rounded-[2.2rem]", className)}
+      style={{ boxShadow: "0 34px 60px -30px rgba(0,0,0,0.95), 0 2px 0 rgba(255,255,255,0.04) inset" }}
+    >
+      <svg viewBox="0 0 900 640" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden>
         <defs>
-          <linearGradient id="rpsRail" x1="0" y1="0" x2="0.2" y2="1">
-            <stop offset="0%" stopColor="#d7c590" />
-            <stop offset="45%" stopColor="#a5822f" />
-            <stop offset="100%" stopColor="#6d4d12" />
+          <linearGradient id="rpsRail" x1="0" y1="0" x2="0.15" y2="1">
+            <stop offset="0%" stopColor="#f0dfae" />
+            <stop offset="18%" stopColor="#c2a256" />
+            <stop offset="52%" stopColor="#8e6c22" />
+            <stop offset="82%" stopColor="#6a4c11" />
+            <stop offset="100%" stopColor="#3d2a06" />
           </linearGradient>
-          <radialGradient id="rpsFelt" cx="50%" cy="36%" r="74%">
-            <stop offset="0%" stopColor="#14705a" />
-            <stop offset="42%" stopColor="#0e5744" />
-            <stop offset="76%" stopColor="#083c2e" />
-            <stop offset="100%" stopColor="#04241b" />
+          <linearGradient id="rpsRailEdge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2a1d05" />
+            <stop offset="100%" stopColor="#120c02" />
+          </linearGradient>
+          <radialGradient id="rpsFelt" cx="50%" cy="30%" r="82%">
+            <stop offset="0%" stopColor="#12604c" />
+            <stop offset="34%" stopColor="#0c4a39" />
+            <stop offset="68%" stopColor="#073427" />
+            <stop offset="100%" stopColor="#031f18" />
           </radialGradient>
-          <radialGradient id="rpsVig" cx="50%" cy="46%" r="64%">
-            <stop offset="58%" stopColor="#000" stopOpacity="0" />
-            <stop offset="100%" stopColor="#000" stopOpacity="0.55" />
+          <radialGradient id="rpsVig" cx="50%" cy="42%" r="62%">
+            <stop offset="48%" stopColor="#000" stopOpacity="0" />
+            <stop offset="82%" stopColor="#000" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0.72" />
           </radialGradient>
-          <pattern id="rpsWeave" width="7" height="7" patternUnits="userSpaceOnUse">
-            <path d="M0 3.5 H7" stroke="#ffffff" strokeOpacity="0.026" strokeWidth="1" />
-            <path d="M3.5 0 V7" stroke="#000000" strokeOpacity="0.06" strokeWidth="1" />
+          <pattern id="rpsWeave" width="6" height="6" patternUnits="userSpaceOnUse">
+            <path d="M0 3 H6" stroke="#ffffff" strokeOpacity="0.022" strokeWidth="1" />
+            <path d="M3 0 V6" stroke="#000000" strokeOpacity="0.07" strokeWidth="1" />
           </pattern>
+          <filter id="rpsGrain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="7" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
         </defs>
-        <rect x="1" y="1" width="898" height="618" rx="54" fill="url(#rpsRail)" />
-        <rect x="14" y="14" width="872" height="592" rx="44" fill="#231a08" />
-        <rect x="22" y="22" width="856" height="576" rx="38" fill="url(#rpsFelt)" />
-        <rect x="22" y="22" width="856" height="576" rx="38" fill="url(#rpsWeave)" />
-        <rect x="22" y="22" width="856" height="576" rx="38" fill="url(#rpsVig)" />
-        <rect x="22" y="22" width="856" height="576" rx="38" fill="none" stroke="#ffe9ae" strokeOpacity="0.2" strokeWidth="2" />
 
-        {/* printed arc + house lettering */}
-        <path d="M150 128 C300 48 600 48 750 128" fill="none" stroke="#ffe9ae" strokeOpacity="0.16" strokeWidth="1.6" strokeDasharray="8 10" />
-        <text x="450" y="432" textAnchor="middle" fill="#ffe9ae" fillOpacity="0.1" fontFamily="ui-sans-serif, system-ui" fontSize="86" fontWeight="800" letterSpacing="8">
-          RPS
-        </text>
-        <text x="450" y="462" textAnchor="middle" fill="#ffe9ae" fillOpacity="0.2" fontFamily="ui-sans-serif, system-ui" fontSize="11" fontWeight="600" letterSpacing="8">
-          ROCK · PAPER · SCISSORS
-        </text>
+        {/* the padded rail: bright top bevel, dark underside, stitched seam */}
+        <rect x="1" y="1" width="898" height="638" rx="56" fill="url(#rpsRail)" />
+        <rect x="1" y="1" width="898" height="638" rx="56" fill="none" stroke="#f7e7bd" strokeOpacity="0.5" strokeWidth="2" />
+        <rect x="10" y="10" width="880" height="620" rx="48" fill="none" stroke="#2a1c04" strokeOpacity="0.75" strokeWidth="3" />
+        <rect x="20" y="20" width="860" height="600" rx="40" fill="url(#rpsRailEdge)" />
+        <rect x="26" y="26" width="848" height="588" rx="36" fill="#0d1b14" />
+
+        {/* felt */}
+        <rect x="30" y="30" width="840" height="580" rx="32" fill="url(#rpsFelt)" />
+        <rect x="30" y="30" width="840" height="580" rx="32" fill="url(#rpsWeave)" />
+        <rect x="30" y="30" width="840" height="580" rx="32" filter="url(#rpsGrain)" opacity="0.055" style={{ mixBlendMode: "overlay" }} />
+        <rect x="30" y="30" width="840" height="580" rx="32" fill="url(#rpsVig)" />
+        <rect x="30" y="30" width="840" height="580" rx="32" fill="none" stroke="#000" strokeOpacity="0.5" strokeWidth="6" />
+        <rect x="36" y="36" width="828" height="568" rx="28" fill="none" stroke="#ffe9ae" strokeOpacity="0.12" strokeWidth="1.5" />
+
+        {/* stitched seam on the rail */}
+        <rect x="14" y="14" width="872" height="612" rx="46" fill="none" stroke="#ffe9ae" strokeOpacity="0.22" strokeWidth="1.4" strokeDasharray="3 7" />
+
+        {/* printed arcs and house lettering */}
+        <path d="M170 132 C310 54 590 54 730 132" fill="none" stroke="#ffe9ae" strokeOpacity="0.14" strokeWidth="1.4" strokeDasharray="7 9" />
+        <path d="M170 148 C310 70 590 70 730 148" fill="none" stroke="#ffe9ae" strokeOpacity="0.07" strokeWidth="1" />
+        {/* the house wordmark, printed faintly along the foot of the cloth */}
+        <g opacity="0.10">
+          <text x="450" y="606" textAnchor="middle" fill="#ffe9ae" fontFamily="ui-sans-serif, system-ui" fontSize="30" fontWeight="800" letterSpacing="16">
+            ROCK · PAPER · SCISSORS
+          </text>
+        </g>
+        <g opacity="0.55">
+          <text x="450" y="118" textAnchor="middle" fill="#ffe9ae" fillOpacity="0.34" fontFamily="ui-sans-serif, system-ui" fontSize="9.5" fontWeight="700" letterSpacing="6">
+            BEST OF TWENTY · ×1.96 PER WIN
+          </text>
+        </g>
+
+        {/* arcs at the foot */}
+        <path d="M210 566 C330 610 570 610 690 566" fill="none" stroke="#ffe9ae" strokeOpacity="0.10" strokeWidth="1.4" strokeDasharray="6 8" />
 
         {/* corner studs */}
         {[
-          [56, 56],
-          [844, 56],
-          [56, 564],
-          [844, 564],
+          [58, 58],
+          [842, 58],
+          [58, 582],
+          [842, 582],
         ].map(([cx, cy], i) => (
           <g key={i}>
-            <circle cx={cx} cy={cy} r="9" fill="#1a1206" />
-            <circle cx={cx} cy={cy} r="5.5" fill="#c8a95f" opacity="0.75" />
-            <circle cx={cx - 1.6} cy={cy - 1.6} r="1.8" fill="#fff4d6" opacity="0.7" />
+            <circle cx={cx} cy={cy} r="10" fill="#0a0703" opacity="0.8" />
+            <circle cx={cx} cy={cy} r="7.5" fill="none" stroke="#c8a95f" strokeOpacity="0.45" strokeWidth="1" />
+            <circle cx={cx} cy={cy} r="5.5" fill="#c8a95f" opacity="0.8" />
+            <circle cx={cx - 1.8} cy={cy - 1.8} r="1.8" fill="#fff4d6" opacity="0.75" />
           </g>
         ))}
       </svg>

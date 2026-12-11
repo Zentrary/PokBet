@@ -346,7 +346,7 @@ export function HiLoThaiGame() {
                       <span className="text-[9px] text-[#f0cf85]/70">{th ? "ตองเสีย" : "triple loses"}</span>
                     </span>,
                     `1:${payouts.lowHigh}`,
-                    "bg-[#123f2c]/45",
+                    "bg-[#123f2c]/60",
                   )}
                   {spot(
                     "high",
@@ -355,10 +355,10 @@ export function HiLoThaiGame() {
                       <span className="text-[9px] text-[#f0cf85]/70">{th ? "ตองเสีย" : "triple loses"}</span>
                     </span>,
                     `1:${payouts.lowHigh}`,
-                    "bg-[#4a1220]/45",
+                    "bg-[#4a1220]/60",
                   )}
-                  {spot("odd", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คี่" : "ODD"}</span>, `1:${payouts.oddEven}`, "bg-[#1e2a4a]/40")}
-                  {spot("even", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คู่" : "EVEN"}</span>, `1:${payouts.oddEven}`, "bg-[#2c1e46]/40")}
+                  {spot("odd", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คี่" : "ODD"}</span>, `1:${payouts.oddEven}`, "bg-[#3d2a0e]/60")}
+                  {spot("even", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คู่" : "EVEN"}</span>, `1:${payouts.oddEven}`, "bg-[#33121f]/60")}
                 </div>
 
                 <div className="grid grid-cols-6 gap-1">

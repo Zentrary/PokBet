@@ -186,35 +186,67 @@ export function RoastChicken({ className }: { className?: string }) {
   );
 }
 
-/** A little car, seen from above, for the lane that was never safe. */
+/** A car, seen from above, driving down the lane that was never safe.
+ *  Drawn along the direction of the road (nose to the right) so it reads as traffic
+ *  rather than a sticker: body, roof, both windows, wheels tucked under the arches,
+ *  headlights throwing a cone, tail-lights, and a shadow that sits it on the tarmac. */
 export function RoadCar({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 64" className={cn("block", className)} aria-hidden>
+    <svg viewBox="0 0 96 48" className={cn("block overflow-visible", className)} aria-hidden>
       <defs>
-        <linearGradient id="chkCar" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#e0554c" />
-          <stop offset="45%" stopColor="#b8322b" />
-          <stop offset="100%" stopColor="#7d1d18" />
+        <linearGradient id="chkCarBody" x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stopColor="#f06a5e" />
+          <stop offset="38%" stopColor="#c34036" />
+          <stop offset="100%" stopColor="#7b1d19" />
         </linearGradient>
+        <linearGradient id="chkCarGlass" x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0%" stopColor="#dff3ff" stopOpacity="0.95" />
+          <stop offset="55%" stopColor="#8fb8cc" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#31485a" stopOpacity="0.95" />
+        </linearGradient>
+        <radialGradient id="chkCarLight" cx="0.1" cy="0.5" r="0.9">
+          <stop offset="0%" stopColor="#ffe9a3" stopOpacity="0.55" />
+          <stop offset="60%" stopColor="#ffe9a3" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#ffe9a3" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <ellipse cx="24" cy="56" rx="15" ry="5" fill="#000" opacity="0.45" />
-      {/* tyres */}
-      <g fill="#111820">
-        <rect x="2" y="14" width="6" height="12" rx="2.5" />
-        <rect x="40" y="14" width="6" height="12" rx="2.5" />
-        <rect x="2" y="38" width="6" height="12" rx="2.5" />
-        <rect x="40" y="38" width="6" height="12" rx="2.5" />
+      {/* headlight cone, spilling out ahead of the nose */}
+      <path d="M88 14 L96 6 L96 42 L88 34 Z" fill="url(#chkCarLight)" />
+      {/* contact shadow */}
+      <ellipse cx="47" cy="27" rx="40" ry="14" fill="#000" opacity="0.45" />
+      {/* wheels, mostly hidden under the arches */}
+      <g fill="#0b1014">
+        <rect x="20" y="4" width="16" height="7" rx="3" />
+        <rect x="20" y="37" width="16" height="7" rx="3" />
+        <rect x="62" y="4" width="15" height="7" rx="3" />
+        <rect x="62" y="37" width="15" height="7" rx="3" />
       </g>
-      {/* body */}
-      <rect x="7" y="6" width="34" height="48" rx="10" fill="url(#chkCar)" stroke="#5e1210" strokeWidth="1.2" />
-      {/* windscreen + rear window */}
-      <rect x="12" y="13" width="24" height="11" rx="4" fill="#bfe3f2" opacity="0.85" />
-      <rect x="13" y="38" width="22" height="9" rx="3.5" fill="#bfe3f2" opacity="0.5" />
-      {/* roof highlight */}
-      <rect x="13" y="26" width="22" height="10" rx="3" fill="#ffffff" opacity="0.09" />
+      {/* body shell */}
+      <path
+        d="M10 14 Q10 8 18 8 H70 Q82 8 87 16 L89 24 L89 26 Q87 34 78 34 H18 Q10 34 10 28 Z"
+        fill="url(#chkCarBody)"
+        stroke="#5a1410"
+        strokeWidth="1"
+      />
+      {/* bonnet seam + roof */}
+      <path d="M12 21 H84" stroke="#6d1712" strokeWidth="0.7" opacity="0.5" />
+      <rect x="36" y="9" width="30" height="26" rx="5" fill="#000" opacity="0.16" />
+      {/* windscreen and rear window */}
+      <path d="M62 10 H70 Q79 10 82 17 L83 20 H62 Z" fill="url(#chkCarGlass)" stroke="#26333d" strokeWidth="0.8" />
+      <path d="M20 10 H34 L34 20 H17 L18 14 Q19 10 20 10 Z" fill="url(#chkCarGlass)" opacity="0.7" stroke="#26333d" strokeWidth="0.8" />
+      {/* roof glint */}
+      <path d="M38 11 H64 L62 15 H40 Z" fill="#fff" opacity="0.14" />
+      {/* roof rails / mirror stalks */}
+      <rect x="65" y="6" width="6" height="2.6" rx="1.3" fill="#e7ded2" opacity="0.75" />
+      <rect x="65" y="35" width="6" height="2.6" rx="1.3" fill="#e7ded2" opacity="0.75" />
       {/* headlights */}
-      <rect x="11" y="6.5" width="7" height="3" rx="1.5" fill="#ffe9a8" />
-      <rect x="30" y="6.5" width="7" height="3" rx="1.5" fill="#ffe9a8" />
+      <rect x="83" y="12" width="4.5" height="5" rx="2" fill="#fff4c8" />
+      <rect x="83" y="26" width="4.5" height="5" rx="2" fill="#fff4c8" />
+      {/* tail-lights */}
+      <rect x="10" y="12.5" width="3" height="4.5" rx="1.4" fill="#ff5a4a" opacity="0.9" />
+      <rect x="10" y="27" width="3" height="4.5" rx="1.4" fill="#ff5a4a" opacity="0.9" />
+      {/* specular sweep along the flank */}
+      <path d="M22 19 Q48 16 78 19" stroke="#fff" strokeOpacity="0.22" strokeWidth="1.6" fill="none" strokeLinecap="round" />
     </svg>
   );
 }

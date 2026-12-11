@@ -54,7 +54,6 @@ const PIPS: Record<number, Array<[number, number]>> = {
 export function FeltDie({ value, size = 56, tilt = 0 }: { value: number; size?: number; tilt?: number }) {
   const face = Math.min(6, Math.max(1, Math.round(value)));
   const pips = PIPS[face];
-  const depth = 9;
   return (
     <svg
       viewBox="0 0 100 100"
@@ -66,43 +65,57 @@ export function FeltDie({ value, size = 56, tilt = 0 }: { value: number; size?: 
       role="img"
     >
       <defs>
-        <linearGradient id="cdTop" x1="0.15" y1="0" x2="0.85" y2="1">
-          <stop offset="0%" stopColor="#fffdf6" />
-          <stop offset="58%" stopColor="#f4edda" />
-          <stop offset="100%" stopColor="#ddd2b8" />
+        <linearGradient id="cdTop" x1="0.12" y1="0" x2="0.86" y2="1">
+          <stop offset="0%" stopColor="#fffef9" />
+          <stop offset="42%" stopColor="#f6efdd" />
+          <stop offset="78%" stopColor="#e6dbc2" />
+          <stop offset="100%" stopColor="#cfc2a3" />
         </linearGradient>
-        <linearGradient id="cdSideR" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#c9bda0" />
-          <stop offset="100%" stopColor="#a89a7c" />
+        <linearGradient id="cdBevel" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#d9cdaf" />
+          <stop offset="55%" stopColor="#b8a988" />
+          <stop offset="100%" stopColor="#8f8060" />
         </linearGradient>
-        <linearGradient id="cdSideB" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#b3a688" />
-          <stop offset="100%" stopColor="#8e8065" />
-        </linearGradient>
-        <radialGradient id="cdShade" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#000" stopOpacity="0.5" />
+        <radialGradient id="cdShade" cx="46%" cy="52%" r="52%">
+          <stop offset="0%" stopColor="#000" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="cdGloss" x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="55%" stopColor="#ffffff" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="cdPip" cx="34%" cy="28%" r="78%">
+          <stop offset="0%" stopColor="#2b3540" />
+          <stop offset="55%" stopColor="#121a21" />
+          <stop offset="100%" stopColor="#05090c" />
         </radialGradient>
       </defs>
 
-      <ellipse cx="50" cy="88" rx="44" ry="11" fill="url(#cdShade)" />
+      {/* contact shadow */}
+      <ellipse cx="52" cy="80" rx="45" ry="13" fill="url(#cdShade)" />
 
-      {/* extruded sides */}
-      <path d="M14 78 L14 86 Q50 96 86 86 L86 78 Q50 88 14 78 Z" fill="url(#cdSideB)" />
-      <path d="M80 14 L88 14 Q94 50 88 86 L80 86 Q86 50 80 14 Z" fill="url(#cdSideR)" opacity="0.9" />
+      {/* the bevel: one rounded slab offset down-right, so the die sits on the cloth */}
+      <rect x="16" y="16" width="72" height="72" rx="16" fill="url(#cdBevel)" stroke="#6f6349" strokeWidth="1" />
 
       {/* top face */}
-      <rect x="10" y="10" width="72" height="72" rx="15" fill="url(#cdTop)" stroke="#c6b997" strokeWidth="1.2" />
-      <rect x="14" y="14" width="64" height="64" rx="12" fill="none" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1.4" />
-      <rect x="10" y="10" width="72" height="72" rx="15" fill="none" stroke="#8d7f60" strokeOpacity="0.35" strokeWidth="0.8" />
+      <rect x="9" y="9" width="72" height="72" rx="16" fill="url(#cdTop)" stroke="#b3a482" strokeWidth="1.1" />
+      <rect x="12.5" y="12.5" width="65" height="65" rx="13" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1.3" />
+      <rect x="9" y="9" width="72" height="72" rx="16" fill="url(#cdGloss)" opacity="0.5" />
 
-      {pips.map(([px, py], i) => (
-        <g key={i}>
-          <circle cx={12 + px * 68} cy={12 + py * 68} r={face === 1 ? 8.2 : 6.4} fill="#10151a" />
-          <circle cx={12 + px * 68 - 1.4} cy={12 + py * 68 - 1.6} r={face === 1 ? 2.6 : 1.9} fill="#4b5560" opacity="0.85" />
-        </g>
-      ))}
-      {face === 1 && <circle cx="46" cy="46" r="9.4" fill="none" stroke="#b23a2a" strokeWidth="2.4" opacity="0.95" />}
+      {pips.map(([px, py], i) => {
+        const cx = 13 + px * 64;
+        const cy = 13 + py * 64;
+        const r = face === 1 ? 8.4 : 6.1;
+        return (
+          <g key={i}>
+            <circle cx={cx} cy={cy + 0.6} r={r} fill="#ffffff" opacity="0.65" />
+            <circle cx={cx} cy={cy} r={r} fill="url(#cdPip)" />
+            <circle cx={cx - r * 0.28} cy={cy - r * 0.34} r={r * 0.34} fill="#8b98a4" opacity="0.5" />
+          </g>
+        );
+      })}
+      {face === 1 && <circle cx="44.6" cy="44.6" r="10.4" fill="none" stroke="#b23a2a" strokeWidth="2.4" opacity="0.9" />}
     </svg>
   );
 }
@@ -179,40 +192,31 @@ export function CrapsFelt({ className, children }: { className?: string; childre
           <pattern id="cfWeave" width="6" height="6" patternUnits="userSpaceOnUse">
             <path d="M0 3 H6 M3 0 V6" stroke="#ffffff" strokeOpacity="0.022" strokeWidth="1" />
           </pattern>
+          <filter id="cfGrain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="11" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
         </defs>
 
         {/* rail */}
         <rect x="2" y="2" width="896" height="556" rx="86" fill="url(#cfRail)" />
         <rect x="10" y="10" width="880" height="540" rx="80" fill="url(#cfRailTop)" opacity="0.5" />
+        <rect x="18" y="18" width="864" height="524" rx="74" fill="none" stroke="#e0b7a4" strokeOpacity="0.20" strokeWidth="1.3" strokeDasharray="3 7" />
         <rect x="30" y="30" width="840" height="500" rx="66" fill="#2a0d0d" />
         <rect x="38" y="38" width="824" height="484" rx="60" fill="url(#cfCloth)" />
         <rect x="38" y="38" width="824" height="484" rx="60" fill="url(#cfWeave)" />
+        <rect x="38" y="38" width="824" height="484" rx="60" filter="url(#cfGrain)" opacity="0.05" style={{ mixBlendMode: "overlay" }} />
         <rect x="38" y="38" width="824" height="484" rx="60" fill="url(#cfVignette)" />
+        <rect x="44" y="44" width="812" height="472" rx="56" fill="none" stroke="#000" strokeOpacity="0.45" strokeWidth="9" />
         <rect x="38" y="38" width="824" height="484" rx="60" fill="none" stroke="#d9c98f" strokeOpacity="0.28" strokeWidth="2" />
 
-        {/* printed arcs, like the two betting ends of a real table */}
-        <g fill="none" stroke="#e9d9a8" strokeOpacity="0.22">
-          <path d="M120 150 C260 54 640 54 780 150" strokeWidth="2" />
-          <path d="M132 168 C268 80 632 80 768 168" strokeWidth="1" strokeDasharray="7 9" />
-          <path d="M120 410 C260 506 640 506 780 410" strokeWidth="2" />
-          <path d="M132 392 C268 480 632 480 768 392" strokeWidth="1" strokeDasharray="7 9" />
-        </g>
-
-        {/* monogram + house rules strip */}
-        <text x="450" y="292" textAnchor="middle" fill="#e9d9a8" fillOpacity="0.13" fontFamily="ui-sans-serif, system-ui" fontSize="86" fontWeight="800" letterSpacing="10">
-          CRAPS
+        {/* printed layout: a printed hairline that only runs in the open felt at the head
+            and foot, plus the house mark — it never shows through the bet boxes */}
+        <text x="450" y="96" textAnchor="middle" fill="#e9d9a8" fillOpacity="0.22" fontFamily="ui-sans-serif, system-ui" fontSize="11" fontWeight="700" letterSpacing="10">
+          CRAPS · TWO DICE
         </text>
-        <text x="450" y="320" textAnchor="middle" fill="#e9d9a8" fillOpacity="0.16" fontFamily="ui-sans-serif, system-ui" fontSize="11" fontWeight="600" letterSpacing="7">
-          TWO DICE · PASS · DON&apos;T PASS · FIELD
-        </text>
-
-        {/* chip tray along the near rail */}
-        <g opacity="0.75">
-          <rect x="330" y="512" width="240" height="22" rx="11" fill="#0a1f17" stroke="#d9c98f" strokeOpacity="0.25" />
-          {[0, 1, 2, 3, 4].map((i) => (
-            <circle key={i} cx={356 + i * 46} cy={523} r="7.5" fill="none" stroke="#cfe9d8" strokeOpacity="0.22" />
-          ))}
-        </g>
+        <path d="M60 130 H228 M672 130 H840" stroke="#e9d9a8" strokeOpacity="0.22" strokeWidth="1.2" />
+        <path d="M60 520 H228 M672 520 H840" stroke="#e9d9a8" strokeOpacity="0.16" strokeWidth="1.2" />
       </svg>
       {children}
     </div>
