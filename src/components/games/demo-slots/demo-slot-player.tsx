@@ -2,20 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { DemoSlot } from "@/lib/demo-slots";
 import "./demo-slots.css";
 
 const SLOW_LOAD_MS = 12000;
 
-/**
- * In-site player for one third-party demo slot.
- *
- * The provider launch url is embedded in an iframe that fills the viewport — the visitor never
- * leaves the site. A same-origin overlay covers the frame until the provider document reports
- * load; if the provider takes too long (or refuses embedding) the overlay offers the provider url
- * in a new tab as an explicit, user-initiated fallback.
- */
+/** In-site player for one partner demo. The provider URL is used only as the iframe source. */
 export function DemoSlotPlayer({ game }: { game: DemoSlot }) {
   const { lang } = useI18n();
   const th = lang === "th";
@@ -29,48 +23,32 @@ export function DemoSlotPlayer({ game }: { game: DemoSlot }) {
   }, [loaded]);
 
   return (
-    <div className="dsl-frame" role="dialog" aria-label={game.name}>
-      <div className="dsl-frame-bar">
+    <div className="dsl-frame" role="dialog" aria-modal="true" aria-label={game.name}>
+      <header className="dsl-frame-bar">
         <Link href="/games/demo-slots" className="dsl-back">
-          ‹ {th ? "คลังเดโม" : "Demo lobby"}
+          <ArrowLeft aria-hidden="true" />
+          <span>{th ? "คลังเดโม" : "Demo lobby"}</span>
         </Link>
         <strong>{game.name}</strong>
-        <span className="dsl-badge">{game.provider}</span>
-        <a
-          className="dsl-external"
-          href={game.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {th ? "เปิดหน้าต่างใหม่" : "Open in new tab"}
-        </a>
-      </div>
+        <span className="dsl-frame-provider">{game.provider}</span>
+      </header>
       <div className={loaded ? "dsl-loading gone" : "dsl-loading"} aria-live="polite">
         <span className="dsl-spinner" aria-hidden="true" />
-        {slow ? (
-          <>
-            <span>
-              {th
-                ? "เกมโหลดนานกว่าปกติ ผู้ให้บริการอาจไม่อนุญาตให้ฝังเกมในหน้าเว็บ"
-                : "This game is taking unusually long — the provider may not allow in-page embedding."}
-            </span>
-            <a href={game.url} target="_blank" rel="noopener noreferrer">
-              {th ? "เปิดเกมในแท็บใหม่" : "Open the game in a new tab"}
-            </a>
-          </>
-        ) : (
-          <span>
-            {th
+        <span className="dsl-loading-message">
+          {slow
+            ? th
+              ? "เกมใช้เวลาโหลดนาน ผู้ให้บริการอาจยังไม่อนุญาตให้ฝังเกมในเว็บไซต์นี้ ลองเกมอื่นหรือติดต่อทีมงาน"
+              : "This game is taking longer than usual. The provider may not allow embedding on this site; try another title or contact support."
+            : th
               ? "กำลังโหลดเกมจากผู้ให้บริการ…"
               : "Loading the game from the provider…"}
-          </span>
-        )}
+        </span>
       </div>
       <iframe
         src={game.url}
         title={game.name}
         allow="fullscreen; autoplay"
-        referrerPolicy="no-referrer"
+        referrerPolicy="strict-origin"
         onLoad={() => setLoaded(true)}
       />
     </div>
