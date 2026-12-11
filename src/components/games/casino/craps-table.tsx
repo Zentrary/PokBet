@@ -212,9 +212,6 @@ export function CrapsFelt({ className, children }: { className?: string; childre
 
         {/* printed layout: a printed hairline that only runs in the open felt at the head
             and foot, plus the house mark — it never shows through the bet boxes */}
-        <text x="450" y="96" textAnchor="middle" fill="#e9d9a8" fillOpacity="0.22" fontFamily="ui-sans-serif, system-ui" fontSize="11" fontWeight="700" letterSpacing="10">
-          CRAPS · TWO DICE
-        </text>
         <path d="M60 130 H228 M672 130 H840" stroke="#e9d9a8" strokeOpacity="0.22" strokeWidth="1.2" />
         <path d="M60 520 H228 M672 520 H840" stroke="#e9d9a8" strokeOpacity="0.16" strokeWidth="1.2" />
       </svg>

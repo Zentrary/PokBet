@@ -45,6 +45,9 @@ type FpcPayload = {
   balance?: number;
 };
 
+/** The order the paper boards print the six figures in. */
+const BOARD_ORDER: FpcSymbol[] = ["crab", "fish", "gourd", "tiger", "rooster", "prawn"];
+
 export function FpcGame() {
   const { lang } = useI18n();
   const th = lang === "th";
@@ -291,16 +294,23 @@ export function FpcGame() {
 
           <div className="relative w-full max-w-[44rem]">
             <FpcCloth>
-              <div className="relative flex flex-col gap-2 px-[5%] py-[4%]">
+              <div className="relative flex flex-col gap-2 px-[4%] py-[4%]">
+                {/* the board's printed head, set as type so it keeps its proportion */}
+                <div className="flex flex-col items-center">
+                  <div className="font-display text-[17px] font-extrabold leading-none tracking-[0.08em] text-[#a52c1f] sm:text-[26px]">
+                    {th ? "น้ำเต้า ปู ปลา" : "FISH · PRAWN · CRAB"}
+                  </div>
+                  <div className="mt-1.5 h-px w-3/5 bg-[#a52c1f]/30" />
+                </div>
                 {/* the tray at the head of the cloth: the dice sit on the plate, the dome
                     drops over them (fixed-size block so the two stay locked together) */}
-                <div className="relative mx-auto mt-1 h-[132px] w-[186px] max-w-full">
+                <div className="relative mx-auto mt-4 h-[118px] w-[164px] max-w-full">
                   <FpcTray
                     shaking={phase === "shake"}
                     lifted={phase === "reveal"}
-                    className="absolute inset-x-0 top-0 mx-auto w-[92%]"
+                    className="absolute inset-x-0 top-0 mx-auto w-[88%]"
                   />
-                  <div className="absolute inset-x-0 top-[58px] flex items-end justify-center gap-1.5">
+                  <div className="absolute inset-x-0 top-[52px] flex items-end justify-center gap-1.5">
                     {(dice ?? [FPC_SYMBOLS[0].id, FPC_SYMBOLS[2].id, FPC_SYMBOLS[4].id]).map((symbol, i) => {
                       const shown = phase === "reveal" ? i < revealed : false;
                       return (
@@ -320,10 +330,11 @@ export function FpcGame() {
                   </div>
                 </div>
 
-                {/* six symbol cards, two rows of three, like the paper boards */}
+                {/* the six cells, printed three across and two down in the order the
+                    paper boards use: crab, fish, gourd over tiger, rooster, prawn */}
                 <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                  {[0, 1, 2, 3, 4, 5].map((i) => {
-                    const symbol = FPC_SYMBOLS[i];
+                  {BOARD_ORDER.map((id) => {
+                    const symbol = FPC_SYMBOLS.find((x) => x.id === id) ?? FPC_SYMBOLS[0];
                     const amount = bets[symbol.id] ?? 0;
                     const state = stateFor(symbol.id);
                     return (
@@ -331,6 +342,7 @@ export function FpcGame() {
                         key={symbol.id}
                         amount={amount}
                         state={state}
+                        tone="paper"
                         disabled={playing}
                         ariaLabel={th ? symbol.th : symbol.en}
                         onClick={() => (removeMode ? pullChip(symbol.id) : addChip(symbol.id))}
@@ -338,36 +350,20 @@ export function FpcGame() {
                           e.preventDefault();
                           pullChip(symbol.id);
                         }}
-                        className={cn("min-h-[5.2rem] overflow-visible border-[#ffe9ae]/30 bg-[#052a1d]/55", removeMode && "ring-1 ring-rose-400/40")}
+                        className={cn("min-h-[6.6rem] overflow-visible py-1.5", removeMode && "ring-1 ring-rose-400/40")}
                       >
-                        <span className="flex flex-col items-center gap-0.5">
-                          {/* the symbol sits in a printed medallion, the way a paper board
-                              rings each figure — it gives the mark something to sit on */}
-                          <span
-                            className="relative mb-0.5 flex h-[3.1rem] w-[3.1rem] items-center justify-center rounded-full"
-                            style={{
-                              background: "radial-gradient(circle at 38% 30%, #0f4a35 0%, #08301f 62%, #041a11 100%)",
-                              boxShadow:
-                                "inset 0 0 0 1.5px rgba(255,233,174,0.32), inset 0 3px 7px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.06)",
-                            }}
-                          >
-                            <span
-                              aria-hidden
-                              className="pointer-events-none absolute inset-[3px] rounded-full"
-                              style={{ boxShadow: "inset 0 0 10px rgba(0,0,0,0.55)" }}
-                            />
-                            <FpcArt symbol={symbol.id} size={40} className="relative drop-shadow-[0_3px_4px_rgba(0,0,0,0.6)]" />
-                          </span>
-                          <span className="font-display text-[12px] font-bold leading-tight text-[#fff6dc] sm:text-[13px]">
+                        <span className="flex w-full flex-col items-center gap-0.5">
+                          <span className="font-display text-[11px] font-bold leading-none text-[#a52c1f] sm:text-[12px]">
                             {th ? symbol.th : symbol.en}
                           </span>
-                          <span className="font-mono text-[9px] font-semibold text-[#ffe9ae]/80">
+                          <FpcArt symbol={symbol.id} size={68} className="my-0.5 drop-shadow-[0_3px_4px_rgba(90,60,30,0.35)]" />
+                          <span className="font-mono text-[9px] font-bold leading-none text-[#a52c1f]/75">
                             {plaquePayout} {hitLabel}
                           </span>
                         </span>
                         {state === "win" && (
                           <span className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2">
-                            <Sparkles className="h-3.5 w-3.5 text-[#8affc0]" />
+                            <Sparkles className="h-3.5 w-3.5 text-[#2f7a4a]" />
                           </span>
                         )}
                       </BetPlaque>

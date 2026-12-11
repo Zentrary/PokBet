@@ -321,11 +321,13 @@ export function CrapsGame() {
           {/* the table, looked at from above: rail, felt, printed layout, dice on the cloth */}
           <div className="relative w-full max-w-[46rem]">
             <CrapsFelt>
-              {/* flow layout: the cloth stretches with the content, so nothing clips */}
-              <div className="relative flex flex-col gap-2 px-[5%] py-[4%]">
-                <div className="flex items-start justify-between gap-3">
+              {/* the cloth, printed the way a real table is: the proposition box
+                  beside the come area, the field band across the middle, and the two
+                  pass/don't-pass strips along the player's rail */}
+              <div className="relative flex flex-col gap-[6px] px-[5.5%] py-[4.5%]">
+                <div className="flex items-start justify-between gap-3 pb-0.5 pt-1">
                   <div className="flex items-center gap-3">
-                    <DiceTray faces={dice} rolling={throwing} size={58} />
+                    <DiceTray faces={dice} rolling={throwing} size={52} />
                     <div className="font-mono text-[11px] leading-tight text-[#e9f7ee]/70">
                       <div className="text-[9px] uppercase tracking-[0.18em] text-[#e9f7ee]/60">{th ? "รวมแต้ม" : "Total"}</div>
                       <div className="text-lg font-black text-white">{dice[0] + dice[1]}</div>
@@ -352,63 +354,83 @@ export function CrapsGame() {
                   </div>
                 </div>
 
-                {spot(
-                  "pass",
-                  <span className="flex flex-col items-center">
-                    <span className="font-display text-[13px] font-extrabold tracking-[0.14em] text-[#fff6dc] sm:text-[15px]">
-                      {th ? "ผ่าน · PASS LINE" : "PASS LINE"}
+                {/* the proposition box: the cluster of one-roll bets a dealer keeps at
+                    the end of the table, one cell each, pays printed underneath */}
+                <div className="rounded-[7px] border border-[#e9d59a]/25 bg-[#2a0d18]/60 p-1.5">
+                  <div className="mb-1 flex items-baseline justify-between px-0.5">
+                    <span className="font-display text-[9px] font-bold uppercase tracking-[0.28em] text-[#f3d9a0]/70">
+                      {th ? "โพซิชั่น" : "PROPOSITION BETS"}
                     </span>
-                    <span className="text-[9px] text-[#dcefe4]/60 sm:text-[10px]">
-                      {th ? "7/11 ออกก่อน · แต้มเป้าออกก่อน 7" : "7/11 wins · make the point"}
+                    <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[#f3d9a0]/45">
+                      {th ? "รอบเดียว" : "ONE ROLL"}
                     </span>
-                  </span>,
-                  `1:${CRAPS_RETURN.pass - 1}`,
-                  "border-[#e9d59a]/30 bg-[#07281d]/90",
-                )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 sm:grid-cols-5">
+                    {PROPS.map((id) => {
+                      const [en, thaName] = propMeta[id];
+                      const pays = CRAPS_RETURN[id];
+                      return spot(
+                        id,
+                        <span className="flex flex-col items-center gap-0.5">
+                          <span className="font-display text-[10px] font-bold leading-tight sm:text-[11px]">{th ? thaName : en}</span>
+                        </span>,
+                        `${pays - 1}:1`,
+                        "min-h-[2.9rem] rounded-[6px] border-[#f0b0b0]/25 bg-[#3a1220]/80",
+                      );
+                    })}
+                  </div>
+                </div>
 
+                {/* FIELD — the gold band that carries 2 3 4 9 10 11 12 */}
                 {spot(
                   "field",
-                  <span className="flex w-full flex-col items-center">
-                    <span className="font-display text-[11px] font-extrabold tracking-[0.22em] text-[#fff3cf]">{th ? "ฟิลด์" : "FIELD"}</span>
-                    <span className="mt-0.5 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[11px] font-black text-[#fff3cf]/90">
+                  <span className="flex w-full items-center justify-between gap-2 px-1">
+                    <span className="font-display text-[10px] font-bold uppercase tracking-[0.24em] text-[#ffe6a6]/80">
+                      {th ? "ฟิลด์" : "FIELD"}
+                    </span>
+                    <span className="flex flex-1 items-center justify-center gap-2 font-display text-[13px] font-black tracking-wide text-[#fff3cf] sm:text-[15px]">
                       {[2, 3, 4, 9, 10, 11, 12].map((n) => (
-                        <span key={n} className={cn("rounded px-1", n === 2 || n === 12 ? "bg-[#ffd166]/20 text-[#ffe6a6]" : "")}>
+                        <span key={n} className={cn("px-0.5", (n === 2 || n === 12) && "text-[#ffd166]")}>
                           {n}
                         </span>
                       ))}
                     </span>
+                    <span className="hidden font-mono text-[8px] uppercase tracking-[0.14em] text-[#ffe6a6]/45 sm:block">
+                      2 · 12 {th ? "จ่ายคู่" : "PAYS DOUBLE"}
+                    </span>
                   </span>,
                   `1:${CRAPS_RETURN.field - 1}`,
-                  "border-[#e9d59a]/30 bg-[#082e22]/90",
+                  "min-h-[3.1rem] rounded-[6px] border-[#e2b865]/45 bg-[#4a3410]/60",
                 )}
 
-                <div className="grid grid-cols-5 gap-1.5">
-                  {PROPS.map((id) => {
-                    const [en, thaName] = propMeta[id];
-                    const pays = CRAPS_RETURN[id];
-                    return spot(
-                      id,
-                      <span className="flex flex-col items-center gap-0.5">
-                        <span className="font-display text-[10px] font-bold leading-tight sm:text-[11px]">{th ? thaName : en}</span>
-                      </span>,
-                      `${pays - 1}:1`,
-                      "border-[#e9d59a]/25 bg-[#06241a]/90",
-                    );
-                  })}
-                </div>
-
+                {/* DON'T PASS BAR — the thin strip above the pass line */}
                 {spot(
                   "dontpass",
-                  <span className="flex flex-col items-center">
-                    <span className="font-display text-[13px] font-extrabold tracking-[0.14em] text-[#ffd9d9] sm:text-[15px]">
-                      {th ? "ไม่ผ่าน · DON'T PASS" : "DON'T PASS"}
+                  <span className="flex w-full items-center justify-between gap-2 px-1">
+                    <span className="font-display text-[10px] font-bold uppercase tracking-[0.24em] text-[#dbe8ff]/85 sm:text-[11px]">
+                      {th ? "ไม่ผ่าน" : "DON'T PASS"} <span className="opacity-60">BAR 12</span>
                     </span>
-                    <span className="text-[9px] text-[#dcefe4]/55 sm:text-[10px]">
-                      {th ? "12 เสมอ · 7 ออกชนะ" : "12 pushes · seven-out wins"}
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#dbe8ff]/55">
+                      {th ? "12 เสมอ · 7 ชนะ" : "12 PUSHES · SEVEN-OUT WINS"}
                     </span>
                   </span>,
                   `1:${CRAPS_RETURN.dontpass - 1}`,
-                  "border-[#ff9d9d]/25 bg-[#2a0b12]/90",
+                  "min-h-[2.5rem] rounded-[6px] border-[#9fc4e8]/35 bg-[#0b2b40a0]",
+                )}
+
+                {/* PASS LINE — the widest strip, right on the player's rail */}
+                {spot(
+                  "pass",
+                  <span className="flex w-full items-center justify-center gap-2 px-1">
+                    <span className="font-display text-[13px] font-extrabold uppercase tracking-[0.3em] text-[#f4ffe9] sm:text-[15px]">
+                      {th ? "ผ่าน" : "PASS LINE"}
+                    </span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#dcefe4]/55">
+                      {th ? "7 / 11 ออกก่อน" : "7 / 11 ON THE COME OUT"}
+                    </span>
+                  </span>,
+                  `1:${CRAPS_RETURN.pass - 1}`,
+                  "min-h-[3.4rem] rounded-[6px] border-[#d9f2e2]/35 bg-[#0b3a2b]/90",
                 )}
               </div>
             </CrapsFelt>
