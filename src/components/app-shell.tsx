@@ -497,6 +497,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {(["th", "en"] as Lang[]).map((l) => (
                   <button key={l} onClick={() => setLang(l)} className={`flex-1 rounded-xl border py-2.5 text-sm font-bold uppercase ${lang === l ? "border-[#33ff88] bg-[#33ff88] text-[#0a1a12]" : "border-white/10 bg-white/5 text-white/50"}`}>{l}</button>
                 ))}
+                {/* CHANGED: phones hide the top-bar sound button, so the drawer — the only nav a
+                    phone sees — carries the same single control next to TH/EN. It is sm:hidden,
+                    so it never doubles up with the header icon on tablet or desktop. */}
+                <button
+                  type="button"
+                  aria-label="sound"
+                  aria-pressed={sound}
+                  onClick={() => {
+                    const v = !sound;
+                    setSoundEnabled(v);
+                    if (v) {
+                      unlockAudio();
+                      sfx.coin();
+                    }
+                  }}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/60 transition hover:text-white sm:hidden"
+                >
+                  {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                </button>
               </div>
             </div>
           </div>

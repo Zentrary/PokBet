@@ -339,9 +339,6 @@ export function TradeUpGame() {
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">
               {th ? "แลกขั้นการ์ด" : "Card trade-up"}
             </h1>
-            <p className="hidden truncate text-[12px] text-white/55 sm:block">
-              {th ? "5 ใบระดับเดียวกัน → 1 ใบระดับถัดไป" : "5 cards of one tier → 1 card of the next"}
-            </p>
           </div>
         </div>
         <Badge className={config.tradeup_enabled ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300" : "text-white/50"}>

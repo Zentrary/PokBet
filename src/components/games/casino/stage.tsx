@@ -298,54 +298,6 @@ export function Rivet({ className }: { className?: string }) {
   );
 }
 
-type TableStatusState = "ready" | "active" | "won" | "lost";
-
-const TABLE_STATUS_TONES: Record<TableStatusState, { border: string; dot: string; label: string }> = {
-  ready: { border: "border-[#d8b25c]/20", dot: "bg-[#ffd166] shadow-[0_0_10px_rgba(255,209,102,0.65)]", label: "text-[#ffe0a3]" },
-  active: { border: "border-sky-300/25", dot: "bg-sky-300 shadow-[0_0_10px_rgba(125,211,252,0.7)]", label: "text-sky-100" },
-  won: { border: "border-emerald-300/25", dot: "bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.7)]", label: "text-emerald-100" },
-  lost: { border: "border-rose-300/25", dot: "bg-rose-300 shadow-[0_0_10px_rgba(253,164,175,0.65)]", label: "text-rose-100" },
-};
-
-/** Consistent, high-contrast status strip for the five themed casino tables. */
-export function TableStatus({
-  state,
-  label,
-  icon,
-  children,
-  className,
-}: {
-  state: TableStatusState;
-  label: string;
-  icon: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  const tone = TABLE_STATUS_TONES[state];
-  return (
-    <div
-      className={cn(
-        "relative z-30 flex min-h-11 w-full max-w-[47rem] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border bg-[#050b09]/70 px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_24px_-18px_#000] backdrop-blur-sm",
-        tone.border,
-        className,
-      )}
-    >
-      <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full">
-        {state === "active" && (
-          <span className="absolute inset-0 rounded-full bg-sky-300/45 motion-safe:animate-ping" />
-        )}
-        <span className={cn("relative h-2 w-2 rounded-full", tone.dot)} />
-      </span>
-      <span className={cn("shrink-0 text-[9px] font-black uppercase tracking-[0.16em]", tone.label)}>
-        {label}
-      </span>
-      <span aria-hidden className="hidden h-4 w-px bg-white/10 sm:block" />
-      <span className="min-w-0 flex-1 text-[11px] font-medium leading-snug text-white/70">{children}</span>
-      <span className="ml-auto flex shrink-0 items-center text-white/50" aria-hidden="true">{icon}</span>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* FX                                                                  */
 /* ------------------------------------------------------------------ */

@@ -92,8 +92,9 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
         </div>
         {/* bottom title */}
         <div className="absolute inset-x-0 bottom-0 p-3">
+          {/* CHANGED: name only. The one-line pitch under every tile is gone across the whole
+              lobby at the owner's request, so the card reads as a cover + a title. */}
           <h3 className="truncate text-sm font-extrabold text-white drop-shadow">{label.title}</h3>
-          <p className="truncate text-[11px] text-white/60">{label.blurb}</p>
         </div>
       </div>
       {/* footer — only Play, no duplicate category */}

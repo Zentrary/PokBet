@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Dices, RotateCcw, Sparkles, Undo2 } from "lucide-react";
+import { RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { BetPlaque, Chip, ChipStack, CoinSplash, LampCone, Rivet, RoomGlow, TableStatus } from "@/components/games/casino/stage";
+import { BetPlaque, Chip, ChipStack, CoinSplash, LampCone, Rivet, RoomGlow } from "@/components/games/casino/stage";
 import { FpcArt, SymbolTile } from "@/components/games/casino/fpc-art";
 import { useAuth, useToast } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
 import { casinoChips } from "@/lib/casino-chips";
-import { FPC_SYMBOLS, fpcRtp, fpcStake, settleFpc, type FpcSymbol } from "@/lib/fpc";
+import { FPC_SYMBOLS, fpcStake, settleFpc, type FpcSymbol } from "@/lib/fpc";
 import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
@@ -82,7 +82,6 @@ export function FpcGame() {
 
   const total = useMemo(() => fpcStake(bets), [bets]);
   const balance = demo ? demoWallet.balance : wallet;
-  const rtp = fpcRtp({ payPerDie, tripleBonus });
   const playing = phase !== "idle";
   const canShake =
     config.fpc_enabled &&
@@ -286,7 +285,7 @@ export function FpcGame() {
       title={th ? "น้ำเต้า ปู ปลา" : "Fish–Prawn–Crab"}
       sub={th ? "ลูกเต๋าสามลูกใต้ฝาทองเหลือง · วางชิปได้ทุกหน้า" : "Three dice under the brass dome · bet any symbol"}
       stage={
-        <RoomGlow className="casino-fx relative flex min-h-[36rem] flex-col items-center overflow-hidden px-3 py-6 sm:px-6 sm:py-8" warm="#ffcf7d">
+        <RoomGlow className="casino-fx relative flex w-full min-h-[36rem] flex-col items-center overflow-hidden px-3 py-6 sm:px-6 sm:py-8" warm="#ffcf7d">
           <LampCone x="50%" width={78} intensity={0.7} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
@@ -485,20 +484,7 @@ export function FpcGame() {
               </div>
             </div>
           </div>
-
           {banner?.won && <CoinSplash seed={splash} count={18} className="z-30" />}
-          <TableStatus
-            state={playing ? "active" : banner ? banner.won ? "won" : "lost" : "ready"}
-            label={playing ? (th ? "กำลังเล่น" : "In play") : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (th ? "พร้อมเดิมพัน" : "Ready")}
-            icon={<Dices className="h-3.5 w-3.5 text-gold" />}
-            className="mt-auto"
-          >
-            {playing
-              ? th ? "กำลังเขย่าลูกเต๋า…" : "Dice are in motion…"
-              : th
-                ? `วางชิปบนหน้าไหนก็ได้ · RTP ${(rtp * 100).toFixed(2)}%`
-                : `Bet any face · RTP ${(rtp * 100).toFixed(2)}%`}
-          </TableStatus>
         </RoomGlow>
       }
       panel={

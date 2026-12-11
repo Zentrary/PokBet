@@ -273,9 +273,6 @@ export function CaseBreakGame() {
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">
               {th ? "ทุบกองการ์ด" : "Case break"}
             </h1>
-            <p className="hidden truncate text-[12px] text-white/55 sm:block">
-              {th ? "รวมทั้งกอง เป็นใบเดียว" : "Pile your cards in, one card comes out"}
-            </p>
           </div>
         </div>
         <Badge className={config.casebreak_enabled ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300" : "text-white/50"}>

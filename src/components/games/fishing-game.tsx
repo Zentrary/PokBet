@@ -491,8 +491,9 @@ export function FishingGame() {
             className="relative min-h-[360px] w-full flex-1 overflow-hidden"
             onPointerMove={onPointerMove}
             style={{
+              // CHANGED: the reef photograph is gone; the tank is a flat deep-water gradient.
               background:
-                "linear-gradient(180deg, rgba(0,28,38,0.06), rgba(0,22,30,0.16)), url('/games/fish/reef.webp') center/cover no-repeat, #064552",
+                "radial-gradient(120% 90% at 50% 0%, #0b6c7a 0%, #07505f 38%, #04323f 72%, #021c26 100%)",
             }}
           >
             <div className="fish-water-light pointer-events-none absolute inset-0" aria-hidden />

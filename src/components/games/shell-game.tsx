@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Coins, Hand, MousePointerClick } from "lucide-react";
+import { MousePointerClick } from "lucide-react";
 import {
   ArcadeHistory,
   ArcadeLayout,
@@ -12,7 +12,7 @@ import {
   scrollToGameStage,
   useArcadeWallet,
 } from "@/components/arcade-ui";
-import { CoinSplash, ChipStack, LampCone, RoomGlow, TableStatus } from "@/components/games/casino/stage";
+import { CoinSplash, ChipStack } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { Button, Card } from "@/components/ui";
@@ -352,8 +352,6 @@ export function ShellGame() {
 
   /* ---------------- copy ---------------- */
 
-  const steps = th ? ["เดิมพัน", "สลับ", "เลือก"] : ["Bet", "Shuffle", "Pick"];
-  const activeStep = phase === "idle" ? 0 : picking || phase === "settle" ? 2 : 1;
 
   const statusLabel = playing
     ? phase === "settle"
@@ -388,7 +386,7 @@ export function ShellGame() {
   const scene = (
     <div
       ref={sceneRef}
-      className="relative mx-auto aspect-[4/5] w-full overflow-hidden rounded-[1.1rem] border border-[#e0b268]/20 shadow-[inset_0_0_70px_rgba(0,0,0,0.72),0_24px_50px_-30px_#000] sm:aspect-[16/11]"
+      className="relative mx-auto aspect-[4/5] w-full overflow-hidden shadow-[inset_0_0_70px_rgba(0,0,0,0.72)] sm:aspect-[4/3]"
       style={{ touchAction: "manipulation" }}
       onPointerMove={(e) => {
         const el = sceneRef.current;
@@ -559,7 +557,7 @@ export function ShellGame() {
             return (
               <div
                 key={cup}
-                className="absolute bottom-0 w-[25%] max-w-[9.5rem] -translate-x-1/2 sm:w-[20%]"
+                className="absolute bottom-0 w-[25%] max-w-[10.5rem] -translate-x-1/2 sm:w-[22%]"
                 style={{
                   left: `${CUP_X[slot] ?? 50}%`,
                   zIndex: isRaised || isPicked ? 26 : isFront ? 24 : isMoving ? 22 : 20,
@@ -579,26 +577,30 @@ export function ShellGame() {
                 {/* the red ball, on the felt, painted behind the cup */}
                 <span
                   aria-hidden
-                  className="absolute left-1/2 bottom-[6%] z-0 block w-[34%] -translate-x-1/2"
-                  style={{
-                    opacity: isBall && ballVisible ? 1 : 0,
-                    transform: `translateX(-50%) scale(${isBall && ballVisible ? 1 : 0.72})`,
-                    transition: "opacity 160ms ease, transform 300ms cubic-bezier(0.22,1.4,0.4,1)",
-                  }}
+                  className="pointer-events-none absolute inset-x-0 bottom-[6%] z-0 flex justify-center"
                 >
                   <span
-                    className="block aspect-square w-full rounded-full"
+                    className="relative block aspect-square w-[34%]"
                     style={{
-                      background:
-                        "radial-gradient(circle at 34% 26%, #ff9d94 0%, #ef3f3f 34%, #c01818 64%, #6d0505 100%)",
-                      boxShadow:
-                        "0 0 20px 3px rgba(255,74,74,0.55), inset -2px -3px 7px rgba(0,0,0,0.5), inset 2px 2px 5px rgba(255,255,255,0.28)",
+                      opacity: isBall && ballVisible ? 1 : 0,
+                      transform: `scale(${isBall && ballVisible ? 1 : 0.72})`,
+                      transition: "opacity 160ms ease, transform 300ms cubic-bezier(0.22,1.4,0.4,1)",
                     }}
-                  />
-                  <span
-                    className="absolute left-[24%] top-[20%] h-[22%] w-[22%] rounded-full bg-white/85 blur-[1px]"
-                    aria-hidden
-                  />
+                  >
+                    <span
+                      className="block aspect-square w-full rounded-full"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 34% 26%, #ff9d94 0%, #ef3f3f 34%, #c01818 64%, #6d0505 100%)",
+                        boxShadow:
+                          "0 0 20px 3px rgba(255,74,74,0.55), inset -2px -3px 7px rgba(0,0,0,0.5), inset 2px 2px 5px rgba(255,255,255,0.28)",
+                      }}
+                    />
+                    <span
+                      className="absolute left-[24%] top-[20%] h-[22%] w-[22%] rounded-full bg-white/85 blur-[1px]"
+                      aria-hidden
+                    />
+                  </span>
                 </span>
 
                 <button
@@ -653,7 +655,7 @@ export function ShellGame() {
 
         {/* your stake, pushed out on the felt as chips */}
         {stake !== null && (
-          <div className="pointer-events-none absolute bottom-[2.5%] right-[4%] z-40 flex flex-col items-end gap-1">
+          <div className="pointer-events-none absolute bottom-[3.2%] right-[4%] z-40 flex flex-col items-end gap-1">
             <span className="rounded-full border border-[#ffd166]/30 bg-black/50 px-2 py-[1px] font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#ffe0a3]">
               {th ? "เดิมพัน" : "Stake"} {fmt(stake)}
             </span>
@@ -704,76 +706,15 @@ export function ShellGame() {
           : `Red ball under a brass cup · pays ×${mult.toFixed(2)}`
       }
       stage={
-        <RoomGlow className="casino-fx relative flex w-full flex-col overflow-hidden px-2 pb-2 pt-3 sm:px-4 sm:pb-3" warm="#ffd9a0" cool="#6a3a8f" vignette={0.8}>
-          <LampCone x="50%" width={74} intensity={0.95} />
-
-          {/* the three beats of the round, always in the same place */}
-          <ol className="relative z-30 mx-auto mb-2 flex w-full max-w-[44rem] items-center gap-1.5 px-1">
-            {steps.map((label, i) => (
-              <li
-                key={label}
-                className={cn(
-                  "flex min-w-0 flex-1 items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] transition sm:text-[11px]",
-                  i === activeStep
-                    ? "border-[#ffd166]/60 bg-[#ffd166]/12 text-[#ffe6a6]"
-                    : i < activeStep
-                      ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-100/80"
-                      : "border-white/10 bg-black/25 text-white/35",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-black",
-                    i === activeStep ? "bg-[#ffd166] text-[#2a1b02]" : i < activeStep ? "bg-emerald-400/80 text-[#04241a]" : "bg-white/10 text-white/45",
-                  )}
-                >
-                  {i + 1}
-                </span>
-                <span className="truncate">{label}</span>
-              </li>
-            ))}
-          </ol>
-
+        <>
           {scene}
-
-          {/* the one line of narration under the table. The pill that used to sit
-              on top of the cloth said the same thing twice, so it is gone. */}
-          <div role="status" aria-live="polite" aria-atomic="true" className="relative z-30 mx-auto mb-1 mt-2 w-full max-w-[44rem]">
-          <TableStatus
-            state={playing ? "active" : banner ? (banner.won ? "won" : "lost") : "ready"}
-            label={statusLabel}
-            icon={<Hand className="h-3.5 w-3.5 text-gold" />}
-            className="mx-auto"
-          >
-            <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-              <span>
-                {picking
-                  ? th
-                    ? "แตะถ้วยบนโต๊ะได้เลย — ถูก = ชนะ, ผิด = เสียเดิมพัน"
-                    : "Tap a cup on the table — right wins, wrong loses the stake"
-                  : phase === "reveal"
-                    ? th
-                      ? "ลูกบอลอยู่ใต้ถ้วยกลาง"
-                      : "The ball sits under the middle cup"
-                    : phase === "shuffle" || phase === "close"
-                      ? th
-                        ? "ปิดถ้วยแล้วสลับเร็ว ผู้เล่นมองไม่เห็นลูกบอล"
-                        : "Cups closed and shuffling fast — the ball is hidden"
-                      : phase === "settle"
-                        ? th
-                          ? "เปิดถ้วยที่เลือก"
-                          : "Opening your cup"
-                        : th
-                          ? "กดเล่นก่อน แล้วค่อยเลือกถ้วยหลังสลับ"
-                          : "Press play, then pick a cup after the shuffle"}
-              </span>
-              <span className="flex items-center gap-1 font-mono text-[10px] text-[#f0cf85]/85">
-                <Coins className="h-3 w-3 text-gold" /> ×{mult.toFixed(2)}
-              </span>
-            </span>
-          </TableStatus>
+          {/* one frame only: the cloth card IS the game. The step pills and the status
+              strip that used to ring it are gone at the owner's request — the scene itself
+              already says what to do — but screen readers still get the phase announced. */}
+          <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+            {statusLabel}
           </div>
-        </RoomGlow>
+        </>
       }
       panel={
         <>

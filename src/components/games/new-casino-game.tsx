@@ -152,7 +152,6 @@ export function NewCasinoGame({ game }: { game: Game }) {
   const title = game === "fantan" ? (th ? "ฟานถัน" : "Fan Tan") : th ? "แข่งม้า" : "Horse racing";
   return <ArcadeLayout title={title} sub="" playModeDisabled={busy || revealing || !!pending} stage={
     <div className="relative min-h-[430px] overflow-hidden bg-[#091b16] px-4 py-6 sm:px-8 sm:py-9">
-      <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url(/games/${game === "fantan" ? "fantan-v2" : "horseracing-v2"}.jpg)` }} />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#09231c]/60 via-[#0a2119]/70 to-[#07100d]" />
       <div className="relative mx-auto max-w-2xl">
         <p className="text-[10px] font-black uppercase tracking-[.3em] text-amber-200/70">{game === "fantan" ? "THE GOLDEN TABLE" : "THE FINAL STRAIGHT"}</p>

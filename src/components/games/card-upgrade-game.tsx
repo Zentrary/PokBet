@@ -910,7 +910,6 @@ export function CardUpgradeGame() {
           </Link>
           <div className="min-w-0">
             <h1 className="truncate font-display text-lg font-extrabold sm:text-xl">{t("games.upgrade.title")}</h1>
-            <p className="hidden truncate text-[12px] text-white/40 sm:block">{t("games.upgrade.sub")}</p>
           </div>
         </div>
         <Badge className={config.enabled ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300" : "text-white/50"}>

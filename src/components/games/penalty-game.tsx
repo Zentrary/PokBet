@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Crosshair, Flag, Target, Trophy } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { CoinSplash, TableStatus } from "@/components/games/casino/stage";
+import { CoinSplash } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -369,9 +369,12 @@ export function PenaltyGame() {
       title={th ? "ยิงจุดโทษ" : "Penalty Shootout"}
       sub={th ? `ยิงห้าลูก · ตัวคูณไต่ถึง ×${ladder[4].toFixed(2)}` : `Five shots · ladder to ×${ladder[4].toFixed(2)}`}
       stage={
-        <div className="casino-fx relative overflow-hidden rounded-[1.1rem]">
+        // CHANGED: the pitch fills its card edge to edge. It used to shrink-wrap the SVG
+        // (366px wide inside a 774px column) which is why the board looked like a thumbnail
+        // floating in the middle of the screen.
+        <div className="casino-fx relative w-full overflow-hidden">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className={cn("relative", shake > 0 && "fx-board-shake")} key={`shake-${shake}`}>
+          <div className={cn("relative w-full", shake > 0 && "fx-board-shake")} key={`shake-${shake}`}>
             <svg viewBox="0 0 640 480" className="block h-auto w-full" role="img" aria-label={th ? "สนามยิงจุดโทษ" : "Penalty stadium"}>
               <defs>
                 <linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1">
@@ -659,22 +662,7 @@ export function PenaltyGame() {
               </div>
             )}
           </div>
-
           {banner?.won && <CoinSplash seed={splash} count={16} />}
-          <TableStatus
-            state={phase === "flying" ? "active" : session ? "ready" : banner ? banner.won ? "won" : "lost" : "ready"}
-            label={phase === "flying" ? (th ? "ลูกกำลังพุ่ง" : "Shot in flight") : session ? (th ? "พร้อมยิง" : "Ready to shoot") : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (th ? "พร้อมเริ่ม" : "Ready")}
-            icon={<Target className="h-3.5 w-3.5 text-gold" />}
-            className="mx-auto mt-3 px-3"
-          >
-            {phase === "flying"
-              ? th ? "รอผลลูกยิงนี้…" : "Waiting for this shot to resolve…"
-              : session
-                ? goals > 0
-                  ? th ? `ยิงต่อหรือถอนตอนนี้ · ${fmt(cashValue)} พอยต์` : `Take another shot or cash out · ${fmt(cashValue)} points`
-                  : th ? "แตะโซนในประตูเพื่อยิงลูกแรก" : "Tap a goal zone to take your first shot"
-                : th ? "ตั้งเดิมพันแล้วเริ่มการดวลจุดโทษ" : "Set your stake, then start the shootout"}
-          </TableStatus>
         </div>
       }
       panel={

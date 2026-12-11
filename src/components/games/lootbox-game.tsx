@@ -542,9 +542,6 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
             <h1 className="truncate font-display text-2xl font-extrabold leading-tight sm:text-3xl">
               {box ? boxName(box, th) : initialName ?? (th ? "กล่องสุ่ม" : "Loot box")}
             </h1>
-            <p className="mt-0.5 text-sm text-white/40">
-              {th ? "เปิดกล่อง · ไอเทมแลกพอยต์ทันที" : "CS-style case opening — every drop pays its value back in points"}
-            </p>
           </div>
         </div>
         <PlayModeToggle th={th} />
