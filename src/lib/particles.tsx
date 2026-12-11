@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 
+import * as React from "react";
 export interface Particle {
   x: number;
   y: number;
@@ -186,14 +187,10 @@ export class ParticleSystem {
     this.resize();
   }
 
-  /** Update the logical viewport size, then call resize() to apply it to the canvas. */
-  setViewportSize(width: number, height: number): void {
+  resize(width = this.config.width, height = this.config.height): void {
     this.config.width = width;
     this.config.height = height;
-  }
-
-  resize(): void {
-    const { width, height, pixelRatio } = this.config;
+    const { pixelRatio } = this.config;
     this.canvas.width = width * pixelRatio;
     this.canvas.height = height * pixelRatio;
     this.canvas.style.width = `${width}px`;
@@ -652,15 +649,26 @@ export const particlePresets = {
   }),
 };
 
-/**
- * Call a preset by name, supplying the width that `coinCascade` needs.
- * Presets have differing arities, so this normalises them for callers that
- * only know a position.
- */
-export function resolvePreset(preset: keyof typeof particlePresets, x: number, y: number): EmitterConfig {
-  if (preset === "coinCascade") return particlePresets.coinCascade(x, y, typeof window !== "undefined" ? window.innerWidth : 1024);
-  const fn = particlePresets[preset] as (x: number, y: number, ...rest: number[]) => EmitterConfig;
-  return fn(x, y);
+/** Resolve a preset while supplying safe defaults for its optional arguments. */
+export function resolvePreset(
+  preset: keyof typeof particlePresets,
+  x: number,
+  y: number,
+  ...args: Array<number | string>
+): EmitterConfig {
+  if (preset === "coinCascade") {
+    const width = typeof args[0] === "number" ? args[0] : typeof window !== "undefined" ? window.innerWidth : 1024;
+    return particlePresets.coinCascade(x, y, width);
+  }
+  if (preset === "winLine") {
+    return particlePresets.winLine(x, y, typeof args[0] === "number" ? args[0] : 0);
+  }
+  if (preset === "ambient") {
+    return particlePresets.ambient(x, y, typeof args[0] === "string" ? args[0] : "#22d3ee");
+  }
+
+  const presetFn = particlePresets[preset] as (x: number, y: number, ...rest: Array<number | string>) => EmitterConfig;
+  return presetFn(x, y, ...args);
 }
 
 /**
@@ -670,12 +678,15 @@ export function useParticleSystem(config: Partial<ParticleSystemConfig> = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const systemRef = useRef<ParticleSystem | null>(null);
   const [particleCount, setParticleCount] = useState(0);
+  const [system, setSystem] = useState<ParticleSystem | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
 
     systemRef.current = new ParticleSystem(canvasRef.current, config);
     systemRef.current.start();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- expose the mounted canvas-backed imperative system to callers.
+    setSystem(systemRef.current);
 
     const updateCount = setInterval(() => {
       if (systemRef.current) {
@@ -687,6 +698,7 @@ export function useParticleSystem(config: Partial<ParticleSystemConfig> = {}) {
       clearInterval(updateCount);
       systemRef.current?.destroy();
       systemRef.current = null;
+      setSystem(null);
     };
   }, [config.width, config.height, config.maxParticles]);
 
@@ -694,11 +706,8 @@ export function useParticleSystem(config: Partial<ParticleSystemConfig> = {}) {
     systemRef.current?.emit(emitterConfig);
   }, []);
 
-  const emitPreset = useCallback((preset: keyof typeof particlePresets, x: number, y: number, ...args: number[]) => {
-    const presetFn = particlePresets[preset] as ((...a: number[]) => EmitterConfig) | undefined;
-    if (presetFn) {
-      systemRef.current?.emit(presetFn(x, y, ...args));
-    }
+  const emitPreset = useCallback((preset: keyof typeof particlePresets, x: number, y: number, ...args: Array<number | string>) => {
+    systemRef.current?.emit(resolvePreset(preset, x, y, ...args));
   }, []);
 
   const clear = useCallback(() => {
@@ -711,7 +720,7 @@ export function useParticleSystem(config: Partial<ParticleSystemConfig> = {}) {
     emitPreset,
     clear,
     particleCount,
-    system: systemRef.current,
+    system,
   };
 }
 
@@ -759,8 +768,7 @@ export function useFullscreenParticles() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
-
+    const container = containerRef.current ?? document.body;
     const canvas = document.createElement("canvas");
     canvas.style.cssText = `
       position: fixed;
@@ -771,7 +779,7 @@ export function useFullscreenParticles() {
       pointer-events: none;
       z-index: 9999;
     `;
-    containerRef.current.appendChild(canvas);
+    container.appendChild(canvas);
 
     const ps = new ParticleSystem(canvas, {
       width: window.innerWidth,
@@ -780,11 +788,11 @@ export function useFullscreenParticles() {
       backgroundColor: "transparent",
     });
     ps.start();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- publish the canvas-backed system after mounting.
     setSystem(ps);
 
     const handleResize = () => {
-      ps.setViewportSize(window.innerWidth, window.innerHeight);
-      ps.resize();
+      ps.resize(window.innerWidth, window.innerHeight);
     };
     window.addEventListener("resize", handleResize);
 

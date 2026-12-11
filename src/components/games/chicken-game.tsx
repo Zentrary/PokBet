@@ -14,6 +14,9 @@ import { supabase } from "@/lib/supabase";
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Chicken Road (Round 52): walk the little Torchic-chick across 20 steps; every
@@ -101,6 +104,12 @@ export function ChickenGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: history, reload: reloadHistory } = useRoundHistory("chicken", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [pointsText, setPointsText] = useState("100");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");

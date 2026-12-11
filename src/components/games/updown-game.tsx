@@ -26,6 +26,9 @@ import {
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 const CHIPS = [10, 50, 100, 250, 500, 1000];
 const FINE_CHIPS = [1, 5, 10, 25, 50, 100, 250, 500];

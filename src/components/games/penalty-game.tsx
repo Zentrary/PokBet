@@ -6,6 +6,7 @@ import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, 
 import { CoinSplash, TableStatus } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
+import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
@@ -23,6 +24,9 @@ import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * ยิงจุดโทษ (Penalty shootout) — five shots, a live ladder, a keeper who dives.
@@ -102,6 +106,12 @@ export function PenaltyGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: realHistory, reload: reloadHistory } = useRoundHistory("penalty", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const minBet = Number(config.penalty_min_bet || 10);
   const maxBet = Number(config.penalty_max_bet || 25_000);

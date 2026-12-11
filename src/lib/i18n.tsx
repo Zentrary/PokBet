@@ -2,6 +2,7 @@
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import { createContext, useContext, useMemo, useState } from "react";
 
+import * as React from "react";
 export type Lang = "th" | "en";
 
 const dict = {

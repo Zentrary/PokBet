@@ -15,6 +15,9 @@ import { supabase } from "@/lib/supabase";
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Hi-Lo (Round 52): a rank 2–A is dealt; call the next rank higher or lower.
@@ -77,6 +80,12 @@ export function HiloGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: history, reload: reloadHistory } = useRoundHistory("hilo", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [pointsText, setPointsText] = useState("100");
   const [busy, setBusy] = useState(false);
@@ -263,6 +272,9 @@ export function HiloGame() {
       setBusy(false);
       return;
     }
+
+    // Enhancement: RTP tracking for demo rounds
+    rtpEngine.recordRound("hilo", stake, 0, demo);
     const { data, error } = await supabase.rpc("tcg_hilo_guess", { p_round_id: roundId, p_dir: dir });
     setBusy(false);
     if (error) {

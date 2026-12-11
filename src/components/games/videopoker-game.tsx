@@ -22,6 +22,9 @@ import {
   type VideoPokerHandKey,
   type VideoPokerPaytable,
 } from "@/lib/videopoker";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 type Phase = "betting" | "dealt" | "done";
 

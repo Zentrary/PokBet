@@ -23,6 +23,9 @@ import {
   type ShellSwap,
 } from "@/lib/shell";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * ถ้วยสลับ (Shell shuffle) — three brass cups, one pearl, twelve honest swaps.

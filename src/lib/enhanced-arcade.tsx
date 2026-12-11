@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { realtimeClient } from "@/lib/realtime";
@@ -451,8 +452,8 @@ export function TowerVisualization({ floors, currentFloor, climbProgress, classN
               background: isCurrent ? "rgba(34,211,238,0.15)" : isCompleted ? "rgba(52,211,153,0.1)" : "rgba(255,255,255,0.02)",
               border: `1px solid ${isCurrent ? "rgba(34,211,238,0.5)" : isCompleted ? "rgba(52,211,153,0.3)" : "rgba(255,255,255,0.05)"}`,
               borderRadius: 8,
-              transition: isCurrent ? "transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)" : "all 0.2s",
               transform: isCurrent ? `translateY(${(-climbProgress + 1) * 56}px)` : "none",
+              transition: isCurrent ? "transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)" : "all 0.2s",
             }}
           >
             <span style={{ width: 35, textAlign: "center", fontSize: 11, color: "rgba(255,255,255,0.5)", fontWeight: 600 }}>
@@ -904,6 +905,7 @@ export function useFishingGame(initialBalance = 10000) {
         }));
 
         // Check collisions
+        let winnings = 0;
         players.forEach((p) => {
           p.bullets.forEach((bullet) => {
             fish.forEach((f) => {
@@ -918,6 +920,7 @@ export function useFishingGame(initialBalance = 10000) {
                 f.caughtBy = p.userId;
                 // Award points
                 const win = f.value * prev.betPerShot;
+                winnings += win;
                 triggerParticles("bigWin", bullet.x * window.innerWidth, bullet.y * window.innerHeight);
                 haptics.success();
                 sfx.cashout();
@@ -926,7 +929,7 @@ export function useFishingGame(initialBalance = 10000) {
           });
         });
 
-        return { ...prev, fish, players };
+        return { ...prev, fish, players, balance: prev.balance + winnings };
       });
       animationRef.current = requestAnimationFrame(loop);
     };
@@ -1333,7 +1336,7 @@ export function PenaltyVisualization({ state, className = "", style = {} }: Pena
       {/* Field */}
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, #0a3d1a, #0d501f)", borderRadius: 16, overflow: "hidden" }}>
         {/* Grass pattern */}
-        <div style={{ position: "absolute", inset: 0, backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h20v20H0z' fill='%230d501f'/%3E%3Cpath d='M0 0h10v10H0zM10 10h10v10H10z' fill='%230a3d1a'/%3E%3C/svg%3E\")" }} />
+        <div style={{ position: "absolute", inset: 0, backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h20v20H0z' fill='%230d501f'/%3E%3Cpath d='M0 0h10v10H0zM10 10h10v10H10z' fill='%230a3d1a'/%3C/svg%3E\")" }} />
 
         {/* Goal */}
         <div style={{ position: "absolute", top: "5%", left: "50%", transform: "translateX(-50%)", width: "60%", height: "25%", border: "4px solid white", borderBottom: "none", borderRadius: "20px 20px 0 0", display: "flex", alignItems: "flex-end", justifyContent: "space-around", paddingBottom: "10px", boxSizing: "border-box" }}>

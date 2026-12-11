@@ -10,8 +10,9 @@
  * - Reduced motion support
  */
 
-import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 
+import * as React from "react";
 export type BackgroundTheme =
   | "default"
   | "dark"
@@ -27,6 +28,19 @@ export type BackgroundTheme =
   | "songkran"
   | "loykrathong";
 
+export interface BackgroundPalette {
+  primary: string;
+  secondary: string;
+  accent: string;
+  glow: string;
+}
+
+export interface BackgroundLayerConfig {
+  palette: BackgroundPalette;
+  intensity?: BackgroundConfig["intensity"];
+  gameId?: string;
+}
+
 export interface BackgroundConfig {
   theme: BackgroundTheme;
   gameId: string;
@@ -37,32 +51,17 @@ export interface BackgroundConfig {
   quality: "low" | "medium" | "high";
 }
 
-/** Colour ramp shared by every background layer renderer. */
-export interface ThemePalette {
-  primary: string;
-  secondary: string;
-  accent: string;
-  glow: string;
-}
-
-/** Per-layer renderer input. */
-export interface LayerConfig {
-  palette: ThemePalette;
-  intensity?: BackgroundConfig["intensity"];
-  gameId?: string;
-}
-
 export interface BackgroundLayer {
   id: string;
   type: "gradient" | "pattern" | "canvas" | "webgl" | "video" | "image";
   zIndex: number;
   opacity: number;
   blendMode?: GlobalCompositeOperation;
-  config: LayerConfig;
-  render: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: LayerConfig) => void;
+  config: BackgroundLayerConfig;
+  render: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: BackgroundLayerConfig) => void;
 }
 
-const THEME_PALETTES: Record<BackgroundTheme, ThemePalette> = {
+const THEME_PALETTES: Record<BackgroundTheme, BackgroundPalette> = {
   default: { primary: "#0d1117", secondary: "#161b22", accent: "#22d3ee", glow: "#22d3ee44" },
   dark: { primary: "#000000", secondary: "#0d1117", accent: "#34d399", glow: "#34d39944" },
   neon: { primary: "#0a0a0f", secondary: "#1a1a2e", accent: "#f472b6", glow: "#f472b666" },
@@ -298,7 +297,7 @@ export class GameBackground {
   }
 
   // Layer renderers
-  private renderBaseGradient(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: LayerConfig): void {
+  private renderBaseGradient(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: BackgroundLayerConfig): void {
     const { palette } = config;
     const gradient = ctx.createRadialGradient(
       width * 0.5, height * 0.3, 0,
@@ -311,8 +310,8 @@ export class GameBackground {
     ctx.fillRect(0, 0, width, height);
   }
 
-  private renderAmbientPattern(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: LayerConfig): void {
-    const { palette, intensity = "normal" } = config;
+  private renderAmbientPattern(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: BackgroundLayerConfig): void {
+    const { palette, intensity } = config;
     const scale = intensity === "intense" ? 0.5 : intensity === "subtle" ? 2 : 1;
 
     // Subtle grid pattern
@@ -353,8 +352,8 @@ export class GameBackground {
     }
   }
 
-  private renderGameAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: LayerConfig): void {
-    const { palette, intensity = "normal", gameId = "" } = config;
+  private renderGameAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: BackgroundLayerConfig): void {
+    const { gameId, palette, intensity = this.config.intensity } = config;
 
     switch (gameId) {
       case "crash":
@@ -392,7 +391,7 @@ export class GameBackground {
     }
   }
 
-  private renderCrashAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: ThemePalette, intensity: string): void {
+  private renderCrashAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: BackgroundPalette, intensity: BackgroundConfig["intensity"]): void {
     // Rising multiplier line
     const progress = (time * 0.1) % 1;
     const y = height - progress * height * 1.2;
@@ -419,7 +418,7 @@ export class GameBackground {
     ctx.fill();
   }
 
-  private renderPlinkoAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: ThemePalette, intensity: string): void {
+  private renderPlinkoAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: BackgroundPalette, intensity: BackgroundConfig["intensity"]): void {
     // Pegs background
     const rows = 12;
     const cols = 13;
@@ -446,7 +445,7 @@ export class GameBackground {
     }
   }
 
-  private renderWheelAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: ThemePalette, intensity: string): void {
+  private renderWheelAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: BackgroundPalette, intensity: BackgroundConfig["intensity"]): void {
     // Rotating wheel segments in background
     const centerX = width * 0.5;
     const centerY = height * 0.5;
@@ -478,7 +477,7 @@ export class GameBackground {
     ctx.fill();
   }
 
-  private renderSlotsAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: ThemePalette, intensity: string, gameId: string): void {
+  private renderSlotsAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: BackgroundPalette, intensity: BackgroundConfig["intensity"], gameId: string): void {
     // Reel-like vertical strips
     const reels = 5;
     const stripWidth = width / (reels + 1);
@@ -508,7 +507,7 @@ export class GameBackground {
     }
   }
 
-  private renderRouletteAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: ThemePalette, intensity: string): void {
+  private renderRouletteAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: BackgroundPalette, intensity: BackgroundConfig["intensity"]): void {
     // Roulette wheel numbers
     const numbers = [
       0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
@@ -536,7 +535,7 @@ export class GameBackground {
     }
   }
 
-  private renderCardAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: ThemePalette, intensity: string): void {
+  private renderCardAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: BackgroundPalette, intensity: BackgroundConfig["intensity"]): void {
     // Floating cards
     const suits = ["♠", "♥", "♦", "♣"];
     const cards = 6;
@@ -568,7 +567,7 @@ export class GameBackground {
     }
   }
 
-  private renderFishingAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: ThemePalette, intensity: string): void {
+  private renderFishingAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: BackgroundPalette, intensity: BackgroundConfig["intensity"]): void {
     // Water waves
     const waves = 5;
     for (let w = 0; w < waves; w++) {
@@ -602,7 +601,7 @@ export class GameBackground {
     }
   }
 
-  private renderGenericAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: ThemePalette, intensity: string): void {
+  private renderGenericAtmosphere(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, palette: BackgroundPalette, intensity: BackgroundConfig["intensity"]): void {
     // Generic floating particles
     for (let i = 0; i < 6; i++) {
       const x = (width * 0.15 + i * width * 0.15 + Math.sin(time * 0.2 + i) * 40) % width;
@@ -619,8 +618,8 @@ export class GameBackground {
     }
   }
 
-  private renderParticles(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: LayerConfig): void {
-    const { palette, intensity = "normal" } = config;
+  private renderParticles(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: BackgroundLayerConfig): void {
+    const { palette, intensity } = config;
     const count = intensity === "intense" ? 30 : intensity === "subtle" ? 10 : 20;
 
     for (let i = 0; i < count; i++) {
@@ -639,7 +638,7 @@ export class GameBackground {
     }
   }
 
-  private renderVignette(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: LayerConfig): void {
+  private renderVignette(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, config: BackgroundLayerConfig): void {
     const { palette } = config;
     const gradient = ctx.createRadialGradient(
       width * 0.5, height * 0.5, 0,
@@ -669,15 +668,14 @@ export function useGameBackground(gameId: string, options: Partial<BackgroundCon
   useEffect(() => {
     if (!canvasRef.current) return;
 
-    const instance = new GameBackground(canvasRef.current, { gameId, ...options });
-    backgroundRef.current = instance;
+    backgroundRef.current = new GameBackground(canvasRef.current, { gameId, ...options });
 
     if (options.animated !== false) {
-      instance.start();
+      backgroundRef.current.start();
     }
 
     return () => {
-      instance.destroy();
+      backgroundRef.current?.destroy();
       backgroundRef.current = null;
     };
   }, [gameId, options.theme, options.intensity, options.animated, options.parallax, options.particles, options.quality]);
@@ -695,10 +693,7 @@ export function useGameBackground(gameId: string, options: Partial<BackgroundCon
     backgroundRef.current?.setAnimated(animated);
   }, []);
 
-  /**
-   * Imperative handle to the running background. Read it lazily (not during
-   * render): it stays null until the canvas has mounted.
-   */
+  // Keep the imperative instance behind a getter instead of reading a ref during render.
   const getBackground = useCallback(() => backgroundRef.current, []);
 
   return {
@@ -736,37 +731,12 @@ export function BackgroundCanvas({ gameId, className = "", style = {}, options =
 /**
  * Theme selector for user customization
  */
-const THEME_STORAGE_KEY = "global_background_theme";
-const THEME_CHANGE_EVENT = "pokbet:background-theme-change";
-
-const AVAILABLE_THEMES: BackgroundTheme[] = [
-  "default", "dark", "neon", "gold", "crimson", "emerald", "violet", "azure",
-  "halloween", "christmas", "newyear", "songkran", "loykrathong",
-];
-
-function subscribeToTheme(callback: () => void): () => void {
-  // `storage` covers other tabs; the custom event covers this tab.
-  window.addEventListener("storage", callback);
-  window.addEventListener(THEME_CHANGE_EVENT, callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(THEME_CHANGE_EVENT, callback);
-  };
-}
-
-function readStoredTheme(): BackgroundTheme {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY) as BackgroundTheme | null;
-  return saved && AVAILABLE_THEMES.includes(saved) ? saved : "default";
-}
-
-/** localStorage does not exist on the server, so SSR always renders the default. */
-function readServerTheme(): BackgroundTheme {
-  return "default";
-}
-
 export function useThemeSelector() {
-  const currentTheme = useSyncExternalStore(subscribeToTheme, readStoredTheme, readServerTheme);
-  const availableThemes = AVAILABLE_THEMES;
+  const [currentTheme, setCurrentTheme] = useState<BackgroundTheme>("default");
+  const [availableThemes] = useState<BackgroundTheme[]>([
+    "default", "dark", "neon", "gold", "crimson", "emerald", "violet", "azure",
+    "halloween", "christmas", "newyear", "songkran", "loykrathong"
+  ]);
 
   const themeLabels: Record<BackgroundTheme, string> = {
     default: "Default",
@@ -785,9 +755,17 @@ export function useThemeSelector() {
   };
 
   const selectTheme = useCallback((theme: BackgroundTheme) => {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+    setCurrentTheme(theme);
+    localStorage.setItem("global_background_theme", theme);
   }, []);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("global_background_theme") as BackgroundTheme;
+    if (saved && availableThemes.includes(saved)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- load a user preference from localStorage after hydration.
+      setCurrentTheme(saved);
+    }
+  }, [availableThemes]);
 
   return { currentTheme, availableThemes, themeLabels, selectTheme };
 }

@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { useGameConfig } from "@/lib/use-game-config";

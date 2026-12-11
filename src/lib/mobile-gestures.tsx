@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 
+import * as React from "react";
 export type HapticPattern =
   | "light"
   | "medium"
@@ -121,8 +122,7 @@ const DEFAULT_GESTURE_CONFIG: GestureConfig = {
  * Haptic feedback manager
  */
 export class HapticManager {
-  /** Haptic configuration. Public so UI hooks can read the active settings. */
-  public config: HapticConfig;
+  private config: HapticConfig;
   private supported = false;
   private gamepadHaptics = false;
 
@@ -151,6 +151,10 @@ export class HapticManager {
 
   isSupported(): boolean {
     return this.supported || this.gamepadHaptics;
+  }
+
+  getConfig(): Readonly<HapticConfig> {
+    return this.config;
   }
 
   setEnabled(enabled: boolean): void {
@@ -215,8 +219,8 @@ export function useHaptics() {
 
   useEffect(() => {
     setSupported(hapticManager.isSupported());
-    setEnabled(hapticManager.config.enabled);
-    setIntensity(hapticManager.config.intensity);
+    setEnabled(hapticManager.getConfig().enabled);
+    setIntensity(hapticManager.getConfig().intensity);
   }, []);
 
   const trigger = useCallback((pattern: HapticPattern) => {
@@ -691,7 +695,7 @@ export const gameGestures = {
 /**
  * Hook for game-specific gestures
  */
-export function useGameGestures(gameId: string, elementRef: React.RefObject<HTMLElement>) {
+export function useGameGestures<T extends HTMLElement>(gameId: string, elementRef: React.RefObject<T | null>) {
   const mappings = gameGestures[gameId as keyof typeof gameGestures] || {};
   const { onGesture } = useGestures(elementRef);
 

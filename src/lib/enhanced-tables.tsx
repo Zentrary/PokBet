@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { fmt, uid } from "@/lib/utils";
@@ -159,7 +160,7 @@ export function useCrapsGame(initialBalance = 10000) {
 
       // Resolve bets
       newBets.forEach((bet) => {
-        const betConfig = CRAPS_BET_CONFIG[bet.type];
+        const config = CRAPS_BET_CONFIG[bet.type];
         let betWin = 0;
 
         // Simplified bet resolution - in production would be more complete
@@ -516,7 +517,6 @@ function NumberBetArea({ number, placeAmount, buyAmount, layAmount, onPlacePlace
     </div>
   );
 }
-
 
 /**
  * SIC BO - Enhanced with triple animation

@@ -23,6 +23,9 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+const EMBEDDED_DEMO = DEMO_SLOTS.find((slot) => slot.provider !== "PG Soft")!;
+const PG_SOFT_DEMO = DEMO_SLOTS.find((slot) => slot.provider === "PG Soft")!;
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -101,8 +104,28 @@ describe("demo slot lobby", () => {
 });
 
 describe("demo slot player", () => {
-  it("embeds the provider URL and keeps a safe direct-launch fallback available", () => {
-    const game = DEMO_SLOTS[0];
+  it("launches PG Soft from a direct-link screen by default, with an iframe opt-in", () => {
+    const { container } = render(<DemoSlotPlayer game={PG_SOFT_DEMO} />);
+    expect(container.querySelector("iframe")).toBeNull();
+
+    const launchLink = container.querySelector(`a[href="${PG_SOFT_DEMO.url}"]`);
+    expect(launchLink?.getAttribute("target")).toBe("_blank");
+    expect(launchLink?.getAttribute("rel")).toContain("noopener");
+    expect(launchLink?.getAttribute("referrerpolicy")).toBe("strict-origin");
+    expect(screen.getByRole("button", { name: /ลองเปิดในหน้านี้/ })).toBeTruthy();
+    expect(screen.getByText(/ไม่ใช้พอยต์ในกระเป๋าเว็บ/)).toBeTruthy();
+  });
+
+  it("lets a player explicitly try the PG Soft iframe when the host supports it", () => {
+    const { container } = render(<DemoSlotPlayer game={PG_SOFT_DEMO} />);
+    fireEvent.click(screen.getByRole("button", { name: /ลองเปิดในหน้านี้/ }));
+
+    expect(container.querySelector("iframe")?.getAttribute("src")).toBe(PG_SOFT_DEMO.url);
+    expect(screen.getByRole("link", { name: /เปิด .* โดยตรงกับผู้ให้บริการ/ })).toBeTruthy();
+  });
+
+  it("embeds other provider demo URLs and keeps a safe direct-launch fallback available", () => {
+    const game = EMBEDDED_DEMO;
     const { container } = render(<DemoSlotPlayer game={game} />);
     const frame = container.querySelector("iframe");
     expect(frame).toBeTruthy();
@@ -122,7 +145,7 @@ describe("demo slot player", () => {
   });
 
   it("remounts the provider frame when retry is pressed", () => {
-    const { container } = render(<DemoSlotPlayer game={DEMO_SLOTS[0]} />);
+    const { container } = render(<DemoSlotPlayer game={EMBEDDED_DEMO} />);
     const firstFrame = container.querySelector("iframe");
 
     fireEvent.click(screen.getByRole("button", { name: /ลองโหลดเกมอีกครั้ง/ }));
@@ -131,7 +154,7 @@ describe("demo slot player", () => {
   });
 
   it("does not mistake the iframe load event for proof that gameplay started", () => {
-    const game = DEMO_SLOTS[0];
+    const game = EMBEDDED_DEMO;
     const { container } = render(<DemoSlotPlayer game={game} />);
     const frame = container.querySelector("iframe");
     expect(frame).toBeTruthy();
@@ -147,7 +170,7 @@ describe("demo slot player", () => {
 
   it("shows an actionable warning when the provider frame does not respond", () => {
     vi.useFakeTimers();
-    const game = DEMO_SLOTS[0];
+    const game = EMBEDDED_DEMO;
     const { container } = render(<DemoSlotPlayer game={game} />);
 
     act(() => vi.advanceTimersByTime(12000));

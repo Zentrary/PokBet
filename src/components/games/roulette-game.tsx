@@ -16,6 +16,9 @@ import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 const CHIPS = [10, 25, 50, 100, 250, 500];
 const FINE_CHIPS = [1, 5, 10, 25, 50, 100, 250, 500];
@@ -147,6 +150,12 @@ export function RouletteGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: realHistory, reload: reloadHistory } = useRoundHistory("roulette", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [chip, setChip] = useState(25);
   const [bets, setBets] = useState<BetMap>({});

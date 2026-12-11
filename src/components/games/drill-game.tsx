@@ -204,6 +204,7 @@ export function DrillGame() {
   const idem = useIdem();
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
 
+
   const [pointsText, setPointsText] = useState("100");
   const [targetText, setTargetText] = useState("2");
   const [rig, setRig] = useState<1 | 2 | 3>(1);

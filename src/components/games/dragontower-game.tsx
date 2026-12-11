@@ -15,6 +15,9 @@ import { useMotionScale, useShake, useSleep } from "@/lib/table-fx";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Dragon Tower. Nine rows, each hiding `cols - safe` skulls among `cols` tiles.
@@ -112,6 +115,12 @@ export function DragonTowerGame() {
   const { rows: history, reload: reloadHistory } = useRoundHistory("dragontower", profile?.id ?? null);
   const idem = useIdem();
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [pointsText, setPointsText] = useState("100");
   const [diff, setDiff] = useState<Diff>("easy");

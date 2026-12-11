@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { particlePresets, useFullscreenParticles } from "@/lib/particles";
 import { animations, haptics } from "@/lib/game-framework";
 import { fmt, uid } from "@/lib/utils";

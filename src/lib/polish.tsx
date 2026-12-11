@@ -6,8 +6,9 @@
  * Code splitting, lazy loading, tree shaking, and performance utilities
  */
 
-import * as React from "react";
 import { useEffect, useRef, useState, useCallback, useId, useSyncExternalStore } from "react";
+
+import * as React from "react";
 
 /** `layout-shift` entries are not in TypeScript's DOM lib yet. */
 interface LayoutShiftEntry extends PerformanceEntry {
@@ -430,7 +431,7 @@ export function usePerformanceMonitor() {
     // Navigation timing
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
     if (navigation) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- navigation timing only exists in the browser, so it cannot seed initial state without a hydration mismatch
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- navigation timing is browser-only, so it cannot seed initial state without a hydration mismatch.
       setMetrics((prev) => ({
         ...prev,
         loadTime: navigation.loadEventEnd - navigation.fetchStart,
@@ -496,13 +497,11 @@ export function usePerformanceMonitor() {
   return metrics;
 }
 
-
 /**
  * Loading States & Skeletons
  *
  * Per-game loading with progress, skeleton screens, and error boundaries
  */
-
 
 /**
  * Skeleton loader components
@@ -667,7 +666,7 @@ export function useProgressiveLoad<T>(
   }, [load]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async data load, same pattern as other admin pages
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async data load, same pattern as the other loading hooks.
     load();
     return () => {
       abortRef.current?.abort();
@@ -929,7 +928,7 @@ export function useRetry<T>(
       }
     }
 
-    throw new Error(`Retry exhausted after ${maxRetries} attempts`);
+    throw new Error("All retry attempts were exhausted.");
   }, [fn, maxRetries, baseDelay]);
 
   return { execute, loading, error, retries };
@@ -971,7 +970,6 @@ export function useVisibility(): { visible: boolean; hidden: boolean } {
 
   return { visible, hidden: !visible };
 }
-
 
 /**
  * Accessibility Audit & WCAG 2.1 AA Compliance
@@ -1256,16 +1254,16 @@ export const aria = {
   generateId: (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 9)}`,
 
   // Labelledby helper
-  labelledBy: (...ids: (string | undefined)[]) => ids.filter(Boolean).join(" ") || undefined,
+  labelledBy: (...ids: string[]) => ids.filter(Boolean).join(" ") || undefined,
 
   // Describedby helper
-  describedBy: (...ids: (string | undefined)[]) => ids.filter(Boolean).join(" ") || undefined,
+  describedBy: (...ids: Array<string | undefined>) => ids.filter((id): id is string => Boolean(id)).join(" ") || undefined,
 
   // Controls helper
-  controls: (...ids: (string | undefined)[]) => ids.filter(Boolean).join(" ") || undefined,
+  controls: (...ids: string[]) => ids.filter(Boolean).join(" ") || undefined,
 
   // Owns helper
-  owns: (...ids: (string | undefined)[]) => ids.filter(Boolean).join(" ") || undefined,
+  owns: (...ids: string[]) => ids.filter(Boolean).join(" ") || undefined,
 
   // Active descendant
   activeDescendant: (id: string | undefined) => id || undefined,
@@ -1608,7 +1606,6 @@ export function AccessibilityReport({ onRunAudit, className = "", style = {} }: 
   );
 }
 
-
 /**
  * Cross-browser Testing Utilities
  *
@@ -1863,7 +1860,7 @@ export function useBrowserCapabilities() {
     const browserInfo = getBrowserInfo();
     const featureSupport = detectFeatures();
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- navigator/performance probing is browser-only; seeding it during render would mismatch SSR
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser feature probes are only available client-side and would mismatch SSR.
     setBrowser(browserInfo);
     setFeatures(featureSupport);
 
@@ -2217,7 +2214,9 @@ export function useCrossBrowserTests() {
     setProgress(0);
     setResults([]);
 
-    const selectedSuites = suiteNames.map((name) => testSuites[name as keyof typeof testSuites]).filter(Boolean);
+    const selectedSuites = suiteNames
+      .map((name) => testSuites[name as keyof typeof testSuites])
+      .filter((suite): suite is TestSuite => Boolean(suite));
     const totalTests = selectedSuites.reduce((sum, s) => sum + s.tests.length, 0);
     let completed = 0;
 

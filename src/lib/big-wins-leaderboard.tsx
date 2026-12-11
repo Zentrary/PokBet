@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { realtimeClient, BigWinEvent, LeaderboardUpdate, LeaderboardEntry } from "@/lib/realtime";
@@ -130,7 +131,7 @@ class LeaderboardManager {
 
   private setupRealtime(): void {
     this.unsubscribeRealtime = realtimeClient.on("leaderboard_update", (event) => {
-      const lb = event.payload;
+      const lb = { ...event.payload, lastUpdated: Date.now() };
       this.leaderboards.set(lb.leaderboardId, lb);
       this.notifySubscribers(lb.leaderboardId, lb);
     });

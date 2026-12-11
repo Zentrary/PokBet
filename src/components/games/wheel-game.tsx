@@ -14,6 +14,9 @@ import { supabase } from "@/lib/supabase";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
 import { spinTicker, WHEEL_EASE } from "@/lib/wheel-audio";
+import { useWinCelebration } from "@/lib/win-animations";
+import { particlePresets, useFullscreenParticles } from "@/lib/particles";
+import { rtpEngine } from "@/lib/rtp-stats";
 
 /**
  * Wheel (Round 52): 15 segments — odd red ×2, even black ×2, segment 15 green ×14 —
@@ -54,6 +57,12 @@ export function WheelGame() {
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: history, reload: reloadHistory } = useRoundHistory("wheel", profile?.id ?? null);
   const [demoRounds, setDemoRounds] = useState<RoundRow[]>([]);
+
+  // Enhancement: Win Celebration
+  const { state: winState, celebrate: celebrateWin } = useWinCelebration();
+
+  // Enhancement: Fullscreen Particles
+  const { trigger: triggerParticles } = useFullscreenParticles();
 
   const [pointsText, setPointsText] = useState("100");
   const [color, setColor] = useState<Color>("red");
@@ -142,6 +151,23 @@ export function WheelGame() {
       } else {
         if (typeof balanceAfter === "number") setWallet(balanceAfter);
         void reloadHistory();
+      }
+
+      // Enhancement: RTP tracking
+      rtpEngine.recordRound("wheel", stakeValue, finalPayout, demo);
+
+      // Enhancement: Win celebration for big wins
+      const multiplier = stakeValue > 0 ? finalPayout / stakeValue : 1;
+      if (multiplier >= 5) {
+        celebrateWin({
+          tier: multiplier >= 100 ? "jackpot" : multiplier >= 20 ? "huge" : multiplier >= 10 ? "big" : "medium",
+          multiplier,
+          payout: finalPayout,
+          stake: stakeValue,
+          gameId: "wheel",
+          onComplete: () => {},
+        });
+        triggerParticles("bigWin", window.innerWidth / 2, window.innerHeight / 2);
       }
     }, duration);
   };
