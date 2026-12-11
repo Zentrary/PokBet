@@ -395,119 +395,6 @@
   white-space: nowrap;
 }
 
-/* PG Soft demo hosts may refuse third-party iframes. Give the direct launch a clear home. */
-.dsl-pg-launch {
-  min-height: 0;
-  flex: 1;
-  padding: clamp(1rem, 5vw, 3rem);
-  display: grid;
-  place-items: center;
-  overflow: auto;
-  background:
-    radial-gradient(42rem 25rem at 50% 38%, rgba(75, 226, 139, 0.12), transparent 72%),
-    #070c10;
-}
-
-.dsl-pg-launch-card {
-  width: min(100%, 38rem);
-  padding: clamp(1.35rem, 4vw, 2.5rem);
-  border: 1px solid rgba(75, 226, 139, 0.2);
-  border-radius: 1.3rem;
-  background: linear-gradient(145deg, rgba(22, 34, 30, 0.96), rgba(14, 20, 25, 0.98) 72%);
-  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.36);
-}
-
-.dsl-pg-launch-eyebrow {
-  display: inline-flex;
-  color: #8dd8a1;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-}
-
-.dsl-pg-launch-card h1 {
-  margin: 0.75rem 0 0;
-  color: #f2f4ef;
-  font-size: clamp(1.55rem, 4vw, 2.25rem);
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-}
-
-.dsl-pg-launch-copy {
-  max-width: 33rem;
-  margin: 0.85rem 0 0;
-  color: rgba(237, 241, 235, 0.68);
-  font-size: 0.88rem;
-  line-height: 1.75;
-}
-
-.dsl-pg-launch-actions {
-  margin-top: 1.4rem;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
-.dsl-pg-launch-link,
-.dsl-pg-embed-button {
-  min-height: 50px;
-  padding: 0.7rem 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  border: 1px solid transparent;
-  border-radius: 0.75rem;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 750;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
-}
-
-.dsl-pg-launch-link {
-  background: #69e994;
-  color: #082014;
-}
-
-.dsl-pg-launch-link:hover {
-  transform: translateY(-1px);
-  background: #83f3a7;
-}
-
-.dsl-pg-embed-button {
-  border-color: rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(237, 241, 235, 0.82);
-}
-
-.dsl-pg-embed-button:hover {
-  border-color: rgba(75, 226, 139, 0.42);
-  background: rgba(75, 226, 139, 0.08);
-}
-
-.dsl-pg-launch-link svg {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 auto;
-}
-
-.dsl-pg-launch-link:focus-visible,
-.dsl-pg-embed-button:focus-visible {
-  outline: 2px solid #83d99b;
-  outline-offset: 3px;
-}
-
-.dsl-pg-launch-note {
-  margin: 1.1rem 0 0;
-  color: rgba(237, 241, 235, 0.42);
-  font-size: 0.7rem;
-  line-height: 1.6;
-}
-
 .dsl-frame-actions {
   min-height: 50px;
   padding: 0.2rem 0.7rem;
@@ -520,6 +407,19 @@
 
 .dsl-frame-actions.is-warning {
   border-bottom-color: rgba(244, 190, 94, 0.28);
+}
+
+.dsl-pg-provider-note {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid rgba(244, 190, 94, 0.2);
+  background: #17150f;
+  color: rgba(255, 235, 190, 0.82);
+  font-size: 0.68rem;
+  line-height: 1.5;
 }
 
 .dsl-frame-status {
@@ -745,25 +645,6 @@
     min-height: 48px;
     padding-inline: 0.55rem;
     font-size: 0.67rem;
-  }
-
-  .dsl-pg-launch {
-    padding: 0.9rem;
-  }
-
-  .dsl-pg-launch-card {
-    padding: 1.2rem;
-    border-radius: 1rem;
-  }
-
-  .dsl-pg-launch-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .dsl-pg-launch-link,
-  .dsl-pg-embed-button {
-    width: 100%;
   }
 
   .dsl-frame-bar {

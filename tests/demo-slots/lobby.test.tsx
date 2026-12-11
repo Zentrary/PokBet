@@ -104,24 +104,24 @@ describe("demo slot lobby", () => {
 });
 
 describe("demo slot player", () => {
-  it("launches PG Soft from a direct-link screen by default, with an iframe opt-in", () => {
+  it("starts PG Soft inside the site by default and keeps the new-tab link optional", () => {
     const { container } = render(<DemoSlotPlayer game={PG_SOFT_DEMO} />);
-    expect(container.querySelector("iframe")).toBeNull();
+    const frame = container.querySelector("iframe");
+    expect(frame?.getAttribute("src")).toBe(PG_SOFT_DEMO.url);
+    expect(frame?.getAttribute("referrerpolicy")).toBe("strict-origin");
 
-    const launchLink = container.querySelector(`a[href="${PG_SOFT_DEMO.url}"]`);
-    expect(launchLink?.getAttribute("target")).toBe("_blank");
-    expect(launchLink?.getAttribute("rel")).toContain("noopener");
-    expect(launchLink?.getAttribute("referrerpolicy")).toBe("strict-origin");
-    expect(screen.getByRole("button", { name: /ลองเปิดในหน้านี้/ })).toBeTruthy();
-    expect(screen.getByText(/ไม่ใช้พอยต์ในกระเป๋าเว็บ/)).toBeTruthy();
+    const externalLink = container.querySelector(`a[href="${PG_SOFT_DEMO.url}"]`);
+    expect(externalLink?.getAttribute("target")).toBe("_blank");
+    expect(externalLink?.getAttribute("rel")).toContain("noopener");
+    expect(screen.getByRole("button", { name: /ลองโหลดเกมอีกครั้ง/ })).toBeTruthy();
   });
 
-  it("lets a player explicitly try the PG Soft iframe when the host supports it", () => {
+  it("explains that PG Soft's site-origin block requires provider authorization", () => {
     const { container } = render(<DemoSlotPlayer game={PG_SOFT_DEMO} />);
-    fireEvent.click(screen.getByRole("button", { name: /ลองเปิดในหน้านี้/ }));
+    fireEvent.load(container.querySelector("iframe")!);
 
-    expect(container.querySelector("iframe")?.getAttribute("src")).toBe(PG_SOFT_DEMO.url);
-    expect(screen.getByRole("link", { name: /เปิด .* โดยตรงกับผู้ให้บริการ/ })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toMatch(/ผู้ให้บริการต้องอนุญาตโดเมน/);
+    expect(screen.getByText(/เพิ่มโดเมนจริงของเว็บลง allowlist/)).toBeTruthy();
   });
 
   it("embeds other provider demo URLs and keeps a safe direct-launch fallback available", () => {
@@ -176,7 +176,7 @@ describe("demo slot player", () => {
     act(() => vi.advanceTimersByTime(12000));
 
     expect(screen.getByRole("status").textContent).toMatch(/ยังไม่ได้รับการตอบกลับ/);
-    expect(screen.getByText(/ยังไม่ยืนยันว่าเกมแสดงผลได้/)).toBeTruthy();
+    expect(screen.getByText(/เกมยังไม่ยืนยันว่าเล่นได้/)).toBeTruthy();
     expect(container.querySelector(`a[href="${game.url}"]`)).toBeTruthy();
   });
 });
