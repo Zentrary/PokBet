@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { BookOpen, Sparkles } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import { originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -14,24 +14,28 @@ import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
+import { useMotionScale, useSleep } from "@/lib/table-fx";
+import { canAffordTomeBonus, TOME_BONUS_COST_MULTIPLIER, TOME_FREE_SPINS, tomeBonusCost } from "@/lib/tome-game";
 
 /**
  * Tome of Life. A five-reel, three-row, twenty-line slot with healer scatters.
- * Three or more healers start fifteen free spins whose whole total is tripled;
- * The bonus is a flat eight free spins. Buy it for 7x the stake.
+ * Three or more healers trigger eight free spins; their wins add to the base
+ * result, with no multiplier or retrigger. The bonus can be bought for 7x stake.
  *
  * Reels are five fixed 60-stop strips (tcg_tome_reels) so the advertised 98%
  * RTP and the 1.75% bonus trigger are properties of the published strip, not of
  * a random draw the client could not verify.
  */
 
-/** The bonus is a flat 8 free spins — no x3, no retrigger (mirrors tcg_tome_play). */
-const DEMO_FREE_SPINS = 8;
-/** Buying the bonus costs 7x the stake: eight spins are worth ~6.87x, so 7x
- * returns about 98% — the same as playing the base game. */
-const DEMO_BONUS_COST = 7;
+const REEL_STOP_MS = 92;
+const FREE_SPIN_HOLD_MS = 145;
 
-type Spin = { grid: string[][]; win: number; scatters: number; wins?: { line: number; symbol: string; run: number; mult: number }[] };
+type Spin = {
+  grid: string[][];
+  win: number;
+  scatters: number;
+  wins?: { line: number; symbol: string; run: number; wilds?: number; mult: number }[];
+};
 type Payload = Settle & {
   base?: Spin;
   free?: Spin[];
@@ -122,24 +126,54 @@ function Glyph({ symbol, size = 34 }: { symbol: string; size?: number }) {
 }
 
 /** One cell on the open page: parchment inlay, symbol pressed into it. */
-function Cell({ symbol, highlight, reveal }: { symbol: string; highlight: boolean; reveal?: boolean }) {
-  const spec = SYMBOLS[symbol];
+function Cell({
+  symbol,
+  highlight,
+  reveal,
+  rolling,
+  motionScale,
+}: {
+  symbol: string;
+  highlight: boolean;
+  reveal?: boolean;
+  rolling?: boolean;
+  motionScale: number;
+}) {
+  const showRoll = Boolean(rolling && motionScale > 0.25);
   return (
     <div
       className={cn(
         "relative flex aspect-square items-center justify-center overflow-hidden rounded-[0.45rem] border transition-all",
         highlight
-          ? "border-gold/70 shadow-[0_0_16px_-1px_rgba(245,194,75,0.6)]"
-          : "border-[#6d5730]/50",
+          ? "border-gold/80 shadow-[0_0_16px_-1px_rgba(245,194,75,0.6)]"
+          : rolling
+            ? "border-teal-200/25"
+            : "border-[#6d5730]/50",
       )}
       style={{
         background: highlight
           ? "radial-gradient(circle at 50% 40%, #5c4a22 0%, #2a2413 75%)"
-          : "radial-gradient(circle at 48% 38%, #2a2417 0%, #14110c 78%)",
+          : rolling
+            ? "radial-gradient(circle at 48% 38%, #264238 0%, #141b17 78%)"
+            : "radial-gradient(circle at 48% 38%, #2a2417 0%, #14110c 78%)",
       }}
     >
-      {spec ? <Glyph symbol={symbol} size={30} /> : null}
-      {reveal ? <span className="absolute inset-0 animate-[reel-settle_320ms_ease-out_both]" /> : null}
+      {highlight ? <span className="pointer-events-none absolute inset-0 bg-gold/[0.08]" /> : null}
+      {rolling ? (
+        <div
+          className={cn("relative z-10", showRoll && "animate-[reel-roll_180ms_linear_infinite]")}
+          style={{ animationDuration: `${Math.max(40, 180 * motionScale)}ms` }}
+        >
+          <Glyph symbol="wild" size={28} />
+        </div>
+      ) : SYMBOLS[symbol] ? (
+        <div
+          className={cn("relative z-10", reveal && "animate-[reel-settle_320ms_ease-out_both]")}
+          style={reveal ? { animationDuration: `${320 * motionScale}ms` } : undefined}
+        >
+          <Glyph symbol={symbol} size={30} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -160,61 +194,106 @@ export function TomeGame() {
   const [pointsText, setPointsText] = useState("100");
   const [busy, setBusy] = useState(false);
   const [base, setBase] = useState<Spin | null>(null);
+  const [baseRevealed, setBaseRevealed] = useState(0);
   const [free, setFree] = useState<Spin[]>([]);
   const [freeShown, setFreeShown] = useState(0);
+  const [freeRevealed, setFreeRevealed] = useState(0);
   const [banner, setBanner] = useState<{ won: boolean; text: string; sub?: string } | null>(null);
   const [bonusRows, setBonusRows] = useState(0);
+  const motionScale = useMotionScale();
+  const sleep = useSleep();
 
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const maxStake = Number(config.tome.max_stake || 10000);
   const balance = demo ? demoWallet.balance : wallet;
   const bonusBuy = Boolean(config.tome.bonus_buy);
-  const cost = bonusBuy ? Math.floor(points * DEMO_BONUS_COST) : points;
+  const cost = bonusBuy ? tomeBonusCost(points) : points;
 
   const canPlay =
     config.tome.enabled && !configLoading && !busy && points >= config.min_points && points <= maxStake &&
     (demo ? points <= demoWallet.balance : Boolean(profile) && (wallet === null || points <= wallet));
+  const canBuyBonus =
+    bonusBuy && canPlay &&
+    (demo ? canAffordTomeBonus(demoWallet.balance, cost) : canAffordTomeBonus(wallet, cost));
 
-  const animate = (spins: Spin[], payout: number, mult: number, stake: number, balanceAfter?: number) => {
+  const animate = async (
+    baseSpin: Spin | null,
+    spins: Spin[],
+    payout: number,
+    mult: number,
+    stake: number,
+    balanceAfter?: number,
+  ) => {
+    setBase(baseSpin);
+    setBaseRevealed(0);
     setFree(spins);
     setFreeShown(0);
-    spins.forEach((_, i) => {
-      window.setTimeout(() => {
-        setFreeShown(i + 1);
-        tableSfx.reelStop(i);
-        if ((spins[i]?.win ?? 0) > 0) tableSfx.heal();
-      }, 150 * (i + 1));
-    });
-    const settleMs = 150 * Math.max(1, spins.length) + 260;
-    window.setTimeout(() => {
-      const won = payout > stake;
-      if (won) { sfx.win(mult >= 6); tableSfx.payout(); } else sfx.land(false);
-      setBanner({ won, text: won ? (th ? "ได้กำไร" : "Profit") : th ? "ขาดทุน" : "No profit", sub: `×${mult.toFixed(2)} · ${payout > 0 ? "+" : ""}${fmt(payout)}` });
-      setBusy(false);
-      if (demo) {
-        if (payout > 0) demoWallet.gain(payout);
-        setDemoRounds((r) => [{ created_at: new Date().toISOString(), won, stake_value: stake, payout_value: payout, detail: { freeSpins: spins.length } } as RoundRow, ...r].slice(0, 8));
-      } else {
-        if (typeof balanceAfter === "number") setWallet(balanceAfter);
-        void reloadHistory();
+    setFreeRevealed(0);
+    setBonusRows(baseSpin ? 0 : spins.length);
+
+    // Stop the five base reels from left to right. The outcome is already fixed;
+    // only its presentation is animated, and the selected symbols never change.
+    if (baseSpin) {
+      for (let reel = 0; reel < 5; reel++) {
+        await sleep(Math.round(REEL_STOP_MS * motionScale));
+        setBaseRevealed(reel + 1);
+        tableSfx.reelStop(reel);
       }
-    }, settleMs);
+      if (baseSpin.scatters >= 3) {
+        tableSfx.heal();
+        tableSfx.page(false);
+        setBonusRows(spins.length);
+      }
+      await sleep(Math.round(FREE_SPIN_HOLD_MS * motionScale));
+    }
+
+    // Each bonus spin gets its own five-beat reel stop. Keeping the board locked
+    // through the sequence makes the free-spin counter, sounds and payout land
+    // on the same beat rather than racing independently on timers.
+    for (let index = 0; index < spins.length; index++) {
+      setFreeShown(index);
+      setFreeRevealed(0);
+      for (let reel = 0; reel < 5; reel++) {
+        await sleep(Math.round(REEL_STOP_MS * motionScale));
+        setFreeRevealed(reel + 1);
+        tableSfx.reelStop(reel);
+      }
+      if ((spins[index]?.win ?? 0) > 0) tableSfx.heal();
+      await sleep(Math.round(FREE_SPIN_HOLD_MS * motionScale));
+      setFreeShown(index + 1);
+    }
+
+    const won = payout > stake;
+    if (won) { sfx.win(mult >= 6); tableSfx.payout(); } else sfx.land(false);
+    setBanner({ won, text: won ? (th ? "ได้กำไร" : "Profit") : th ? "ขาดทุน" : "No profit", sub: `×${mult.toFixed(2)} · ${payout > 0 ? "+" : ""}${fmt(payout)}` });
+    setBusy(false);
+    if (demo) {
+      if (payout > 0) demoWallet.gain(payout);
+      setDemoRounds((rounds) => [{ created_at: new Date().toISOString(), won, stake_value: stake, payout_value: payout, detail: { freeSpins: spins.length } } as RoundRow, ...rounds].slice(0, 8));
+    } else {
+      if (typeof balanceAfter === "number") setWallet(balanceAfter);
+      void reloadHistory();
+    }
   };
 
   const play = async (buy: boolean) => {
-    if (!canPlay) return;
+    if (buy ? !canBuyBonus : !canPlay) return;
     setBusy(true);
     setBanner(null);
     setBase(null);
+    setBaseRevealed(0);
     setFree([]);
     setFreeShown(0);
+    setFreeRevealed(0);
+    setBonusRows(0);
     sfx.bet();
 
     const stake = points;
 
     if (demo) {
-      if (buy) demoWallet.spend(points * DEMO_BONUS_COST); else demoWallet.spend(stake);
-      // mirror the live strips and the live flat 8-spin bonus
+      demoWallet.spend(buy ? cost : stake);
+      // Mirror the live strips and the live flat 8-spin bonus. A bonus buy does
+      // not also run a base spin; the server skips that spin and charges 7x.
       const strips = DEMO_STRIPS;
       const spin = (): Spin => {
         const idx = strips.map(() => Math.floor(Math.random() * 60));
@@ -223,19 +302,14 @@ export function TomeGame() {
         const { win, wins } = scoreDemoGrid(grid);
         return { grid, win, scatters: scatter, wins };
       };
-      const b = spin();
+      const baseSpin = buy ? null : spin();
       const spins: Spin[] = [];
-      // the bonus is a flat 8 spins: no multiplier, no retrigger
-      if (buy) {
-        for (let i = 0; i < DEMO_FREE_SPINS; i++) spins.push(spin());
-      } else if (b.scatters >= 3) {
-        for (let i = 0; i < DEMO_FREE_SPINS; i++) spins.push(spin());
+      if (buy || (baseSpin?.scatters ?? 0) >= 3) {
+        for (let i = 0; i < TOME_FREE_SPINS; i++) spins.push(spin());
       }
-      const bwin = Number(b.win) || 0;
-      const total = Math.round(Math.min(10000, bwin + spins.reduce((a, s) => a + s.win, 0)) * 100) / 100;
-      setBase(b);
-      setBonusRows(spins.length);
-      animate(spins, Math.floor(stake * total), total, buy ? points * DEMO_BONUS_COST : stake);
+      const baseWin = Number(baseSpin?.win ?? 0);
+      const total = Math.round(Math.min(10000, baseWin + spins.reduce((sum, current) => sum + current.win, 0)) * 100) / 100;
+      await animate(baseSpin, spins, Math.floor(stake * total), total, buy ? cost : stake);
       return;
     }
 
@@ -253,17 +327,30 @@ export function TomeGame() {
     }
     idem.clear();
     const p = data as Payload;
-    if (p.base) setBase(p.base as Spin);
     const spins = (p.free ?? []) as Spin[];
-    setBonusRows(spins.length);
-    animate(spins, Number(p.payout_points ?? 0), Number(p.multiplier ?? 0), Number(p.cost ?? stake), p.balance);
+    await animate(
+      (p.base as Spin | null | undefined) ?? null,
+      spins,
+      Number(p.payout_points ?? 0),
+      Number(p.multiplier ?? 0),
+      Number(p.cost ?? stake),
+      p.balance,
+    );
   };
+
+  const baseWinningCells = spinWinningCells(base);
+  const activeFreeSpin = free.length ? free[Math.min(freeShown, free.length - 1)] : null;
+  const freeWinningCells = spinWinningCells(activeFreeSpin);
 
   return (
     <ArcadeLayout
       compactLayout
       title={th ? "คัมภีร์สมุนไพร" : "Herbal Tome"}
-      sub={th ? "5 วงล้อ 20 เพย์ไลน์ · ฮีลเลอร์ 3 ตัวขึ้นไป = ฟรีสปิน ×3" : "Five reels, twenty lines · three healers trigger tripled free spins"}
+      sub={
+        th
+          ? `5 วงล้อ 20 เพย์ไลน์ · ฮีลเลอร์ 3 ตัวขึ้นไปเปิดฟรีสปิน ${TOME_FREE_SPINS} ตา · ไม่มีรีทริกเกอร์${bonusBuy ? ` · ซื้อโบนัส ${TOME_BONUS_COST_MULTIPLIER} เท่า` : ""}`
+          : `Five reels, twenty paylines · three healers trigger ${TOME_FREE_SPINS} free spins · no retrigger${bonusBuy ? ` · ${TOME_BONUS_COST_MULTIPLIER}× bonus buy` : ""}`
+      }
       stage={
         <div className="relative flex w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
@@ -289,9 +376,20 @@ export function TomeGame() {
               >
                 <div className="grid grid-cols-5 gap-[0.28rem]">
                   {[0, 1, 2].map((row) =>
-                    Array.from({ length: 5 }, (_, reel) => (
-                      <Cell key={`${row}-${reel}`} symbol={base?.grid?.[row]?.[reel] ?? ""} highlight={false} />
-                    )),
+                    Array.from({ length: 5 }, (_, reel) => {
+                      const cell = row * 5 + reel;
+                      const revealed = Boolean(base && reel < baseRevealed);
+                      return (
+                        <Cell
+                          key={`${row}-${reel}`}
+                          symbol={revealed ? base?.grid?.[row]?.[reel] ?? "" : ""}
+                          highlight={revealed && baseWinningCells.has(cell)}
+                          reveal={revealed}
+                          rolling={Boolean(base && !revealed && busy)}
+                          motionScale={motionScale}
+                        />
+                      );
+                    }),
                   )}
                 </div>
               </div>
@@ -309,7 +407,9 @@ export function TomeGame() {
               <div className="flex items-center gap-1.5 rounded-full border border-[#68d69b]/25 bg-[#68d69b]/[0.07] px-2.5 py-1">
                 <Glyph symbol="healer" size={16} />
                 <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#b8f5d4]/80">
-                  {bonusRows > 0 ? `${freeShown}/${bonusRows} ${th ? "ฟรีสปิน" : "free spins"}` : th ? "ฟรีสปิน ×3" : "free spins ×3"}
+                  {bonusRows > 0
+                    ? `${Math.min(freeShown + 1, bonusRows)}/${bonusRows} ${th ? "ฟรีสปิน" : "free spins"}`
+                    : th ? `ฟรีสปิน ${TOME_FREE_SPINS} ตา` : `${TOME_FREE_SPINS} free spins`}
                 </span>
               </div>
             </div>
@@ -323,29 +423,29 @@ export function TomeGame() {
                   <Sparkles className="h-3 w-3" />
                   {th ? "หน้าคำสาป" : "The charmed page"}
                 </span>
-                <span className="font-mono text-white/45">{freeShown}/{bonusRows}</span>
+                <span className="font-mono text-white/45">{Math.min(freeShown + 1, bonusRows)}/{bonusRows}</span>
               </div>
               <div className="grid grid-cols-5 gap-[0.28rem]">
                 {[0, 1, 2].map((row) =>
                   Array.from({ length: 5 }, (_, reel) => {
-                    const spin = free[Math.max(0, freeShown - 1)];
+                    const cell = row * 5 + reel;
+                    const revealed = Boolean(activeFreeSpin && reel < freeRevealed);
                     return (
-                      <div
+                      <Cell
                         key={`f-${row}-${reel}`}
-                        className={cn(
-                          "flex aspect-square items-center justify-center overflow-hidden rounded-[0.45rem] border transition-all",
-                          freeShown > 0 ? "border-teal-300/30 bg-teal-300/[0.05]" : "border-white/[0.05] bg-white/[0.02]",
-                        )}
-                      >
-                        <Glyph symbol={spin?.grid?.[row]?.[reel] ?? ""} size={26} />
-                      </div>
+                        symbol={revealed ? activeFreeSpin?.grid?.[row]?.[reel] ?? "" : ""}
+                        highlight={revealed && freeWinningCells.has(cell)}
+                        reveal={revealed}
+                        rolling={Boolean(activeFreeSpin && !revealed && busy)}
+                        motionScale={motionScale}
+                      />
                     );
                   }),
                 )}
               </div>
-              {freeShown > 0 ? (
+              {activeFreeSpin && freeRevealed === 5 ? (
                 <div className="mt-1 text-center font-mono text-[10px] text-teal-200/80">
-                  +{(free[freeShown - 1]?.win ?? 0).toFixed(2)} {th ? "ในตานี้" : "this spin"}
+                  +{activeFreeSpin.win.toFixed(2)} {th ? "ในตานี้" : "this spin"}
                 </div>
               ) : null}
             </div>
@@ -393,7 +493,7 @@ export function TomeGame() {
                   {busy ? (th ? "กำลังหมุน…" : "Spinning…") : `${th ? "หมุน" : "Spin"} · ${fmt(points)}`}
                 </Button>
                 {bonusBuy ? (
-                  <Button variant="ghost" onClick={() => void play(true)} disabled={!canPlay} className="w-full">
+                  <Button variant="ghost" onClick={() => void play(true)} disabled={!canBuyBonus} className="w-full">
                     {th ? "ซื้อฟรีสปิน" : "Buy free spins"} · {fmt(cost)}
                   </Button>
                 ) : null}
@@ -402,6 +502,22 @@ export function TomeGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน" : "Stake"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={busy ? (th ? "กำลังหมุน…" : "Spinning…") : th ? "หมุน" : "Spin"}
+          onAction={() => void play(false)}
+          disabled={!canPlay}
+          loading={busy}
+          secondary={bonusBuy ? (
+            <MobileBarButton label={th ? `ซื้อฟรีสปิน ${fmt(cost)} พอยต์` : `Buy free spins for ${fmt(cost)} points`} onClick={() => void play(true)} disabled={!canBuyBonus}>
+              {th ? "ซื้อฟรีสปิน" : "Buy FS"}
+            </MobileBarButton>
+          ) : null}
+        />
       }
     />
   );
@@ -462,6 +578,24 @@ const DEMO_LINES: number[][] = [
   [0, 1, 1, 1, 0], [2, 1, 1, 1, 2], [1, 1, 0, 1, 1], [1, 1, 2, 1, 1], [0, 1, 0, 1, 0],
   [2, 1, 2, 1, 2], [1, 0, 1, 0, 1], [1, 2, 1, 2, 1], [0, 2, 0, 2, 0], [2, 0, 2, 0, 2],
 ];
+
+function spinWinningCells(spin: Spin | null): Set<number> {
+  const cells = new Set<number>();
+  if (!spin) return cells;
+  for (const win of spin.wins ?? []) {
+    const line = DEMO_LINES[win.line - 1];
+    if (!line) continue;
+    for (let reel = 0; reel < Math.min(5, win.run); reel++) cells.add(line[reel] * 5 + reel);
+  }
+  if (spin.scatters >= 3) {
+    spin.grid.forEach((row, rowIndex) =>
+      row.forEach((symbol, reel) => {
+        if (symbol === "healer") cells.add(rowIndex * 5 + reel);
+      }),
+    );
+  }
+  return cells;
+}
 
 /**
  * Score one grid exactly the way tcg_tome_spin() does: left-to-right runs where

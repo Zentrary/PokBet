@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dices, RotateCcw, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow } from "@/components/games/casino/stage";
+import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow, TableStatus } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
@@ -15,7 +15,7 @@ import {
   type HiLoThaiBet,
   type HiLoThaiPayouts,
 } from "@/lib/hilothai";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
@@ -228,14 +228,17 @@ export function HiLoThaiGame() {
     setBanner(null);
     setCovered(true);
     setSpin((n) => n + 1);
-    sfx.dice();
+    tableSfx.diceShake();
     timers.current.push(
       window.setTimeout(() => {
-        // the lid comes off; the dice land on the numbers the settlement used
+        // The lid comes off; land the three confirmed dice in a readable rhythm.
         setCovered(false);
         setDice(finalDice);
+        tableSfx.diceLand();
+        timers.current.push(window.setTimeout(() => tableSfx.diceLand(), reduced ? 55 : 90));
+        timers.current.push(window.setTimeout(() => tableSfx.diceLand(), reduced ? 110 : 180));
         timers.current.push(
-          window.setTimeout(() => finish(finalDice, stakeValue, payout, balanceAfter, demoRound), reduced ? 140 : 460),
+          window.setTimeout(() => finish(finalDice, stakeValue, payout, balanceAfter, demoRound), reduced ? 220 : 460),
         );
       }, rattleMs),
     );
@@ -492,10 +495,14 @@ export function HiLoThaiGame() {
 
           {banner?.won && <CoinSplash seed={splash} count={16} className="z-30" />}
 
-          <div className="mt-3 flex items-center gap-2 text-[12px] font-semibold text-white/55">
-            <Dices className="h-4 w-4 text-gold" />
-            {rolling ? (th ? "เขย่าถ้วย…" : "Rattling the bowl…") : th ? "เลือกชิปแล้ววางเดิมพันทุกช่อง" : "Pick a chip and cover any area"}
-          </div>
+          <TableStatus
+            state={rolling ? "active" : banner ? banner.won ? "won" : "lost" : "ready"}
+            label={rolling ? (th ? "กำลังทอย" : "Rolling") : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (th ? "พร้อมเดิมพัน" : "Ready")}
+            icon={<Dices className="h-3.5 w-3.5 text-gold" />}
+            className="mt-auto"
+          >
+            {rolling ? (th ? "กำลังเขย่าถ้วย…" : "Rattling the bowl…") : th ? "เลือกชิปแล้ววางเดิมพันบนเสื่อ" : "Pick a chip and cover any area"}
+          </TableStatus>
         </RoomGlow>
       }
       panel={
@@ -514,12 +521,13 @@ export function HiLoThaiGame() {
                   <button
                     key={value}
                     type="button"
+                    disabled={rolling}
                     onClick={() => {
                       setChip(value);
                       sfx.click();
                     }}
                     aria-pressed={activeChip === value}
-                    className={cn("rounded-full transition", activeChip === value ? "ring-2 ring-gold/80" : "opacity-80 hover:opacity-100")}
+                    className={cn("rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080b0f] disabled:cursor-not-allowed disabled:opacity-40", activeChip === value ? "ring-2 ring-gold/80" : "opacity-80 hover:opacity-100")}
                   >
                     <Chip value={value} size={38} />
                   </button>

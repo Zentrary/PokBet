@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { Dices } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import { Board } from "@/components/games/snakes-board";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
@@ -528,6 +528,17 @@ export function SnakesGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={live ? (th ? "ทอยที่เหลือ · ตัวคูณ" : "Rolls left · multiplier") : th ? "เดิมพัน" : "Stake"}
+          value={live ? `${rollsLeft}/5 · ×${mult.toFixed(2)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={live ? rollsLeft > 0 ? (th ? `ทอย · เหลือ ${rollsLeft}` : `Roll · ${rollsLeft} left`) : (th ? "กำลังจบรอบ…" : "Settling…") : th ? "เริ่มทอย" : "Roll to start"}
+          onAction={() => void (live ? roll() : start())}
+          disabled={busy || (live ? rollsLeft <= 0 : !canStart)}
+          loading={busy}
+        />
       }
     />
   );

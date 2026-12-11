@@ -112,8 +112,8 @@ alter table public.tcg_pgsoft_txns enable row level security;
 revoke all on public.tcg_pgsoft_txns from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Wallet RPCs — the exact contract the provider (or sandbox) calls in real
--- time. Each is one atomic transaction, replay-safe on provider_txn.
+-- Wallet RPCs — the contract called by the authenticated live-provider route.
+-- Each is one atomic transaction, replay-safe on provider_txn.
 -- ---------------------------------------------------------------------------
 create or replace function public.tcg_pgsoft_balance(p_uid uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Disc3 } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -322,6 +322,29 @@ export function WheelGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · สี" : "Stake · colour"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ${colorOptions.find((option) => option.value === color)?.label ?? color}`}
+          actionLabel={spinning ? (th ? "กำลังหมุน…" : "Spinning…") : th ? "หมุนวงล้อ" : "Spin wheel"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={spinning}
+          secondary={(
+            <MobileBarButton
+              label={th ? `เปลี่ยนสีเดิมพัน ปัจจุบัน ${colorOptions.find((option) => option.value === color)?.label ?? color}` : `Change bet colour, currently ${colorOptions.find((option) => option.value === color)?.label ?? color}`}
+              onClick={() => {
+                const index = colorOptions.findIndex((option) => option.value === color);
+                setColor(colorOptions[(index + 1) % colorOptions.length].value);
+              }}
+              disabled={spinning}
+            >
+              {th ? "เปลี่ยนสี" : "Colour"}
+            </MobileBarButton>
+          )}
+        />
       }
     />
   );

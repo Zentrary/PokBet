@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleDot, RotateCcw, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow } from "@/components/games/casino/stage";
+import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow, TableStatus } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
@@ -17,7 +17,7 @@ import {
   type CrapsBetType,
   type CrapsRoll,
 } from "@/lib/craps";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
@@ -204,7 +204,7 @@ export function CrapsGame() {
     setPhase("comeout");
     setRollIndex(0);
     setSpin((n) => n + 1);
-    sfx.dice();
+    tableSfx.diceShake();
     if (!reduced) {
       flash.current = window.setInterval(() => {
         setDice([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]);
@@ -217,6 +217,8 @@ export function CrapsGame() {
           const roll = list[rollNo];
           stopFlash();
           setDice([roll.a, roll.b]);
+          tableSfx.diceLand();
+          timers.current.push(window.setTimeout(() => tableSfx.diceLand(), reduced ? 55 : 90));
           setRollIndex(rollNo + 1);
           setPhase(roll.phase);
           // the puck goes ON when the come-out establishes a point
@@ -228,7 +230,7 @@ export function CrapsGame() {
             flash.current = window.setInterval(() => {
               setDice([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]);
             }, 130);
-            sfx.dice();
+            tableSfx.diceShake();
           }
         }, step * i + (reduced ? 0 : 420)),
       );
@@ -473,12 +475,16 @@ export function CrapsGame() {
 
           {banner?.won && <CoinSplash seed={splash} count={18} className="z-30" />}
 
-          <div className="mt-3 flex items-center gap-2 text-[12px] font-semibold text-white/55">
-            <CircleDot className="h-4 w-4 text-gold" />
+          <TableStatus
+            state={throwing ? "active" : banner ? banner.won ? "won" : "lost" : "ready"}
+            label={throwing ? (th ? "กำลังทอย" : "Rolling") : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (point ? (th ? "แต้มเป้า" : "Point") : (th ? "เริ่มรอบ" : "Come out"))}
+            icon={<CircleDot className="h-3.5 w-3.5 text-gold" />}
+            className="mt-auto"
+          >
             {throwing
               ? th ? `ทอย… ${rollIndex}/${totalRolls}` : `Rolling… ${rollIndex}/${totalRolls}`
               : th ? "วางชิปแล้วโยนลูกเต๋า" : "Cover your bets, then throw"}
-          </div>
+          </TableStatus>
         </RoomGlow>
       }
       panel={
@@ -497,12 +503,13 @@ export function CrapsGame() {
                   <button
                     key={value}
                     type="button"
+                    disabled={throwing}
                     onClick={() => {
                       setChip(value);
                       sfx.click();
                     }}
                     aria-pressed={activeChip === value}
-                    className={cn("rounded-full transition", activeChip === value ? "ring-2 ring-gold/80" : "opacity-80 hover:opacity-100")}
+                    className={cn("rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080b0f] disabled:cursor-not-allowed disabled:opacity-40", activeChip === value ? "ring-2 ring-gold/80" : "opacity-80 hover:opacity-100")}
                   >
                     <Chip value={value} size={38} />
                   </button>

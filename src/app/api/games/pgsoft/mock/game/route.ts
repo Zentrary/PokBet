@@ -1,29 +1,23 @@
+import { findGame } from "@/lib/pgsoft/types";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/**
- * GET /api/games/pgsoft/mock/game — the SANDBOX provider client. A small
- * self-contained 3x3 slot (original art-free design, not a PG Soft game) that
- * speaks the exact seamless-wallet contract the real provider uses: in real
- * mode every spin debits and credits through /api/games/pgsoft/callback with
- * provider transaction ids; in demo mode it plays on local credits and never
- * touches the wallet. With live credentials configured, the launch route
- * serves the provider's own game URL instead of this page.
- */
+/** Demo-only provider mock with an isolated local-credit balance. */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const session = searchParams.get("session") ?? "";
-  const mode = searchParams.get("mode") === "real" ? "real" : "demo";
-  const game = (searchParams.get("game") ?? "pgsoft").replace(/[^a-z0-9-]/gi, "");
-  if (!/^[a-zA-Z0-9_-]{16,100}$/.test(session)) {
-    return new Response("invalid session", { status: 400 });
+  if (searchParams.get("mode") === "real") {
+    return new Response("real play requires the live provider", { status: 403 });
   }
+  const gameId = searchParams.get("game") ?? "";
+  const game = findGame(gameId);
+  if (!game) return new Response("unknown game", { status: 404 });
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sandbox provider · ${game}</title>
+<title>Demo · ${game.title}</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; }
@@ -46,22 +40,19 @@ export async function GET(request: Request) {
 </style>
 </head>
 <body>
-<div class="tag">Sandbox provider mock — not a PG Soft game</div>
-<h1 id="title">${game} · ${mode === "real" ? "real points" : "demo credits"}</h1>
+<div class="tag">Demo mock — isolated free credits</div>
+<h1 id="title">${game.title} · demo credits</h1>
 <div class="machine"><div class="grid" id="grid"></div></div>
 <div class="bar">
   <div class="stat"><small>Bet</small><div class="betctl"><button id="minus" type="button">&minus;</button><strong id="bet">10</strong><button id="plus" type="button">+</button></div></div>
   <div class="stat"><small>Win</small><strong id="win">0</strong></div>
-  <div class="stat"><small>${mode === "real" ? "Points" : "Demo credits"}</small><strong id="balance">&mdash;</strong></div>
+  <div class="stat"><small>Demo credits</small><strong id="balance">&mdash;</strong></div>
 </div>
 <button class="spin" id="spin" type="button">SPIN</button>
 <p class="status" id="status"></p>
 <script>
 (function () {
   "use strict";
-  var SESSION = ${JSON.stringify(session)};
-  var MODE = ${JSON.stringify(mode)};
-  var GAME = ${JSON.stringify(game)};
   var BETS = [10, 20, 50, 100, 200, 500];
   var SYMBOLS = ["A", "K", "Q", "J", "gem", "crown", "seven", "wild"];
   var WEIGHT = { A: 155, K: 175, Q: 200, J: 230, gem: 100, crown: 65, seven: 32, wild: 27 };
@@ -69,10 +60,6 @@ export async function GET(request: Request) {
   var TOTAL = 1000;
   var betIndex = 0, credits = 10000, busy = false;
   var el = function (id) { return document.getElementById(id); };
-  var uuid = function () {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    return "tx-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
-  };
   var rand = function () {
     var v = new Uint32Array(1);
     crypto.getRandomValues(v);
@@ -119,45 +106,24 @@ export async function GET(request: Request) {
   var setStatus = function (t) { el("status").textContent = t; };
   var render = function () {
     el("bet").textContent = BETS[betIndex];
-    el("balance").textContent = MODE === "real" ? Math.round(credits).toLocaleString() : Math.round(credits).toLocaleString();
+    el("balance").textContent = Math.round(credits).toLocaleString();
     el("spin").disabled = busy;
     el("minus").disabled = busy || betIndex === 0;
     el("plus").disabled = busy || betIndex === BETS.length - 1;
   };
-  var wallet = function (action, extra) {
-    var body = Object.assign({ action: action, session: SESSION, game_id: GAME }, extra || {});
-    return fetch("/api/games/pgsoft/callback", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }).then(function (r) { return r.json(); });
-  };
-  var refreshBalance = function () {
-    if (MODE !== "real") return Promise.resolve();
-    return wallet("get_balance").then(function (res) {
-      if (res && res.errorcode === 0) credits = res.balance;
-      render();
-    });
-  };
   var spin = function () {
     if (busy) return;
     var bet = BETS[betIndex];
-    if (MODE !== "real" && credits < bet) { setStatus("Demo credits empty — reload the page for more."); return; }
-    busy = true; render();
+    if (credits < bet) {
+      setStatus("Demo credits empty — reload the page for more.");
+      return;
+    }
+    busy = true;
+    credits -= bet;
+    render();
     el("win").textContent = "0";
-    setStatus(MODE === "real" ? "Debiting " + bet + " points…" : "Spinning (demo)…");
-    var round = uuid(), debitTxn = uuid(), creditTxn = uuid();
-    var begin = MODE === "real"
-      ? wallet("debit", { round_id: round, txn_id: debitTxn, amount: bet })
-      : Promise.resolve({ errorcode: 0 });
-    begin.then(function (res) {
-      if (!res || res.errorcode !== 0) {
-        busy = false; render();
-        setStatus("Bet refused: " + ((res && res.message) || "wallet error"));
-        return refreshBalance();
-      }
-      if (MODE === "real") { credits = res.balance; render(); }
-      else credits -= bet;
+    setStatus("Spinning (demo)…");
+    window.setTimeout(function () {
       var grid = draw();
       var result = evaluate(grid);
       var winCells = [];
@@ -166,40 +132,18 @@ export async function GET(request: Request) {
       });
       paint(grid, winCells);
       var payout = Math.floor(bet * result.pay);
-      if (MODE !== "real") credits += payout;
+      credits += payout;
       el("win").textContent = payout.toLocaleString();
-      if (MODE !== "real") {
-        busy = false; render();
-        setStatus(payout > 0 ? "Win " + payout + " demo credits." : "No win — spin again.");
-        return null;
-      }
-      setStatus(payout > 0 ? "Crediting " + payout + " points…" : "Settling round…");
-      return wallet("credit", { round_id: round, txn_id: creditTxn, amount: payout }).then(function (cres) {
-        if (cres && cres.errorcode === 0) {
-          credits = cres.balance;
-          setStatus(payout > 0 ? "Win " + payout + " points!" : "Round settled.");
-        } else {
-          return wallet("rollback", { round_id: round, txn_id: uuid(), txn_ref: debitTxn }).then(function () {
-            setStatus("Credit failed — stake rolled back.");
-            return refreshBalance();
-          });
-        }
-        return null;
-      });
-    }).catch(function () {
-      setStatus("Network error — rolling the stake back if needed.");
-      if (MODE === "real") return wallet("rollback", { round_id: round, txn_id: uuid(), txn_ref: debitTxn }).then(refreshBalance);
-      return null;
-    }).then(function () {
-      busy = false; render();
-    });
+      busy = false;
+      render();
+      setStatus(payout > 0 ? "Win " + payout + " demo credits." : "No win — spin again.");
+    }, 520);
   };
   el("spin").addEventListener("click", spin);
   el("minus").addEventListener("click", function () { if (betIndex > 0) { betIndex -= 1; render(); } });
   el("plus").addEventListener("click", function () { if (betIndex < BETS.length - 1) { betIndex += 1; render(); } });
   paint(draw(), null);
   render();
-  refreshBalance();
 })();
 </script>
 </body>

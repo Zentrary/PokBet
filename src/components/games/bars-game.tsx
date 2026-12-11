@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, scrollToGameStage, ResultBanner, Seg, useArcadeWallet } from "@/components/arcade-ui";
 import { originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -390,6 +390,20 @@ export function BarsGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={live ? (th ? "เลือกแท่ง" : "Pick a bar") : th ? "เดิมพัน" : "Stake"}
+          value={live ? `${picks.length}/${cellsChoice} · ×${sum.toFixed(2)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={live ? (th ? "ไปเลือกบนกระดาน" : "Choose on board") : th ? "เริ่ม" : "Start"}
+          onAction={() => {
+            if (live) scrollToGameStage();
+            else void start();
+          }}
+          disabled={busy || (!live && !canStart)}
+          loading={busy}
+        />
       }
     />
   );

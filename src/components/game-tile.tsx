@@ -74,7 +74,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     bars: { tag: th ? "แท่งไม้" : "BAR GAUGE", title: th ? "แท่งไม้วัด" : "Bar Gauge", blurb: th ? "แท่งสูงจ่ายสูง" : "Higher pays more." },
     packs: { tag: th ? "ซองการ์ด" : "CARD PACKS", title: th ? "ซองการ์ด" : "Card Packs", blurb: th ? "5 ใบต่อซอง" : "5 cards a pack." },
     rps: { tag: th ? "เป่ายิ้งฉุบ" : "RPS CHAIN", title: th ? "เป่ายิ้งฉุบ" : "RPS Chain", blurb: th ? "ชนะต่อเนื่อง" : "Chain wins." },
-    tome: { tag: th ? "คัมภีร์" : "HERBAL TOME", title: th ? "คัมภีร์สมุนไพร" : "Herbal Tome", blurb: th ? "ฟรีสปินคูณสาม" : "Free spins ×3" },
+    tome: { tag: th ? "คัมภีร์" : "HERBAL TOME", title: th ? "คัมภีร์สมุนไพร" : "Herbal Tome", blurb: th ? "ฟรีสปิน 8 ตา" : "8 free spins" },
     fpc: { tag: th ? "คาสิโน · น้ำเต้า ปู ปลา" : "CASINO · FISH PRAWN CRAB", title: th ? "น้ำเต้า ปู ปลา" : "Fish–Prawn–Crab", blurb: th ? "ลูกเต๋าใต้ฝาทอง" : "Dice under brass." },
     hilothai: { tag: th ? "คาสิโน · ไฮโลไทย" : "CASINO · THAI HI-LO", title: th ? "ไฮโลไทย" : "Thai Hi-Lo", blurb: th ? "เสื่อสาน ถ้วยมะพร้าว" : "Rattan mat, coconut bowl." },
     shell: { tag: th ? "คาสิโน · ถ้วยสลับ" : "CASINO · SHELL SHUFFLE", title: th ? "ถ้วยสลับ" : "Shell Shuffle", blurb: th ? "หาลูกมุก 2.85×" : "Track the pearl · 2.85×" },

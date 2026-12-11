@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { CircleDollarSign, Star } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -69,7 +69,6 @@ export function CoinflipGame() {
     (demo ? points <= demoWallet.balance : Boolean(profile) && (wallet === null || points <= wallet));
 
   const flipTo = (result: Side) => {
-    setFace(result);
     setRotation((cur) => {
       const target = result === "heads" ? 0 : 180;
       const delta = ((target - (cur % 360)) % 360 + 360) % 360;
@@ -78,7 +77,9 @@ export function CoinflipGame() {
   };
 
   const settle = (won: boolean, payout: number, flipResult: Side, stakeValue: number, balanceAfter?: number) => {
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     window.setTimeout(() => {
+      setFace(flipResult);
       setFlipping(false);
       if (won) {
         sfx.win();
@@ -105,7 +106,7 @@ export function CoinflipGame() {
         if (typeof balanceAfter === "number") setWallet(balanceAfter);
         void reloadHistory();
       }
-    }, 1500);
+    }, reducedMotion ? 180 : 1500);
   };
 
   const play = async () => {
@@ -149,45 +150,56 @@ export function CoinflipGame() {
       title={th ? "ทายหัวก้อย" : "Coin flip"}
       sub={th ? `เลือกด้านให้ถูก รับ ×${mult.toFixed(2)}` : `Call the side, win ×${mult.toFixed(2)}`}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
+        <div className="coinflip-stage relative flex min-h-[28rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:py-10" data-flip-state={flipping ? "flipping" : banner ? banner.won ? "win" : "loss" : "ready"}>
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="[perspective:1200px]">
-            <div
-              className="relative h-44 w-44 sm:h-52 sm:w-52"
-              style={{
-                transform: `rotateY(${rotation}deg)`,
-                transformStyle: "preserve-3d",
-                transition: flipping ? "transform 1.45s cubic-bezier(0.15, 0.9, 0.25, 1)" : undefined,
-              }}
-            >
-              {(
-                [
-                  { s: "heads" as Side, rot: 0 },
-                  { s: "tails" as Side, rot: 180 },
-                ]
-              ).map(({ s, rot }) => (
-                <div
-                  key={s}
-                  className="absolute inset-0 flex items-center justify-center rounded-full"
-                  style={{
-                    transform: `rotateY(${rot}deg)`,
-                    backfaceVisibility: "hidden",
-                    background: "radial-gradient(circle at 35% 30%, #ffe9a8, #f5c24b 45%, #b97f16 78%, #8a5a0c)",
-                    boxShadow: "inset 0 0 0 6px #8a5a0c55, inset 0 -14px 30px #7c4a0088, 0 24px 50px -18px #f5c24b66",
-                  }}
-                >
-                  {s === "heads" ? <PokeBallFace /> : <Star className="h-[54%] w-[54%] text-[#2a2140]" fill="#2a2140" />}
-                </div>
-              ))}
+          <div className="coinflip-status" aria-live="polite">
+            <span className="coinflip-status__lamp" aria-hidden="true" />
+            <span>{flipping ? (th ? "กำลังโยน" : "IN THE AIR") : banner ? banner.won ? (th ? "ทายถูก" : "CALLED IT") : (th ? "ออกอีกด้าน" : "OTHER SIDE") : (th ? "เลือกด้านแล้วโยน" : "MAKE YOUR CALL")}</span>
+          </div>
+          <div className="coinflip-dais">
+            <span className="coinflip-orbit coinflip-orbit--outer" aria-hidden="true" />
+            <span className="coinflip-orbit coinflip-orbit--inner" aria-hidden="true" />
+            <span className="coinflip-dais__shadow" aria-hidden="true" />
+            <div className="[perspective:1200px]">
+              <div
+                className="coinflip-coin relative h-44 w-44 sm:h-52 sm:w-52"
+                data-spinning={flipping ? "true" : "false"}
+                style={{
+                  transform: `rotateY(${rotation}deg)`,
+                  transformStyle: "preserve-3d",
+                  transition: flipping ? "transform 1.45s cubic-bezier(0.15, 0.9, 0.25, 1)" : undefined,
+                }}
+              >
+                {(
+                  [
+                    { s: "heads" as Side, rot: 0 },
+                    { s: "tails" as Side, rot: 180 },
+                  ]
+                ).map(({ s, rot }) => (
+                  <div
+                    key={s}
+                    className="coinflip-face absolute inset-0 flex items-center justify-center rounded-full"
+                    style={{
+                      transform: `rotateY(${rot}deg)`,
+                      backfaceVisibility: "hidden",
+                      background: "radial-gradient(circle at 35% 30%, #fff1bd, #f5c24b 45%, #b97f16 78%, #80520b)",
+                      boxShadow: "inset 0 0 0 6px #8a5a0c55, inset 0 -14px 30px #7c4a0088, 0 24px 50px -18px #f5c24b66",
+                    }}
+                  >
+                    <span className="coinflip-face__rim" aria-hidden="true" />
+                    <span className="coinflip-face__glint" aria-hidden="true" />
+                    <span className="coinflip-face__symbol">
+                      {s === "heads" ? <PokeBallFace /> : <Star className="h-[54%] w-[54%] text-[#2a2140]" fill="#2a2140" />}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="mt-8 flex items-center gap-2 text-sm text-white/50">
-            <CircleDollarSign className="h-4 w-4 text-gold" />
-            {face === "heads" ? (th ? "โปเกบอล" : "Poké Ball") : th ? "เหรียญดาว" : "Star coin"}
-            <span className="text-white/25">·</span>
-            <span>
-              {th ? "จ่าย" : "Pays"} <span className="font-mono font-bold text-gold">×{mult.toFixed(2)}</span>
-            </span>
+          <div className="coinflip-readout">
+            <span className="coinflip-readout__side"><CircleDollarSign className="h-4 w-4" /> {flipping ? (th ? "กำลังลอย" : "IN FLIGHT") : face === "heads" ? (th ? "โปเกบอล" : "Poké Ball") : th ? "เหรียญดาว" : "Star coin"}</span>
+            <span className="coinflip-readout__divider" aria-hidden="true" />
+            <span className="coinflip-readout__payout">{th ? "จ่าย" : "PAYS"} <strong>×{mult.toFixed(2)}</strong></span>
           </div>
         </div>
       }
@@ -230,6 +242,27 @@ export function CoinflipGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · ด้านที่เลือก" : "Stake · your call"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ${side === "heads" ? (th ? "โปเกบอล" : "Poké Ball") : (th ? "เหรียญดาว" : "Star coin")}`}
+          actionLabel={flipping ? (th ? "กำลังโยน…" : "Flipping…") : th ? "โยนเหรียญ" : "Flip coin"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={flipping}
+          secondary={(
+            <MobileBarButton
+              label={side === "heads" ? (th ? "เปลี่ยนด้านเป็นเหรียญดาว" : "Switch call to Star coin") : (th ? "เปลี่ยนด้านเป็นโปเกบอล" : "Switch call to Poké Ball")}
+              active={side === "heads"}
+              onClick={() => setSide(side === "heads" ? "tails" : "heads")}
+              disabled={flipping}
+            >
+              {side === "heads" ? (th ? "โปเกบอล" : "Heads") : (th ? "เหรียญดาว" : "Tails")}
+            </MobileBarButton>
+          )}
+        />
       }
     />
   );

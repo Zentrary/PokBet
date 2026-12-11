@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Hand, Scissors, ScrollText } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -417,6 +417,26 @@ export function RpsGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={live ? (th ? "เดิมพัน · ตัวคูณ" : "Stake · multiplier") : th ? "เดิมพัน" : "Stake"}
+          value={live ? `${fmt(points)} ${th ? "พอยต์" : "pts"} · ×${fmtMult(mult)} · ${roundNo}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={live ? roundNo < 1 ? (th ? "ชนะก่อนจึงเก็บได้" : "Win once to bank") : th ? "เก็บ" : "Cash out" : th ? "เริ่ม" : "Start"}
+          onAction={() => void (live ? cashout() : start())}
+          disabled={live ? busy || roundNo < 1 : !canStart}
+          loading={busy}
+          secondary={live ? (
+            <div className="flex gap-1">
+              {HANDS.map((hand) => (
+                <MobileBarButton key={hand.id} label={th ? `เลือก${hand.th}` : `Play ${hand.en}`} onClick={() => void play(hand.id)} disabled={busy}>
+                  {th ? hand.th : hand.en}
+                </MobileBarButton>
+              ))}
+            </div>
+          ) : null}
+        />
       }
     />
   );

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -339,6 +339,17 @@ export function PacksGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน" : "Stake"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={busy ? (th ? "กำลังเปิด…" : "Opening…") : th ? "เปิดซอง" : "Open pack"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={busy}
+        />
       }
     />
   );

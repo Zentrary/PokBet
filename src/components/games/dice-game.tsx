@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Dices } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -63,9 +63,11 @@ export function DiceGame() {
   const animateRoll = (result: number, won: boolean, payout: number, stakeValue: number, balanceAfter?: number) => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     setOutcome(null);
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const duration = reducedMotion ? 180 : 750;
     const started = performance.now();
     const tick = (now: number) => {
-      const t = Math.min(1, (now - started) / 750);
+      const t = Math.min(1, (now - started) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
       setDisplayRoll(result * eased);
       if (t < 1) {
@@ -149,61 +151,81 @@ export function DiceGame() {
   };
 
   const shownRoll = roll === null ? 0 : displayRoll;
+  const rollPhase = busy ? "rolling" : outcome === null ? "ready" : outcome ? "win" : "loss";
 
   return (
     <ArcadeLayout
       title={th ? "ไดซ์" : "Dice"}
       sub={th ? "ทอยให้ต่ำกว่าเส้นเป้าหมาย" : "Set the target line — roll under it to win"}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
+        <div className="dice-stage relative flex min-h-[28rem] flex-col items-center justify-center overflow-hidden px-3 py-7 sm:px-8 sm:py-9" data-roll-state={rollPhase}>
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/40">
-            <Dices className="h-4 w-4 text-gold" />
-            {th ? "เลขที่ทอยได้" : "Your roll"}
-          </div>
-          <div
-            className={cn(
-              "mt-2 font-display text-7xl font-black tabular-nums leading-none sm:text-8xl",
-              outcome === null ? "text-white" : outcome ? "text-emerald-300" : "text-red-400",
-            )}
-          >
-            {roll === null ? "--.--" : shownRoll.toFixed(2)}
-          </div>
-
-          {/* roll bar: green zone is the win region, the marker is the roll */}
-          <div className="relative mt-10 w-full max-w-xl">
-            <div className="relative h-5 overflow-hidden rounded-full border border-white/10 bg-white/[0.05]">
-              <div
-                className="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-500/70 to-emerald-300/70 transition-[width] duration-300"
-                style={{ width: `${chance}%` }}
-              />
-              <div className="absolute inset-y-0 right-0 bg-red-500/[0.13]" style={{ left: `${chance}%` }} />
-            </div>
-            {roll !== null && (
-              <div
-                className="absolute -top-2 h-9 w-[3px] rounded bg-white shadow-[0_0_12px_#ffffffaa]"
-                style={{ left: `calc(${shownRoll}% - 1px)` }}
-              />
-            )}
-            <div className="mt-2 flex justify-between font-mono text-[11px] text-white/35">
-              <span>0</span>
-              <span className="font-bold text-emerald-300">
-                {th ? "ต่ำกว่า" : "under"} {chance.toFixed(0)}
-              </span>
-              <span>100</span>
-            </div>
-          </div>
-
-          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-2 text-center">
-            {[
-              { label: th ? "ตัวคูณ" : "Multiplier", value: `×${mult.toFixed(2)}` },
-              { label: th ? "ชนะได้" : "Payout", value: fmt(Math.floor(points * mult)) },
-            ].map((s) => (
-              <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
-                <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
+          <div className="dice-console">
+            <div className="dice-console__header">
+              <div className="dice-console__brand">
+                <span className="dice-console__mark"><Dices className="h-4 w-4" /></span>
+                <span className="min-w-0">
+                  <strong>{th ? "เส้นความน่าจะเป็น" : "PROBABILITY DIE"}</strong>
+                  <small>{th ? "สุ่มผล 00.00–99.99" : "ROLL RANGE · 00.00–99.99"}</small>
+                </span>
               </div>
-            ))}
+              <span className="dice-console__status">
+                <i aria-hidden="true" />
+                {rollPhase === "rolling" ? (th ? "กำลังทอย" : "ROLLING")
+                  : rollPhase === "win" ? (th ? "ชนะ" : "WIN")
+                    : rollPhase === "loss" ? (th ? "พลาด" : "MISS")
+                      : (th ? "พร้อม" : "READY")}
+              </span>
+            </div>
+
+            <div className="dice-console__readout">
+              <div className="dice-console__eyebrow">{th ? "เลขที่ทอยได้" : "YOUR ROLL"}</div>
+              <div className="dice-console__number" data-outcome={rollPhase}>
+                {roll === null ? "--.--" : shownRoll.toFixed(2)}
+              </div>
+              <div className="dice-console__serial" aria-hidden="true">
+                <span>00.00</span>
+                <span>{busy ? (th ? "กำลังคำนวณผล" : "GENERATING RESULT") : th ? "ผลทอย" : "RESULT DISPLAY"}</span>
+                <span>99.99</span>
+              </div>
+            </div>
+
+            <div className="dice-meter-wrap">
+              <div className="dice-meter-heading">
+                <span>{th ? "ช่วงที่ชนะ" : "WIN ZONE"}</span>
+                <strong>{th ? `ต่ำกว่า ${chance}%` : `UNDER ${chance}%`}</strong>
+              </div>
+              <div className="dice-meter" role="img" aria-label={th ? `โอกาสชนะต่ำกว่า ${chance} เปอร์เซ็นต์` : `Winning zone under ${chance} percent`}>
+                <div className="dice-meter__win" style={{ width: `${chance}%` }} />
+                <div className="dice-meter__loss" style={{ left: `${chance}%` }} />
+                <div className="dice-meter__ticks" aria-hidden="true">
+                  {Array.from({ length: 21 }, (_, index) => (
+                    <span key={index} style={{ left: `${index * 5}%` }} />
+                  ))}
+                </div>
+                <div className="dice-meter__threshold" style={{ left: `${chance}%` }} aria-hidden="true">
+                  <span>{chance}</span>
+                </div>
+                {roll !== null && (
+                  <div className="dice-meter__cursor" style={{ left: `${shownRoll}%` }} aria-hidden="true">
+                    <span>{shownRoll.toFixed(2)}</span>
+                  </div>
+                )}
+              </div>
+              <div className="dice-meter-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+            </div>
+
+            <div className="dice-console__stats">
+              {[
+                { label: th ? "ตัวคูณ" : "Multiplier", value: `×${mult.toFixed(2)}` },
+                { label: th ? "รับได้สูงสุด" : "Potential return", value: fmt(Math.floor(points * mult)) },
+              ].map((stat) => (
+                <div key={stat.label} className="dice-console__stat">
+                  <span>{stat.label}</span>
+                  <strong>{stat.value}</strong>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       }
@@ -268,6 +290,29 @@ export function DiceGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · ชนะต่ำกว่า" : "Stake · win below"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ${chance}%`}
+          actionLabel={busy ? (th ? "กำลังทอย…" : "Rolling…") : th ? "ทอยลูกเต๋า" : "Roll dice"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={busy}
+          secondary={(
+            <MobileBarButton
+              label={th ? `เปลี่ยนโอกาสชนะ ปัจจุบัน ${chance}%` : `Change win threshold, currently ${chance}%`}
+              onClick={() => {
+                const choices = [10, 25, 50, 75, 90];
+                setChance(choices[(choices.indexOf(chance) + 1) % choices.length]);
+              }}
+              disabled={busy}
+            >
+              {chance}%
+            </MobileBarButton>
+          )}
+        />
       }
     />
   );

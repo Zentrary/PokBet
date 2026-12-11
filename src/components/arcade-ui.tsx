@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Coins, FlaskConical, History } from "lucide-react";
+import { ArrowLeft, Coins, FlaskConical, History, Volume2, VolumeX } from "lucide-react";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
-import { type ResultMessage } from "@/components/result-banner";
+import { ResultSummary, type ResultMessage } from "@/components/result-banner";
 import { useAuth } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
@@ -12,7 +12,9 @@ import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
 import type { RoundRow } from "@/lib/use-game-config";
 import { supabase } from "@/lib/supabase";
-import { sfx } from "@/lib/sound";
+import { setSoundEnabled, sfx, unlockAudio } from "@/lib/sound";
+import { useSoundEnabled } from "@/lib/use-sound-enabled";
+import { PointGameIdentity, usePointGameScene } from "@/components/points-game-experience";
 import { cn, fmt } from "@/lib/utils";
 
 /**
@@ -99,9 +101,39 @@ export function arcadeError(error: RpcError, th: boolean): string {
   return th ? "เกิดข้อผิดพลาด ลองอีกครั้ง" : "Something went wrong — try again";
 }
 
-/** Page frame: back link, title, the real/demo switch, stage + side panel. */
+export function GameSoundToggle() {
+  const soundEnabled = useSoundEnabled();
+  const { lang } = useI18n();
+  const th = lang === "th";
+  const label = soundEnabled
+    ? th ? "ปิดเสียงเกม" : "Mute game sounds"
+    : th ? "เปิดเสียงเกม" : "Enable game sounds";
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={soundEnabled}
+      onClick={() => {
+        const next = !soundEnabled;
+        setSoundEnabled(next);
+        if (next) {
+          unlockAudio();
+          sfx.click();
+        }
+      }}
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/65 transition hover:border-gold/40 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+    >
+      {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+    </button>
+  );
+}
+
+/** Page frame: back link, title, sound control, real/demo switch, stage + side panel. */
 export function ArcadeLayout({
   title,
+  sub,
   stage,
   panel,
   below,
@@ -128,22 +160,24 @@ export function ArcadeLayout({
   compactLayout?: boolean;
 }) {
   const { lang } = useI18n();
+  const pointGame = usePointGameScene();
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <Link
             href="/games"
-            className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/60 transition hover:bg-white/10 hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0d14]"
             aria-label="Games"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <div className="min-w-0 flex items-center">
-            {/* CHANGED (2026-12-05): long Thai titles (e.g. "เซเว่น อัป–ดาวน์") wrapped to two
-                lines in the header while their English name fits one — truncate to one line. */}
+          <div className="min-w-0 flex-1">
+            {pointGame && <PointGameIdentity />}
             <h1 className="truncate font-display text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
+            <p className="mt-0.5 truncate text-[11px] font-medium tracking-wide text-white/40 sm:text-xs">{sub}</p>
           </div>
+          <GameSoundToggle />
         </div>
         {/* Keep this width independent of a changing wallet so the stage doesn't jump after a result. */}
         <div className={cn("w-full lg:shrink-0", compactLayout ? "lg:w-[36rem]" : "lg:w-[34rem]")}>
@@ -152,7 +186,7 @@ export function ArcadeLayout({
       </div>
 
       <div className={cn("mt-5 grid gap-4", compactLayout ? "originals-layout items-start lg:grid-cols-[minmax(0,1fr)_320px]" : "items-stretch lg:grid-cols-[minmax(0,1fr)_360px]")}>
-        <Card className={cn("relative min-w-0 p-0", !compactLayout && "h-full", stickyStage ? "overflow-clip" : "overflow-hidden", compactLayout && "shadow-[0_16px_48px_-28px_#000]")}>
+        <Card className={cn("relative min-w-0 p-0", pointGame && "points-game-frame", !compactLayout && "h-full", stickyStage ? "overflow-clip" : "overflow-hidden", compactLayout && "shadow-[0_16px_48px_-28px_#000]")}>
           <div data-game-stage className={cn("flex w-full flex-col", !compactLayout && "h-full")}>
             <div className={cn("w-full", compactLayout ? "originals-stage" : fillStage ? "flex flex-1" : stickyStage ? "lg:sticky lg:top-20" : "m-auto")}>{stage}</div>
           </div>
@@ -161,7 +195,7 @@ export function ArcadeLayout({
       </div>
       {below && <div className="mt-4">{below}</div>}
       {mobileBar}
-      {mobileBar && <div aria-hidden className="mobile-play-bar-spacer h-[calc(9rem+env(safe-area-inset-bottom))] max-[360px]:h-[calc(11rem+env(safe-area-inset-bottom))]" />}
+      {mobileBar && <div aria-hidden className="mobile-play-bar-spacer h-[calc(10rem+env(safe-area-inset-bottom))] max-[360px]:h-[calc(11rem+env(safe-area-inset-bottom))]" />}
     </div>
   );
 }
@@ -175,6 +209,14 @@ export function ArcadeLayout({
  * the player's thumb. Visibility is limited to touch-first phone-sized viewports;
  * desktop mouse/trackpad and tablet-sized layouts remain unchanged.
  */
+export function scrollToGameStage() {
+  if (typeof document === "undefined") return;
+  const stage = document.querySelector<HTMLElement>("[data-game-stage]");
+  if (!stage) return;
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  stage.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+}
+
 export function MobilePlayBar({
   label,
   value,
@@ -183,6 +225,7 @@ export function MobilePlayBar({
   disabled = false,
   loading = false,
   secondary,
+  result,
 }: {
   label: string;
   value: string;
@@ -220,6 +263,7 @@ export function MobilePlayBar({
             {actionLabel}
           </Button>
         </div>
+        {result && <ResultSummary result={result} className="mt-2" />}
       </div>
     </div>
   );

@@ -960,12 +960,12 @@ export const gameGuide: GuideEntry[] = [
     href: "/games/tome",
     chapter: "points",
     cover: COVERS.tome,
-    summary: ["สล็อตห้าวงล้อ 20 เพย์ไลน์ ฮีลเลอร์เปิดฟรีสปิน", "A five-reel, twenty-line slot — healers open tripled free spins."],
+    summary: ["สล็อตห้าวงล้อ 20 เพย์ไลน์ ฮีลเลอร์เปิดฟรีสปิน 8 ตา", "A five-reel, twenty-line slot — healers trigger eight free spins."],
     steps: [
       ["ตั้งเดิมพันแล้วกดหมุน", "Set the stake and spin"],
-      ["ฮีลเลอร์สามตัวขึ้นไปเปิดฟรีสปินตามกติกาในเกม", "Three or more healers trigger the in-game free-spin feature"],
-      ["ฟรีสปินแปดตาคงที่ ไม่มีรีทริกเกอร์", "The bonus is eight free spins, with no retrigger"],
-      ["ยอดฟรีสปินคูณสามตอนจบรอบ", "The free-spin total is tripled at the end"],
+      ["ฮีลเลอร์สามตัวขึ้นไปเปิดฟรีสปิน 8 ตา", "Three or more healers trigger eight free spins"],
+      ["ฟรีสปินไม่มีรีทริกเกอร์ และผลรวมบวกกับรอบหลัก", "Free spins do not retrigger; their wins add to the base result"],
+      ["หากเปิดใช้งาน ซื้อโบนัสได้ที่ 7 เท่าของเดิมพัน", "If enabled, the bonus can be bought for 7x the stake"],
     ],
     note: ["ซื้อฟรีสปินได้ที่ 7 เท่าของเดิมพัน", "The bonus can be bought for 7x the stake."],
     details: [

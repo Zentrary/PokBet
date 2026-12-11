@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Gauge } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
 import {
   fmtMult,
   originalsError,
@@ -20,6 +20,7 @@ import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
+import { useMotionScale, useSleep } from "@/lib/table-fx";
 
 /**
  * Drill. Pick one of three coloured rigs and a target multiplier; all three rigs
@@ -39,6 +40,10 @@ const RIGS = [
   { id: 2, name: ["สว่านเขียว", "Green drill"], ring: "#3ddc97", glow: "#8ff0c6" },
   { id: 3, name: ["สว่านทอง", "Gold drill"], ring: "#f5c24b", glow: "#ffe6a3" },
 ] as const;
+
+const DRILL_TRAVEL_MS = 760;
+const DRILL_STOP_STAGGER_MS = 125;
+const DRILL_SETTLE_MS = 110;
 
 /**
  * The axis is logarithmic in the multiplier and always spans one decade past the
@@ -67,6 +72,8 @@ function DrillRig({
   short,
   won,
   busy,
+  selectedRig,
+  motionScale,
   onPick,
   th,
 }: {
@@ -78,10 +85,13 @@ function DrillRig({
   short: boolean;
   won: boolean;
   busy: boolean;
+  selectedRig: number;
+  motionScale: number;
   onPick: () => void;
   th: boolean;
 }) {
   const targetPct = depthPct(target, target);
+  const stopDelay = rig.id === selectedRig ? DRILL_STOP_STAGGER_MS * 2 : rig.id < selectedRig ? 0 : DRILL_STOP_STAGGER_MS;
   return (
     <div className={cn("flex flex-1 flex-col gap-2 transition-opacity", active ? "opacity-100" : "opacity-55 hover:opacity-80")}>
       <button
@@ -128,12 +138,20 @@ function DrillRig({
 
         {/* the bit + drill head */}
         <div
-          className="absolute left-1/2 -translate-x-1/2 transition-[top] duration-[900ms] ease-out"
-          style={{ top: `calc(${depth}% - 1.9rem)` }}
+          className="absolute left-1/2 -translate-x-1/2 transition-[top] ease-out"
+          style={{
+            top: `calc(${depth}% - 1.9rem)`,
+            transitionDuration: `${DRILL_TRAVEL_MS * motionScale}ms`,
+            transitionDelay: `${stopDelay * motionScale}ms`,
+          }}
         >
           <div
-            className="mx-auto h-5 w-[7px] rounded-sm"
-            style={{ background: `linear-gradient(180deg,${rig.glow},${rig.ring})`, boxShadow: `0 0 10px ${rig.ring}77` }}
+            className={cn("mx-auto h-5 w-[7px] rounded-sm", busy && "animate-[drill-bore_420ms_linear_infinite]")}
+            style={{
+              background: `linear-gradient(180deg,${rig.glow},${rig.ring})`,
+              boxShadow: `0 0 10px ${rig.ring}77`,
+              animationDuration: `${420 * motionScale}ms`,
+            }}
           />
           <div
             className="mx-auto h-0 w-0 border-x-[7px] border-t-[13px] border-x-transparent"
@@ -193,6 +211,8 @@ export function DrillGame() {
   const [mults, setMults] = useState<number[] | null>(null);
   const [banner, setBanner] = useState<{ won: boolean; text: string; sub?: string } | null>(null);
   const lock = useRef(false);
+  const motionScale = useMotionScale();
+  const sleep = useSleep();
 
   const points = Math.max(0, Math.floor(Number(pointsText) || 0));
   const target = Math.max(0, Math.floor((Number(targetText) || 0) * 100) / 100);
@@ -210,6 +230,60 @@ export function DrillGame() {
     points <= maxStake &&
     (demo ? points <= demoWallet.balance : Boolean(profile) && (wallet === null || points <= wallet));
 
+  const resolveRound = async ({
+    drawn,
+    won,
+    payout,
+    multiplier,
+    stake,
+    balanceAfter,
+  }: {
+    drawn: number[];
+    won: boolean;
+    payout: number;
+    multiplier: number;
+    stake: number;
+    balanceAfter?: number;
+  }) => {
+    const animationMs = Math.round(
+      (DRILL_TRAVEL_MS + DRILL_STOP_STAGGER_MS * 2 + DRILL_SETTLE_MS) * motionScale,
+    );
+    // The result is already fixed by the demo/server. Start all three bits at
+    // once, let the chosen rig stop last, then show the result and unlock play.
+    setMults(drawn);
+    tableSfx.drillSpin(animationMs);
+    await sleep(animationMs);
+
+    if (won) {
+      tableSfx.drillBreak();
+      sfx.win(multiplier >= 10);
+      setBanner({
+        won: true,
+        text: th ? "เจาะถึงเป้า" : "Hit the target",
+        sub: `×${fmtMult(multiplier)} · +${fmt(payout)}`,
+      });
+    } else {
+      tableSfx.drillBit(6);
+      sfx.land(false);
+      setBanner({ won: false, text: th ? "ไม่ถึงเป้า" : "Missed", sub: `-${fmt(stake)} ${th ? "พอยต์" : "pts"}` });
+    }
+
+    if (demo) {
+      if (payout > 0) demoWallet.gain(payout);
+      setDemoRounds((rounds) =>
+        [
+          { created_at: new Date().toISOString(), won, stake_value: stake, payout_value: payout, detail: { multipliers: drawn, drill: rig, target } } as RoundRow,
+          ...rounds,
+        ].slice(0, 8),
+      );
+    } else {
+      if (typeof balanceAfter === "number") setWallet(balanceAfter);
+      void reloadHistory();
+    }
+    setBusy(false);
+    lock.current = false;
+  };
+
   const play = async () => {
     if (!canPlay || lock.current) return;
     lock.current = true;
@@ -219,7 +293,7 @@ export function DrillGame() {
     sfx.bet();
 
     if (demo) {
-      // mirror the server draw exactly
+      // Mirror the server draw exactly; the odds are fixed before the animation.
       const drawn: number[] = [];
       for (let i = 0; i < 3; i++) {
         const u = Math.max(Math.random(), 1e-8);
@@ -227,30 +301,10 @@ export function DrillGame() {
       }
       const mine = drawn[rig - 1];
       const won = mine >= target;
-      const payout = won ? Math.floor(points * Math.min(target, config.drill.max_multiplier)) : 0;
+      const multiplier = Math.min(target, config.drill.max_multiplier);
+      const payout = won ? Math.floor(points * multiplier) : 0;
       demoWallet.spend(points);
-      tableSfx.drillSpin(900);
-      window.setTimeout(() => {
-        setMults(drawn);
-        if (won) {
-          demoWallet.gain(payout);
-          tableSfx.drillBreak();
-          sfx.win(mine >= 10);
-          setBanner({ won: true, text: th ? "เจาะถึงเป้า" : "Hit the target", sub: `+${fmt(payout)} ${th ? "พอยต์" : "pts"}` });
-        } else {
-          tableSfx.drillBit(6);
-          sfx.land(false);
-          setBanner({ won: false, text: th ? "ไม่ถึงเป้า" : "Missed", sub: `-${fmt(points)} ${th ? "พอยต์" : "pts"}` });
-        }
-        setDemoRounds((r) =>
-          [
-            { created_at: new Date().toISOString(), won, stake_value: points, payout_value: payout, detail: { multipliers: drawn, drill: rig, target } } as RoundRow,
-            ...r,
-          ].slice(0, 8),
-        );
-        setBusy(false);
-        lock.current = false;
-      }, 900);
+      await resolveRound({ drawn, won, payout, multiplier, stake: points });
       return;
     }
 
@@ -271,23 +325,14 @@ export function DrillGame() {
     }
     idem.clear();
     const payload = data as Settle & { multipliers: number[]; multiplier: number; won: boolean };
-    tableSfx.drillSpin(900);
-    window.setTimeout(() => {
-      setMults(payload.multipliers.map(Number));
-      if (payload.won) {
-        tableSfx.drillBreak();
-        sfx.win(Number(payload.multiplier) >= 10);
-        setBanner({ won: true, text: th ? "เจาะถึงเป้า" : "Hit the target", sub: `×${fmtMult(Number(payload.multiplier))} · +${fmt(Number(payload.payout_points))}` });
-      } else {
-        tableSfx.drillBit(6);
-        sfx.land(false);
-        setBanner({ won: false, text: th ? "ไม่ถึงเป้า" : "Missed", sub: `-${fmt(points)} ${th ? "พอยต์" : "pts"}` });
-      }
-      if (typeof payload.balance === "number") setWallet(payload.balance);
-      void reloadHistory();
-      setBusy(false);
-      lock.current = false;
-    }, 900);
+    await resolveRound({
+      drawn: payload.multipliers.map(Number),
+      won: payload.won,
+      payout: Number(payload.payout_points),
+      multiplier: Number(payload.multiplier),
+      stake: points,
+      balanceAfter: payload.balance,
+    });
   };
 
   return (
@@ -330,6 +375,8 @@ export function DrillGame() {
                 short={Boolean(mults && mults[i] < target)}
                 won={Boolean(mults && mults[i] >= target)}
                 busy={busy}
+                selectedRig={rig}
+                motionScale={motionScale}
                 onPick={() => !busy && setRig(r.id)}
                 th={th}
               />
@@ -414,6 +461,17 @@ export function DrillGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · เป้าหมาย" : "Stake · target"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ×${target.toFixed(2)}`}
+          actionLabel={busy ? (th ? "กำลังเจาะ…" : "Drilling…") : th ? "เจาะเลย" : "Drill"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={busy}
+        />
       }
     />
   );

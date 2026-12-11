@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Eraser, Hash, Shuffle } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -315,6 +315,17 @@ export function KenoGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · เลขที่เลือก" : "Stake · numbers picked"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ${picks.length}`}
+          actionLabel={playing ? (th ? "กำลังออกเลข…" : "Drawing…") : th ? "สุ่มเลข" : "Draw numbers"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={playing}
+        />
       }
     />
   );

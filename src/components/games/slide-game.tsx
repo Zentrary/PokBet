@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth, useToast } from "@/components/providers";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
-import { useArcadeWallet, ArcadeLayout, BalanceLine, ResultBanner, ArcadeHistory } from "@/components/arcade-ui";
+import { useArcadeWallet, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, ArcadeHistory } from "@/components/arcade-ui";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -379,6 +379,17 @@ export function SlideGame() {
             <ConfigWarning show={usingDefaults} th={th} />
           </Card>
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · โอกาสชนะ" : "Stake · win chance"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ${winChance.toFixed(1)}%`}
+          actionLabel={busy ? (th ? "กำลังหมุน…" : "Spinning…") : th ? "เริ่มหมุน" : "Spin"}
+          onAction={() => void play()}
+          disabled={!canPlay}
+          loading={busy}
+        />
       }
     />
   );

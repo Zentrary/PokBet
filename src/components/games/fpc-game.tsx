@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dices, RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { BetPlaque, Chip, ChipStack, CoinSplash, LampCone, Rivet, RoomGlow } from "@/components/games/casino/stage";
+import { BetPlaque, Chip, ChipStack, CoinSplash, LampCone, Rivet, RoomGlow, TableStatus } from "@/components/games/casino/stage";
 import { FpcArt, SymbolTile } from "@/components/games/casino/fpc-art";
 import { useAuth, useToast } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
@@ -11,7 +11,7 @@ import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
 import { casinoChips } from "@/lib/casino-chips";
 import { FPC_SYMBOLS, fpcRtp, fpcStake, settleFpc, type FpcSymbol } from "@/lib/fpc";
-import { sfx } from "@/lib/sound";
+import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
@@ -206,7 +206,7 @@ export function FpcGame() {
     setDice(null);
     setRevealed(0);
     setBanner(null);
-    sfx.dice();
+    tableSfx.diceShake();
     const shakeMs = reduced ? 160 : 1150;
     const stepMs = reduced ? 90 : 300;
     timers.current.push(
@@ -217,7 +217,7 @@ export function FpcGame() {
           timers.current.push(
             window.setTimeout(() => {
               setRevealed(i);
-              sfx.click();
+              tableSfx.diceLand(reduced ? 0 : i - 1);
             }, stepMs * i),
           );
         }
@@ -484,14 +484,18 @@ export function FpcGame() {
           </div>
 
           {banner?.won && <CoinSplash seed={splash} count={18} className="z-30" />}
-          <div className="relative z-30 mt-4 flex items-center gap-2 text-[12px] font-semibold text-white/55">
-            <Dices className="h-4 w-4 text-gold" />
+          <TableStatus
+            state={playing ? "active" : banner ? banner.won ? "won" : "lost" : "ready"}
+            label={playing ? (th ? "กำลังเล่น" : "In play") : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (th ? "พร้อมเดิมพัน" : "Ready")}
+            icon={<Dices className="h-3.5 w-3.5 text-gold" />}
+            className="mt-auto"
+          >
             {playing
-              ? th ? "เขย่า…" : "Shaking…"
+              ? th ? "กำลังเขย่าลูกเต๋า…" : "Dice are in motion…"
               : th
                 ? `วางชิปบนหน้าไหนก็ได้ · RTP ${(rtp * 100).toFixed(2)}%`
                 : `Bet any face · RTP ${(rtp * 100).toFixed(2)}%`}
-          </div>
+          </TableStatus>
         </RoomGlow>
       }
       panel={
@@ -511,13 +515,14 @@ export function FpcGame() {
                   <button
                     key={value}
                     type="button"
+                    disabled={playing}
                     onClick={() => {
                       setChip(value);
                       sfx.click();
                     }}
                     aria-pressed={activeChip === value}
                     className={cn(
-                      "relative rounded-full transition",
+                      "relative rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080b0f] disabled:cursor-not-allowed disabled:opacity-40",
                       activeChip === value ? "ring-2 ring-gold/80" : "opacity-80 hover:opacity-100",
                     )}
                   >

@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import {
   providerError,
   providerOk,
+  readPgsoftBody,
   verifyProviderCredentials,
 } from "@/lib/pgsoft/server";
 import type { PgsoftAction } from "@/lib/pgsoft/types";
@@ -22,19 +23,6 @@ const KNOWN: Record<string, number> = {
   INVALID_REQUEST: 1003,
 };
 
-async function readBody(request: Request): Promise<Record<string, string>> {
-  const type = request.headers.get("content-type") ?? "";
-  const text = await request.text();
-  if (text.length > 8192) throw new Error("TOO_LARGE");
-  if (type.includes("application/json")) {
-    const parsed = JSON.parse(text) as Record<string, unknown>;
-    return Object.fromEntries(
-      Object.entries(parsed).map(([k, v]) => [k, String(v)]),
-    );
-  }
-  return Object.fromEntries(new URLSearchParams(text));
-}
-
 const alias = (body: Record<string, string>, ...names: string[]) => {
   for (const name of names) if (body[name]) return body[name];
   return "";
@@ -43,17 +31,19 @@ const alias = (body: Record<string, string>, ...names: string[]) => {
 /**
  * POST /api/games/pgsoft/callback — the seamless-wallet endpoints the provider
  * calls in real time: get_balance, debit, credit, rollback. Every action is
- * idempotent on the provider transaction id (replays return the stored result,
- * a rollback for an unseen bet records a tombstone). Live calls carry the
- * shared operator_token/secret_key; the sandbox client authenticates with its
- * session token and is confined to sandbox mode.
+ * idempotent on the provider transaction id. The shared provider credentials
+ * and an open, unexpired real-play session are both required for every action.
  */
 export async function POST(request: Request) {
   let body: Record<string, string>;
   try {
-    body = await readBody(request);
-  } catch {
-    return json(providerError(1003, "INVALID_REQUEST"), 400);
+    body = await readPgsoftBody(request);
+  } catch (error) {
+    const tooLarge = error instanceof Error && error.message === "TOO_LARGE";
+    return json(
+      providerError(1003, tooLarge ? "REQUEST_TOO_LARGE" : "INVALID_REQUEST"),
+      tooLarge ? 413 : 400,
+    );
   }
   const rawAction = alias(body, "action", "method", "type").toLowerCase();
   const action = (
@@ -71,8 +61,11 @@ export async function POST(request: Request) {
   )[rawAction];
   if (!action) return json(providerError(1003, "INVALID_ACTION"), 400);
 
-  // Resolve the player: session token first (documented `operator_player_session`),
-  // then the operator player id the provider echoes back.
+  // Player-visible session tokens are not wallet authorization. Require both
+  // provider credentials and the documented session GUID for every wallet read
+  // or mutation; a free-form player_id must never select a wallet on its own.
+  if (!verifyProviderCredentials(body))
+    return json(providerError(1001, "INVALID_CREDENTIALS"), 401);
   const sessionToken = alias(
     body,
     "operator_player_session",
@@ -80,44 +73,32 @@ export async function POST(request: Request) {
     "ops",
     "token",
   );
-  if (!sessionToken && !verifyProviderCredentials(body))
-    return json(providerError(1001, "INVALID_CREDENTIALS"), 401);
+  if (!sessionToken) return json(providerError(1003, "INVALID_REQUEST"), 400);
+
   let db;
   try {
     db = getSupabaseAdmin();
   } catch {
     return json(providerError(1004, "WALLET_UNAVAILABLE"), 500);
   }
-  let uid = "";
-  if (sessionToken) {
-    const { data, error } = await db
-      .from("tcg_pgsoft_sessions")
-      .select("user_id,mode,status,expires_at")
-      .eq("player_session", sessionToken)
-      .maybeSingle();
-    if (error) return json(providerError(1004, "SESSION_LOOKUP_FAILED"), 500);
-    const row = data as
-      | { user_id: string; mode: string; status: string; expires_at: string }
-      | null;
-    if (!row || row.status !== "open" || new Date(row.expires_at) < new Date())
-      return json(providerError(1002, "SESSION_NOT_FOUND"), 200);
-    uid = row.user_id;
-    // Credentials: live providers use the shared pair; the sandbox client has
-    // no secret, so it is accepted only while the config runs in sandbox mode
-    // and only for the user its own session resolves to.
-    if (!verifyProviderCredentials(body)) {
-      const { data: cfg } = await db
-        .from("tcg_pgsoft_config")
-        .select("mode")
-        .eq("id", true)
-        .single();
-      if ((cfg as { mode: string } | null)?.mode !== "sandbox")
-        return json(providerError(1001, "INVALID_CREDENTIALS"), 401);
-    }
-  } else {
-    uid = alias(body, "player_id", "player", "uid");
-    if (!uid) return json(providerError(1003, "INVALID_REQUEST"), 400);
+  const { data, error } = await db
+    .from("tcg_pgsoft_sessions")
+    .select("user_id,mode,status,expires_at")
+    .eq("player_session", sessionToken)
+    .maybeSingle();
+  if (error) return json(providerError(1004, "SESSION_LOOKUP_FAILED"), 500);
+  const row = data as
+    | { user_id: string; mode: string; status: string; expires_at: string }
+    | null;
+  if (
+    !row ||
+    row.mode !== "real" ||
+    row.status !== "open" ||
+    new Date(row.expires_at) < new Date()
+  ) {
+    return json(providerError(1002, "SESSION_NOT_FOUND"), 200);
   }
+  const uid = row.user_id;
 
   const round = alias(body, "round_id", "round", "roundId");
   const txn = alias(body, "txn_id", "transaction_id", "transactionId", "txn");

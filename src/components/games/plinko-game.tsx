@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleDot, Hand, Square, Zap } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -60,6 +60,7 @@ function fmtM(m: number) {
 
 function Ball({ ball, onDone, onTick }: { ball: BallState; onDone: (b: BallState) => void; onTick: () => void }) {
   const [pos, setPos] = useState(ball.pts[0]);
+  const [contact, setContact] = useState(0);
   const stateRef = useRef({ done: false, seg: 0 });
   const cbRef = useRef({ onDone, onTick });
   useEffect(() => {
@@ -69,7 +70,8 @@ function Ball({ ball, onDone, onTick }: { ball: BallState; onDone: (b: BallState
   useEffect(() => {
     let raf = 0;
     const started = performance.now();
-    const perRow = 105;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const perRow = reducedMotion ? 22 : 105;
     const total = perRow * (ball.pts.length - 1);
     const tick = (now: number) => {
       // rAF timestamps are the frame's start time and can predate `started`
@@ -86,7 +88,8 @@ function Ball({ ball, onDone, onTick }: { ball: BallState; onDone: (b: BallState
       });
       if (seg !== stateRef.current.seg) {
         stateRef.current.seg = seg;
-        cbRef.current.onTick();
+        setContact(seg);
+        if (!reducedMotion) cbRef.current.onTick();
       }
       if (t < 1) {
         raf = requestAnimationFrame(tick);
@@ -101,9 +104,21 @@ function Ball({ ball, onDone, onTick }: { ball: BallState; onDone: (b: BallState
   }, [ball.id]);
 
   return (
-    <g>
-      <circle cx={pos.x} cy={pos.y} r="11" fill="#f5c24b" opacity="0.22" />
-      <circle cx={pos.x} cy={pos.y} r="7" fill="url(#plinko-ball)" stroke="#8a5a0c" strokeWidth="1" />
+    <g className="plinko-falling-ball">
+      <circle
+        key={`impact-${contact}`}
+        className="plinko-impact-ring"
+        cx={pos.x}
+        cy={pos.y}
+        r="9"
+        fill="none"
+        stroke="#d8fbff"
+        strokeWidth="1.4"
+      />
+      <ellipse cx={pos.x + 2} cy={pos.y + 9} rx="8" ry="3.5" fill="#02060b" opacity="0.52" />
+      <circle className="plinko-ball-halo" cx={pos.x} cy={pos.y} r="12" fill="#f5c24b" opacity="0.24" />
+      <circle className="plinko-ball-core" cx={pos.x} cy={pos.y} r="7.5" fill="url(#plinko-ball)" stroke="#fff0bd" strokeOpacity="0.78" strokeWidth="0.8" />
+      <circle cx={pos.x - 2.2} cy={pos.y - 2.4} r="1.7" fill="#fffdf0" opacity="0.9" />
     </g>
   );
 }
@@ -148,6 +163,7 @@ export function PlinkoGame() {
   const maxStake = Number(config.plinko_max_stake || 10000);
   const balance = demo ? demoWallet.balance : wallet;
   const table = PLINKO_TABLES[risk][rows];
+  const riskLabel = th ? risk === "low" ? "ต่ำ" : risk === "med" ? "กลาง" : "สูง" : risk.toUpperCase();
   const height = TOP + rows * ROW_GAP + BIN_H + 16;
   const spacing = W / (rows + 1);
   const canDrop =
@@ -308,7 +324,7 @@ export function PlinkoGame() {
       title={th ? "พลิงโก้" : "Plinko"}
       sub={th ? "ปล่อยลูกผ่านตะปู · ขอบจ่ายสูงสุด ×1,000" : "Drop through 8–16 peg rows — edge bins pay up to ×1,000"}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col items-center overflow-hidden px-3 py-5">
+        <div className="plinko-stage relative flex min-h-[24rem] flex-col items-center overflow-hidden px-3 py-5" data-row-count={rows} data-risk={risk}>
           {/* Reserve the result rail so landing balls never move the board. */}
           <div className="order-last mt-2 flex min-h-[5.5rem] w-full items-center justify-center lg:order-none lg:mt-0">
             {banner ? (
@@ -318,14 +334,31 @@ export function PlinkoGame() {
             )}
           </div>
 
-          <svg viewBox={`0 0 ${W} ${height}`} className="w-full max-w-[620px]" role="img" aria-label="Plinko board">
+          <div className="plinko-cabinet">
+            <div className="plinko-cabinet__head">
+              <span><i aria-hidden="true" />{th ? "ตารางลูกบอล" : "DROP FIELD"}</span>
+              <span>{rows} {th ? "แถว" : "ROWS"}<b>{riskLabel}</b></span>
+            </div>
+            <svg viewBox={`0 0 ${W} ${height}`} className="plinko-board-svg" role="img" aria-label={th ? `กระดาน Plinko ${rows} แถว ความเสี่ยง${riskLabel}` : `Plinko board, ${rows} rows, ${riskLabel} risk`}>
             <defs>
-              <radialGradient id="plinko-ball" cx="35%" cy="30%" r="80%">
-                <stop offset="0%" stopColor="#ffe9a8" />
-                <stop offset="55%" stopColor="#f5c24b" />
-                <stop offset="100%" stopColor="#c07f10" />
+              <radialGradient id="plinko-ball" cx="32%" cy="27%" r="78%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="24%" stopColor="#fff0bd" />
+                <stop offset="62%" stopColor="#f6bd4d" />
+                <stop offset="100%" stopColor="#9e5a13" />
+              </radialGradient>
+              <radialGradient id="plinko-peg-metal" cx="34%" cy="28%" r="75%">
+                <stop offset="0%" stopColor="#f3fbff" />
+                <stop offset="32%" stopColor="#a9c5d5" />
+                <stop offset="75%" stopColor="#5c7186" />
+                <stop offset="100%" stopColor="#263749" />
+              </radialGradient>
+              <radialGradient id="plinko-spotlight" cx="50%" cy="0%" r="95%">
+                <stop offset="0%" stopColor="#64e8f4" stopOpacity="0.17" />
+                <stop offset="100%" stopColor="#64e8f4" stopOpacity="0" />
               </radialGradient>
             </defs>
+            <ellipse cx={W / 2} cy={TOP + rows * ROW_GAP * 0.42} rx={W * 0.46} ry={rows * ROW_GAP * 0.56} fill="url(#plinko-spotlight)" />
 
             {/* drop slot */}
             <path d={`M ${W / 2 - 13} 2 L ${W / 2} 16 L ${W / 2 + 13} 2`} fill="none" stroke="#f5c24b66" strokeWidth="2.5" strokeLinecap="round" />
@@ -334,14 +367,11 @@ export function PlinkoGame() {
             {Array.from({ length: rows }, (_, ri) => {
               const d = ri + 1;
               return Array.from({ length: d + 1 }, (_, k) => (
-                <circle
-                  key={`${d}-${k}`}
-                  cx={W / 2 + (k - d / 2) * spacing}
-                  cy={TOP + d * ROW_GAP}
-                  r="3"
-                  fill="#8b93a7"
-                  opacity="0.75"
-                />
+                <g key={`${d}-${k}`} className="plinko-peg">
+                  <circle cx={W / 2 + (k - d / 2) * spacing + 0.8} cy={TOP + d * ROW_GAP + 1} r="4.2" fill="#000814" opacity="0.55" />
+                  <circle cx={W / 2 + (k - d / 2) * spacing} cy={TOP + d * ROW_GAP} r="3.2" fill="url(#plinko-peg-metal)" stroke="#c9ecf8" strokeOpacity="0.45" strokeWidth="0.65" />
+                  <circle cx={W / 2 + (k - d / 2) * spacing - 0.85} cy={TOP + d * ROW_GAP - 1} r="0.9" fill="#ffffff" opacity="0.82" />
+                </g>
               ));
             })}
 
@@ -353,17 +383,19 @@ export function PlinkoGame() {
               return (
                 <g key={`${b}-${isFlash ? flash.key : "idle"}`}>
                   <rect
+                    className={`plinko-bin ${isFlash ? "plinko-bin--landed" : ""}`}
                     x={x}
                     y={y}
                     width={spacing - 3}
                     height={BIN_H - 6}
                     rx="5"
                     fill={binColor(m)}
-                    stroke={isFlash ? "#ffffff" : "transparent"}
-                    strokeWidth={isFlash ? 2 : 0}
+                    stroke={isFlash ? "#ffffff" : "#ffffff22"}
+                    strokeWidth={isFlash ? 2 : 0.7}
                     style={isFlash ? { animation: "plinko-flash 0.5s ease-out" } : undefined}
                   />
                   <text
+                    className="plinko-bin-label"
                     x={x + (spacing - 3) / 2}
                     y={y + (BIN_H - 6) / 2}
                     fill={m >= 10 && m < 50 ? "#231a04" : "#ffffff"}
@@ -382,7 +414,9 @@ export function PlinkoGame() {
             {balls.map((b) => (
               <Ball key={b.id} ball={b} onDone={onBallDone} onTick={onTick} />
             ))}
-          </svg>
+            </svg>
+            <div className="plinko-cabinet__foot"><span>{th ? "สูงสุด" : "TOP PAY"}</span><strong>×1,000</strong><span>{th ? "ผลจ่ายตามแถวที่ลง" : "PAYOUT BY LANDING BIN"}</span></div>
+          </div>
           <style>{`@keyframes plinko-flash { 0% { filter: brightness(2.1); } 100% { filter: none; } }`}</style>
 
           <div className="mt-2 flex items-center gap-2 text-xs text-white/40">
@@ -551,6 +585,16 @@ export function PlinkoGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={autoRunning ? (th ? "อัตโนมัติเหลือ" : "Auto-drop remaining") : mode === "auto" ? (th ? "เดิมพันรวม" : "Total stake") : th ? "เดิมพันต่อลูก" : "Stake per ball"}
+          value={autoRunning ? `${autoLeft}/${autoCount} · ${fmt(points)} ${th ? "พอยต์/ลูก" : "pts/ball"}` : mode === "auto" ? `${fmt(points * autoCount)} ${th ? "พอยต์" : "pts"}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          actionLabel={autoRunning ? (th ? "หยุดอัตโนมัติ" : "Stop auto-drop") : mode === "auto" ? (th ? `ปล่อย ${autoCount} ลูก` : `Auto-drop ${autoCount}`) : th ? "ปล่อยลูก" : "Drop ball"}
+          onAction={autoRunning ? stopAuto : mode === "auto" ? () => void runAuto() : () => void drop()}
+          disabled={!autoRunning && !canDrop}
+        />
       }
     />
   );

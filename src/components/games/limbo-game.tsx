@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Crosshair, Gauge } from "lucide-react";
-import { ArcadeHistory, ArcadeLayout, BalanceLine, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -249,6 +249,17 @@ export function LimboGame() {
             }}
           />
         </>
+      }
+      mobileBar={
+        <MobilePlayBar
+          result={banner}
+          label={th ? "เดิมพัน · เป้าตัวคูณ" : "Stake · target"}
+          value={`${fmt(points)} ${th ? "พอยต์" : "pts"} · ×${target.toFixed(2)}`}
+          actionLabel={busy || climbing ? (th ? "กำลังสุ่ม…" : "Drawing…") : th ? "สุ่มตัวคูณ" : "Draw multiplier"}
+          onAction={() => void play()}
+          disabled={!canPlay || climbing}
+          loading={busy || climbing}
+        />
       }
     />
   );
