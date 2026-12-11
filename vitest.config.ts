@@ -9,6 +9,7 @@ export default defineConfig({
       "tests/ledger/**/*.test.ts",
       "tests/security/**/*.test.ts",
       "tests/candy-wonder/**/*.test.ts",
+      "tests/demo-slots/**/*.test.tsx",
       "tests/naga-fortune/**/*.test.ts",
       "tests/naga-fortune/**/*.test.tsx",
       "tests/slots/**/*.test.ts",
