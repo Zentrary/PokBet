@@ -1283,15 +1283,25 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* Shell pick: the warm halo on the felt under each cup while the table waits. */
-@keyframes shell-pick-pulse {
-  0%, 100% { opacity: 0.35; transform: scale(0.94); }
-  50% { opacity: 0.95; transform: scale(1.04); }
+/* Shell pick: the two rings painted on the cloth for each cup are the tap targets, so they
+   catch the lamp while the table waits for a pick instead of adding a third halo. */
+@keyframes shell-spot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,209,102,0); }
+  50% { box-shadow: 0 0 18px 2px rgba(255,209,102,0.4); }
+}
+
+.shell-spot {
+  transition: border-color 220ms ease;
+}
+
+.shell-spot-live {
+  border-color: rgba(255,209,102,0.78);
+  animation: shell-spot-pulse 1.7s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The halo still marks the tap targets, it just stops breathing. */
-  [style*="shell-pick-pulse"] { animation: none !important; opacity: 0.6; }
+  /* The rings still mark the tap targets, they just stop breathing. */
+  .shell-spot-live { animation: none; border-color: rgba(255,209,102,0.7); }
 }
 
 /* Craps: the rail-to-felt throw. */
