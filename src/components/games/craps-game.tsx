@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CircleDot, RotateCcw, Undo2 } from "lucide-react";
+import { RotateCcw, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow, TableStatus } from "@/components/games/casino/stage";
+import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
@@ -315,7 +315,7 @@ export function CrapsGame() {
       title={th ? "แครปส์" : "Craps"}
       sub={th ? "ทอยลูกเต๋าสองลูก · pass · don't pass · field" : "Two dice · pass · don't pass · field"}
       stage={
-        <RoomGlow className="casino-fx relative flex min-h-[38rem] flex-col items-center overflow-hidden px-2 py-6 sm:px-5" warm="#ffd79a" cool="#1f6f5a">
+        <RoomGlow className="casino-fx relative flex w-full min-h-[38rem] flex-col items-center overflow-hidden px-2 py-6 sm:px-5" warm="#ffd79a" cool="#1f6f5a">
           <LampCone x="50%" width={82} intensity={0.72} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
@@ -475,19 +475,7 @@ export function CrapsGame() {
               }}
             />
           </div>
-
           {banner?.won && <CoinSplash seed={splash} count={18} className="z-30" />}
-
-          <TableStatus
-            state={throwing ? "active" : banner ? banner.won ? "won" : "lost" : "ready"}
-            label={throwing ? (th ? "กำลังทอย" : "Rolling") : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (point ? (th ? "แต้มเป้า" : "Point") : (th ? "เริ่มรอบ" : "Come out"))}
-            icon={<CircleDot className="h-3.5 w-3.5 text-gold" />}
-            className="mt-auto"
-          >
-            {throwing
-              ? th ? `ทอย… ${rollIndex}/${totalRolls}` : `Rolling… ${rollIndex}/${totalRolls}`
-              : th ? "วางชิปแล้วโยนลูกเต๋า" : "Cover your bets, then throw"}
-          </TableStatus>
         </RoomGlow>
       }
       panel={

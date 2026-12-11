@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Hand, Info, ShieldQuestion, TrendingUp, Zap } from "lucide-react";
-import { BalanceLine, GameSoundToggle, MobilePlayBar, ResultBanner } from "@/components/arcade-ui";
-import { PointGameIdentity } from "@/components/points-game-experience";
+import { BalanceLine, MobilePlayBar, ResultBanner } from "@/components/arcade-ui";
 import { ConfigWarning } from "@/components/stake-builder";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
@@ -632,7 +631,6 @@ export function CrashGame() {
   if (authLoading || configLoading) {
     return (
       <div className="mx-auto w-full px-3 py-4 sm:px-4">
-        <PointGameIdentity />
         <Skeleton className="mt-2 h-9 w-40" />
         <Skeleton className="mt-6 h-[26rem]" />
       </div>
@@ -686,11 +684,7 @@ export function CrashGame() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
-            <PointGameIdentity />
             <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">{th ? "แครช" : "Crash"}</h1>
-            <p className="hidden truncate text-[12px] text-white/55 sm:block">
-              {th ? "ถอนให้ทันก่อนแตก" : "The multiplier climbs every second — cash out in time"}
-            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -703,7 +697,6 @@ export function CrashGame() {
             <span className={`h-1.5 w-1.5 rounded-[3px] ${config.crash_enabled ? "bg-emerald-400" : "bg-white/35"}`} />
             {config.crash_enabled ? (th ? "เปิดเล่น" : "LIVE") : th ? "ปิดชั่วคราว" : "PAUSED"}
           </Badge>
-          <GameSoundToggle />
         </div>
       </div>
 

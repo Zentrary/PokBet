@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Coins, FlaskConical, History, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Coins, FlaskConical, History } from "lucide-react";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
 import { ResultSummary, type ResultMessage } from "@/components/result-banner";
 import { useAuth } from "@/components/providers";
@@ -12,9 +12,8 @@ import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
 import type { RoundRow } from "@/lib/use-game-config";
 import { supabase } from "@/lib/supabase";
-import { setSoundEnabled, sfx, unlockAudio } from "@/lib/sound";
-import { useSoundEnabled } from "@/lib/use-sound-enabled";
-import { PointGameIdentity, usePointGameScene } from "@/components/points-game-experience";
+import { sfx } from "@/lib/sound";
+import { usePointGameScene } from "@/components/points-game-experience";
 import { cn, fmt } from "@/lib/utils";
 
 /**
@@ -101,39 +100,9 @@ export function arcadeError(error: RpcError, th: boolean): string {
   return th ? "เกิดข้อผิดพลาด ลองอีกครั้ง" : "Something went wrong — try again";
 }
 
-export function GameSoundToggle() {
-  const soundEnabled = useSoundEnabled();
-  const { lang } = useI18n();
-  const th = lang === "th";
-  const label = soundEnabled
-    ? th ? "ปิดเสียงเกม" : "Mute game sounds"
-    : th ? "เปิดเสียงเกม" : "Enable game sounds";
-
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={soundEnabled}
-      onClick={() => {
-        const next = !soundEnabled;
-        setSoundEnabled(next);
-        if (next) {
-          unlockAudio();
-          sfx.click();
-        }
-      }}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/65 transition hover:border-gold/40 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
-    >
-      {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-    </button>
-  );
-}
-
-/** Page frame: back link, title, sound control, real/demo switch, stage + side panel. */
+/** Page frame: back link, title, real/demo switch, stage + side panel. */
 export function ArcadeLayout({
   title,
-  sub,
   stage,
   panel,
   below,
@@ -144,7 +113,8 @@ export function ArcadeLayout({
   compactLayout = false,
 }: {
   title: string;
-  sub: string;
+  /** Kept for call sites; the header renders the name only (see the comment in the body). */
+  sub?: string;
   stage: React.ReactNode;
   panel: React.ReactNode;
   /** Optional content below the stage and main controls. */
@@ -173,11 +143,12 @@ export function ArcadeLayout({
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0 flex-1">
-            {pointGame && <PointGameIdentity />}
+            {/* CHANGED: the title is the whole header now. The "POINTS ARCADE · 10 / 37" line,
+                the one-line pitch under it and the in-page sound button are all gone — the
+                top nav already carries the only sound control, and the owner wants the game
+                name on its own. */}
             <h1 className="truncate font-display text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
-            <p className="mt-0.5 truncate text-[11px] font-medium tracking-wide text-white/40 sm:text-xs">{sub}</p>
           </div>
-          <GameSoundToggle />
         </div>
         {/* Keep this width independent of a changing wallet so the stage doesn't jump after a result. */}
         <div className={cn("w-full lg:shrink-0", compactLayout ? "lg:w-[36rem]" : "lg:w-[34rem]")}>

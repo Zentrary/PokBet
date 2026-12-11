@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { getPointGameScene, type PointGameScene } from "@/lib/game-scene-assets";
-import { useI18n } from "@/lib/i18n";
 
 const PointGameSceneContext = createContext<PointGameScene | null>(null);
 
@@ -11,28 +10,13 @@ export function usePointGameScene() {
   return useContext(PointGameSceneContext);
 }
 
-/** Small, quiet series marker shared by every Points game header. */
-export function PointGameIdentity() {
-  const scene = usePointGameScene();
-  const { lang } = useI18n();
-  if (!scene) return null;
-
-  const rank = String(scene.rank).padStart(2, "0");
-  const total = String(scene.total).padStart(2, "0");
-  return (
-    <div className="points-game-identity" aria-label={lang === "th" ? `เกมพอยต์ ${scene.rank} จาก ${scene.total}` : `Points arcade game ${scene.rank} of ${scene.total}`}>
-      <span className="points-game-identity__live" aria-hidden="true" />
-      <span>{lang === "th" ? "เกมพอยต์" : "POINTS ARCADE"}</span>
-      <span className="points-game-identity__divider" aria-hidden="true" />
-      <span className="points-game-identity__rank" aria-hidden="true">{rank} / {total}</span>
-    </div>
-  );
-}
-
 /**
- * Route-aware scene dressing for the 37 Points games. Artwork is softly veiled
- * behind the controls so each cabinet feels distinct without reducing contrast;
- * small in-game sprites are fetched as soon as the player enters the route.
+ * Route-aware accent dressing for the 37 Points games.
+ *
+ * CHANGED: the photographic scene art is gone (the owner wants every table to
+ * sit on the site's own dark surface and be drawn by hand), so this wrapper now
+ * only carries the per-game accent colour, the clipped glow and the tinted grid.
+ * Small in-game sprites that are still used by gameplay are pre-warmed here.
  */
 export function PointsGameExperience({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -60,24 +44,15 @@ export function PointsGameExperience({ children }: { children: ReactNode }) {
   const sceneStyle = {
     "--points-scene-accent": scene.accentHex,
     "--points-scene-accent-rgb": scene.accentRgb,
-    "--points-scene-focus": scene.focus,
-    "--points-scene-image": `url("${scene.sceneArt}")`,
   } as CSSProperties;
 
   return (
     <PointGameSceneContext.Provider value={scene}>
       <div className="points-game-environment" data-points-game={scene.id} style={sceneStyle}>
-        <div className="points-game-environment__backdrop" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element -- low-priority scene art, intentionally kept local */}
-          <img
-            src={scene.sceneArt}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            decoding="async"
-            fetchPriority="high"
-          />
-        </div>
+        {/* CHANGED: the photographic scene art behind every Points game is gone — the owner is
+            redesigning the tables by hand and wants the site's own background instead of a
+            picture. The wrapper stays because it carries the accent colour, the clip and the
+            subtly tinted grid that the boards sit on. */}
         <div className="points-game-environment__content">{children}</div>
       </div>
     </PointGameSceneContext.Provider>

@@ -26,10 +26,17 @@ describe("Points games shared presentation", () => {
 
     for (const game of pointsGames) {
       const source = routeComponent(game.id);
-      expect(source, `${game.id} has no shared play frame or custom scene header`).toMatch(/ArcadeLayout|PointGameIdentity/);
+      // CHANGED: the header is the game name on its own, so "has a header" now means the
+      // shared ArcadeLayout or a hand-rolled <h1> — not the removed series marker.
+      expect(source, `${game.id} has no visible page title`).toMatch(/ArcadeLayout|<h1/);
       expect(source, `${game.id} is missing the mobile play bar`).toContain("MobilePlayBar");
       expect(source, `${game.id} is missing the sticky result summary`).toContain("result=");
-      expect(source, `${game.id} is missing sound controls`).toMatch(/ArcadeLayout|GameSoundToggle/);
+      // Exactly one sound control per screen: the one in the top bar. The in-page toggle
+      // and the "เกมพอยต์ | n / 37" marker were removed on purpose, so guard against them
+      // creeping back into a game component.
+      expect(source, `${game.id} renders a duplicate sound control`).not.toContain("GameSoundToggle");
+      expect(source, `${game.id} renders the removed series/index line`).not.toContain("PointGameIdentity");
+      expect(source, `${game.id} renders the removed bottom status strip`).not.toContain("TableStatus");
     }
   });
 });

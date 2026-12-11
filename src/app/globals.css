@@ -1424,37 +1424,6 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   overflow-x: clip;
 }
 
-.points-game-environment__backdrop {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 0;
-  height: min(48rem, 82dvh);
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%);
-}
-
-.points-game-environment__backdrop img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: var(--points-scene-focus, center 50%);
-  filter: saturate(0.78) brightness(0.54);
-  transform: scale(1.015);
-}
-
-.points-game-environment__backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(70% 78% at 76% 4%, rgba(var(--points-scene-accent-rgb), 0.16), transparent 72%),
-    linear-gradient(90deg, rgba(14, 17, 22, 0.78), rgba(14, 17, 22, 0.24) 53%, rgba(14, 17, 22, 0.58)),
-    linear-gradient(180deg, rgba(14, 17, 22, 0.38), rgba(14, 17, 22, 0.5) 40%, #0e1116 100%);
-}
-
 .points-game-environment::before {
   content: "";
   position: absolute;
@@ -1495,55 +1464,18 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   50% { opacity: 0.9; transform: translate3d(-1.5rem, 0.8rem, 0) scale(1.06); }
 }
 
-.points-game-identity {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.12rem;
-  color: rgba(255, 255, 255, 0.47);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.17em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.points-game-identity__live {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 auto;
-  border-radius: 999px;
-  background: var(--points-scene-accent);
-  box-shadow: 0 0 10px rgba(var(--points-scene-accent-rgb), 0.72);
-}
-
-.points-game-identity__divider {
-  width: 1px;
-  height: 10px;
-  margin: 0 0.08rem;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.points-game-identity__rank {
-  color: rgba(255, 255, 255, 0.66);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.1em;
-}
-
 .points-game-frame {
   position: relative;
   isolation: isolate;
   border-color: rgba(var(--points-scene-accent-rgb), 0.17);
+  /* CHANGED: no photographic layer here any more — the boards are being redrawn by hand and
+     the card sits on the site's own dark surface plus the game's accent wash. */
   background:
     radial-gradient(90% 62% at 50% 0%, rgba(var(--points-scene-accent-rgb), 0.1), transparent 75%),
     linear-gradient(180deg, rgba(9, 13, 20, 0.3), rgba(10, 14, 20, 0.76)),
-    var(--points-scene-image, none),
     #191d25;
-  background-position: center, center, var(--points-scene-focus, center 50%), center;
-  background-size: cover, cover, cover, auto;
+  background-position: center, center, center;
+  background-size: cover, cover, auto;
   box-shadow:
     0 24px 66px -44px rgba(0, 0, 0, 0.95),
     0 0 44px -34px rgba(var(--points-scene-accent-rgb), 0.65),
@@ -1569,10 +1501,6 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
 }
 
 @media (max-width: 767px) {
-  .points-game-environment__backdrop {
-    height: min(34rem, 70dvh);
-  }
-
   .points-game-environment::after {
     top: -6rem;
     right: -8rem;

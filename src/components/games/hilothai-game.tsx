@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dices, RotateCcw, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow, TableStatus } from "@/components/games/casino/stage";
+import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow } from "@/components/games/casino/stage";
 import { useAuth, useToast } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
@@ -312,7 +312,7 @@ export function HiLoThaiGame() {
       title={th ? "ไฮโลไทย" : "Thai Hi-Lo"}
       sub={th ? "เสื่อสาน · ถ้วยมะพร้าว · ลูกเต๋าสามลูก" : "Rattan mat · coconut bowl · three dice"}
       stage={
-        <RoomGlow className="casino-fx relative flex min-h-[40rem] flex-col items-center overflow-hidden px-2 py-6 sm:px-5" warm="#ffc47a" cool="#3f6f4f">
+        <RoomGlow className="casino-fx relative flex w-full min-h-[40rem] flex-col items-center overflow-hidden px-2 py-6 sm:px-5" warm="#ffc47a" cool="#3f6f4f">
           <LampCone x="50%" width={80} intensity={0.8} />
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
@@ -495,17 +495,7 @@ export function HiLoThaiGame() {
               style={{ background: "linear-gradient(180deg, #7a4a1f 0%, #43250d 60%, #221205 100%)", boxShadow: "0 14px 24px -14px #000" }}
             />
           </div>
-
           {banner?.won && <CoinSplash seed={splash} count={16} className="z-30" />}
-
-          <TableStatus
-            state={rolling ? "active" : banner ? banner.won ? "won" : "lost" : "ready"}
-            label={rolling ? (th ? "กำลังทอย" : "Rolling") : banner ? (banner.won ? (th ? "ชนะ" : "Won") : (th ? "จบรอบ" : "Settled")) : (th ? "พร้อมเดิมพัน" : "Ready")}
-            icon={<Dices className="h-3.5 w-3.5 text-gold" />}
-            className="mt-auto"
-          >
-            {rolling ? (th ? "กำลังเขย่าถ้วย…" : "Rattling the bowl…") : th ? "เลือกชิปแล้ววางเดิมพันบนเสื่อ" : "Pick a chip and cover any area"}
-          </TableStatus>
         </RoomGlow>
       }
       panel={
