@@ -237,8 +237,11 @@ export function MobilePlayBar({
   /** Mirror the last result in the existing bar when the game is above the viewport. */
   result?: ResultMessage | null;
 }) {
+  // CHANGED: the app's mobile tab bar is a 64px fixed strip at z-30 and this bar lives inside
+  // a stacking context below it (points-game-environment__content), so a `bottom-0` bar was
+  // painted underneath the tabs and swallowed every tap. Sit above the tabs instead.
   return (
-    <div className="mobile-play-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#090b12]/95 shadow-[0_-12px_35px_-18px_rgba(0,0,0,0.9)] backdrop-blur-md">
+    <div className="mobile-play-bar fixed inset-x-0 bottom-[64px] z-40 border-t border-white/10 bg-[#090b12]/95 shadow-[0_-12px_35px_-18px_rgba(0,0,0,0.9)] backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className={cn(

@@ -48,7 +48,7 @@ export function GameTile({ game, className }: { game: GameEntry; className?: str
     tome: { tag: th ? "คัมภีร์" : "HERBAL TOME", title: th ? "คัมภีร์สมุนไพร" : "Herbal Tome", blurb: th ? "ฟรีสปิน 8 ตา" : "8 free spins" },
     fpc: { tag: th ? "คาสิโน · น้ำเต้า ปู ปลา" : "CASINO · FISH PRAWN CRAB", title: th ? "น้ำเต้า ปู ปลา" : "Fish–Prawn–Crab", blurb: th ? "ลูกเต๋าใต้ฝาทอง" : "Dice under brass." },
     hilothai: { tag: th ? "คาสิโน · ไฮโลไทย" : "CASINO · THAI HI-LO", title: th ? "ไฮโลไทย" : "Thai Hi-Lo", blurb: th ? "เสื่อสาน ถ้วยมะพร้าว" : "Rattan mat, coconut bowl." },
-    shell: { tag: th ? "คาสิโน · ถ้วยสลับ" : "CASINO · SHELL SHUFFLE", title: th ? "ถ้วยสลับ" : "Shell Shuffle", blurb: th ? "หาลูกมุก 2.85×" : "Track the pearl · 2.85×" },
+    shell: { tag: th ? "คาสิโน · ถ้วยสลับ" : "CASINO · SHELL SHUFFLE", title: th ? "ถ้วยสลับ" : "Shell Shuffle", blurb: th ? "ลูกบอลแดงใต้ถ้วย 2.85×" : "Red ball under a cup · 2.85×" },
     craps: { tag: th ? "คาสิโน · แครปส์" : "CASINO · CRAPS", title: th ? "แครปส์" : "Craps", blurb: th ? "pass · field · แต้มเป้า" : "Pass, field, point." },
     penalty: { tag: th ? "คาสิโน · ยิงจุดโทษ" : "CASINO · PENALTY", title: th ? "ยิงจุดโทษ" : "Penalty Shootout", blurb: th ? "ห้าลูก ไต่ถึง 5.99×" : "Five shots · to 5.99×" },
   };
