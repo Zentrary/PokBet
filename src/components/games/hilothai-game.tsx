@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dices, RotateCcw, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
-import { BetPlaque, Chip, CoinSplash, LampCone, Rivet, RoomGlow } from "@/components/games/casino/stage";
+import { BetPlaque, Chip, CoinSplash } from "@/components/games/casino/stage";
+import { BrassBowl, HiLoMat, TriangleDice } from "@/components/games/casino/hilothai-board";
 import { useAuth, useToast } from "@/components/providers";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
@@ -19,7 +20,6 @@ import { sfx, tableSfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { useCasinoConfig } from "@/lib/use-casino-config";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
-import { Die3D } from "@/lib/table-art";
 import { cn, fmt, uid } from "@/lib/utils";
 import { useWinCelebration } from "@/lib/win-animations";
 import { particlePresets, useFullscreenParticles } from "@/lib/particles";
@@ -312,191 +312,97 @@ export function HiLoThaiGame() {
       title={th ? "ไฮโลไทย" : "Thai Hi-Lo"}
       sub={th ? "เสื่อสาน · ถ้วยมะพร้าว · ลูกเต๋าสามลูก" : "Rattan mat · coconut bowl · three dice"}
       stage={
-        <RoomGlow className="casino-fx relative flex w-full min-h-[40rem] flex-col items-center overflow-hidden px-2 py-6 sm:px-5" warm="#ffc47a" cool="#3f6f4f">
-          <LampCone x="50%" width={80} intensity={0.8} />
+        <div className="relative flex w-full flex-col items-center overflow-hidden px-2 py-4 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-          {/* ── the mat ─────────────────────────────────────────────── */}
-          <div className="relative w-full max-w-[46rem]" style={{ perspective: "1400px" }}>
-            {/* dice + bowl sit above the mat, upright */}
-            <div className="relative z-20 mx-auto mb-[-3.4rem] flex h-[7.5rem] items-end justify-center gap-3 sm:mb-[-3.8rem]">
-              {dice.map((value, i) => (
-                <div
-                  key={i}
-                  className="relative transition-transform duration-300"
-                  style={{ transform: rolling ? "translateY(-4px)" : "translateY(0)" }}
-                >
-                  <Die3D face={value} size={56} rolling={rolling} spin={spin + i} />
-                </div>
-              ))}
-            </div>
-
-            {/* coconut-shell bowl */}
-            {covered && (
-              <div className="pointer-events-none absolute inset-x-0 top-[-0.6rem] z-30 flex justify-center">
-                <div style={{ animation: "shell-rattle 520ms cubic-bezier(0.36,0.07,0.19,0.97) 1 both" }}>
-                  <svg viewBox="0 0 220 130" className="w-[16rem] drop-shadow-[0_18px_18px_rgba(0,0,0,0.7)] sm:w-[19rem]" aria-hidden>
-                    <defs>
-                      <linearGradient id="woodBowl" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#c98a4b" />
-                        <stop offset="30%" stopColor="#8d5525" />
-                        <stop offset="62%" stopColor="#5a3315" />
-                        <stop offset="100%" stopColor="#331a08" />
-                      </linearGradient>
-                    </defs>
-                    <ellipse cx="110" cy="118" rx="96" ry="11" fill="rgba(0,0,0,0.55)" />
-                    <path d="M10 112c0-52 45-96 100-96s100 44 100 96z" fill="url(#woodBowl)" />
-                    <path d="M28 96c16-30 46-50 82-50 18 0 34 5 48 14-20-4-44-2-64 8-24 12-40 32-46 52-8-6-14-14-20-24z" fill="#e0a566" opacity="0.35" />
-                    <path d="M34 74c22-30 52-46 86-46" stroke="#f0c08a" strokeOpacity="0.35" strokeWidth="3" fill="none" strokeLinecap="round" />
-                    <ellipse cx="110" cy="112" rx="100" ry="10" fill="none" stroke="#2a1606" strokeWidth="3" />
-                    <ellipse cx="110" cy="110" rx="92" ry="7" fill="#1b0d03" opacity="0.8" />
-                    <ellipse cx="110" cy="12" rx="16" ry="6" fill="#8d5525" />
-                  </svg>
-                </div>
-              </div>
-            )}
-
-            {/* felt → mat */}
-            <div
-              className="relative overflow-hidden rounded-[1.6rem] border border-[#e3c07a]/30"
-              style={{
-                transform: "rotateX(15deg)",
-                transformOrigin: "50% 0%",
-                background:
-                  "linear-gradient(178deg, #6b3a15 0%, #7c4519 22%, #8b4f1d 46%, #743d14 74%, #572a0c 100%)",
-                boxShadow:
-                  "inset 0 1px 0 rgba(255,220,160,0.3), inset 0 -26px 46px rgba(0,0,0,0.6), 0 34px 56px -32px #000",
-              }}
-            >
-              {/* woven rattan texture */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    "repeating-linear-gradient(90deg, rgba(255,214,150,0.10) 0 6px, rgba(90,45,10,0.16) 6px 12px), repeating-linear-gradient(0deg, rgba(255,214,150,0.07) 0 5px, rgba(60,28,6,0.2) 5px 11px)",
-                  backgroundBlendMode: "overlay",
-                }}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-[10px] rounded-[1.2rem] border border-[#f3d79b]/25"
-                style={{ boxShadow: "inset 0 0 0 1px rgba(90,45,10,0.5)" }}
-              />
-              <Rivet className="left-3 top-3" />
-              <Rivet className="right-3 top-3" />
-              <Rivet className="left-3 bottom-3" />
-              <Rivet className="right-3 bottom-3" />
-
-              <div className="relative px-3 pb-4 pt-[4.2rem] sm:px-5">
-                {/* mat header */}
-                <div className="mb-2 flex items-center justify-between rounded-lg border border-[#f3d79b]/25 bg-[#2a1206]/55 px-3 py-1.5">
-                  <span className="font-display text-[12px] font-extrabold uppercase tracking-[0.2em] text-[#ffdc9a]">
-                    {th ? "ไฮโลไทย" : "HI-LO THAI"}
-                  </span>
-                  <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#ffe9bd]">
-                    <Dices className="h-3.5 w-3.5 text-[#ffcf7a]" />
-                    {result ? `${result.sum}` : th ? "—" : "—"}
-                    {result?.triple && <span className="text-[#8affc0]">· {th ? "ตอง" : "TRIPLE"}</span>}
-                  </span>
+          <div className="relative w-full max-w-[46rem]">
+            <HiLoMat>
+              {/* flow layout: every printed row keeps its size and the cloth grows with it */}
+              <div className="relative flex flex-col gap-1.5 px-[4%] py-[4%]">
+                <div className="flex items-center justify-center pb-1 pt-6">
+                  <div className="relative flex items-center justify-center">
+                    <div className={cn("transition-opacity duration-200", covered && "opacity-0")}>
+                      <TriangleDice faces={dice} rolling={rolling} size={50} />
+                    </div>
+                    {(covered || rolling) && (
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <BrassBowl rattling={rolling && covered} lifting={!covered && rolling} className="h-[190%] w-[190%]" />
+                      </div>
+                    )}
+                  </div>
+                  {result && (
+                    <span className="ml-3 rounded-full border border-[#f3d79b]/30 bg-black/45 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#ffe9bd]">
+                      {result.sum}
+                      {result.triple && <span className="ml-1 text-[#8affc0]">· {th ? "ตอง" : "TRIPLE"}</span>}
+                    </span>
+                  )}
                 </div>
 
-                {/* low / high */}
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-4 gap-1.5">
                   {spot(
                     "low",
                     <span className="flex flex-col items-center">
-                      <span className="font-display text-[15px] font-extrabold text-[#ffe2ab]">{th ? "ต่ำ 4–10" : "LOW 4–10"}</span>
-                      <span className="text-[10px] text-[#f0cf85]/70">{th ? "ตองเสีย" : "triple loses"}</span>
+                      <span className="font-display text-[14px] font-extrabold text-[#ffe2ab] sm:text-[15px]">{th ? "ต่ำ 4–10" : "LOW 4–10"}</span>
+                      <span className="text-[9px] text-[#f0cf85]/70">{th ? "ตองเสีย" : "triple loses"}</span>
                     </span>,
                     `1:${payouts.lowHigh}`,
-                    "min-h-[4.1rem] bg-[#123f2c]/55 hover:bg-[#174e37]/70",
+                    "bg-[#123f2c]/45",
                   )}
                   {spot(
                     "high",
                     <span className="flex flex-col items-center">
-                      <span className="font-display text-[15px] font-extrabold text-[#ffe2ab]">{th ? "สูง 11–17" : "HIGH 11–17"}</span>
-                      <span className="text-[10px] text-[#f0cf85]/70">{th ? "ตองเสีย" : "triple loses"}</span>
+                      <span className="font-display text-[14px] font-extrabold text-[#ffe2ab] sm:text-[15px]">{th ? "สูง 11–17" : "HIGH 11–17"}</span>
+                      <span className="text-[9px] text-[#f0cf85]/70">{th ? "ตองเสีย" : "triple loses"}</span>
                     </span>,
                     `1:${payouts.lowHigh}`,
-                    "min-h-[4.1rem] bg-[#4a1220]/55 hover:bg-[#5c182a]/70",
+                    "bg-[#4a1220]/45",
+                  )}
+                  {spot("odd", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คี่" : "ODD"}</span>, `1:${payouts.oddEven}`, "bg-[#1e2a4a]/40")}
+                  {spot("even", <span className="font-display text-[12px] font-bold sm:text-[13px]">{th ? "คู่" : "EVEN"}</span>, `1:${payouts.oddEven}`, "bg-[#2c1e46]/40")}
+                </div>
+
+                <div className="grid grid-cols-6 gap-1">
+                  {[1, 2, 3, 4, 5, 6].map((n) =>
+                    spot(`single:${n}`, <span className="flex flex-col items-center gap-0.5">{dieValue(n)}</span>, `${payouts.single3}:1`, "py-1", `${th ? "หน้า" : "Face"} ${n}`),
                   )}
                 </div>
 
-                {/* odd / even */}
-                <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                  {spot("odd", <span className="font-display text-[13px] font-bold">{th ? "คี่" : "ODD"}</span>, `1:${payouts.oddEven}`, "min-h-[2.9rem] bg-[#1e2a4a]/50")}
-                  {spot("even", <span className="font-display text-[13px] font-bold">{th ? "คู่" : "EVEN"}</span>, `1:${payouts.oddEven}`, "min-h-[2.9rem] bg-[#2c1e46]/50")}
+                <div className="grid grid-cols-6 gap-1">
+                  {[1, 2, 3, 4, 5, 6].map((n) =>
+                    spot(`pair:${n}`, <span className="flex items-center gap-1 opacity-90">{dieValue(n)}<MiniFace value={n} size={20} /></span>, `${payouts.pair}:1`, "py-1", `${th ? "คู่" : "Pair"} ${n}`),
+                  )}
                 </div>
 
-                {/* singles */}
-                <div className="mt-2">
-                  <div className="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ffdc9a]/70">
-                    <span>{th ? "หน้าเดียว · จ่ายตามจำนวนลูก" : "Single face · paid per die"}</span>
-                    <span className="font-mono normal-case tracking-normal">{payouts.single1}:{payouts.single2}:{payouts.single3}</span>
-                  </div>
-                  <div className="grid grid-cols-6 gap-1">
-                    {[1, 2, 3, 4, 5, 6].map((n) =>
-                      spot(`single:${n}`, <span className="flex flex-col items-center gap-0.5">{dieValue(n)}</span>, null, "min-h-[3.1rem] py-1.5", `${th ? "หน้า" : "Face"} ${n}`),
-                    )}
-                  </div>
-                </div>
-
-                {/* pair */}
-                <div className="mt-1.5">
-                  <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ffdc9a]/70">
-                    {th ? `คู่เหมือน · ${payouts.pair}:1` : `Pair · ${payouts.pair}:1`}
-                  </div>
-                  <div className="grid grid-cols-6 gap-1">
-                    {[1, 2, 3, 4, 5, 6].map((n) =>
-                      spot(`pair:${n}`, <span className="flex items-center gap-1 opacity-90">{dieValue(n)}<MiniFace value={n} size={22} /></span>, null, "min-h-[2.6rem] py-1", `${th ? "คู่" : "Pair"} ${n}`),
-                    )}
-                  </div>
-                </div>
-
-                {/* triples */}
-                <div className="mt-1.5 grid grid-cols-4 gap-1">
+                <div className="grid grid-cols-7 gap-1">
                   {spot(
                     "anytriple",
-                    <span className="font-display text-[11px] font-bold leading-tight">{th ? "ตองใดก็ได้" : "ANY TRIPLE"}</span>,
+                    <span className="font-display text-[10px] font-bold leading-tight">{th ? "ตองรวม" : "ANY TRIPLE"}</span>,
                     `${payouts.anyTriple}:1`,
-                    "min-h-[2.5rem] bg-[#123f2c]/45",
+                    "bg-[#123f2c]/40",
                   )}
-                  {[1, 2, 3].map((n) =>
-                    spot(`triple:${n}`, <span className="flex items-center gap-1">{dieValue(n)}{dieValue(n)}</span>, `${payouts.triple}:1`, "min-h-[2.5rem] py-1"),
+                  {[1, 2, 3, 4, 5, 6].map((n) =>
+                    spot(`triple:${n}`, <span className="flex items-center justify-center gap-0.5">{dieValue(n)}{dieValue(n)}</span>, `${payouts.triple}:1`, "px-1 py-1"),
                   )}
-                </div>
-                <div className="mt-1 grid grid-cols-4 gap-1">
-                  <span className="col-span-1 flex items-center justify-center rounded-lg border border-[#f3d79b]/15 bg-[#2a1206]/40 text-[10px] font-semibold text-[#ffdc9a]/60">
-                    {th ? "ตองเฉพาะ" : "TRIPLE"}
-                  </span>
-                  {[4, 5, 6].map((n) => spot(`triple:${n}`, <span className="flex items-center gap-1">{dieValue(n)}{dieValue(n)}</span>, `${payouts.triple}:1`, "min-h-[2.5rem] py-1"))}
                 </div>
 
-                {/* sums */}
-                <div className="mt-2">
-                  <div className="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ffdc9a]/70">
-                    <span>{th ? "แต้มรวม" : "Total sum"}</span>
-                    <span className="normal-case tracking-normal text-[#ffdc9a]/45">{th ? "จ่ายรวมเงินเดิมพัน" : "total return"}</span>
-                  </div>
-                  <div className="grid grid-cols-7 gap-1">
-                    {Array.from({ length: 14 }, (_, i) => i + 4).map((n) =>
-                      spot(`sum:${n}`, <span className="font-mono text-[13px] font-black">{n}</span>, sumPayout(n), "min-h-[2.4rem] py-1 bg-[#241005]/60"),
-                    )}
-                  </div>
+                <div className="grid grid-cols-7 gap-1">
+                  {Array.from({ length: 14 }, (_, i) => i + 4).map((n) =>
+                    spot(
+                      `sum:${n}`,
+                      <span className="flex flex-col items-center leading-none">
+                        <span className="font-mono text-[13px] font-black">{n}</span>
+                        <span className="text-[8px] text-[#ffdc9a]/60">{sumPayout(n)}</span>
+                      </span>,
+                      null,
+                      "py-0.5 bg-[#241005]/50",
+                    ),
+                  )}
                 </div>
               </div>
-            </div>
-
-            {/* front rail */}
-            <div
-              aria-hidden
-              className="relative mx-auto -mt-2 h-4 w-[94%] rounded-b-[1.2rem]"
-              style={{ background: "linear-gradient(180deg, #7a4a1f 0%, #43250d 60%, #221205 100%)", boxShadow: "0 14px 24px -14px #000" }}
-            />
+            </HiLoMat>
           </div>
           {banner?.won && <CoinSplash seed={splash} count={16} className="z-30" />}
-        </RoomGlow>
+        </div>
       }
       panel={
         <>

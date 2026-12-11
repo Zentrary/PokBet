@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Hand, Scissors, ScrollText } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, useArcadeWallet } from "@/components/arcade-ui";
+import { RpsHandArt, RpsTable } from "@/components/games/casino/rps-table";
 import { fmtMult, originalsError, useIdem, useOriginalsConfig, type Settle } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -28,10 +28,10 @@ import { rtpEngine } from "@/lib/rtp-stats";
 type Hand = "rock" | "paper" | "scissors";
 type Entry = { player: Hand; house: Hand; outcome: "win" | "lose" | "tie" };
 
-const HANDS: { id: Hand; th: string; en: string; icon: typeof Hand }[] = [
-  { id: "rock", th: "ค้อน", en: "Rock", icon: Hand },
-  { id: "paper", th: "กระดาษ", en: "Paper", icon: ScrollText },
-  { id: "scissors", th: "กรรไกร", en: "Scissors", icon: Scissors },
+const HANDS: { id: Hand; th: string; en: string }[] = [
+  { id: "rock", th: "ค้อน", en: "Rock" },
+  { id: "paper", th: "กระดาษ", en: "Paper" },
+  { id: "scissors", th: "กรรไกร", en: "Scissors" },
 ];
 
 const BEATS: Record<Hand, Hand> = { rock: "scissors", paper: "rock", scissors: "paper" };
@@ -76,7 +76,11 @@ function ShowdownCard({
         !winner && !loser && "border-white/12 bg-white/[0.04]",
       )}
     >
-      <HandGlyph hand={hand} size={54} />
+      {hand ? (
+        <HandGlyph hand={hand} size={76} />
+      ) : (
+        <span className="font-display text-3xl font-black text-white/15">?</span>
+      )}
       <span className={cn("text-[10px] font-bold uppercase tracking-[0.14em]", winner ? "text-emerald-300" : loser ? "text-rose-300/70" : "text-white/40")}>
         {who}
       </span>
@@ -121,6 +125,7 @@ export function RpsGame() {
   const canStart =
     config.rps.enabled && !configLoading && !busy && !live && points >= config.min_points && points <= maxStake &&
     (demo ? points <= demoWallet.balance : Boolean(profile) && (wallet === null || points <= wallet));
+
 
   const finish = (won: boolean, payout: number, multiplier: number, stake: number, verdict?: Entry, balanceAfter?: number) => {
     window.setTimeout(() => {
@@ -302,8 +307,11 @@ export function RpsGame() {
             })}
           </div>
 
+          {/* the felt: both hands are played on the table, seen from above */}
+          <RpsTable className="mx-auto w-full max-w-[30rem] lg:max-w-[34rem]">
+          <div className="relative flex flex-col items-center justify-center gap-3 px-[6%] py-[7%]">
           {/* the showdown: two hands, dealt then revealed */}
-          <div className="flex w-full max-w-[22rem] items-center justify-center gap-2 sm:max-w-[26rem] lg:max-w-[30rem]">
+          <div className="flex w-full items-center justify-center gap-2">
             <ShowdownCard
               who={th ? "คุณ" : "You"}
               hand={revealed ? last?.player : undefined}
@@ -341,8 +349,8 @@ export function RpsGame() {
             />
           </div>
 
-          {/* the hand buttons, so the choice is unmistakable */}
-          <div className="grid w-full max-w-[20rem] grid-cols-3 gap-2 sm:max-w-[24rem] lg:max-w-[27rem]">
+          {/* the hand buttons, printed on the cloth */}
+          <div className="grid w-full max-w-[20rem] grid-cols-3 gap-2">
             {HANDS.map((h) => (
               <button
                 key={h.id}
@@ -350,10 +358,10 @@ export function RpsGame() {
                 disabled={!live || busy}
                 onClick={() => void play(h.id)}
                 className={cn(
-                  "group flex flex-col items-center gap-1 rounded-xl border py-2 transition-all",
+                  "group flex flex-col items-center gap-1 rounded-xl border py-2.5 shadow-[0_8px_18px_-12px_rgba(0,0,0,0.9)] transition-all",
                   live
-                    ? "border-white/12 bg-white/[0.05] hover:-translate-y-0.5 hover:border-gold/50 hover:bg-gold/10 active:translate-y-0"
-                    : "border-white/[0.06] bg-white/[0.02] opacity-45",
+                    ? "border-[#ffe9ae]/25 bg-[#062b20]/85 hover:-translate-y-0.5 hover:border-gold/60 hover:bg-[#0a3a2b] active:translate-y-0"
+                    : "border-white/[0.06] bg-[#062b20]/60 opacity-55",
                 )}
               >
                 <HandGlyph hand={h.id} size={40} />
@@ -362,9 +370,11 @@ export function RpsGame() {
             ))}
           </div>
 
-          <p className="text-center text-[10px] leading-relaxed text-white/30">
+          <p className="text-center text-[10px] leading-relaxed text-white/35">
             {th ? "ชนะต่อกันทุกตา ตัวคูณคูณเพิ่ม · เสมอไม่เพิ่มไม่ตัด · แพ้จบทันที" : "Each win multiplies the chain · a tie holds it · a single loss ends it"}
           </p>
+          </div>
+          </RpsTable>
         </div>
       }
       below={
@@ -450,71 +460,7 @@ export function RpsGame() {
  * platform's own font and colour, which is the single biggest source of
  * "cheap" in a game board. These keep the site's palette and line weight.
  */
-function HandGlyph({ hand, size = 58, tone = "#f2d3ab" }: { hand?: Hand; size?: number; tone?: string }) {
-  const ink = "#8d6a45";
-  const hi = "#fdeacb";
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      {hand === "rock" ? (
-        /* a fist seen from the front: four knuckles over a rounded palm */
-        <g>
-          <path
-            d="M14 47 q-2 -9 3 -14 q3 -3 5 0 q1 -6 6 -6 q4 0 5 4 q2 -5 7 -4 q5 1 5 6 q3 -3 6 -1 q4 2 3 7 q-1 5 -1 8 q0 8 -7 10 q-13 3 -22 0 q-8 -3 -10 -10 z"
-            fill={tone}
-            stroke={ink}
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          {/* the knuckle line, so it reads as fingers not a slab */}
-          <path d="M18 34 q4 -4 8 0 q4 -4 8 0 q4 -4 8 0 q4 -3 8 1" stroke={ink} strokeWidth="1.5" fill="none" opacity="0.55" strokeLinecap="round" />
-          <path d="M18 40 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0" stroke={ink} strokeWidth="1.2" fill="none" opacity="0.32" strokeLinecap="round" />
-          {/* thumb tucked at the base */}
-          <ellipse cx="40" cy="47" rx="7" ry="4.6" fill={hi} stroke={ink} strokeWidth="1.4" opacity="0.95" />
-          {/* wrist */}
-          <path d="M25 56 h15" stroke={ink} strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-        </g>
-      ) : hand === "paper" ? (
-        /* a flat open palm, fingers spread */
-        <g>
-          <path d="M22 34 q-3 -5 2 -7 q4 -2 6 3 l0 6" fill={tone} stroke={ink} strokeWidth="2" strokeLinejoin="round" />
-          {[
-            { x: 25.5, h: 22, tilt: -4 },
-            { x: 32, h: 28, tilt: 0 },
-            { x: 38.5, h: 25, tilt: 4 },
-          ].map((f) => (
-            <rect
-              key={f.x}
-              x={f.x}
-              y={46 - f.h}
-              width="5.2"
-              height={f.h + 8}
-              rx="2.6"
-              fill={tone}
-              stroke={ink}
-              strokeWidth="1.8"
-              transform={`rotate(${f.tilt} ${f.x + 3.2} ${46 - f.h})`}
-            />
-          ))}
-          <rect x="22" y="40" width="24" height="16" rx="7" fill={tone} stroke={ink} strokeWidth="2" />
-          <rect x="11" y="38" width="14" height="6.6" rx="3.3" fill={tone} stroke={ink} strokeWidth="1.8" transform="rotate(-28 18 41)" />
-          <path d="M26 46 h16" stroke={ink} strokeWidth="1.2" opacity="0.35" strokeLinecap="round" />
-        </g>
-      ) : hand === "scissors" ? (
-        /* two fingers up in a V, the rest folded into the palm */
-        <g>
-          <rect x="20" y="34" width="24" height="18" rx="8" fill={tone} stroke={ink} strokeWidth="2" />
-          <line x1="23" y1="43" x2="41" y2="43" stroke={ink} strokeWidth="1.2" opacity="0.35" />
-          <rect x="24" y="12" width="7.4" height="26" rx="3.7" fill={tone} stroke={ink} strokeWidth="1.9" transform="rotate(-11 27.7 25)" />
-          <rect x="34" y="11" width="7.4" height="27" rx="3.7" fill={tone} stroke={ink} strokeWidth="1.9" transform="rotate(10 37.7 24.5)" />
-          <rect x="16" y="36" width="13" height="6.4" rx="3.2" fill={hi} stroke={ink} strokeWidth="1.6" transform="rotate(-18 22 39)" />
-          <path d="M24 52 h18" stroke={ink} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-        </g>
-      ) : (
-        <g>
-          <circle cx="32" cy="32" r="13" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="2.4" strokeDasharray="4 5" />
-          <text x="32" y="38" textAnchor="middle" fontSize="17" fontWeight="800" fill="rgba(255,255,255,0.28)">?</text>
-        </g>
-      )}
-    </svg>
-  );
+/** Kept as the local name so every call site reads the same. */
+function HandGlyph({ hand, size = 58, dim }: { hand?: Hand; size?: number; dim?: boolean }) {
+  return <RpsHandArt hand={hand} size={size} dim={dim} />;
 }

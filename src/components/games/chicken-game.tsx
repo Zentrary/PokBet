@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bird, Flame, Footprints, HandCoins } from "lucide-react";
+import { Footprints, HandCoins } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, scrollToGameStage, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -15,6 +15,7 @@ import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import { useGameConfig, useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt, uid } from "@/lib/utils";
 import { useWinCelebration } from "@/lib/win-animations";
+import { ChickenSprite, FinishFlag, NestPad, RoadCar } from "@/components/games/casino/chicken-sprite";
 import { particlePresets, useFullscreenParticles } from "@/lib/particles";
 import { rtpEngine } from "@/lib/rtp-stats";
 
@@ -52,42 +53,6 @@ type View = {
 };
 
 const LANES: Record<Difficulty, number> = { easy: 6, normal: 5, medium: 4, hard: 3, extreme: 2 };
-
-/** Round 56: what the fatal lane serves up — the same bird, properly grilled. */
-function RoastedChickenToken() {
-  return (
-    <span className="relative inline-flex" aria-hidden>
-      <span className="relative block h-10 w-10 overflow-hidden rounded-full border-2 border-red-400/80 bg-[#0b0e14] shadow-[0_0_18px_-2px_rgba(248,113,113,0.7)]">
-        {/* eslint-disable-next-line @next/next/no-img-element -- tiny static game asset */}
-        <img src="/games/chicken-roasted.png" alt="" draggable={false} className="h-full w-full scale-[1.35] object-cover" />
-      </span>
-      <span className="absolute -bottom-1 left-1/2 h-1.5 w-8 -translate-x-1/2 rounded-full bg-black/60 blur-[3px]" />
-    </span>
-  );
-}
-
-/**
- * The chicken itself (Round 54): a real little character in a gold-ring token, not a
- * line icon pasted into the cell. The outer span remounts on every step change so the
- * hop replays (it lands from the left with a waddle), the inner one keeps bobbing
- * while it stands there, and the soft ellipse under it sells the ground contact.
- */
-function ChickenToken({ stepKey, large }: { stepKey: number; large?: boolean }) {
-  return (
-    <span key={stepKey} className="chicken-hop relative inline-flex" aria-hidden>
-      <span
-        className={cn(
-          "chicken-idle relative block overflow-hidden rounded-full border-2 border-gold/80 bg-[#0b0e14] shadow-[0_0_18px_-2px_rgba(245,194,75,0.65)]",
-          large ? "h-14 w-14" : "h-10 w-10",
-        )}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- tiny static game asset */}
-        <img src="/games/chicken-token.png" alt="" draggable={false} className="h-full w-full scale-[1.35] object-cover" />
-      </span>
-      <span className={cn("absolute left-1/2 -translate-x-1/2 rounded-full bg-black/60 blur-[3px]", large ? "-bottom-1.5 h-2 w-10" : "-bottom-1 h-1.5 w-8")} />
-    </span>
-  );
-}
 
 function round4(n: number) {
   return Math.round(n * 10000) / 10000;
@@ -330,8 +295,7 @@ export function ChickenGame() {
           <ResultBanner className="landscape-phone-order-last" won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/40">
-              <Bird className="h-4 w-4 text-gold" />
+            <div className="text-[12px] font-semibold uppercase tracking-[0.18em] text-white/40">
               {th ? "ถนน 20 ก้าว" : "20-step road"}
             </div>
             <div className="font-mono text-xs tabular-nums text-white/50">
@@ -340,27 +304,60 @@ export function ChickenGame() {
             </div>
           </div>
 
-          <div className="flex items-start gap-2">
-            <div ref={scrollRef} className="min-w-0 flex-1 overflow-x-auto pb-2 [scrollbar-width:thin]">
-              <div className="flex min-w-max gap-1.5">
+          <div className="chicken-scene relative overflow-hidden rounded-2xl border border-white/[0.07]">
+            {/* grass verges + the lane dashes painted on the tarmac */}
+            {/* a low city skyline behind the road, drawn as boxes so it costs nothing */}
+            <svg className="pointer-events-none absolute inset-x-0 top-0 h-9 w-full opacity-[0.55]" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden>
+              {[
+                [0, 14, 26, 22], [28, 20, 18, 16], [48, 9, 30, 27], [80, 17, 14, 19],
+                [96, 6, 24, 30], [122, 19, 20, 17], [144, 12, 34, 24], [180, 21, 16, 15],
+                [198, 8, 28, 28], [228, 16, 22, 20], [252, 11, 18, 25], [272, 19, 30, 17],
+                [304, 7, 22, 29], [328, 15, 26, 21], [356, 20, 18, 16], [376, 10, 24, 26],
+              ].map(([x, y, w, h], i) => (
+                <g key={i}>
+                  <rect x={x} y={y} width={w} height={h} fill="#0d1c26" />
+                  {Array.from({ length: Math.max(1, Math.floor(h / 9)) }, (_, r) => (
+                    <rect key={r} x={x + 4} y={y + 5 + r * 8} width={Math.max(2, w - 8)} height="2" fill="#8affc0" opacity={[0.16, 0.26, 0.12, 0.2][(i + r) % 4]} />
+                  ))}
+                </g>
+              ))}
+            </svg>
+            <div className="chicken-verge pointer-events-none absolute inset-x-0 top-0 h-8" />
+            <div className="chicken-verge pointer-events-none absolute inset-x-0 bottom-0 h-7 rotate-180" />
+            <div ref={scrollRef} className="relative overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:thin]">
+              <div className="chicken-lanes relative flex min-w-max gap-1.5">
+                {/* street lamps down the verge, spaced along the whole road */}
+                {[6, 30, 54, 78].map((left) => (
+                  <svg key={left} className="pointer-events-none absolute -top-1 h-14 w-10" style={{ left: `${left}%` }} viewBox="0 0 32 56" aria-hidden>
+                    <rect x="14" y="10" width="2.2" height="38" rx="1" fill="#2a3a44" />
+                    <path d="M14 10 Q16 4 22 5" stroke="#2a3a44" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+                    <ellipse cx="23" cy="7" rx="5" ry="2.8" fill="#d9f7e6" opacity="0.85" />
+                    <path d="M18 8 L28 8 L34 34 L12 34 Z" fill="url(#chkLamp)" opacity="0.5" />
+                    <defs>
+                      <linearGradient id="chkLamp" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#eafff2" stopOpacity="0.45" />
+                        <stop offset="100%" stopColor="#eafff2" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                ))}
                 {/* start nest */}
-                <div className="flex w-14 shrink-0 flex-col gap-1.5">
-                  <div className="h-8 text-center font-mono text-[11px] leading-8 text-white/30">START</div>
+                <div className="flex w-16 shrink-0 flex-col gap-1.5">
+                  <div className="h-8 text-center font-mono text-[10px] leading-8 tracking-[0.16em] text-white/30">START</div>
                   <div
                     className={cn(
-                      "flex flex-1 items-center justify-center rounded-xl border",
+                      "relative flex flex-1 items-center justify-center rounded-xl border",
                       status === "alive" && step === 0
                         ? "border-gold/50 bg-gold/10"
                         : "border-white/[0.07] bg-white/[0.03]",
                     )}
                     style={{ minHeight: `${lanes * 44 + (lanes - 1) * 6}px` }}
                   >
-                    {/* Round 56: the chicken sits in its nest from page load — the bare
-                        bird icon only ever shows once the round has moved on. */}
+                    <NestPad className="absolute bottom-2 h-16 w-16 opacity-60" />
                     {step === 0 && status !== "busted" && status !== "cashed" ? (
-                      <ChickenToken stepKey={step} large />
+                      <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop relative z-10 h-14 w-14" />
                     ) : (
-                      <Bird className="h-5 w-5 text-white/20" />
+                      <Footprints className="relative z-10 h-5 w-5 text-white/25" />
                     )}
                   </div>
                 </div>
@@ -386,11 +383,13 @@ export function ChickenGame() {
                         const isHit = isHitCol && progress?.hit_lane === l;
                         const chickenHere = status === "alive" && step > 0 && c === step - 1 && l === chickenLane;
                         const contents = isHit ? (
-                          <RoastedChickenToken />
+                          <span className="chicken-dead block">
+                            <ChickenSprite pose="dead" className="h-11 w-11" />
+                          </span>
                         ) : chickenHere ? (
-                          <ChickenToken stepKey={step} />
+                          <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-11 w-11" />
                         ) : killerHere && settled ? (
-                          <Flame className="h-4 w-4" />
+                          <RoadCar className="h-8 w-5 opacity-90" />
                         ) : chosen ? (
                           <Footprints className="h-4 w-4" />
                         ) : isNext ? (
@@ -399,16 +398,16 @@ export function ChickenGame() {
                           <span className="text-white/15">·</span>
                         );
                         const cls = isHit
-                          ? "border-red-400 bg-red-500/30 text-red-100"
+                          ? "border-red-400/70 bg-red-500/25 text-red-100"
                           : chickenHere
-                            ? "border-gold/60 bg-gold/[0.08] text-gold"
+                            ? "border-gold/60 bg-gold/[0.10] text-gold"
                             : killerHere && settled
                               ? "border-red-300/25 bg-red-500/[0.10] text-red-300/80"
                               : chosen
-                                ? "border-emerald-300/40 bg-emerald-400/[0.13] text-emerald-300"
+                                ? "border-emerald-300/30 bg-emerald-400/[0.09] text-emerald-300"
                                 : isNext
-                                  ? "border-white/[0.14] bg-white/[0.05] text-white/70 hover:border-cyan-300/60 hover:bg-cyan-300/15 hover:text-white cursor-pointer"
-                                  : "border-white/[0.05] bg-white/[0.02] text-white/25";
+                                  ? "border-cyan-300/40 bg-cyan-300/[0.10] text-white/70 hover:border-cyan-300/70 hover:bg-cyan-300/20 hover:text-white cursor-pointer"
+                                  : "border-white/[0.05] bg-black/25 text-white/25";
                         return isNext ? (
                           <button
                             key={l}
@@ -428,6 +427,20 @@ export function ChickenGame() {
                     </div>
                   );
                 })}
+
+                {/* finish line */}
+                <div className="flex w-12 shrink-0 flex-col gap-1.5">
+                  <div className="h-8" />
+                  <div
+                    className={cn(
+                      "flex flex-1 items-center justify-center rounded-xl border border-emerald-300/25 bg-emerald-400/[0.07]",
+                      step >= STEPS && "border-emerald-300/70 bg-emerald-400/20",
+                    )}
+                    style={{ minHeight: `${lanes * 44 + (lanes - 1) * 6}px` }}
+                  >
+                    <FinishFlag className="h-full max-h-16 w-8" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
