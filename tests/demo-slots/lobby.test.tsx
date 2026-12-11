@@ -11,7 +11,7 @@ import {
 import { DemoSlotsLobby } from "@/components/games/demo-slots/demo-slots-lobby";
 import { DemoSlotPlayer } from "@/components/games/demo-slots/demo-slot-player";
 
-// next/image and next/link need the Next runtime; the lobby only relies on their anchor/img output.
+// next/image and next/link need the Next runtime; these tests only need lightweight DOM stand-ins.
 vi.mock("next/image", () => ({
   default: () => <span aria-hidden="true" />,
 }));
@@ -101,31 +101,59 @@ describe("demo slot lobby", () => {
 });
 
 describe("demo slot player", () => {
-  it("embeds the provider url in an iframe instead of navigating to it", () => {
+  it("embeds the provider URL and keeps a safe direct-launch fallback available", () => {
     const game = DEMO_SLOTS[0];
     const { container } = render(<DemoSlotPlayer game={game} />);
     const frame = container.querySelector("iframe");
     expect(frame).toBeTruthy();
     expect(frame?.getAttribute("src")).toBe(game.url);
     expect(frame?.getAttribute("allow")).toContain("fullscreen");
+    expect(frame?.hasAttribute("allowfullscreen")).toBe(true);
     expect(frame?.getAttribute("referrerpolicy")).toBe("strict-origin");
-    expect(container.querySelectorAll(`a[href="${game.url}"]`)).toHaveLength(0);
-    expect(container.querySelectorAll('a[target="_blank"]')).toHaveLength(0);
-    // Back to the lobby, not to the provider.
+
+    const directLink = container.querySelector(`a[href="${game.url}"]`);
+    expect(directLink?.getAttribute("target")).toBe("_blank");
+    expect(directLink?.getAttribute("rel")).toContain("noopener");
+    expect(directLink?.getAttribute("referrerpolicy")).toBe("strict-origin");
+    expect(screen.getByRole("button", { name: /ลองโหลดเกมอีกครั้ง/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: /คลังเดโม/ }).getAttribute("href")).toBe(
       "/games/demo-slots",
     );
   });
 
-  it("keeps the slow-load recovery inside the site", () => {
+  it("remounts the provider frame when retry is pressed", () => {
+    const { container } = render(<DemoSlotPlayer game={DEMO_SLOTS[0]} />);
+    const firstFrame = container.querySelector("iframe");
+
+    fireEvent.click(screen.getByRole("button", { name: /ลองโหลดเกมอีกครั้ง/ }));
+
+    expect(container.querySelector("iframe")).not.toBe(firstFrame);
+  });
+
+  it("does not mistake the iframe load event for proof that gameplay started", () => {
+    const game = DEMO_SLOTS[0];
+    const { container } = render(<DemoSlotPlayer game={game} />);
+    const frame = container.querySelector("iframe");
+    expect(frame).toBeTruthy();
+
+    fireEvent.load(frame!);
+
+    expect(screen.getByRole("status").textContent).toMatch(/ตรวจสอบการเริ่มเล่น.*ไม่ได้/);
+    expect(container.querySelector(".dsl-frame-actions")?.className).toContain("is-warning");
+    expect(container.querySelector(".dsl-status-dot")?.className).toBe("dsl-status-dot");
+    expect(container.querySelector(`a[href="${game.url}"]`)).toBeTruthy();
+    expect(container.querySelector(".dsl-loading")).toBeNull();
+  });
+
+  it("shows an actionable warning when the provider frame does not respond", () => {
     vi.useFakeTimers();
     const game = DEMO_SLOTS[0];
     const { container } = render(<DemoSlotPlayer game={game} />);
 
     act(() => vi.advanceTimersByTime(12000));
 
-    expect(screen.getByText(/เกมใช้เวลาโหลดนาน/)).toBeTruthy();
-    expect(container.querySelectorAll(`a[href="${game.url}"]`)).toHaveLength(0);
-    expect(container.querySelectorAll('a[target="_blank"]')).toHaveLength(0);
+    expect(screen.getByRole("status").textContent).toMatch(/ยังไม่ได้รับการตอบกลับ/);
+    expect(screen.getByText(/ยังไม่ยืนยันว่าเกมแสดงผลได้/)).toBeTruthy();
+    expect(container.querySelector(`a[href="${game.url}"]`)).toBeTruthy();
   });
 });
