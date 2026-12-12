@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { Hand, Plus } from "lucide-react";
+import { Hand, Plus, Spade } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { HandBadge, PlayingCard } from "@/components/playing-card";
 import { useAuth, useToast } from "@/components/providers";
@@ -449,7 +449,7 @@ export function PokDengGame() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/30">
+          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/50">
             {th ? "9 แต้มสูงสุด · เสมอคืนเงิน" : "9 is highest · ties push"}
           </div>
 
@@ -457,8 +457,8 @@ export function PokDengGame() {
           <div className="flex flex-col items-center gap-2">
             <div className="flex min-h-[5.4rem] items-center justify-center -space-x-3 sm:min-h-28 sm:space-x-2">
               {hand.player.length === 0 ? (
-                <div className="flex h-[5.4rem] w-[3.15rem] items-center justify-center rounded-xl border border-dashed border-white/15 text-2xl text-white/20 sm:h-28 sm:w-[4.4rem]">
-                  🂠
+                <div className="flex h-[5.4rem] w-[3.15rem] items-center justify-center rounded-xl border border-dashed border-white/15 text-white/25 sm:h-28 sm:w-[4.4rem]">
+                  <Spade className="h-5 w-5" />
                 </div>
               ) : (
                 hand.player.map((code, index) => (

@@ -311,8 +311,11 @@ export function TowerGame() {
                     )}
                   >
                     <div className="w-12 shrink-0 text-right">
-                      <div className={cn("font-mono text-[12px] font-bold tabular-nums", isCurrent ? "text-cyan-200" : "text-white/40")}>
+                      <div className={cn("font-mono text-[12px] font-bold tabular-nums", isCurrent ? "text-cyan-200" : "text-white/55")}>
                         ×{multAt(f + 1, tiles).toFixed(2)}
+                      </div>
+                      <div className={cn("font-mono text-[9.5px] font-semibold", isCurrent ? "text-cyan-200/70" : "text-white/35")}>
+                        #{f + 1}
                       </div>
                     </div>
                     <div className={cn("grid flex-1 gap-1.5", tiles === 3 ? "grid-cols-3" : "grid-cols-2")}>
@@ -327,7 +330,7 @@ export function TowerGame() {
                             disabled={!isCurrent || busy}
                             onClick={() => pick(t)}
                             className={cn(
-                              "flex h-9 items-center justify-center rounded-lg border font-mono text-sm transition",
+                              "flex h-10 items-center justify-center rounded-lg border font-mono text-sm transition sm:h-11",
                               isHit
                                 ? "border-red-400 bg-red-500/30 text-red-100"
                                 : mineHere && settled
@@ -336,7 +339,7 @@ export function TowerGame() {
                                     ? "border-emerald-300/50 bg-emerald-400/20 text-emerald-200"
                                     : isCurrent
                                       ? "border-white/[0.14] bg-white/[0.05] text-white/70 hover:border-cyan-300/60 hover:bg-cyan-300/15 hover:text-white"
-                                      : "border-white/[0.06] bg-white/[0.02] text-white/25",
+                                      : "border-white/[0.08] bg-white/[0.02] text-white/40",
                               !isCurrent && "cursor-default",
                             )}
                           >
@@ -366,7 +369,7 @@ export function TowerGame() {
               { label: th ? "ชั้นถัดไป" : "Next floor", value: floor < FLOORS ? `×${multAt(floor + 1, tiles).toFixed(2)}` : "—" },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-white/55">{s.label}</div>
                 <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
               </div>
             ))}
@@ -388,7 +391,7 @@ export function TowerGame() {
                   <HandCoins className="mr-1.5 h-4 w-4" />
                   {floor < 1 ? (th ? "ผ่านชั้นแรกก่อนถึงถอนได้" : "Clear floor 1 to cash out") : `${th ? "ถอน" : "Cash out"} ${fmt(potential)}`}
                 </Button>
-                <p className="text-center text-[12px] text-white/35">
+                <p className="text-center text-[12px] text-white/50">
                   {th ? `ตัวคูณสูงสุด ×${fmt(cap)} · ครบ 9 ชั้นจ่ายเต็มทันที` : `Cap ×${fmt(cap)} · clearing floor 9 pays at once`}
                 </p>
               </>

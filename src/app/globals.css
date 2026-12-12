@@ -3415,3 +3415,45 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
 }
 .cu-step.is-done .cu-step__n { background: #33ff88; color: #04150c; }
 .cu-anchor { scroll-margin-top: 5.5rem; }
+
+/* =====================================================================================
+   Table games v2 (2026-12-13) — a real felt surface under the cards, not a flat panel.
+   The ring and the wordmark are drawn at 7–10% opacity: enough to read as a casino table,
+   never enough to fight the cards for attention. Contrast of the cards themselves is
+   unchanged (white faces on green felt = far above 4.5:1).
+   ===================================================================================== */
+.bacc-table {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.bacc-table__ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(90%, 44rem);
+  aspect-ratio: 2.35 / 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(245, 194, 75, 0.12);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, 0.35),
+    0 0 0 14px rgba(245, 194, 75, 0.022);
+}
+.bacc-table__mark {
+  position: absolute;
+  left: 50%;
+  bottom: 15%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 6.5vw, 58px);
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  color: rgba(245, 194, 75, 0.07);
+}
+@media (max-width: 430px) {
+  .bacc-table__ring { width: 96%; aspect-ratio: 2 / 1; }
+  .bacc-table__mark { bottom: 12%; letter-spacing: 0.22em; }
+}

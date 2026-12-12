@@ -283,7 +283,7 @@ export function VideoPokerGame() {
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-6 overflow-hidden px-3 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
-          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/35">
+          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/60">
             {phase === "dealt"
               ? th
                 ? "แตะไพ่เพื่อเก็บ · ไพ่ที่ไม่เก็บจะถูกเปลี่ยน"
@@ -296,7 +296,7 @@ export function VideoPokerGame() {
           <div className="flex items-start justify-center gap-1 sm:gap-2">
             {hand.length === 0
               ? Array.from({ length: 5 }, (_, index) => (
-                  <PlayingCard key={index} faceDown className="h-[4.6rem] w-[2.7rem] sm:h-28 sm:w-[4.4rem]" />
+                  <PlayingCard key={index} faceDown className="h-[5.7rem] w-[3.4rem] sm:h-28 sm:w-[4.4rem]" />
                 ))
               : hand.map((code, index) => {
                   const held = holds[index];
@@ -318,15 +318,15 @@ export function VideoPokerGame() {
                           code={code}
                           delay={index * 125}
                           highlight={phase === "done" && resultKey !== null && resultKey !== "none"}
-                          className="h-[4.6rem] w-[2.7rem] sm:h-28 sm:w-[4.4rem]"
+                          className="h-[5.7rem] w-[3.4rem] sm:h-28 sm:w-[4.4rem]"
                         />
                       </button>
                       <span
                         className={cn(
-                          "flex h-6 min-w-[3rem] items-center justify-center rounded-[10px] border px-2 text-[10px] font-black uppercase tracking-wider transition",
+                          "flex h-6 min-w-[3rem] items-center justify-center rounded-[10px] border px-2 text-[11px] font-black uppercase tracking-wider transition",
                           held
                             ? "border-gold bg-gold/20 text-gold"
-                            : "border-white/10 bg-black/30 text-white/35",
+                            : "border-white/15 bg-black/35 text-white/55",
                         )}
                       >
                         {held ? (
