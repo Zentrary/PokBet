@@ -301,6 +301,21 @@ h1, h2, h3, h4, .font-display {
   border-bottom: 1px solid rgba(168, 255, 200, 0.16);
   box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.8);
 }
+/* column separators: without them the tarmac read as one empty field */
+.chicken-lanes::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.05) 0 1px,
+    transparent 1px 3.9rem
+  );
+  opacity: 0.55;
+}
+
 .chicken-lanes {
   isolation: isolate;
 }
@@ -310,6 +325,8 @@ h1, h2, h3, h4, .font-display {
   inset: 0;
   border-radius: 12px;
   background:
+    /* alternating lane bands: reads as lanes at a glance instead of one grey field */
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0 50px, rgba(0, 0, 0, 0.055) 50px 100px),
     radial-gradient(58% 150% at 10% 50%, rgba(196, 236, 220, 0.10), transparent 60%),
     radial-gradient(46% 150% at 42% 46%, rgba(170, 220, 210, 0.07), transparent 62%),
     repeating-linear-gradient(to right, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 60px),
@@ -344,8 +361,8 @@ h1, h2, h3, h4, .font-display {
   height: 3px;
   background-image: repeating-linear-gradient(
     to right,
-    rgba(242, 250, 246, 0.30) 0 16px,
-    transparent 16px 34px
+    rgba(242, 250, 246, 0.20) 0 18px,
+    transparent 18px 38px
   );
   border-radius: 2px;
   filter: blur(0.3px);
@@ -1919,8 +1936,13 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
 .dice-console {
   position: relative;
   z-index: 1;
-  width: min(100%, 35rem);
-  padding: clamp(0.85rem, 3vw, 1.2rem);
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.6rem, 1.6vh, 1.1rem);
+  padding: clamp(0.85rem, 3vw, 1.35rem);
   overflow: hidden;
   border: 1px solid rgba(120, 205, 231, 0.21);
   border-radius: 1.3rem;
@@ -2278,68 +2300,32 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   to { top: 102%; opacity: 0; }
 }
 
-/* Plinko: a lit drop cabinet with metal pegs, a soft ball shadow and impact rings. */
+/* Plinko: a full-bleed drop field — metal pegs, lit bins and a floating result chip.
+   CHANGED (items 1 + 5): the cabinet (head/foot bars, inner border) is gone, so the board
+   is the only surface inside the stage card instead of a second frame within a frame. */
 .plinko-stage {
-  background: radial-gradient(ellipse 70% 56% at 50% 42%, rgba(34, 164, 193, 0.09), transparent 90%);
-}
-
-.plinko-cabinet {
-  position: relative;
-  width: min(100%, 40rem);
-  padding: 0.55rem clamp(0.25rem, 2vw, 0.85rem) 0.42rem;
-  overflow: hidden;
-  border: 1px solid rgba(114, 219, 237, 0.18);
-  border-radius: 1rem;
   background:
-    radial-gradient(ellipse 78% 70% at 50% 18%, rgba(42, 147, 181, 0.11), transparent 85%),
-    linear-gradient(180deg, rgba(6, 18, 29, 0.84), rgba(8, 13, 23, 0.92));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 42px -34px rgba(0, 0, 0, 0.96);
+    radial-gradient(ellipse 74% 58% at 50% 40%, rgba(34, 164, 193, 0.11), transparent 88%),
+    radial-gradient(ellipse 90% 60% at 50% 108%, rgba(124, 92, 255, 0.08), transparent 80%);
 }
 
-.plinko-stage[data-risk="high"] .plinko-cabinet { border-color: rgba(242, 105, 178, 0.28); }
-
-.plinko-cabinet__head,
-.plinko-cabinet__head > span,
-.plinko-cabinet__foot {
-  display: flex;
-  align-items: center;
-}
-
-.plinko-cabinet__head {
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.12rem 0.2rem 0.55rem;
-  border-bottom: 1px solid rgba(213, 239, 249, 0.08);
-  color: rgba(194, 218, 231, 0.58);
-  font-family: var(--font-mono);
-  font-size: 8px;
-  font-weight: 750;
-  letter-spacing: 0.13em;
-}
-
-.plinko-cabinet__head > span { gap: 0.4rem; white-space: nowrap; }
-.plinko-cabinet__head i { width: 6px; height: 6px; border-radius: 50%; background: #54e7f5; box-shadow: 0 0 8px rgba(84, 231, 245, 0.8); }
-.plinko-cabinet__head b { padding: 0.16rem 0.3rem; border: 1px solid rgba(161, 181, 204, 0.17); border-radius: 0.27rem; color: rgba(223, 233, 244, 0.76); font: inherit; }
-.plinko-board-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.plinko-bin-label { paint-order: stroke; stroke: rgba(4, 9, 17, 0.22); stroke-width: 1px; }
-.plinko-bin--landed { filter: brightness(1.28) drop-shadow(0 0 5px rgba(255, 255, 255, 0.45)); }
-.plinko-ball-core { filter: drop-shadow(0 0 4px rgba(255, 220, 132, 0.6)); }
-.plinko-ball-halo { filter: blur(1px); }
+.plinko-board-svg { display: block; width: 100%; height: auto; max-height: 100%; overflow: visible; }
+.plinko-bin-label { paint-order: stroke; stroke: rgba(4, 9, 17, 0.18); stroke-width: 1px; }
+.plinko-bin-group { transition: filter 160ms ease; }
+.plinko-bin-group--landed { filter: brightness(1.32) drop-shadow(0 0 7px rgba(255, 255, 255, 0.5)); }
+.plinko-ball-core { filter: drop-shadow(0 0 5px rgba(255, 220, 132, 0.65)); }
+.plinko-ball-halo { filter: blur(1.4px); }
 .plinko-impact-ring { opacity: 0; transform-box: fill-box; transform-origin: center; animation: plinko-impact-ring 340ms ease-out both; }
 
-.plinko-cabinet__foot {
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.52rem 0.2rem 0.12rem;
-  border-top: 1px solid rgba(213, 239, 249, 0.08);
-  color: rgba(179, 204, 219, 0.48);
-  font-family: var(--font-mono);
-  font-size: 7px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+.plinko-result {
+  animation: plinko-result-in 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  box-shadow: 0 14px 34px -22px #000;
 }
 
-.plinko-cabinet__foot strong { color: #f6cf72; font-size: 10px; letter-spacing: 0.03em; }
+@keyframes plinko-result-in {
+  0% { opacity: 0; transform: translateY(8px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 
 @keyframes plinko-impact-ring {
   0% { opacity: 0.84; transform: scale(0.45); }
@@ -2389,7 +2375,8 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   position: relative;
   z-index: 1;
   display: grid;
-  width: min(100%, 18rem);
+  /* CHANGED (item 5): the coin filled a third of the card; it scales with the stage now. */
+  width: min(100%, clamp(18rem, 34vh, 27rem));
   aspect-ratio: 1;
   place-items: center;
   margin-top: 0.65rem;
@@ -2546,8 +2533,6 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   .dice-console__brand small { font-size: 7px; }
   .dice-console__status { gap: 0.3rem; padding-inline: 0.4rem; font-size: 7px; }
   .dice-console__mark { width: 2rem; height: 2rem; }
-  .plinko-cabinet__head,
-  .plinko-cabinet__foot { letter-spacing: 0.06em; }
   .coinflip-readout { gap: 0.55rem; padding-inline: 0.65rem; }
   .coinflip-readout__side { font-size: 10px; }
 }

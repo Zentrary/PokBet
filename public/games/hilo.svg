@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" width="1440" height="810" role="img" aria-labelledby="t d">
+  <title id="t">Hi–Lo — a hand-drawn card table</title>
+  <desc id="d">A cream playing card resting on green felt between a green up-chevron and an amber down-chevron, with poker chips and a gold rail.</desc>
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="38%" r="78%">
+      <stop offset="0%" stop-color="#16493a" />
+      <stop offset="46%" stop-color="#0e2b22" />
+      <stop offset="100%" stop-color="#060f0c" />
+    </radialGradient>
+    <radialGradient id="spot" cx="50%" cy="30%" r="58%">
+      <stop offset="0%" stop-color="#ffe6a8" stop-opacity="0.20" />
+      <stop offset="100%" stop-color="#ffe6a8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1c14" />
+      <stop offset="45%" stop-color="#5c3a22" />
+      <stop offset="100%" stop-color="#1a110c" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe9ad" />
+      <stop offset="38%" stop-color="#f3c96b" />
+      <stop offset="72%" stop-color="#c9993c" />
+      <stop offset="100%" stop-color="#8d6420" />
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#fbf7ec" />
+      <stop offset="62%" stop-color="#efe6d0" />
+      <stop offset="100%" stop-color="#dccfb2" />
+    </linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b2a52" />
+      <stop offset="55%" stop-color="#101a33" />
+      <stop offset="100%" stop-color="#0a1122" />
+    </linearGradient>
+    <linearGradient id="upG" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#1f9d67" />
+      <stop offset="100%" stop-color="#5df2a8" />
+    </linearGradient>
+    <linearGradient id="downG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2b25c" />
+      <stop offset="100%" stop-color="#c2452f" />
+    </linearGradient>
+    <radialGradient id="chipRed" cx="42%" cy="34%" r="70%">
+      <stop offset="0%" stop-color="#ff8a7a" />
+      <stop offset="55%" stop-color="#c8392c" />
+      <stop offset="100%" stop-color="#7a1c14" />
+    </radialGradient>
+    <radialGradient id="chipBlue" cx="42%" cy="34%" r="70%">
+      <stop offset="0%" stop-color="#7fd8f5" />
+      <stop offset="55%" stop-color="#1f6f9c" />
+      <stop offset="100%" stop-color="#0d3550" />
+    </radialGradient>
+    <radialGradient id="chipDark" cx="42%" cy="34%" r="70%">
+      <stop offset="0%" stop-color="#5a6683" />
+      <stop offset="55%" stop-color="#232c42" />
+      <stop offset="100%" stop-color="#0d1320" />
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18" />
+    </filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000814" flood-opacity="0.55" />
+    </filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <pattern id="feltWeave" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="none" />
+      <path d="M0 3 H6" stroke="#ffffff" stroke-opacity="0.016" stroke-width="1" />
+      <path d="M3 0 V6" stroke="#000000" stroke-opacity="0.03" stroke-width="1" />
+    </pattern>
+    <pattern id="cardBack" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="26" height="26" fill="url(#back)" />
+      <path d="M0 13 H26 M13 0 V26" stroke="#3c69ff" stroke-opacity="0.20" stroke-width="2" />
+      <circle cx="13" cy="13" r="2.2" fill="#7ea6ff" fill-opacity="0.28" />
+    </pattern>
+    <!-- one spade pip, drawn once and reused -->
+    <path id="spade" d="M0 -22 C 9 -11 20 -4 20 6 C 20 15 13 21 5 21 C 1 21 -1 19 -3 16 C -3 24 -1 30 4 35 L -10 35 C -5 30 -3 24 -3 16 C -5 19 -7 21 -11 21 C -19 21 -26 15 -26 6 C -26 -4 -15 -11 0 -22 Z" />
+  </defs>
+
+  <!-- room: felt table, spotlight, rail -->
+  <rect width="1440" height="810" fill="url(#felt)" />
+  <rect width="1440" height="810" fill="url(#feltWeave)" />
+  <ellipse cx="720" cy="300" rx="620" ry="330" fill="url(#spot)" />
+  <g opacity="0.5" filter="url(#soft)">
+    <circle cx="232" cy="168" r="52" fill="#2f7f63" />
+    <circle cx="1258" cy="206" r="44" fill="#2f7f63" />
+  </g>
+
+  <!-- back rail arc -->
+  <path d="M-40 742 C 300 604 1140 604 1480 742 L1480 810 L-40 810 Z" fill="url(#rail)" />
+  <path d="M-40 742 C 300 604 1140 604 1480 742" fill="none" stroke="url(#gold)" stroke-width="7" stroke-opacity="0.85" />
+  <path d="M-40 758 C 300 622 1140 622 1480 758" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="3" />
+
+  <!-- betting line on the cloth -->
+  <path d="M250 470 C 470 392 970 392 1190 470" fill="none" stroke="#d8f7e6" stroke-opacity="0.10" stroke-width="3" stroke-dasharray="14 12" />
+
+  <!-- face-down card behind, tilted -->
+  <g transform="translate(716 358) rotate(-13)" filter="url(#drop)" opacity="0.96">
+    <rect x="-152" y="-220" width="304" height="440" rx="26" fill="url(#cardBack)" stroke="#8fb4ff" stroke-opacity="0.22" stroke-width="3" />
+    <rect x="-134" y="-202" width="268" height="404" rx="18" fill="none" stroke="#cfe0ff" stroke-opacity="0.22" stroke-width="2" />
+  </g>
+
+  <!-- the face-up card -->
+  <g transform="translate(722 344) rotate(6) scale(0.94)" filter="url(#drop)">
+    <rect x="-168" y="-238" width="336" height="476" rx="26" fill="url(#paper)" />
+    <rect x="-168" y="-238" width="336" height="476" rx="26" fill="none" stroke="url(#gold)" stroke-width="6" />
+    <rect x="-150" y="-220" width="300" height="440" rx="16" fill="none" stroke="#8e2418" stroke-opacity="0.16" stroke-width="2" />
+
+    <!-- pips: a six of spades, laid out like a real face -->
+    <g fill="#16233a">
+      <g transform="translate(-62 -140) scale(0.86)"><use href="#spade" /></g>
+      <g transform="translate(62 -140) scale(0.86)"><use href="#spade" /></g>
+      <g transform="translate(-62 6) scale(0.86)"><use href="#spade" /></g>
+      <g transform="translate(62 6) scale(0.86)"><use href="#spade" /></g>
+      <g transform="translate(-62 152) scale(0.86)"><use href="#spade" /></g>
+      <g transform="translate(62 152) scale(0.86)"><use href="#spade" /></g>
+    </g>
+    <!-- corner marks -->
+    <g fill="#16233a" opacity="0.9">
+      <text x="-138" y="-176" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="700">6</text>
+      <text x="-136" y="-136" font-family="Georgia, 'Times New Roman', serif" font-size="38">♠</text>
+      <g transform="rotate(180)">
+        <text x="-138" y="-176" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="700">6</text>
+        <text x="-136" y="-136" font-family="Georgia, 'Times New Roman', serif" font-size="38">♠</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- higher / lower chevrons -->
+  <g filter="url(#glow)" opacity="0.96">
+    <path d="M1010 232 L1078 300 L1010 368 L966 368 L1034 300 L966 232 Z" fill="url(#upG)" />
+    <path d="M1054 232 L1122 300 L1054 368 L1010 368 L1078 300 L1010 232 Z" fill="url(#upG)" opacity="0.55" />
+  </g>
+  <g filter="url(#glow)" opacity="0.96">
+    <path d="M430 232 L498 300 L430 368 L386 368 L454 300 L386 232 Z" fill="url(#downG)" />
+    <path d="M474 232 L542 300 L474 368 L430 368 L498 300 L430 232 Z" fill="url(#downG)" opacity="0.55" />
+  </g>
+
+  <!-- chip stacks on the felt -->
+  <g>
+    <g transform="translate(268 596) scale(1.1)">
+      <ellipse cx="0" cy="34" rx="86" ry="22" fill="#02110c" opacity="0.5" />
+      <g stroke="#00000055" stroke-width="2">
+        <ellipse cx="0" cy="18" rx="80" ry="24" fill="url(#chipBlue)" />
+        <ellipse cx="0" cy="4" rx="80" ry="24" fill="url(#chipBlue)" />
+        <ellipse cx="0" cy="-10" rx="80" ry="24" fill="url(#chipBlue)" />
+      </g>
+      <ellipse cx="0" cy="-10" rx="80" ry="24" fill="none" stroke="#bfe9ff" stroke-opacity="0.4" stroke-width="3" />
+      <g stroke="#e9f6ff" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round">
+        <path d="M-66 -14 L-50 -18" />
+        <path d="M66 -14 L50 -18" />
+        <path d="M0 -36 L0 -30" />
+        <path d="M0 12 L0 18" />
+      </g>
+    </g>
+    <g transform="translate(1172 602) scale(1.1)">
+      <ellipse cx="0" cy="34" rx="92" ry="24" fill="#02110c" opacity="0.5" />
+      <g stroke="#00000055" stroke-width="2">
+        <ellipse cx="0" cy="24" rx="86" ry="26" fill="url(#chipRed)" />
+        <ellipse cx="0" cy="8" rx="86" ry="26" fill="url(#chipDark)" />
+        <ellipse cx="0" cy="-8" rx="86" ry="26" fill="url(#chipRed)" />
+      </g>
+      <ellipse cx="0" cy="-8" rx="86" ry="26" fill="none" stroke="#ffd0c6" stroke-opacity="0.45" stroke-width="3" />
+      <g stroke="#ffe6df" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round">
+        <path d="M-72 -12 L-54 -16" />
+        <path d="M72 -12 L54 -16" />
+        <path d="M0 -34 L0 -28" />
+        <path d="M0 10 L0 16" />
+      </g>
+    </g>
+    <!-- a lone gold coin -->
+    <g transform="translate(972 596) scale(1.15)">
+      <ellipse cx="0" cy="20" rx="34" ry="10" fill="#02110c" opacity="0.45" />
+      <circle cx="0" cy="0" r="30" fill="url(#gold)" />
+      <circle cx="0" cy="0" r="22" fill="none" stroke="#7a5416" stroke-opacity="0.5" stroke-width="2" />
+      <path d="M0 -12 L0 12 M-7 -4 L0 -12 L7 -4" fill="none" stroke="#7a5416" stroke-opacity="0.75" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <!-- scattered chips / bokeh sparks -->
+  <g opacity="0.5">
+    <circle cx="486" cy="150" r="3" fill="#ffe9ad" />
+    <circle cx="1188" cy="132" r="2.4" fill="#ffe9ad" />
+    <circle cx="866" cy="96" r="2.8" fill="#7cf7b6" />
+    <circle cx="604" cy="118" r="2" fill="#ffb08a" />
+    <circle cx="1282" cy="352" r="2.6" fill="#ffe9ad" />
+    <circle cx="176" cy="330" r="2.2" fill="#7cf7b6" />
+  </g>
+
+  <!-- vignette -->
+  <rect width="1440" height="810" fill="none" />
+  <path d="M0 0 H1440 V810 H0 Z" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="60" />
+</svg>

@@ -27,9 +27,11 @@ import { rtpEngine } from "@/lib/rtp-stats";
  */
 
 const W = 640;
-const TOP = 30;
-const ROW_GAP = 31;
-const BIN_H = 36;
+const TOP = 34;
+// CHANGED (item 1): rows breathe now — the old 31px pitch packed the pegs so tightly that the
+// board looked like a small toy inside the card; 40px gives the field a full-height shape.
+const ROW_GAP = 40;
+const BIN_H = 40;
 const MAX_BALLS = 14;
 
 type BallState = {
@@ -173,7 +175,7 @@ export function PlinkoGame() {
   const balance = demo ? demoWallet.balance : wallet;
   const table = PLINKO_TABLES[risk][rows];
   const riskLabel = th ? risk === "low" ? "ต่ำ" : risk === "med" ? "กลาง" : "สูง" : risk.toUpperCase();
-  const height = TOP + rows * ROW_GAP + BIN_H + 16;
+  const height = TOP + rows * ROW_GAP + BIN_H + 40;
   const spacing = W / (rows + 1);
   const canDrop =
     config.plinko_enabled &&
@@ -350,105 +352,124 @@ export function PlinkoGame() {
       title={th ? "พลิงโก้" : "Plinko"}
       sub={th ? "ปล่อยลูกผ่านตะปู · ขอบจ่ายสูงสุด ×1,000" : "Drop through 8–16 peg rows — edge bins pay up to ×1,000"}
       stage={
-        <div className="plinko-stage relative flex min-h-[24rem] flex-col items-center overflow-hidden px-3 py-5" data-row-count={rows} data-risk={risk}>
-          {/* Reserve the result rail so landing balls never move the board. */}
-          <div className="order-last mt-2 flex min-h-[5.5rem] w-full items-center justify-center lg:order-none lg:mt-0">
-            {banner ? (
-              <ResultBanner className="mb-0" won={banner.won} text={banner.text} sub={banner.sub} />
-            ) : (
-              <p className="text-xs text-white/50">{th ? "ผลลูกล่าสุดจะแสดงตรงนี้" : "The last ball's result appears here"}</p>
-            )}
+        // CHANGED (items 1 + 5): the board used to sit inside a cabinet inside the card, with a
+        // reserved band above it for the last result — two frames and a strip of dead space that
+        // made the game look small. The cabinet is gone; the board now fills the card edge to
+        // edge, the last result floats over it, and nothing else competes with the pegs.
+        <div className="plinko-stage relative flex h-full flex-col overflow-hidden" data-row-count={rows} data-risk={risk}>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-3 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">
+            <span className="inline-flex items-center gap-1.5">
+              <i className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_9px_#22d3ee]" aria-hidden />
+              {th ? "สนามหยอด" : "Drop field"}
+            </span>
+            <span className="tabular-nums">
+              {rows} {th ? "แถว" : "rows"} <span className="text-white/20">·</span> {riskLabel}
+            </span>
           </div>
 
-          <div className="plinko-cabinet">
-            <div className="plinko-cabinet__head">
-              <span><i aria-hidden="true" />{th ? "ตารางลูกบอล" : "DROP FIELD"}</span>
-              <span>{rows} {th ? "แถว" : "ROWS"}<b>{riskLabel}</b></span>
-            </div>
-            <svg viewBox={`0 0 ${W} ${height}`} className="plinko-board-svg" role="img" aria-label={th ? `กระดาน Plinko ${rows} แถว ความเสี่ยง${riskLabel}` : `Plinko board, ${rows} rows, ${riskLabel} risk`}>
-            <defs>
-              <radialGradient id="plinko-ball" cx="32%" cy="27%" r="78%">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="24%" stopColor="#fff0bd" />
-                <stop offset="62%" stopColor="#f6bd4d" />
-                <stop offset="100%" stopColor="#9e5a13" />
-              </radialGradient>
-              <radialGradient id="plinko-peg-metal" cx="34%" cy="28%" r="75%">
-                <stop offset="0%" stopColor="#f3fbff" />
-                <stop offset="32%" stopColor="#a9c5d5" />
-                <stop offset="75%" stopColor="#5c7186" />
-                <stop offset="100%" stopColor="#263749" />
-              </radialGradient>
-              <radialGradient id="plinko-spotlight" cx="50%" cy="0%" r="95%">
-                <stop offset="0%" stopColor="#64e8f4" stopOpacity="0.17" />
-                <stop offset="100%" stopColor="#64e8f4" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <ellipse cx={W / 2} cy={TOP + rows * ROW_GAP * 0.42} rx={W * 0.46} ry={rows * ROW_GAP * 0.56} fill="url(#plinko-spotlight)" />
+          <div className="flex flex-1 items-center justify-center px-2 pb-4 pt-9 sm:pb-6">
+            <svg
+              viewBox={`0 0 ${W} ${height}`}
+              preserveAspectRatio="xMidYMid meet"
+              className="plinko-board-svg max-h-full w-full"
+              role="img"
+              aria-label={th ? `กระดาน Plinko ${rows} แถว ความเสี่ยง${riskLabel}` : `Plinko board, ${rows} rows, ${riskLabel} risk`}
+            >
+              <defs>
+                <radialGradient id="plinko-ball" cx="32%" cy="27%" r="78%">
+                  <stop offset="0%" stopColor="#ffffff" />
+                  <stop offset="24%" stopColor="#fff0bd" />
+                  <stop offset="62%" stopColor="#f6bd4d" />
+                  <stop offset="100%" stopColor="#9e5a13" />
+                </radialGradient>
+                <radialGradient id="plinko-peg" cx="34%" cy="28%" r="78%">
+                  <stop offset="0%" stopColor="#ffffff" />
+                  <stop offset="34%" stopColor="#cfe6f3" />
+                  <stop offset="72%" stopColor="#7d97ab" />
+                  <stop offset="100%" stopColor="#31465b" />
+                </radialGradient>
+                <radialGradient id="plinko-spotlight" cx="50%" cy="8%" r="86%">
+                  <stop offset="0%" stopColor="#7defff" stopOpacity="0.20" />
+                  <stop offset="55%" stopColor="#5fe6f7" stopOpacity="0.06" />
+                  <stop offset="100%" stopColor="#5fe6f7" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="plinko-chute" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.85" />
+                  <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.1" />
+                </linearGradient>
+              </defs>
 
-            {/* drop slot */}
-            <path d={`M ${W / 2 - 13} 2 L ${W / 2} 16 L ${W / 2 + 13} 2`} fill="none" stroke="#f5c24b66" strokeWidth="2.5" strokeLinecap="round" />
+              {/* drop chute at the apex */}
+              <path d={`M ${W / 2 - 16} 3 L ${W / 2 - 16} 12 L ${W / 2} 24 L ${W / 2 + 16} 12 L ${W / 2 + 16} 3`} fill="none" stroke="url(#plinko-chute)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx={W / 2} cy={4} r="3" fill="#a5f3fc" />
+              <circle cx={W / 2} cy={4} r="7" fill="#22d3ee" opacity="0.18" />
 
-            {/* pegs */}
-            {Array.from({ length: rows }, (_, ri) => {
-              const d = ri + 1;
-              return Array.from({ length: d + 1 }, (_, k) => (
-                <g key={`${d}-${k}`} className="plinko-peg">
-                  <circle cx={W / 2 + (k - d / 2) * spacing + 0.8} cy={TOP + d * ROW_GAP + 1} r="4.2" fill="#000814" opacity="0.55" />
-                  <circle cx={W / 2 + (k - d / 2) * spacing} cy={TOP + d * ROW_GAP} r="3.2" fill="url(#plinko-peg-metal)" stroke="#c9ecf8" strokeOpacity="0.45" strokeWidth="0.65" />
-                  <circle cx={W / 2 + (k - d / 2) * spacing - 0.85} cy={TOP + d * ROW_GAP - 1} r="0.9" fill="#ffffff" opacity="0.82" />
-                </g>
-              ));
-            })}
+              {/* pegs: a bright cap over a soft shadow, so the field reads as metal on glass */}
+              {Array.from({ length: rows }, (_, ri) => {
+                const d = ri + 1;
+                return Array.from({ length: d + 1 }, (_, k) => {
+                  const cx = W / 2 + (k - d / 2) * spacing;
+                  const cy = TOP + d * ROW_GAP;
+                  return (
+                    <g key={`${d}-${k}`} className="plinko-peg">
+                      <circle cx={cx} cy={cy + 2.2} r="5" fill="#02060b" opacity="0.45" />
+                      <circle cx={cx} cy={cy} r="4.6" fill="url(#plinko-peg)" />
+                      <circle cx={cx - 1.1} cy={cy - 1.4} r="1.5" fill="#ffffff" opacity="0.9" />
+                    </g>
+                  );
+                });
+              })}
 
-            {/* bins */}
-            {table.map((m, b) => {
-              const x = W / 2 + (b - rows / 2) * spacing - spacing / 2 + 1.5;
-              const y = TOP + rows * ROW_GAP + 8;
-              const isFlash = flash?.bin === b;
-              return (
-                <g key={`${b}-${isFlash ? flash.key : "idle"}`}>
-                  <rect
-                    className={`plinko-bin ${isFlash ? "plinko-bin--landed" : ""}`}
-                    x={x}
-                    y={y}
-                    width={spacing - 3}
-                    height={BIN_H - 6}
-                    rx="5"
-                    fill={binColor(m)}
-                    stroke={isFlash ? "#ffffff" : "#ffffff22"}
-                    strokeWidth={isFlash ? 2 : 0.7}
-                    style={isFlash ? { animation: "plinko-flash 0.5s ease-out" } : undefined}
-                  />
-                  <text
-                    className="plinko-bin-label"
-                    x={x + (spacing - 3) / 2}
-                    y={y + (BIN_H - 6) / 2}
-                    fill={m >= 10 && m < 50 ? "#231a04" : "#ffffff"}
-                    fontSize={rows >= 14 ? 9.5 : 11}
-                    fontWeight="800"
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    style={{ fontFamily: "var(--font-mono, monospace)" }}
-                  >
-                    {fmtM(m)}
-                  </text>
-                </g>
-              );
-            })}
+              {/* bins: one lit tile per landing slot, sitting directly under the last row */}
+              {table.map((m, b) => {
+                const x = W / 2 + (b - rows / 2) * spacing - spacing / 2 + 2;
+                const y = TOP + rows * ROW_GAP + 16;
+                const isFlash = flash?.bin === b;
+                const dark = m >= 10 && m < 60;
+                return (
+                  <g key={`${b}-${isFlash ? flash.key : "idle"}`} className={isFlash ? "plinko-bin-group plinko-bin-group--landed" : "plinko-bin-group"}>
+                    <rect x={x} y={y} width={spacing - 4} height={BIN_H - 2} rx="7" fill={binColor(m)} />
+                    <rect x={x} y={y} width={spacing - 4} height={5} rx="2.5" fill="#ffffff" opacity={isFlash ? 0.55 : 0.22} />
+                    <rect x={x} y={y} width={spacing - 4} height={BIN_H - 2} rx="7" fill="none" stroke={isFlash ? "#ffffff" : "#ffffff30"} strokeWidth={isFlash ? 2 : 0.8} />
+                    <text
+                      className="plinko-bin-label"
+                      x={x + (spacing - 4) / 2}
+                      y={y + (BIN_H - 2) / 2 + 1}
+                      fill={dark ? "#20180a" : "#ffffff"}
+                      fontSize={rows >= 14 ? 10 : rows >= 11 ? 12 : 13}
+                      fontWeight="800"
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      style={{ fontFamily: "var(--font-mono, monospace)" }}
+                    >
+                      {fmtM(m)}
+                    </text>
+                  </g>
+                );
+              })}
 
-            {balls.map((b) => (
-              <Ball key={b.id} ball={b} onDone={onBallDone} onTick={onTick} />
-            ))}
+              {balls.map((ball) => (
+                <Ball key={ball.id} ball={ball} onDone={onBallDone} onTick={onTick} />
+              ))}
             </svg>
-            <div className="plinko-cabinet__foot"><span>{th ? "สูงสุด" : "TOP PAY"}</span><strong>×1,000</strong><span>{th ? "ผลจ่ายตามแถวที่ลง" : "PAYOUT BY LANDING BIN"}</span></div>
           </div>
-          <style>{`@keyframes plinko-flash { 0% { filter: brightness(2.1); } 100% { filter: none; } }`}</style>
 
-          <div className="mt-2 flex items-center gap-2 text-xs text-white/40">
-            <CircleDot className="h-3.5 w-3.5 text-cyan-300" />
-            {th ? "ปล่อยรัวได้ ไม่ต้องรอ" : "Drop freely — no need to wait for falling balls"}
-          </div>
+          {/* the last result is a floating chip on the board, not a band that shrinks the field */}
+          {banner && (
+            <div
+              key={banner.text}
+              className={`plinko-result pointer-events-none absolute left-3 top-9 z-10 max-w-[min(21rem,calc(100%-1.5rem))] rounded-xl border px-3 py-1.5 text-[11.5px] font-bold leading-tight backdrop-blur-sm ${
+                banner.won
+                  ? "border-emerald-300/40 bg-emerald-500/20 text-emerald-100"
+                  : "border-rose-300/35 bg-rose-500/15 text-rose-100"
+              }`}
+            >
+              {banner.text}
+              {banner.sub ? <span className="ml-1.5 font-mono text-[10.5px] font-medium text-white/55">{banner.sub}</span> : null}
+            </div>
+          )}
+
+          <style>{`@keyframes plinko-flash { 0% { filter: brightness(2.2); } 100% { filter: none; } }`}</style>
         </div>
       }
       panel={

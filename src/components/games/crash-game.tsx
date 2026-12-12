@@ -888,8 +888,8 @@ export function CrashGame() {
                     const prev = visible[visible.length - 2] ?? head;
                     const dx = Math.max(0.001, xOf(head.t) - xOf(prev.t));
                     const dy = yOf(head.d) - yOf(prev.d);
-                    const slopeDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-                    const tilt = Math.max(-6, Math.min(52, 45 + slopeDeg));
+                    // Screen-space tangent: the chart's y grows downward, like the DOM.
+                    const angle = Math.max(-78, Math.min(-2, (Math.atan2(dy, dx) * 180) / Math.PI));
                     const leftPct = xOf(head.t);
                     const bottomPct = ((60 - yOf(head.d)) / 60) * 100;
                     const sparks = [3, 6, 9, 13, 17]
@@ -907,55 +907,48 @@ export function CrashGame() {
                               width: 8 - i,
                               height: 8 - i,
                               transform: "translate(-50%, 50%)",
-                              background: ["#fde68a", "#f5c24b", "#fb923c", "#f97316", "#ef4444"][i],
-                              opacity: 0.85 - i * 0.15,
+                              background: ["#eafcff", "#a5f3fc", "#67e8f9", "#22d3ee", "#a78bfa"][i],
+                              opacity: 0.7 - i * 0.12,
                               filter: "blur(0.4px)",
-                              boxShadow: "0 0 8px #f59e0b88",
+                              boxShadow: "0 0 8px #22d3ee66",
                             }}
                           />
                         ))}
+                        {/* CHANGED (item 2): the rocket and its flame never sat on the same
+                            axis, so the head is a plain arrow that is rotated onto the curve's
+                            tangent — no separate flame to drift out of line. */}
                         <div
                           className="pointer-events-none absolute z-10"
                           style={{
                             left: `${leftPct}%`,
                             bottom: `${bottomPct}%`,
-                            transform: `translate(-50%, 50%) rotate(${phase === "busted" ? 118 : tilt}deg)`,
+                            transform: `translate(-50%, 50%) rotate(${phase === "busted" ? 0 : angle}deg)`,
                             transition: "transform 120ms linear",
-                            filter: phase === "busted" ? "grayscale(0.7) brightness(0.75)" : undefined,
                           }}
                         >
-                          <div className="relative h-11 w-11">
-                            <span
-                              className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                              style={{
-                                background:
-                                  phase === "busted"
-                                    ? "radial-gradient(circle, #ef444455, transparent 70%)"
-                                    : "radial-gradient(circle, #f5c24b40, transparent 70%)",
-                              }}
+                          <span
+                            className="absolute left-0 top-0 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                            style={{
+                              background:
+                                phase === "busted"
+                                  ? "radial-gradient(circle, #ef444455, transparent 70%)"
+                                  : "radial-gradient(circle, #22d3ee55, transparent 70%)",
+                            }}
+                          />
+                          <svg
+                            viewBox="0 0 32 32"
+                            className="relative -ml-4 -mt-4 h-8 w-8 overflow-visible"
+                            aria-hidden="true"
+                            style={{ filter: phase === "busted" ? "none" : "drop-shadow(0 0 8px rgba(34,211,238,0.85))" }}
+                          >
+                            <path
+                              d="M5 3 L29 16 L5 29 L12 16 Z"
+                              fill={phase === "busted" ? "#fecaca" : "#eafcff"}
+                              stroke={phase === "busted" ? "#ef4444" : "#22d3ee"}
+                              strokeWidth="1.8"
+                              strokeLinejoin="round"
                             />
-                            {phase === "running" && (
-                              <svg viewBox="0 0 48 48" className="crash-flame absolute left-1/2 top-[76%] h-7 w-5 -translate-x-1/2 rotate-180">
-                                <defs>
-                                  <linearGradient id="crash-flame-g" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor="#fef3c7" />
-                                    <stop offset="45%" stopColor="#f5c24b" />
-                                    <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
-                                  </linearGradient>
-                                </defs>
-                                <path d="M24 46 C10 34 8 22 14 12 C17 7 20 3 24 0 C28 3 31 7 34 12 C40 22 38 34 24 46 Z" fill="url(#crash-flame-g)" />
-                              </svg>
-                            )}
-                            <svg viewBox="0 0 48 48" className="relative h-11 w-11 drop-shadow-[0_4px_10px_rgba(124,92,255,0.45)]">
-                              <path d="M24 2 C31 9 34 17 34 27 L14 27 C14 17 17 9 24 2 Z" fill="#f4f1ea" />
-                              <path d="M24 2 C28 6 31 11 32.5 17 L15.5 17 C17 11 20 6 24 2 Z" fill="#7c5cff" />
-                              <circle cx="24" cy="21" r="4.6" fill="#171225" />
-                              <circle cx="24" cy="21" r="3.2" fill="#22d3ee" />
-                              <path d="M14 24 C9 28 6 34 6 40 L14 36 Z" fill="#d8404a" />
-                              <path d="M34 24 C39 28 42 34 42 40 L34 36 Z" fill="#d8404a" />
-                              <rect x="17" y="33" width="14" height="4" rx="2" fill="#f5c24b" />
-                            </svg>
-                          </div>
+                          </svg>
                         </div>
                         {phase === "busted" && (
                           <svg
@@ -978,17 +971,6 @@ export function CrashGame() {
                       </>
                     );
                   })()}
-                {gridDs.map((d) => (
-                  <span
-                    key={d}
-                    className={`absolute left-0 text-[10px] font-bold tabular-nums ${
-                      shown >= d ? (phase === "busted" ? "text-red-300" : "text-cyan") : "text-white/35"
-                    }`}
-                    style={{ bottom: `${((60 - yOf(d)) / 60) * 100}%`, transform: "translateY(50%)" }}
-                  >
-                    ×{d}
-                  </span>
-                ))}
                 {/* CHANGED (Round 48): elapsed-time axis, like the reference charts */}
                 {[0.25, 0.5, 0.75, 1].map((f) => (
                   <span
@@ -1003,9 +985,9 @@ export function CrashGame() {
             );
           })()}
 
-          <div className="relative flex h-full min-h-[24rem] flex-col items-center justify-center px-6 text-center">
-            {phase === "idle" && (
-              <>
+          {/* idle: the pitch sits in the middle of an empty stage */}
+          {phase === "idle" && (
+            <div className="relative flex h-full min-h-[24rem] flex-col items-center justify-center px-6 text-center">
                 <div className="relative">
                   <div className="absolute inset-0 rounded-full bg-cyan/20 blur-2xl" />
                   <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-cyan/25 bg-[#0d1118]">
@@ -1032,73 +1014,58 @@ export function CrashGame() {
                     </div>
                   ))}
                 </div>
-              </>
-            )}
+            </div>
+          )}
 
-            {phase !== "idle" && (
-              <>
+          {/* CHANGED (item 3): the multiplier used to sit in the middle of the stage, which is
+              exactly where the curve and its arrow travel — the digits were sliced by the line
+              on every climb. It is now a HUD pinned to the top-left corner above the plot, out of
+              the arrow's path at every multiplier. */}
+          {phase === "running" && (
+            <div className="pointer-events-none absolute left-3 top-8 z-20 w-[min(15.5rem,48%)] sm:left-6 sm:top-12">
+              <div className="rounded-2xl border border-white/[0.10] bg-[#050a13]/88 px-3 py-2.5 shadow-[0_20px_44px_-32px_#000] backdrop-blur-md sm:px-3.5 sm:py-3">
                 <div
-                  className={`font-display text-6xl font-black tabular-nums transition-colors duration-300 sm:text-7xl ${
-                    phase === "busted"
-                      ? "text-red-400"
-                      : phase === "cashed"
-                        ? "text-emerald-300"
-                        : shown >= 5
-                          ? "text-gold"
-                          : shown >= 2
-                            ? "text-violet-300"
-                            : "text-cyan"
-                  } ${phase === "busted" ? "crash-bust" : ""} ${phase === "running" ? "crash-live rounded-2xl px-4" : ""}`}
-                  style={
-                    phase === "running"
-                      ? { textShadow: shown >= 5 ? "0 0 38px rgba(245,194,75,0.5)" : shown >= 2 ? "0 0 34px rgba(167,139,250,0.5)" : "0 0 32px rgba(34,211,238,0.45)" }
-                      : undefined
-                  }
+                  className={`font-display text-4xl font-black tabular-nums leading-none sm:text-5xl ${
+                    shown >= 5 ? "text-gold" : shown >= 2 ? "text-violet-300" : "text-cyan"
+                  }`}
+                  style={{ textShadow: shown >= 5 ? "0 0 26px rgba(245,194,75,0.45)" : shown >= 2 ? "0 0 24px rgba(167,139,250,0.45)" : "0 0 22px rgba(34,211,238,0.4)" }}
                 >
                   ×{shown.toFixed(2)}
                 </div>
 
                 {phase === "running" && (
                   <>
-                    <div className="mt-4 w-full max-w-xs">
-                      <div className="h-1 overflow-hidden rounded-full bg-white/10">
-                        <div className="h-full bg-gradient-to-r from-cyan to-violet transition-all duration-500" style={{ width: `${progress}%` }} />
-                      </div>
-                      <div className="mt-1.5 flex justify-between text-[10.5px] tabular-nums text-white/55">
-                        <span>{th ? "เวลา" : "time"} {elapsedSec}s</span>
-                        <span>{th ? "ถัดไป" : "next"} ×{Math.max(0, nextMultiplier - 1).toFixed(2)}</span>
-                      </div>
+                    <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full bg-gradient-to-r from-cyan to-violet transition-all duration-500" style={{ width: `${progress}%` }} />
                     </div>
-                    <div className="mt-4 w-full max-w-xs rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] px-3 py-2">
-                      <div className="text-[10px] uppercase tracking-wider text-emerald-200/50">
-                        {th ? "ถอนตอนนี้ได้ (ประมาณการ)" : "cash out now (estimate)"}
+                    <div className="mt-1 flex justify-between text-[10px] tabular-nums text-white/55">
+                      <span>{th ? "เวลา" : "time"} {elapsedSec}s</span>
+                      <span>
+                        {th ? "ถัดไป" : "next"}{" "}
+                        {nextMilestone !== undefined ? `×${nextMilestone}` : `×${Math.max(0, nextMultiplier - 1).toFixed(2)}`}
+                      </span>
+                    </div>
+                    <div className="mt-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1.5">
+                      <div className="text-[9.5px] uppercase tracking-wider text-emerald-200/50">
+                        {th ? "ถอนตอนนี้ (ประมาณ)" : "cash out now (est.)"}
                       </div>
-                      <div className="font-display text-xl font-extrabold tabular-nums text-emerald-300">
-                        ≈ {fmt(potential)}
-                      </div>
-                      <div className="mt-0.5 text-[10px] leading-3 text-emerald-200/45">
-                        {th
-                          ? "ยอดจริงคิดจากเวลาที่เซิร์ฟเวอร์ได้รับคำขอ อาจต่างไม่เกิน 1%"
-                          : "Final amount uses the server's clock at request time, within ~1%"}
-                      </div>
+                      <div className="font-display text-lg font-extrabold tabular-nums leading-tight text-emerald-300">≈ {fmt(potential)}</div>
                     </div>
                     {nextMilestone !== undefined && (
-                      <div className="mt-2 text-[11px] tabular-nums text-white/50">
-                        {th
-                          ? `อีก ×${(nextMilestone - shown).toFixed(2)} ถึงเป้า ×${nextMilestone}`
-                          : `×${(nextMilestone - shown).toFixed(2)} more to ×${nextMilestone}`}
+                      <div className="mt-1.5 text-[10.5px] tabular-nums text-white/45">
+                        {th ? `อีก ×${(nextMilestone - shown).toFixed(2)} ถึง ×${nextMilestone}` : `×${(nextMilestone - shown).toFixed(2)} to ×${nextMilestone}`}
                       </div>
                     )}
                   </>
                 )}
+              </div>
+            </div>
+          )}
 
-              </>
-            )}
-          </div>
           {/* CHANGED (Round 51): the previous-rounds chips now live in a results strip
               fused to the bottom of the stage instead of floating above it */}
           {(demo ? demoRounds : history).length > 0 && (
-            <div className="relative flex items-center gap-2 border-t border-white/[0.07] bg-black/35 px-4 py-2">
+            <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 border-t border-white/[0.07] bg-black/45 px-4 py-2 backdrop-blur-sm">
               <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
                 <span className="h-1.5 w-1.5 rounded-[3px] bg-cyan/70" />
                 {th ? "รอบก่อนหน้า" : "Previous"}

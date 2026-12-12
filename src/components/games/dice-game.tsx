@@ -184,8 +184,10 @@ export function DiceGame() {
       title={th ? "ไดซ์" : "Dice"}
       sub={th ? "ทอยให้ต่ำกว่าเส้นเป้าหมาย" : "Set the target line — roll under it to win"}
       stage={
-        <div className="dice-stage relative flex min-h-[28rem] flex-col items-center justify-center overflow-hidden px-3 py-7 sm:px-8 sm:py-9" data-roll-state={rollPhase}>
-          <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
+        // CHANGED (item 5): the result banner sat above the console, which made the card a frame
+        // around a second, smaller frame. The console now stretches to the whole card and the
+        // result is mirrored in the action bar / panel instead of taking a band of its own.
+        <div className="dice-stage relative flex h-full flex-col overflow-hidden px-3 py-4 sm:px-5 sm:py-5" data-roll-state={rollPhase}>
           <div className="dice-console">
             <div className="dice-console__header">
               <div className="dice-console__brand">
