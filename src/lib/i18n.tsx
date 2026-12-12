@@ -43,6 +43,7 @@ const dict = {
   "home.cta2": ["ดูการ์ดที่เพิ่งเปิด", "See recent pulls"],
   "home.ticker": ["เปิดล่าสุด", "Live pulls"],
   "home.featured": ["ซองแนะนำ", "Featured packs"],
+  "home.noPacks": ["ยังไม่มีซองที่เปิดขายตอนนี้", "No packs on sale right now"],
   "home.allpacks": ["ดูซองทั้งหมด", "All packs"],
   "home.stats.packs": ["ซองในระบบ", "Packs"],
   "home.stats.cards": ["การ์ดทั้งหมด", "All cards"],

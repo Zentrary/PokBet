@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { PointerEvent } from "react";
-import { ArrowRight, Dices, Swords, Flag, Ticket, TrendingUp, CircleDot, Package, ShieldCheck, Zap, Star, Layers } from "lucide-react";
+import { ArrowRight, Boxes, Dices, Swords, Flag, Ticket, TrendingUp, CircleDot, Package, ShieldCheck, Zap, Star, Layers } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
 import { Button, Skeleton } from "@/components/ui";
@@ -140,18 +140,20 @@ export default function HomeView({
                 </Link>
               </div>
 
-              <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] text-white/45 lg:justify-start">
-                <li className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#33ff88]" />
-                  {th ? "สุ่มบนเซิร์ฟเวอร์" : "Server-rolled"}
+              {/* three even columns on a phone — the old flex-wrap left one pill alone on
+                  its own line and a hole next to it */}
+              <ul className="mt-6 grid grid-cols-3 gap-x-2 gap-y-2 text-center text-[10.5px] leading-tight text-white/45 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-5 sm:text-left sm:text-[12px] lg:justify-start">
+                <li className="flex flex-col items-center justify-start gap-1 sm:flex-row sm:gap-1.5">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#33ff88] sm:h-3.5 sm:w-3.5" />
+                  <span>{th ? "สุ่มบนเซิร์ฟเวอร์" : "Server-rolled"}</span>
                 </li>
-                <li className="flex items-center gap-1.5">
-                  <Star className="h-3.5 w-3.5 text-[#33ff88]" />
-                  {th ? "สมัครฟรี ไม่ต้องผูกบัตร" : "Free · no card"}
+                <li className="flex flex-col items-center justify-start gap-1 sm:flex-row sm:gap-1.5">
+                  <Star className="h-4 w-4 shrink-0 text-[#33ff88] sm:h-3.5 sm:w-3.5" />
+                  <span>{th ? "สมัครฟรี ไม่ต้องผูกบัตร" : "Free · no card"}</span>
                 </li>
-                <li className="flex items-center gap-1.5">
-                  <Layers className="h-3.5 w-3.5 text-[#33ff88]" />
-                  {th ? `${fmt(stats.cards)} การ์ดในคลัง` : `${fmt(stats.cards)} cards in the vault`}
+                <li className="flex flex-col items-center justify-start gap-1 sm:flex-row sm:gap-1.5">
+                  <Layers className="h-4 w-4 shrink-0 text-[#33ff88] sm:h-3.5 sm:w-3.5" />
+                  <span>{th ? `${fmt(stats.cards)} การ์ดในคลัง` : `${fmt(stats.cards)} cards in the vault`}</span>
                 </li>
               </ul>
             </div>
@@ -296,13 +298,14 @@ export default function HomeView({
       </section>
 
       {/* Small category cards — 5 */}
-      <section className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5">
+      <section className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-6">
         {[
           { id: "POKDENG", href: "/games/pokdeng", icon: Swords, desc: "ป๊อกเด้ง", img: "/games/pokdeng.jpg" },
           { id: "RACING", href: "/games/horseracing", icon: Flag, desc: "Horse Racing", img: "/games/horseracing-v2.jpg" },
           { id: "LOTTERY", href: "/lottery", icon: Ticket, desc: "Lucky Draw", img: "/games/keno.jpg" },
           { id: "UPDOWN", href: "/games/updown", icon: TrendingUp, desc: "7 Up Down", img: "/games/updown.jpg" },
           { id: "BINGO", href: "/games/bingo", icon: CircleDot, desc: "Bingo 75", img: "/games/bingo.jpg" },
+          { id: "ALL GAMES", href: "/games", icon: Boxes, desc: th ? "เกมทั้งหมด" : "Every table", img: "" },
         ].map((c) => (
           <Link key={c.id} href={c.href} className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1e232e] p-3 hover:bg-[#252b36] hover:border-white/10 transition min-h-[110px] flex flex-col">
             <div className="flex items-center gap-1.5 text-[12px] font-black tracking-wider text-white">
@@ -310,7 +313,13 @@ export default function HomeView({
             </div>
             <div className="mt-1 text-[11px] text-white/35">{c.desc}</div>
             <div className="mt-auto flex justify-end pt-2">
-              <img src={c.img} alt="" className="h-[56px] w-[72px] rounded-xl object-cover border border-white/10 group-hover:scale-[1.02] transition" loading="lazy" />
+              {c.img ? (
+                <img src={c.img} alt="" className="h-[56px] w-[72px] rounded-xl object-cover border border-white/10 group-hover:scale-[1.02] transition" loading="lazy" />
+              ) : (
+                <span className="inline-flex h-[56px] w-[72px] items-center justify-center rounded-xl border border-[#33ff88]/25 bg-[#33ff88]/10 text-[#33ff88] transition group-hover:scale-[1.02]">
+                  <ArrowRight className="h-5 w-5" />
+                </span>
+              )}
             </div>
           </Link>
         ))}
@@ -371,7 +380,15 @@ export default function HomeView({
           </Link>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 sm:gap-3">
-          {!packs ? Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="aspect-[3/4.9] w-full rounded-2xl" />) : featured.map((p) => <PackCard key={p.id} pack={p} />)}
+          {!packs ? (
+            Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="aspect-[3/4.9] w-full rounded-2xl" />)
+          ) : featured.length > 0 ? (
+            featured.map((p) => <PackCard key={p.id} pack={p} />)
+          ) : (
+            <div className="col-span-full rounded-2xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-white/45">
+              {t("home.noPacks")}
+            </div>
+          )}
         </div>
         <Link href="/packs" className="mt-3 flex sm:hidden items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 py-3 text-sm font-bold text-white">
           {t("home.allpacks")} <ArrowRight className="h-4 w-4" />
