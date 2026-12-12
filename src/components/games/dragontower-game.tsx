@@ -371,7 +371,7 @@ export function DragonTowerGame() {
                         "relative flex flex-1 items-center gap-1 rounded-[0.65rem] p-[3px] transition-all",
                         isCurrent && "ring-1 ring-gold/45",
                         !isCurrent && !cleared && "opacity-70",
-                        !shown && !isCurrent && "opacity-45",
+                        !shown && !isCurrent && "opacity-60",
                       )}
                       style={{
                         background:
@@ -394,14 +394,14 @@ export function DragonTowerGame() {
                             disabled={!isCurrent || busy}
                             aria-label={`Row ${r + 1} tile ${t + 1}`}
                             className={cn(
-                              "relative flex h-9 sm:h-10 min-w-0 flex-1 items-center justify-center rounded-[0.4rem] transition-all",
+                              "relative flex h-10 min-w-0 flex-1 items-center justify-center rounded-[0.4rem] border border-white/10 transition-all sm:h-11",
                               isHit
                                 ? "bg-rose-950/90 ring-1 ring-rose-400/70"
                                 : isPick
                                   ? "bg-emerald-950/80 ring-1 ring-emerald-400/50"
                                   : isCurrent
-                                    ? "bg-black/35 hover:bg-black/15 hover:ring-1 hover:ring-gold/60"
-                                    : "bg-black/40",
+                                    ? "bg-black/45 hover:bg-black/25 hover:ring-1 hover:ring-gold/60"
+                                    : "bg-black/55",
                             )}
                           >
                             {isHit ? (
