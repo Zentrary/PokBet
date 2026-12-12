@@ -84,7 +84,7 @@ export const games: GameEntry[] = [
   // CHANGED: casino pack, seventh cabinet — fish-shooting arcade.
   { id: "fishing", href: "/games/fishing", image: "/games/fishing.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   { id: "keno", href: "/games/keno", image: "/games/keno.jpg", focus: "center 50%", accent: "gold", category: "points" },
-  { id: "hilo", href: "/games/hilo", image: "/games/hilo.jpg", focus: "center 50%", accent: "violet", category: "points" },
+  { id: "hilo", href: "/games/hilo", image: "/games/hilo.svg", focus: "center 50%", accent: "violet", category: "points" },
   { id: "tower", href: "/games/tower", image: "/games/tower.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   { id: "blackjack", href: "/games/blackjack", image: "/games/blackjack.jpg", focus: "center 50%", accent: "gold", category: "points" },
   { id: "coinflip", href: "/games/coinflip", image: "/games/coinflip.jpg", focus: "center 50%", accent: "pink", category: "points" },

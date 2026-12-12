@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Footprints, HandCoins } from "lucide-react";
+import { HandCoins } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, scrollToGameStage, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -288,23 +288,16 @@ export function ChickenGame() {
 
   return (
     <ArcadeLayout
+      compactLayout
       title={th ? "ไก่ข้ามถนน" : "Chicken Road"}
       sub={th ? "ข้ามถนน 20 ก้าว · หยุดเก็บเงินได้ทุกเมื่อ" : "Walk the chick across 20 steps — one hidden danger lane each, collect anytime"}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
-          <ResultBanner className="landscape-phone-order-last" won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
-
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="text-[12px] font-semibold uppercase tracking-[0.18em] text-white/40">
-              {th ? "ถนน 20 ก้าว" : "20-step road"}
-            </div>
-            <div className="font-mono text-xs tabular-nums text-white/50">
-              {th ? "ก้าวที่" : "Step"} <span className="font-bold text-white">{step}/{STEPS}</span>
-              <span className="text-white/25"> · </span>×{mult.toFixed(2)}
-            </div>
-          </div>
-
-          <div className="chicken-scene relative overflow-hidden rounded-2xl border border-white/[0.07]">
+        // CHANGED (items 4 + 5): the result banner and the "20-step road · step 0/20" band used
+        // to sit above the board, so the road only got the middle of the card. The road now fills
+        // the stage — the step and multiplier are a HUD chip over the tarmac, and the last result
+        // is a chip in the same corner instead of a strip that pushed the board down.
+        <div className="chicken-stage relative flex flex-col overflow-hidden">
+          <div className="chicken-scene relative overflow-hidden">
             {/* grass verges + the lane dashes painted on the tarmac */}
             {/* a low city skyline behind the road, drawn as boxes so it costs nothing */}
             <svg className="pointer-events-none absolute inset-x-0 top-0 h-9 w-full opacity-[0.55]" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden>
@@ -324,7 +317,7 @@ export function ChickenGame() {
             </svg>
             <div className="chicken-verge pointer-events-none absolute inset-x-0 top-0 h-8" />
             <div className="chicken-verge pointer-events-none absolute inset-x-0 bottom-0 h-7 rotate-180" />
-            <div ref={scrollRef} className="relative overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:thin]">
+            <div ref={scrollRef} className="relative w-full overflow-x-auto px-3 py-4 [scrollbar-width:thin]">
               <div className="chicken-lanes relative flex min-w-max gap-1.5">
                 {/* the road itself — asphalt, painted lane lines and lamp pools, all under
                     the columns so the cells read as one surface instead of a grid of boxes */}
@@ -365,13 +358,12 @@ export function ChickenGame() {
                   >
                     {step === 0 && status !== "busted" && status !== "cashed" ? (
                       <span className="relative z-10 flex flex-col items-center">
-                        <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-[3.6rem] w-[3.6rem]" />
+                        <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-[4.6rem] w-[4.6rem] drop-shadow-[0_10px_12px_rgba(0,0,0,0.55)]" />
                         <NestPad className="-mt-5 h-10 w-14 opacity-80" />
                       </span>
                     ) : (
-                      <span className="relative z-10 flex flex-col items-center gap-1">
-                        <Footprints className="h-5 w-5 text-white/25" />
-                        <NestPad className="h-8 w-11 opacity-40" />
+                      <span className="relative z-10 flex flex-col items-center">
+                        <NestPad className="h-9 w-12 opacity-45" />
                       </span>
                     )}
                   </div>
@@ -382,11 +374,11 @@ export function ChickenGame() {
                   const isNext = status === "alive" && c === step;
                   const isHitCol = progress?.hit_step === c;
                   return (
-                    <div key={c} className="flex w-[3.4rem] shrink-0 flex-col gap-1.5">
+                    <div key={c} className={cn("flex w-[3.4rem] shrink-0 flex-col gap-1.5", status === "alive" && c === step && "rounded-lg bg-cyan-300/[0.05] ring-1 ring-cyan-300/25")}>
                       <div
                         className={cn(
                           "rounded-md px-1 py-1 text-center font-mono text-[11px] tabular-nums leading-tight",
-                          isNext ? "bg-cyan-300/15 font-bold text-cyan-200" : "text-white/35",
+                          isNext ? "bg-cyan-300/15 font-bold text-cyan-200 ring-1 ring-cyan-300/30" : "text-white/35",
                         )}
                       >
                         <div>{c + 1}</div>
@@ -399,37 +391,37 @@ export function ChickenGame() {
                         const chickenHere = status === "alive" && step > 0 && c === step - 1 && l === chickenLane;
                         const contents = isHit ? (
                           <span className="chicken-dead block">
-                            <ChickenSprite pose="dead" className="h-12 w-12" />
+                            <ChickenSprite pose="dead" className="h-14 w-14" />
                           </span>
                         ) : chickenHere ? (
-                          <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-12 w-12" />
+                          <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-14 w-14 drop-shadow-[0_8px_10px_rgba(0,0,0,0.5)]" />
                         ) : killerHere && settled ? (
                           <RoadCar className="chk-car h-9 w-[4.2rem]" />
                         ) : chosen ? (
-                          <Footprints className="h-4 w-4" />
+                          <span className="h-2 w-2 rounded-full bg-emerald-300/80 shadow-[0_0_8px_#6ee7b7]" aria-hidden />
                         ) : isNext ? (
-                          <span className="text-white/45">?</span>
+                          <span className="font-display text-base font-black text-cyan-100/80">?</span>
                         ) : (
-                          <span className="text-white/15">·</span>
+                          <span aria-hidden />
                         );
                         const cls = isHit
-                          ? "border-red-400/70 bg-red-500/25 text-red-100"
+                          ? "border-red-400/70 bg-red-500/30 text-red-100 shadow-[0_0_18px_-4px_#ef4444]"
                           : chickenHere
-                            ? "border-gold/60 bg-gold/[0.10] text-gold"
+                            ? "border-gold/70 bg-gold/[0.14] text-gold shadow-[0_0_20px_-6px_#f5c24b]"
                             : killerHere && settled
-                              ? "border-red-300/25 bg-red-500/[0.10] text-red-300/80"
+                              ? "border-red-300/30 bg-red-500/[0.12] text-red-300/80"
                               : chosen
-                                ? "border-emerald-300/30 bg-emerald-400/[0.09] text-emerald-300"
+                                ? "border-emerald-300/35 bg-emerald-400/[0.10] text-emerald-300"
                                 : isNext
-                                  ? "border-cyan-300/40 bg-cyan-300/[0.10] text-white/70 hover:border-cyan-300/70 hover:bg-cyan-300/20 hover:text-white cursor-pointer"
-                                  : "border-transparent bg-transparent text-white/20 hover:border-white/10 hover:bg-white/[0.04]";
+                                  ? "border-cyan-300/45 bg-cyan-300/[0.12] text-white/75 hover:border-cyan-200/80 hover:bg-cyan-300/25 hover:text-white cursor-pointer"
+                                  : "border-white/[0.07] bg-white/[0.04] text-white/20";
                         return isNext ? (
                           <button
                             key={l}
                             type="button"
                             disabled={busy}
                             onClick={() => stepInto(l)}
-                            className={cn("flex h-11 items-center justify-center rounded-xl border font-mono text-sm transition", cls)}
+                            className={cn("flex h-11 items-center justify-center rounded-lg border font-mono text-sm transition", cls)}
                           >
                             {contents}
                           </button>
@@ -460,15 +452,15 @@ export function ChickenGame() {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+          <div className="grid shrink-0 grid-cols-3 divide-x divide-white/[0.06] border-t border-white/[0.07] bg-black/30 text-center">
             {[
-              { label: th ? "ตัวคูณตอนนี้" : "Multiplier", value: `×${mult.toFixed(2)}` },
+              { label: `${th ? "ก้าว" : "Step"} ${step}/${STEPS}`, value: `×${mult.toFixed(2)}` },
               { label: th ? "ถอนตอนนี้ได้" : "Cash out", value: step >= 1 ? fmt(potential) : "—" },
               { label: th ? "ก้าวถัดไป" : "Next step", value: step < STEPS ? `×${multAt(step + 1, lanes).toFixed(2)}` : "—" },
             ].map((s) => (
-              <div key={s.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2.5">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{s.label}</div>
-                <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s.value}</div>
+              <div key={s.label} className="px-2 py-2">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">{s.label}</div>
+                <div className="mt-0.5 font-mono text-[13px] font-bold tabular-nums text-white">{s.value}</div>
               </div>
             ))}
           </div>

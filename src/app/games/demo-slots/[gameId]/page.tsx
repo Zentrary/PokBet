@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SlotGate } from "@/components/slot-gate";
 import { DemoSlotPlayer } from "@/components/games/demo-slots/demo-slot-player";
 import { getDemoSlot } from "@/lib/demo-slots";
 
@@ -24,10 +23,8 @@ export default async function DemoSlotGamePage({ params }: Props) {
   if (!game) notFound();
 
   return (
-    <SlotGate>
-      <main>
-        <DemoSlotPlayer key={game.id} game={game} />
-      </main>
-    </SlotGate>
+    <main>
+      <DemoSlotPlayer key={game.id} game={game} />
+    </main>
   );
 }

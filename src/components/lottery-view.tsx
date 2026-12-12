@@ -87,6 +87,18 @@ type WinnerRow = {
   settled_at: string;
 };
 
+/** One row of the cumulative board: everything a player has won, all draws. */
+type BoardRow = {
+  rank: number;
+  user_id: string;
+  total_payout: number;
+  wins: number;
+  last_win_at: string | null;
+  username: string | null;
+  display_name: string | null;
+  avatar_url: string | null;
+};
+
 function countdownOf(drawRow: LotteryDraw, now: Date) {
   const t = new Date(drawRow.draws_at).getTime();
   return Math.max(0, Math.floor((t - now.getTime()) / 1000));
@@ -134,6 +146,7 @@ export function LotteryView() {
   const [checkNumber, setCheckNumber] = useState("");
   const [checkDrawKey, setCheckDrawKey] = useState("");
   const [winners, setWinners] = useState<WinnerRow[]>([]);
+  const [board, setBoard] = useState<BoardRow[] | null>(null);
 
   const thText = (thText: string, enText: string) => (th ? thText : enText);
   const drawInstant = (drawKey: string) =>
@@ -178,8 +191,15 @@ export function LotteryView() {
   }, [profile]);
 
   const loadWinners = useCallback(async () => {
-    const { data, error } = await supabase.rpc("tcg_lottery_recent_winners", { p_limit: 12 });
-    if (!error && Array.isArray(data)) setWinners(data as WinnerRow[]);
+    const [recent, boardRes] = await Promise.all([
+      supabase.rpc("tcg_lottery_recent_winners", { p_limit: 12 }),
+      supabase.rpc("tcg_lottery_winners_board", { p_limit: 10 }),
+    ]);
+    if (!recent.error && Array.isArray(recent.data)) setWinners(recent.data as WinnerRow[]);
+    // Null means "the RPC is not deployed here yet" — the board then falls back to
+    // adding up the recent feed, so the tab is never empty on an older database.
+    if (!boardRes.error && Array.isArray(boardRes.data)) setBoard(boardRes.data as BoardRow[]);
+    else setBoard(null);
   }, []);
 
   const loadDraws = useCallback(async () => {
@@ -297,8 +317,17 @@ export function LotteryView() {
   /* ---------- my slips pagination ---------- */
   /* Only slips whose round has not been drawn yet belong in the waiting list.
      Settled slips expired with their round — they live in the collapsed history, never deleted. */
-  const filteredTickets = tickets.filter((tk) => ticketMatchesQuery(tk, ticketSearch));
-  const pendingTickets = filteredTickets.filter((tk) => tk.status === "active");
+  /* The slip list belongs to the round that is on sale right now. Earlier rounds are
+     finished — their slips stay in the collapsed history below, but they no longer pile
+     up here (a regular player was looking at ~200 rows of dead rounds). Typing in the
+     search box still reaches the whole archive. */
+  const currentDrawTickets = key ? tickets.filter((tk) => tk.draw_key === key) : tickets;
+  const searchedTickets = tickets.filter((tk) => ticketMatchesQuery(tk, ticketSearch));
+  // The waiting list is this round only; the collapsed history still reaches every
+  // past round, and typing in the search box searches the whole archive.
+  const pendingTickets = (ticketSearch.trim() ? searchedTickets : currentDrawTickets.filter((tk) => ticketMatchesQuery(tk, ticketSearch))).filter(
+    (tk) => tk.status === "active",
+  );
   const pendingCount = pendingTickets.length;
   const pendingGroups = (() => {
     const byKey = new Map<string, LotteryTicket[]>();
@@ -316,7 +345,7 @@ export function LotteryView() {
         return { key: drawKey, list, secLeft };
       });
   })();
-  const expiredTickets = filteredTickets.filter((tk) => tk.status === "settled");
+  const expiredTickets = searchedTickets.filter((tk) => tk.status === "settled");
   const expiredGroups = (() => {
     const byKey = new Map<string, LotteryTicket[]>();
     for (const tk of ticketPage(expiredTickets, expiredPage)) {
@@ -383,6 +412,36 @@ export function LotteryView() {
 
   const lastDrawnTickets = lastDrawn ? tickets.filter((tk) => tk.draw_key === lastDrawn.key) : [];
   const lastDrawnPayout = lastDrawnTickets.reduce((sum, tk) => sum + (tk.payout_points ?? 0), 0);
+  const boardRows: BoardRow[] = (() => {
+    if (board && board.length) return board;
+    // Fallback while the board RPC is not deployed: fold the recent feed by player so
+    // the tab still shows totals rather than a single round.
+    const byUser = new Map<string, BoardRow>();
+    for (const w of winners) {
+      const name = w.display_name || w.username || "player";
+      const key = w.username || name;
+      const row = byUser.get(key) ?? {
+        rank: 0,
+        user_id: key,
+        total_payout: 0,
+        wins: 0,
+        last_win_at: null,
+        username: w.username ?? null,
+        display_name: w.display_name ?? null,
+        avatar_url: w.avatar_url ?? null,
+      };
+      row.total_payout += w.payout || 0;
+      row.wins += 1;
+      const at = w.settled_at ?? null;
+      if (at && (!row.last_win_at || at > row.last_win_at)) row.last_win_at = at;
+      byUser.set(key, row);
+    }
+    return [...byUser.values()]
+      .sort((a, b) => b.total_payout - a.total_payout)
+      .slice(0, 10)
+      .map((row, i) => ({ ...row, rank: i + 1 }));
+  })();
+  const boardTotal = boardRows.reduce((sum, row) => sum + row.total_payout, 0);
   const topWin = winners.length
     ? winners.reduce<WinnerRow>((best, w) => ((w.payout || 0) > (best.payout || 0) ? w : best), winners[0])
     : null;
@@ -655,14 +714,14 @@ export function LotteryView() {
           >
             <Wallet className="h-4 w-4 shrink-0" />
             <span className="whitespace-nowrap">{thText("หวยของฉัน", "My slips")}</span>
-            {tickets.length > 0 && (
+            {currentDrawTickets.length > 0 && (
               <span
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums leading-none sm:text-[11px]",
                   tab === "mine" ? "bg-black/20 text-[#0a1a12]" : "bg-white/10 text-white/70",
                 )}
               >
-                {tickets.length}
+                {currentDrawTickets.length}
               </span>
             )}
           </button>
@@ -1145,7 +1204,7 @@ export function LotteryView() {
               <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
               <input id="lottery-ticket-search" type="search" value={ticketSearch} onChange={(event) => { setTicketSearch(event.target.value); setPendingPage(1); setLatestPage(1); setExpiredPage(1); }} placeholder={thText("เลขสลาก รหัสงวด หรือรหัสรายการ", "Slip number, draw key or ticket ID")} className="h-11 w-full rounded-xl border border-white/15 bg-black/30 pl-10 pr-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-gold/70" />
             </div>
-            {ticketSearch.trim() && <p role="status" className="mt-2 text-xs text-white/50">{thText(`พบ ${filteredTickets.length} ใบ`, `${filteredTickets.length} matching slips`)}</p>}
+            {ticketSearch.trim() && <p role="status" className="mt-2 text-xs text-white/50">{thText(`พบ ${searchedTickets.length} ใบ`, `${searchedTickets.length} matching slips`)}</p>}
           </div>
           {/* ===== สลากที่รอผล — เฉพาะงวดที่ยังไม่ออก แยกตามรอบ ===== */}
           <Card className="p-5">
@@ -1382,20 +1441,18 @@ export function LotteryView() {
               </div>
               <div className="flex gap-2 sm:ml-auto">
                 <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
-                  <div className="font-display text-xl font-black tabular-nums leading-none text-gold">{winners.length}</div>
-                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("ผู้ถูกรางวัล", "Winners")}</div>
+                  <div className="font-display text-xl font-black tabular-nums leading-none text-gold">{boardRows.length}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("ผู้เล่นในตาราง", "Ranked players")}</div>
+                </div>
+                <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
+                  <div className="font-display text-xl font-black tabular-nums leading-none text-gold">{fmt(boardTotal)}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัลรวม", "Total paid")}</div>
                 </div>
                 <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-black tabular-nums leading-none text-gold">
-                    {fmt(winners.length ? winners.reduce((sum, w) => sum + (w.payout || 0), 0) / winners.length : 0)}
+                    {fmt(boardRows[0]?.total_payout ?? 0)}
                   </div>
-                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัลเฉลี่ย", "Average prize")}</div>
-                </div>
-                <div className="rounded-xl border border-gold/20 bg-black/45 px-3.5 py-2.5 text-center backdrop-blur-sm">
-                  <div className="font-display text-xl font-black tabular-nums leading-none text-gold">
-                    {fmt(winners.length ? Math.max(...winners.map((w) => w.payout || 0)) : 0)}
-                  </div>
-                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("รางวัลใหญ่สุด", "Biggest prize")}</div>
+                  <div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{thText("อันดับ 1 สะสม", "Top total")}</div>
                 </div>
               </div>
             </div>
@@ -1431,8 +1488,96 @@ export function LotteryView() {
             </section>
           )}
 
-          {/* the winners feed */}
-          <section className="overflow-hidden rounded-[24px] border border-gold/20 bg-[#1e2026]">
+          {/* the board: totals carried across every draw, so it does not vanish with the
+              round the way the old feed did */}
+          <section className="overflow-hidden rounded-[24px] border border-gold/25 bg-[#1e2026]">
+            <div className="flex items-start justify-between gap-2 border-b border-white/8 px-4 py-3 sm:px-5">
+              <div className="min-w-0">
+                <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-[#eef1f3]">
+                  {thText("10 อันดับผู้ชนะสะสม", "Top 10 all-time winners")}
+                </h2>
+                <p className="mt-0.5 text-[11px] font-medium text-white/40">
+                  {thText("รวมรางวัลทุกงวดที่ผ่านมา ไม่รีเซ็ตรายรอบ", "Prize points totalled across every draw — never reset per round")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadWinners()}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white/55 transition hover:border-gold/40 hover:text-gold"
+              >
+                <RefreshCw className="h-3 w-3" />
+                {thText("รีเฟรช", "Refresh")}
+              </button>
+            </div>
+            {boardRows.length > 0 ? (
+              <ol className="divide-y divide-white/5">
+                {boardRows.map((row) => {
+                  const medal =
+                    row.rank === 1
+                      ? "border-gold/60 bg-gold/15 text-gold"
+                      : row.rank === 2
+                        ? "border-white/30 bg-white/10 text-white/85"
+                        : row.rank === 3
+                          ? "border-amber-600/50 bg-amber-700/20 text-amber-300"
+                          : "border-white/10 bg-white/[0.04] text-white/45";
+                  const name = row.display_name || row.username || thText("ผู้เล่น", "Player");
+                  return (
+                    <li
+                      key={`${row.user_id}-${row.rank}`}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-3 transition sm:gap-4 sm:px-5",
+                        row.rank === 1 ? "bg-gold/[0.07]" : "hover:bg-white/[0.03]",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[13px] font-black tabular-nums",
+                          medal,
+                        )}
+                      >
+                        {row.rank === 1 ? <Crown className="h-4 w-4" /> : row.rank}
+                      </span>
+                      <Avatar src={row.avatar_url ?? undefined} name={name} size={38} />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-bold text-[#eef1f3]">{name}</div>
+                        <div className="mt-0.5 text-[11px] font-medium text-white/40">
+                          {thText(`ถูกรางวัล ${fmt(row.wins)} ครั้ง`, `${fmt(row.wins)} winning slip${row.wins === 1 ? "" : "s"}`)}
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="font-display text-base font-black tabular-nums leading-none text-gold sm:text-lg">
+                          +{fmt(row.total_payout)}
+                        </div>
+                        <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-white/30">
+                          {t("common.points")}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
+                <Trophy className="h-7 w-7 text-gold/60" />
+                <p className="text-sm font-bold text-[#eef1f3]">{thText("ยังไม่มีผู้ชนะสะสม", "No winnings yet")}</p>
+                <p className="max-w-sm text-xs text-white/40">
+                  {thText("ตารางนี้จะเริ่มนับทันทีที่งวดแรกออกรางวัล", "The board starts counting as soon as the first draw pays out.")}
+                </p>
+              </div>
+            )}
+          </section>
+
+          {/* the old per-round feed, folded away — kept for transparency, not the headline */}
+          <details className="group overflow-hidden rounded-[24px] border border-white/10 bg-[#1e2026]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[12px] font-bold text-white/55 marker:content-none hover:text-white sm:px-5">
+              <span className="inline-flex items-center gap-2">
+                <Ticket className="h-3.5 w-3.5 text-white/40" />
+                {thText(`ผลรางวัลรายรอบล่าสุด (${winners.length})`, `Latest per-round results (${winners.length})`)}
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-white/40 transition group-open:rotate-180" />
+            </summary>
+            <div className="border-t border-white/8">
+          <section className="overflow-hidden border-0 bg-transparent">
             <div className="flex items-center justify-between gap-2 border-b border-white/8 px-4 py-3 sm:px-5">
               <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-[#eef1f3]">
                 {thText("ผู้โชคดีล่าสุด", "Latest lucky winners")}
@@ -1536,6 +1681,8 @@ export function LotteryView() {
               </div>
             )}
           </section>
+            </div>
+          </details>
         </div>
       )}
 

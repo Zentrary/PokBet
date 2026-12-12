@@ -42,7 +42,7 @@ const COVERS = {
   bingo: { image: "/games/bingo.jpg", focus: "center 50%" },
   fishing: { image: "/games/fishing.jpg", focus: "center 50%" },
   keno: { image: "/games/keno.jpg", focus: "center 50%" },
-  hilo: { image: "/games/hilo.jpg", focus: "center 50%" },
+  hilo: { image: "/games/hilo.svg", focus: "center 50%" },
   tower: { image: "/games/tower.jpg", focus: "center 50%" },
   blackjack: { image: "/games/blackjack.jpg", focus: "center 50%" },
   coinflip: { image: "/games/coinflip.jpg", focus: "center 50%" },

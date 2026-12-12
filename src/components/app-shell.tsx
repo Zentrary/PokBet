@@ -464,10 +464,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
 
-            {/* Mobile auth shortcut */}
+            {/* Mobile auth shortcut — phones lead with sign-in; the drawer still offers
+                account creation, which is how mobile sites normally do it */}
             {!profile && (
-              <Link href="/register" className="flex sm:hidden">
-                <span className="inline-flex h-9 items-center justify-center rounded-xl bg-[#33ff88] px-4 text-sm font-bold text-[#0a1a12]">Sign Up</span>
+              <Link href="/login" className="flex sm:hidden">
+                <span className="inline-flex h-9 items-center justify-center rounded-xl bg-[#33ff88] px-4 text-sm font-bold text-[#0a1a12]">
+                  {t("nav.login")}
+                </span>
               </Link>
             )}
           </div>
