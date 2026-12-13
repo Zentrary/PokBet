@@ -193,7 +193,7 @@ export function NewCasinoGame({ game }: { game: Game }) {
       result={!revealing && outcome ? {
         won: Number(outcome.payout_points) >= Number(outcome.stake_value),
         text: game === "fantan" ? `${th ? "เศษ" : "Remainder"} ${outcome.result}` : `${th ? "ม้าที่ชนะ" : "Winning horse"} ${outcome.result}`,
-        sub: `${th ? "รับคืน" : "Return"} ${fmt(outcome.payout_points)} pts · ${th ? "สุทธิ" : "net"} ${fmt(outcome.payout_points - outcome.stake_value)}`,
+        sub: `${outcome.payout_points >= outcome.stake_value ? "+" : "−"}${fmt(Math.abs(outcome.payout_points - outcome.stake_value))} ${th ? "พอยต์" : "pts"}`,
       } : null}
       label={th ? "เดิมพัน" : "Stake"}
       value={`${fmt(pending?.stake ?? stake)} pts`}

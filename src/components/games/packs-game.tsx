@@ -131,7 +131,7 @@ export function PacksGame() {
       setBanner({
         won,
         text: won ? (th ? "กำไร!" : "In profit") : th ? "ขาดทุน" : "No profit",
-        sub: `×${total.toFixed(2)} · ${payout > 0 ? "+" : ""}${fmt(payout)}`,
+        sub: `${payout > 0 ? "+" : ""}${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
       });
       setBusy(false);
       if (demo) {

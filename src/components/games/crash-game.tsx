@@ -727,10 +727,10 @@ export function CrashGame() {
               won={phase === "cashed"}
               text={phase === "busted"
                 ? `${th ? "แตกที่" : "Busted at"} ×${Math.max(0, multiplier - 1).toFixed(2)}`
-                : `${th ? "ถอนสำเร็จ" : "Cashed out"} +${fmt(cashed?.payout_points ?? 0)} ${th ? "พอยต์" : "pts"}`}
+                : `${th ? "ถอนที่" : "Cashed at"} ×${Math.max(0, (cashed?.multiplier ?? 1) - 1).toFixed(2)}`}
               sub={phase === "busted"
-                ? `${th ? "เสียเดิมพัน" : "Stake lost"} ${fmt(round?.stake_value ?? 0)} ${th ? "พอยต์" : "pts"}`
-                : `${th ? "จาก" : "from"} ${fmt(cashed?.stake_value ?? 0)} × ${Math.max(0, (cashed?.multiplier ?? 1) - 1).toFixed(2)}${cashed && peak > cashed.multiplier ? ` · ${th ? "สูงสุดที่ไปถึง" : "peak"} ×${Math.max(0, peak - 1).toFixed(2)}` : ""}`}
+                ? undefined
+                : `+${fmt(cashed?.payout_points ?? 0)} ${th ? "พอยต์" : "pts"}`}
               className="mb-0"
             />
             {phase === "cashed" && !demo && (
@@ -1305,9 +1305,9 @@ export function CrashGame() {
         disabled={busy || (phase !== "running" && !canStart)}
         loading={busy}
         result={phase === "cashed" && cashed
-          ? { won: true, text: `${th ? "ถอนสำเร็จ" : "Cashed out"} +${fmt(cashed.payout_points)} ${th ? "พอยต์" : "pts"}`, sub: `${th ? "จาก" : "from"} ${fmt(cashed.stake_value)} × ${Math.max(0, cashed.multiplier - 1).toFixed(2)}` }
+          ? { won: true, text: `${th ? "ถอนที่" : "Cashed at"} ×${Math.max(0, cashed.multiplier - 1).toFixed(2)}`, sub: `+${fmt(cashed.payout_points)} ${th ? "พอยต์" : "pts"}` }
           : phase === "busted"
-            ? { won: false, text: `${th ? "แตกที่" : "Busted at"} ×${Math.max(0, multiplier - 1).toFixed(2)}`, sub: `${th ? "เสียเดิมพัน" : "Stake lost"} ${fmt(round?.stake_value ?? 0)} ${th ? "พอยต์" : "pts"}` }
+            ? { won: false, text: `${th ? "แตกที่" : "Busted at"} ×${Math.max(0, multiplier - 1).toFixed(2)}` }
             : null}
       />
 

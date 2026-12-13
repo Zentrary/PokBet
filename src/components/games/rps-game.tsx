@@ -138,7 +138,7 @@ export function RpsGame() {
       setBanner({
         won,
         text: won ? (th ? "เก็บกำไร" : "Cashed out") : th ? "แพ้!" : "Lost",
-        sub: verdict ? `${label(verdict.player, th)} ${th ? "พบ" : "vs"} ${label(verdict.house, th)} · ×${fmtMult(multiplier)}` : `×${fmtMult(multiplier)}`,
+        sub: verdict ? `${label(verdict.player, th)} ${th ? "พบ" : "vs"} ${label(verdict.house, th)}` : undefined,
       });
       setBusy(false);
       setRoundId(null);

@@ -136,7 +136,7 @@ export function TowerGame() {
       setBanner({
         won: true,
         text: v.progress.floor >= FLOORS ? (th ? "ถึงยอด!" : "Cleared!") : `${th ? "ชั้น" : "Floor"} ${v.progress.floor}`,
-        sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${Number(v.progress.multiplier).toFixed(2)}`,
+        sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}`,
       });
       if (!demo) void reloadHistory();
     } else if (v.status === "busted") {
@@ -144,7 +144,6 @@ export function TowerGame() {
       setBanner({
         won: false,
         text: th ? "เหยียบระเบิด!" : "Mine!",
-        sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"} · ${th ? "หยุดที่ชั้น" : "stopped at floor"} ${v.progress.floor + 1}`,
       });
       if (!demo) void reloadHistory();
     }
@@ -212,7 +211,7 @@ export function TowerGame() {
         setRevealedMines([...demoMines.current]);
         setStatus("busted");
         sfx.boom();
-        setBanner({ won: false, text: th ? "เหยียบระเบิด!" : "Mine!", sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: false, text: th ? "เหยียบระเบิด!" : "Mine!" });
         pushDemoRound(false, 0, stake, floor, mult);
       } else {
         const nf = floor + 1;
@@ -225,7 +224,7 @@ export function TowerGame() {
           setRevealedMines([...demoMines.current]);
           setStatus("cashed");
           sfx.cashout();
-          setBanner({ won: true, text: th ? "ถึงยอด!" : "Cleared!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${nm.toFixed(2)}` });
+          setBanner({ won: true, text: th ? "ถึงยอด!" : "Cleared!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
           pushDemoRound(true, payout, stake, nf, nm);
         } else {
           setProgress(np);
@@ -258,7 +257,7 @@ export function TowerGame() {
       setStatus("cashed");
       setBusy(false);
       sfx.cashout();
-      setBanner({ won: true, text: `${th ? "ชั้น" : "Floor"} ${floor}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${mult.toFixed(2)}` });
+      setBanner({ won: true, text: `${th ? "ชั้น" : "Floor"} ${floor}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
       pushDemoRound(payout > stake, payout, stake, floor, mult);
       return;
     }

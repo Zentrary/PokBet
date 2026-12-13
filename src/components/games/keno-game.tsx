@@ -121,7 +121,7 @@ export function KenoGame() {
           });
         } else {
           sfx.land(false);
-          setBanner({ won: false, text: `${hits} ${th ? "ตัวตรง" : "hits"}`, sub: `-${fmt(stakeValue)} ${th ? "พอยต์" : "points"}` });
+          setBanner({ won: false, text: `${hits} ${th ? "ตัวตรง" : "hits"}` });
         }
         if (demo) {
           if (payout > 0) demoWallet.gain(payout);

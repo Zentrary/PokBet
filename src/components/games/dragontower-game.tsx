@@ -170,7 +170,7 @@ export function DragonTowerGame() {
       setBanner({
         won,
         text: won ? (th ? "ถึงยอดหอ" : "At the summit") : th ? "เจอกะโหลก" : "Skull",
-        sub: `×${fmtMult(table[Math.max(0, i)] ?? 1)} · ${payout > 0 ? "+" : ""}${fmt(payout)}`,
+        sub: `${payout > 0 ? "+" : ""}${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
       });
       setBusy(false);
       setRoundId(null);

@@ -56,6 +56,9 @@ import {
 } from "@/lib/lottery";
 import { cn } from "@/lib/utils";
 
+/** Upper bound for one purchase: 30 slips is the most anyone has asked for by hand. */
+const MAX_SLIPS_PER_BUY = 30;
+
 /**
  * หวย — the app's Thai lottery.
  *
@@ -123,6 +126,10 @@ export function LotteryView() {
   const [reloading, setReloading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [buyPending, setBuyPending] = useState(false);
+  /* Slips per purchase. The owner wanted "one tap, thirty slips" instead of tapping the button
+     thirty times; every slip is still priced and settled by the database one call at a time. */
+  const [qty, setQty] = useState(1);
+  const [buyProgress, setBuyProgress] = useState<{ done: number; total: number } | null>(null);
   const [claimPending, setClaimPending] = useState(false);
   const [tplDigits, setTplDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [pickSystem, setPickSystem] = useState(true);
@@ -490,6 +497,13 @@ export function LotteryView() {
   const currentDrawn = currentEffective?.status === "drawn" && Boolean(currentEffective?.numbers);
 
   const windowNow = currentState;
+  /* How many slips this purchase will actually ask for. A hand-typed number is always a single
+     slip — buying the same digits twice would just collide with the slip you already hold. */
+  const maxSlips = MAX_SLIPS_PER_BUY;
+  const affordableSlips =
+    wallet === null ? maxSlips : Math.max(1, Math.min(maxSlips, Math.floor((wallet ?? 0) / Math.max(1, price))));
+  const slipsWanted = pickSystem ? Math.min(qty, affordableSlips) : 1;
+  const totalCost = slipsWanted * price;
   const canBuy =
     Boolean(profile) &&
     enabled &&
@@ -502,7 +516,7 @@ export function LotteryView() {
     windowNow !== "drawn" &&
     windowNow === "open" &&
     (pickSystem || ownPickReady) &&
-    (wallet === null || (wallet ?? 0) >= price) &&
+    (wallet === null || (wallet ?? 0) >= totalCost) &&
     !buyPending &&
     !loading;
 
@@ -517,8 +531,8 @@ export function LotteryView() {
     if (windowNow === "closed" || windowNow === "drawn") return { tone: "error", text: t("lottery.draw_closed_err") };
     if (windowNow === "closing") return { tone: "warn", text: t("lottery.window_closed_err") };
     if (!pickSystem && !ownPickReady) return { tone: "warn", text: t("lottery.empty_digits") };
-    if (wallet !== null && (wallet ?? 0) < price)
-      return { tone: "error", text: thText(`พอยต์ไม่พอ — มี ${fmt(wallet ?? 0)} พอยต์ ต้องการ ${fmt(price)}`, `Not enough points — you have ${fmt(wallet ?? 0)}, need ${fmt(price)}`) };
+    if (wallet !== null && (wallet ?? 0) < totalCost)
+      return { tone: "error", text: thText(`พอยต์ไม่พอ — มี ${fmt(wallet ?? 0)} พอยต์ ต้องการ ${fmt(totalCost)}`, `Not enough points — you have ${fmt(wallet ?? 0)}, need ${fmt(totalCost)}`) };
     return null;
   })();
 
@@ -544,42 +558,76 @@ export function LotteryView() {
 
   const doBuy = async () => {
     if (!canBuy || !currentEffective) return;
+    const count = slipsWanted;
     setBuyPending(true);
     setLastBuy(null);
-    const idem = idemRef.current;
-    const { data, error } = await supabase.rpc("tcg_lottery_buy", {
-      p_key: currentEffective.key,
-      p_digits: pickSystem ? null : digits,
-      p_idem: idem,
-    });
+    setBuyProgress(count > 1 ? { done: 0, total: count } : null);
+
+    // One RPC per slip: the wallet debit, the daily cap, the draw window and the random digits all
+    // stay server-side. Looping here only saves the player the tapping.
+    let bought = 0;
+    let lastTicket: LotteryTicket | null = null;
+    let replayed = 0;
+    let failure: string | null = null;
+    for (let i = 0; i < count; i += 1) {
+      const { data, error } = await supabase.rpc("tcg_lottery_buy", {
+        p_key: currentEffective.key,
+        p_digits: pickSystem ? null : digits,
+        p_idem: idemRef.current,
+      });
+      idemRef.current = newIdem();
+      if (error) {
+        failure = buyError(error, th);
+        break;
+      }
+      const payload = data as { ok?: boolean; replayed?: boolean; ticket?: LotteryTicket };
+      if (!payload?.ok || !payload.ticket) {
+        failure = buyError(null, th);
+        break;
+      }
+      bought += 1;
+      lastTicket = payload.ticket;
+      if (payload.replayed) replayed += 1;
+      setBuyProgress({ done: bought, total: count });
+    }
+
     setBuyPending(false);
-    if (error) {
-      push(buyError(error, th), "error");
+    setBuyProgress(null);
+
+    if (bought === 0) {
+      push(failure ?? buyError(null, th), "error");
       sfx.error();
       return;
     }
-    idemRef.current = newIdem();
-    const payload = data as { ok?: boolean; replayed?: boolean; ticket?: LotteryTicket };
-    if (payload?.ok && payload.ticket) {
-      sfx.coin();
-      setLastBuy({ ticket: payload.ticket, wasReplayed: Boolean(payload.replayed) });
-      if (payload.replayed) {
-        push(th ? "เลขชุดนี้คุณซื้อไว้แล้ว" : "You already hold this slip", "info");
-      } else {
-        push(th ? "ซื้อสลากสำเร็จ" : "Slip bought", "success");
-      }
-      const { data: wallets } = await supabase
-        .from("tcg_wallets")
-        .select("balance_points")
-        .eq("user_id", profile?.id ?? "")
-        .maybeSingle();
-      const b = (wallets as { balance_points?: number } | null)?.balance_points;
-      if (typeof b === "number") setWallet(b);
-      await loadTickets();
-      await loadDraws();
+
+    sfx.coin();
+    setLastBuy({ ticket: lastTicket as LotteryTicket, wasReplayed: replayed > 0 && bought === replayed });
+    if (replayed === bought) {
+      push(th ? "เลขชุดนี้คุณซื้อไว้แล้ว" : "You already hold this slip", "info");
+    } else if (bought === 1) {
+      push(th ? "ซื้อสลากสำเร็จ" : "Slip bought", "success");
     } else {
-      push(buyError(null, th), "error");
+      push(
+        th
+          ? `ซื้อแล้ว ${bought} ใบ (${fmt(bought * price)} พอยต์)`
+          : `Bought ${bought} slips (${fmt(bought * price)} points)`,
+        "success",
+      );
     }
+    if (failure && bought < count) {
+      // Stopped early — say why instead of silently buying fewer slips than asked.
+      push(failure, "error");
+    }
+
+    const { data: wallets } = await supabase
+      .from("tcg_wallets")
+      .select("balance_points")
+      .eq("user_id", profile?.id ?? "")
+      .maybeSingle();
+    const b = (wallets as { balance_points?: number } | null)?.balance_points;
+    if (typeof b === "number") setWallet(b);
+    await loadTickets();
+    await loadDraws();
   };
 
   const doClaim = async (drawKey: string) => {
@@ -973,6 +1021,7 @@ export function LotteryView() {
                       type="button"
                       onClick={() => {
                         setPickSystem(false);
+                        setQty(1);
                         sfx.select();
                       }}
                       className={cn(
@@ -1066,6 +1115,79 @@ export function LotteryView() {
 
                   {profile ? (
                     <>
+                      {/* Slip count — one tap buys the lot. Default stays at 1 slip. */}
+                      {pickSystem && (
+                        <div className="mt-4 rounded-xl border border-white/10 bg-black/25 p-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[11px] font-black uppercase tracking-[0.18em] text-white/45">
+                              {thText("จำนวนสลาก", "Slips")}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                                disabled={qty <= 1 || buyPending}
+                                aria-label={thText("ลดจำนวนสลาก", "One slip fewer")}
+                                className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-lg font-bold text-white/70 transition hover:bg-white/10 disabled:opacity-35"
+                              >
+                                −
+                              </button>
+                              <input
+                                value={qty}
+                                onChange={(event) => {
+                                  const next = Number.parseInt(event.target.value.replace(/\D/g, ""), 10);
+                                  setQty(Number.isFinite(next) ? Math.max(1, Math.min(maxSlips, next)) : 1);
+                                }}
+                                disabled={buyPending}
+                                inputMode="numeric"
+                                aria-label={thText("จำนวนสลากที่ต้องการซื้อ", "Slips to buy")}
+                                className="h-9 w-14 rounded-lg border border-white/15 bg-black/40 text-center font-mono text-base font-bold tabular-nums text-[#eef1f3] outline-none focus:border-gold"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setQty((q) => Math.min(maxSlips, q + 1))}
+                                disabled={qty >= maxSlips || buyPending}
+                                aria-label={thText("เพิ่มจำนวนสลาก", "One slip more")}
+                                className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-lg font-bold text-white/70 transition hover:bg-white/10 disabled:opacity-35"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                          <div className="mt-2 flex gap-1.5">
+                            {[1, 5, 10, maxSlips].map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() => setQty(preset)}
+                                disabled={buyPending}
+                                aria-pressed={qty === preset}
+                                className={cn(
+                                  "flex-1 rounded-lg border px-2 py-1.5 text-[12px] font-bold tabular-nums transition",
+                                  qty === preset
+                                    ? "border-gold/60 bg-gold/15 text-gold"
+                                    : "border-white/10 bg-white/[0.04] text-white/55 hover:bg-white/10",
+                                )}
+                              >
+                                {preset}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="mt-2 flex items-center justify-between text-[12px]">
+                            <span className="text-white/45">
+                              {slipsWanted} × {fmt(price)}
+                            </span>
+                            <span className="font-mono font-bold tabular-nums text-[#eef1f3]">
+                              {fmt(totalCost)} <span className="text-white/40">pts</span>
+                            </span>
+                          </div>
+                          {affordableSlips < qty && (
+                            <p className="mt-1 text-[11px] text-amber-300/80">
+                              {thText(`พอยต์พอซื้อได้ ${affordableSlips} ใบ`, `Your balance covers ${affordableSlips}`)}
+                            </p>
+                          )}
+                        </div>
+                      )}
                       <Button
                         variant="gold"
                         size="lg"
@@ -1075,7 +1197,13 @@ export function LotteryView() {
                         className="mt-4 hidden h-14 w-full text-base font-bold lg:inline-flex"
                       >
                         <Ticket className="h-4 w-4" />
-                        {t("lottery.buy_slip")} {fmt(price)} {t("common.points")}
+                        {buyPending && buyProgress
+                          ? thText(`กำลังซื้อ ${buyProgress.done}/${buyProgress.total}`, `Buying ${buyProgress.done}/${buyProgress.total}`)
+                          : slipsWanted > 1
+                            ? thText(`ซื้อ ${slipsWanted} ใบ`, `Buy ${slipsWanted} slips`)
+                            : t("lottery.buy_slip")}
+                        {" "}
+                        {fmt(totalCost)} {t("common.points")}
                       </Button>
                       {lastBuy && (
                         <p className="mt-2 text-center text-xs text-emerald-300/90">
@@ -1703,7 +1831,8 @@ export function LotteryView() {
               onClick={() => void doBuy()}
               className="h-12 flex-1 text-sm font-bold"
             >
-              <Ticket className="h-4 w-4" /> {t("lottery.buy_slip")}
+              <Ticket className="h-4 w-4" />{" "}
+              {slipsWanted > 1 ? thText(`ซื้อ ${slipsWanted} ใบ · ${fmt(totalCost)}`, `${slipsWanted} slips · ${fmt(totalCost)}`) : `${t("lottery.buy_slip")} ${fmt(price)}`}
             </Button>
           </div>
         </div>

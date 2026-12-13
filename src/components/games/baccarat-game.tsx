@@ -268,7 +268,6 @@ export function BaccaratGame() {
         setBanner({
           won: false,
           text: `${sideName(win)}${th ? "ชนะ" : " wins"}`,
-          sub: `-${fmt(stakeValue)} ${th ? "พอยต์" : "points"}`,
         });
       }
       if (demo) {

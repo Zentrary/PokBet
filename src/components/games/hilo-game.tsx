@@ -147,7 +147,6 @@ export function HiloGame() {
       setBanner({
         won: false,
         text: th ? "ทายผิด" : "Wrong call!",
-        sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"} · ${streak} ${th ? "ครั้งติด" : "streak"}`,
       });
       if (!demo) void reloadHistory();
     }
@@ -228,7 +227,7 @@ export function HiloGame() {
         setProgress({ ...appendCard(progress, next), bust: true });
         setStatus("busted");
         sfx.lose();
-        setBanner({ won: false, text: th ? "ผิด!" : "Wrong call!", sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"} · ${streak} ${th ? "ครั้งติด" : "streak"}` });
+        setBanner({ won: false, text: th ? "ผิด!" : "Wrong call!" });
         setDemoRounds((r) =>
           [
             {

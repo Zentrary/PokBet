@@ -209,7 +209,7 @@ export function PlinkoGame() {
     setBanner({
       won: net >= 0,
       text: `${th ? "ลูกล่าสุด" : "Last ball"} ${fmtM(b.mult)}`,
-      sub: `${th ? "รับ" : "Return"} ${fmt(b.payout)} · ${th ? "สุทธิ" : "net"} ${net >= 0 ? "+" : "−"}${fmt(Math.abs(net))} ${th ? "พอยต์" : "points"}`,
+      sub: `${net >= 0 ? "+" : "−"}${fmt(Math.abs(net))} ${th ? "พอยต์" : "points"}`,
     });
     // The round only becomes visible — payout, balance, history — once the ball
     // has actually landed; dropping must never spoil the result early.

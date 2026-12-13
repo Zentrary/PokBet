@@ -159,7 +159,7 @@ export function ChickenGame() {
       setBanner({
         won: true,
         text: v.progress.step >= STEPS ? (th ? "ข้ามสำเร็จ!" : "Crossed!") : `${th ? "ก้าวที่" : "Rung"} ${v.progress.step}`,
-        sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${fmtMult(Number(v.progress.multiplier))}`,
+        sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}`,
       });
       if (!demo) void reloadHistory();
     } else if (v.status === "busted") {
@@ -167,7 +167,6 @@ export function ChickenGame() {
       setBanner({
         won: false,
         text: th ? "โดนรถชน!" : "Hit!",
-        sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"} · ${th ? "ก้าวที่" : "stopped at step"} ${v.progress.step + 1}`,
       });
       if (!demo) void reloadHistory();
     }
@@ -234,7 +233,7 @@ export function ChickenGame() {
         setRevealedKillers([...demoKillers.current]);
         setStatus("busted");
         sfx.roast();
-        setBanner({ won: false, text: th ? "โดนรถชน!" : "Hit!", sub: `-${fmt(stake)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: false, text: th ? "โดนรถชน!" : "Hit!" });
         pushDemoRound(false, 0, stake, step, mult);
       } else {
         const ns = step + 1;
@@ -247,7 +246,7 @@ export function ChickenGame() {
           setRevealedKillers([...demoKillers.current]);
           setStatus("cashed");
           sfx.cashout();
-          setBanner({ won: true, text: th ? "ข้ามสำเร็จ!" : "Crossed!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${fmtMult(nm)}` });
+          setBanner({ won: true, text: th ? "ข้ามสำเร็จ!" : "Crossed!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
           pushDemoRound(true, payout, stake, ns, nm);
         } else {
           setProgress(np);
@@ -280,7 +279,7 @@ export function ChickenGame() {
       setStatus("cashed");
       setBusy(false);
       sfx.cashout();
-      setBanner({ won: true, text: `${th ? "ก้าวที่" : "Rung"} ${step}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${fmtMult(mult)}` });
+      setBanner({ won: true, text: `${th ? "ก้าวที่" : "Rung"} ${step}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
       pushDemoRound(payout > stake, payout, stake, step, mult);
       return;
     }

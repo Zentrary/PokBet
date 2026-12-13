@@ -125,7 +125,7 @@ export function SlideGame() {
     if (won) {
       sfx.win(mult >= 10);
       tableSfx.payout();
-      setBanner({ won: true, text: th ? "หยุดในโซนทอง" : "Landed in the gold", sub: `×${fmtMult(target)} · +${fmt(payout)}` });
+      setBanner({ won: true, text: th ? "หยุดในโซนทอง" : "Landed in the gold", sub: `+${fmt(payout)} ${th ? "พอยต์" : "pts"}` });
     } else {
       sfx.land(false);
       setBanner({ won: false, text: th ? "เลยเป้า" : "Slid past", sub: `×${fmtMult(mult)} < ×${fmtMult(target)}` });

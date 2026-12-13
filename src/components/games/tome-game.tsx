@@ -265,7 +265,7 @@ export function TomeGame() {
 
     const won = payout > stake;
     if (won) { sfx.win(mult >= 6); tableSfx.payout(); } else sfx.land(false);
-    setBanner({ won, text: won ? (th ? "ได้กำไร" : "Profit") : th ? "ขาดทุน" : "No profit", sub: `×${mult.toFixed(2)} · ${payout > 0 ? "+" : ""}${fmt(payout)}` });
+    setBanner({ won, text: won ? (th ? "ได้กำไร" : "Profit") : th ? "ขาดทุน" : "No profit", sub: `${payout > 0 ? "+" : ""}${fmt(payout)} ${th ? "พอยต์" : "pts"}` });
     setBusy(false);
     if (demo) {
       if (payout > 0) demoWallet.gain(payout);
