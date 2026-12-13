@@ -57,7 +57,7 @@
 
 .dsl-top-label {
   color: rgba(237, 241, 235, 0.36);
-  font-size: 0.59rem;
+  font-size: 0.68rem;
   font-weight: 750;
   letter-spacing: 0.16em;
 }
@@ -83,7 +83,7 @@
 .dsl-eyebrow {
   margin: 0 0 0.7rem;
   color: #82c99a;
-  font-size: 0.61rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.14em;
 }
@@ -177,7 +177,7 @@
 
 .dsl-chip span {
   color: rgba(237, 241, 235, 0.42);
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -234,7 +234,7 @@
 .dsl-results {
   margin: 0.65rem 0 0;
   color: rgba(237, 241, 235, 0.44);
-  font-size: 0.67rem;
+  font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -296,7 +296,7 @@
 .dsl-provider {
   margin-top: 0.1rem;
   color: #8db99a;
-  font-size: 0.61rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.045em;
 }
@@ -390,7 +390,7 @@
   border: 1px solid rgba(75, 226, 139, 0.22);
   border-radius: 999px;
   color: #9ed6ad;
-  font-size: 0.61rem;
+  font-size: 0.68rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -430,7 +430,7 @@
   align-items: center;
   gap: 0.45rem;
   color: rgba(237, 241, 235, 0.62);
-  font-size: 0.67rem;
+  font-size: 0.68rem;
   line-height: 1.35;
 }
 
@@ -638,13 +638,13 @@
   }
 
   .dsl-provider {
-    font-size: 0.57rem;
+    font-size: 0.68rem;
   }
 
   .dsl-play {
     min-height: 48px;
     padding-inline: 0.55rem;
-    font-size: 0.67rem;
+    font-size: 0.68rem;
   }
 
   .dsl-frame-bar {
@@ -655,13 +655,13 @@
 
   .dsl-frame-bar .dsl-back {
     min-height: 44px;
-    font-size: 0.67rem;
+    font-size: 0.68rem;
   }
 
   .dsl-frame-provider {
     max-width: 26vw;
     overflow: hidden;
-    font-size: 0.54rem;
+    font-size: 0.68rem;
     text-overflow: ellipsis;
   }
 
@@ -677,7 +677,7 @@
 
   .dsl-frame-status {
     gap: 0.35rem;
-    font-size: 0.6rem;
+    font-size: 0.68rem;
   }
 
   .dsl-retry,
@@ -685,7 +685,7 @@
     min-height: 44px;
     gap: 0.25rem;
     padding-inline: 0.45rem;
-    font-size: 0.62rem;
+    font-size: 0.68rem;
   }
 
   .dsl-loading {

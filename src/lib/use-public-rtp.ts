@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { withTimeout } from "@/lib/with-timeout";
 
 /**
  * Theoretical RTP per game, from the database's own published read-out.
@@ -21,7 +22,7 @@ let inflight: Promise<Record<string, number>> | null = null;
 function load(): Promise<Record<string, number>> {
   if (cached) return Promise.resolve(cached);
   if (inflight) return inflight;
-  inflight = Promise.resolve(supabase.rpc("tcg_public_rtp"))
+  inflight = withTimeout(Promise.resolve(supabase.rpc("tcg_public_rtp")), 6_000)
     .then(({ data, error }) => {
       if (error || !data || typeof data !== "object") return {};
       const out: Record<string, number> = {};

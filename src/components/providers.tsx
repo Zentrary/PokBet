@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { LogOut, ShieldAlert, UserX } from "lucide-react";
 import { supabase, type Profile } from "@/lib/supabase";
+import { withTimeout } from "@/lib/with-timeout";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { ConfirmProvider } from "@/components/confirm";
 import { Button, useBodyScrollLock } from "@/components/ui";
@@ -209,8 +210,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     // `loading` gates every game board. If this read rejects or hangs, the whole site sits on
     // skeletons forever and looks broken, so it always settles — and a profile lookup that
     // fails leaves the player signed in with an empty profile rather than on a dead spinner.
-    supabase.auth
-      .getSession()
+    withTimeout(supabase.auth.getSession(), 8_000)
       .then(async ({ data }) => {
         if (!alive) return;
         setSession(data.session);

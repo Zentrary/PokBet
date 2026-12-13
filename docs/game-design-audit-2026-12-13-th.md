@@ -494,3 +494,45 @@ grant execute on function public.tcg_public_rtp() to anon, authenticated;
 `/games/tradeup`, `/games/penalty`, `/games/fpc`, `/games/blackjack`, `/games/bars` ·
 เรียก `public.tcg_public_rtp()` บนฐานข้อมูลจริงแล้วได้ค่าครบ 15 เกมตามรายการข้างต้น
 
+## 14) รอบที่ 8 — เก็บงานค้างสุดท้าย (โครงสร้าง ไม่ใช่ความสวย)
+
+### 14.1 skeleton ที่ไม่มีวันจบ (crash / mines และทุกกระดาน)
+
+อาการที่เจอตอนตรวจ SSR: `/games/crash` และ `/games/mines` ส่ง HTML แรกออกมาเป็น skeleton เพราะ
+ทั้งสองหน้ากั้นด้วย `if (authLoading || configLoading)` — ถูกต้องสำหรับการรอ แต่ **การรอไม่มีเพดาน**
+`getSession()` ของ Supabase ไม่มี timeout ในตัว ถ้าเน็ตค้าง/โดน captive portal promise จะไม่มีวัน settle
+และ `.finally()` ที่ตั้งใจให้ "ปิด loading เสมอ" ก็ไม่เคยทำงาน → ผู้เล่นเห็น skeleton ตลอดไป
+
+แก้ด้วย helper กลาง `src/lib/with-timeout.ts` แล้วครอบทุกจุดที่ loading ผูกกับ promise:
+
+| ไฟล์ | เดิม | ใหม่ |
+|---|---|---|
+| `components/providers.tsx` | `supabase.auth.getSession()` | `withTimeout(..., 8s)` → settle เสมอ |
+| `lib/use-game-config.ts` | `Promise.all([config, tiers])` | `withTimeout(..., 8s)` → ตกไปใช้ค่า default + `usingDefaults` |
+| `lib/use-public-rtp.ts` | `rpc("tcg_public_rtp")` | `withTimeout(..., 6s)` → ไม่แสดงป้าย RTP |
+
+ผลคือกรณีเลวร้ายที่สุด: รอ ~8 วินาที แล้วกระดานขึ้นพร้อมค่า default และคำเตือนเดิม (`ConfigWarning`)
+แทนที่จะค้างเป็น skeleton ตลอดกาล
+
+### 14.2 ปกเกม: อัตราส่วนเดียวทั้งคลัง + ไฟล์ค้าง
+
+- **ลบ `public/games/fishing-reef.jpg`** (144KB) — ตรวจแล้วไม่ถูกอ้างอิงจากที่ใดในโค้ดเลย
+- **ครอปปก JPG ทั้ง 27 ไฟล์ที่ยังไม่เป็น 16:10** ให้เป็น 1200×750 (`-resize 1200x750^ -gravity center
+  -extent 1200x750 -strip -quality 90`) — ผลลัพธ์ที่ผู้เล่นเห็นไม่เปลี่ยน เพราะการ์ดใช้ `object-cover`
+  ในกรอบ 16:10 อยู่แล้ว แต่ไฟล์กับสิ่งที่แสดงตรงกันแล้ว และเล็กลง (21MB)
+  **ตอนนี้ปก JPG ทั้ง 39 ไฟล์เป็น 1200×750 = 16:10 ครบ 100%** (ตรวจซ้ำด้วย `identify` แล้วเหลือ 0 ไฟล์ที่ไม่ตรง)
+- **`lottery.jpg`** เดิมเป็นภาพแนวตั้ง 768×1376 (การ์ดจะเห็นแค่แถบกลาง) → **วาดใหม่แนวนอน 1200×750**
+  (ตั๋วหวยไทยเอียงบนพื้นเข้ม แสงทอง, ค่าเฉลี่ยความสว่าง 31.0)
+- **`mines.png`** เดิมเป็น PNG 1584×672 หนัก **2.6MB** และอัตราส่วน 2.36:1 → ครอปเป็น **`mines.jpg` 1200×750
+  น้ำหนัก 212KB** แล้วอัปเดต `src/lib/games.ts` + `src/lib/game-guide.ts` (ลดลง ~92%)
+
+### 14.3 สล็อตเดโม (`/games/demo-slots`)
+
+หน้าและ player ถูกสร้างไว้ดีอยู่แล้ว (มี filter ต่อค่าย, ค้นหา, ปุ่ม 44–48px) แต่ **CSS ของมันหดตัวอักษร
+ลงเมื่อจอเล็กลง** — มีค่า `font-size` ต่ำถึง 0.54rem (~8.6px) ใน 30 จุด ซึ่งเป็นทิศทางตรงข้ามกับที่ควรทำ
+จึงยกพื้นขั้นต่ำทั้งไฟล์เป็น **0.68rem (~10.9px)** ผลคือไม่มีข้อความใดในหน้าสล็อตเดโมเล็กกว่า 10.9px
+
+ตรวจสอบรอบนี้: `npx tsc --noEmit` ผ่าน · `npx vitest run` 109/109 · `npx next build` exit 0 ·
+curl 200 ที่ `/games`, `/games/demo-slots`, `/games/crash`, `/games/mines`, `/games/chicken` ·
+`identify` ยืนยันปก JPG 39/39 = 1200×750 · ไม่เหลือการอ้างอิง `mines.png`/`fishing-reef.jpg` ในโค้ด
+
