@@ -21,6 +21,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth, useToast } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
 import { Button, Card, Input, Skeleton, Badge } from "@/components/ui";
+import { formatBaht } from "@/lib/price";
 import { fmt , fmtDateTime } from "@/lib/utils";
 
 type Ledger = {
@@ -43,7 +44,7 @@ type Dash = {
   out_all: number;
   kinds: Record<string, { all: number; d30: number; n: number }>;
   series: { d: string; in: number; out: number }[];
-  vault: { cards: number; value: number; sold: number; shipping: number; chase: number };
+  vault: { cards: number; value: number; market_value?: number; sold: number; shipping: number; chase: number };
   withdrawals: { pending: number; pending_amount: number; paid: number; paid_amount: number; rejected: number; cancelled: number };
   topups: { pending: number; approved: number; approved_thb: number };
   vault_rank: number;
@@ -302,7 +303,12 @@ export function WalletView() {
             <Tile icon={ArrowDownLeft} tone="text-emerald-400" label={th ? "ได้มา 30 วัน" : "Earned 30d"} value={`+${fmt(dash.in_30d)}`} hint={`${fmt(dash.tx_count_30d)} ${th ? "รายการ" : "entries"}`} />
             <Tile icon={ArrowUpRight} tone="text-red-300" label={th ? "ใช้ไป 30 วัน" : "Spent 30d"} value={`-${fmt(dash.out_30d)}`} hint={`${th ? "รวมตั้งแต่เริ่ม" : "all-time"} -${fmt(dash.out_all)}`} />
             <Tile icon={Wallet} tone="text-gold" label={th ? "เติมสะสม" : "Topped up"} value={`฿${fmt(dash.topups.approved_thb || dash.lifetime_topped_up)}`} hint={`${dash.topups.approved} ${th ? "สลิปผ่าน" : "approved slips"}`} />
-            <Tile icon={Layers} label={th ? "มูลค่าคลัง" : "Vault value"} value={fmt(dash.vault.value)} hint={`${fmt(dash.vault.cards)} ${th ? "ใบในคลัง" : "cards held"} · ${fmt(dash.vault.chase)} secret+`} />
+            <Tile
+              icon={Layers}
+              label={th ? "มูลค่าคลัง" : "Vault value"}
+              value={formatBaht(dash.vault.market_value ?? 0)}
+              hint={`${fmt(dash.vault.cards)} ${th ? "ใบในคลัง" : "cards held"} · ${fmt(dash.vault.value)} ${th ? "พอยต์ถ้าขายคืน" : "pts on buyback"}`}
+            />
           </div>
 
           <div className="mt-3 grid gap-3 lg:grid-cols-[1.4fr_1fr]">
