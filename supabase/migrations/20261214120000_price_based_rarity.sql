@@ -44,8 +44,9 @@ begin
   ), upd as (
     update public.tcg_cards c
        set rarity_tier = b.new_tier,
-           buyback_points = greatest(1, round(c.market_price_thb * rt.buyback_pct / 100.0))::integer,
-           updated_at = now()
+           buyback_points = greatest(1, round(c.market_price_thb * rt.buyback_pct / 100.0))::integer
+       -- updated_at is deliberately untouched: it marks the last price read, and the
+       -- sync queue uses it to decide what is a day old.
       from band b
       join public.tcg_rarity_tiers rt on rt.code = b.new_tier
      where c.id = b.id

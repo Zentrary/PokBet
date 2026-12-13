@@ -37,7 +37,7 @@ begin
       and not exists (select 1 from public.tcg_price_requests r where r.card_id = c.id)
       and (c.price_source is null
         or c.price_source not like 'tcgdex%'
-        or c.updated_at < now() - interval '5 days')
+        or c.updated_at < now() - interval '1 day')
     order by c.updated_at asc nulls first
     limit least(400, greatest(1, p_limit))
   ), ins as (

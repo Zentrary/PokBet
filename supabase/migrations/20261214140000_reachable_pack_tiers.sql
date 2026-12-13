@@ -107,3 +107,38 @@ begin
   );
 end;
 $$;
+
+-- Daily refresh instead of every five days.
+--
+-- The queue now moves 400 cards a minute (pg_net, no rate limiting observed), so a full
+-- 23,912-card sweep costs well under an hour. Re-reading the catalogue once a day keeps
+-- pack EV, buyback and the displayed market values close to the real market, which is
+-- what the player-facing prices promise.
+create or replace function public.tcg_price_sync_queue(p_limit int default 400)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public','pg_temp'
+as $$
+declare
+  v_n int := 0;
+begin
+  with target as (
+    select c.id
+      from public.tcg_cards c
+     where coalesce(c.buyback_override, false) = false
+       and not exists (select 1 from public.tcg_price_requests r where r.card_id = c.id)
+       and (c.price_source is null
+            or c.price_source not like 'tcgdex%'
+            or c.updated_at < now() - interval '1 day')
+     order by c.updated_at asc nulls first
+     limit least(400, greatest(1, p_limit))
+  ), ins as (
+    insert into public.tcg_price_requests (card_id, req_id)
+    select t.id, net.http_get('https://api.tcgdex.net/v2/en/cards/' || t.id) from target t
+    returning 1
+  )
+  select count(*) into v_n from ins;
+  return jsonb_build_object('queued', v_n);
+end;
+$$;
