@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw, Undo2 } from "lucide-react";
+import { Info, RotateCcw, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { BetPlaque, Chip, CoinSplash } from "@/components/games/casino/stage";
 import { CrapsFelt, DiceTray } from "@/components/games/casino/craps-table";
@@ -434,6 +434,34 @@ export function CrapsGame() {
                 )}
               </div>
             </CrapsFelt>
+
+            {/* Beginner legend. The table has five bet families that a new player cannot
+                decode from English-only felt printing; a native <details> keeps the felt
+                clean for regulars and gives everyone else the rules in one tap. */}
+            <details className="craps-help">
+              <summary className="craps-help__summary">
+                <Info className="h-3.5 w-3.5" />
+                {th ? "วิธีอ่านโต๊ะนี้" : "How to read this table"}
+              </summary>
+              <ul className="craps-help__list">
+                <li>
+                  <b>{th ? "ผ่าน (PASS)" : "PASS"}</b>{" "}
+                  {th ? "รอบเปิดออก 7 หรือ 11 ชนะทันที · ออก 2/3/12 แพ้ · อื่น ๆ ตั้งแต้มเป้าแล้วทอยซ้ำจนออก 7" : "7 or 11 wins on the come-out · 2/3/12 loses · anything else sets a point"}
+                </li>
+                <li>
+                  <b>{th ? "ไม่ผ่าน (DON'T PASS)" : "DON'T PASS"}</b>{" "}
+                  {th ? "กลับด้านกับ PASS แต่ 12 เสมอ (คืนเงิน)" : "The mirror of PASS, but a 12 pushes"}
+                </li>
+                <li>
+                  <b>{th ? "ฟิลด์ (FIELD)" : "FIELD"}</b>{" "}
+                  {th ? "จ่ายครั้งเดียว: 2/3/4/9/10/11/12 (2 กับ 12 จ่ายคู่)" : "One roll: 2/3/4/9/10/11/12, with 2 and 12 paying double"}
+                </li>
+                <li>
+                  <b>{th ? "โพซิชัน" : "PROPOSITION"}</b>{" "}
+                  {th ? "เดิมพันรอบเดียว อัตราจ่ายพิมพ์ใต้ช่อง" : "One-roll bets — the odds are printed under each cell"}
+                </li>
+              </ul>
+            </details>
 
             {/* the roll readout sits under the rail, off the felt */}
             <div className="mx-auto mt-1 flex items-center justify-between gap-2 rounded-full border border-[#e9d59a]/20 bg-black/35 px-3 py-1 font-mono text-[10px] text-[#dcefe4]/70">

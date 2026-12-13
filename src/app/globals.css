@@ -3457,3 +3457,57 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
   .bacc-table__ring { width: 96%; aspect-ratio: 2 / 1; }
   .bacc-table__mark { bottom: 12%; letter-spacing: 0.22em; }
 }
+
+/* ── Craps: beginner legend ─────────────────────────────────────────────────
+   Native <details> so the felt stays clean for regulars. Rows use a 2-column
+   grid on phones so the bet name never fights the explanation for width. */
+.craps-help {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.9rem;
+  background: rgba(6, 15, 13, 0.55);
+}
+.craps-help__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.8rem;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(233, 247, 238, 0.82);
+  cursor: pointer;
+  list-style: none;
+}
+.craps-help__summary::-webkit-details-marker { display: none; }
+.craps-help__summary::after {
+  content: "＋";
+  margin-left: auto;
+  font-size: 13px;
+  color: rgba(233, 247, 238, 0.5);
+}
+.craps-help[open] .craps-help__summary::after { content: "−"; }
+.craps-help__summary:focus-visible {
+  outline: 2px solid rgba(51, 255, 136, 0.6);
+  outline-offset: 2px;
+  border-radius: 0.9rem;
+}
+.craps-help__list {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0 0.8rem 0.7rem;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.62);
+}
+.craps-help__list b {
+  display: inline-block;
+  margin-right: 0.2rem;
+  color: rgba(255, 230, 166, 0.92);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+@media (min-width: 640px) {
+  .craps-help__summary { font-size: 12px; }
+  .craps-help__list { font-size: 12px; }
+}
