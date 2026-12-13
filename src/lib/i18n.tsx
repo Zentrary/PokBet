@@ -274,6 +274,7 @@ const dict = {
   "admin.settings": ["ตั้งค่าร้าน", "Store settings"],
   "admin.games": ["จัดการเกม", "Games"],
   "admin.audit": ["ตรวจสอบระบบ", "System audit"],
+  "admin.lab": ["สนามทดสอบ", "Test arena"],
   "admin.lottery": ["ตั้งค่าหวย", "Lottery"],
   "admin.kpi.revenue": ["ยอดเติมวันนี้", "Top-ups today"],
   "admin.kpi.opens": ["ซองที่เปิดวันนี้", "Packs opened today"],
