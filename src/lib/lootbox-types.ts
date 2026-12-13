@@ -22,7 +22,11 @@ export type LootBox = {
 export type LootItem = {
   id: string;
   box_id: string;
+  /** Legacy single-field name. For the starter crates this is the Thai name; for the older
+   *  vaults it is the product name (brands stay in Latin). `name_th` / `name_en` win. */
   name: string;
+  name_th?: string | null;
+  name_en?: string | null;
   image_url: string;
   rarity: string;
   weight: number;

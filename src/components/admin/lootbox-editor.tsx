@@ -282,6 +282,8 @@ export function LootboxCreate() {
 
 type ItemDraft = {
   name: string;
+  name_th: string;
+  name_en: string;
   rarity: string;
   weight: string;
   value_points: string;
@@ -290,13 +292,15 @@ type ItemDraft = {
 
 const toItemDraft = (item: LootItem): ItemDraft => ({
   name: item.name,
+  name_th: item.name_th ?? "",
+  name_en: item.name_en ?? "",
   rarity: item.rarity,
   weight: String(item.weight),
   value_points: String(item.value_points),
   image_url: item.image_url,
 });
 
-const emptyItem = (): ItemDraft => ({ name: "", rarity: "common", weight: "100", value_points: "0", image_url: "" });
+const emptyItem = (): ItemDraft => ({ name: "", name_th: "", name_en: "", rarity: "common", weight: "100", value_points: "0", image_url: "" });
 
 export function LootboxEditor({ boxId }: { boxId: string }) {
   const { lang } = useI18n();
@@ -346,7 +350,7 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
   const loadItems = useCallback(async () => {
     const { data, error } = await supabase
       .from("tcg_loot_items")
-      .select("id,box_id,name,image_url,rarity,weight,value_points,sort_order")
+      .select("id,box_id,name,name_th,name_en,image_url,rarity,weight,value_points,sort_order")
       .eq("box_id", boxId)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -453,7 +457,9 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
     const { error } = await supabase
       .from("tcg_loot_items")
       .update({
-        name: item.name.trim(),
+        name: item.name_th.trim() || item.name.trim(),
+        name_th: item.name_th.trim() || null,
+        name_en: item.name_en.trim() || item.name.trim(),
         image_url: item.image_url.trim(),
         rarity: item.rarity.trim().toLowerCase() || "common",
         weight,
@@ -478,7 +484,9 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
     setSaving(true);
     const { error } = await supabase.from("tcg_loot_items").insert({
       box_id: boxId,
-      name: newItem.name.trim(),
+      name: newItem.name_th.trim() || newItem.name.trim(),
+      name_th: newItem.name_th.trim() || null,
+      name_en: newItem.name_en.trim() || newItem.name.trim(),
       image_url: newItem.image_url.trim(),
       rarity: newItem.rarity,
       weight,
@@ -725,6 +733,33 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                           </span>
                         </div>
 
+                        <div className="mt-2 grid grid-cols-2 gap-2">
+                          <label className="min-w-0">
+                            <span className={LABEL}>{th ? "ชื่อไทย" : "Thai name"}</span>
+                            <Input
+                              className="mt-1 h-9 text-white/85"
+                              value={itemDraft.name_th}
+                              onChange={(event) =>
+                                setItemDrafts((current) => ({ ...current, [item.id]: { ...itemDraft, name_th: event.target.value } }))
+                              }
+                              placeholder={th ? "ชื่อที่ผู้เล่นเห็นตอนเลือกไทย" : "Shown when the site is in Thai"}
+                              aria-label={th ? "ชื่อไทยของไอเทม" : "Item name in Thai"}
+                            />
+                          </label>
+                          <label className="min-w-0">
+                            <span className={LABEL}>{th ? "ชื่ออังกฤษ" : "English name"}</span>
+                            <Input
+                              className="mt-1 h-9 text-white/85"
+                              value={itemDraft.name_en}
+                              onChange={(event) =>
+                                setItemDrafts((current) => ({ ...current, [item.id]: { ...itemDraft, name_en: event.target.value } }))
+                              }
+                              placeholder={th ? "ชื่อที่ผู้เล่นเห็นตอนเลือกอังกฤษ" : "Shown when the site is in English"}
+                              aria-label={th ? "ชื่ออังกฤษของไอเทม" : "Item name in English"}
+                            />
+                          </label>
+                        </div>
+
                         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                           <label className="min-w-0">
                             <span className={LABEL}>{th ? "ระดับ" : "Rarity"}</span>
@@ -844,6 +879,24 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                   value={newItem.name}
                   onChange={(event) => setNewItem({ ...newItem, name: event.target.value })}
                   placeholder={th ? "เช่น เพชรสีแดง, การ์ด Charizard" : "e.g. Red gem, Charizard card"}
+                />
+              </label>
+              <label className="min-w-0">
+                <span className={LABEL}>{th ? "ชื่อไทย" : "Thai name"}</span>
+                <Input
+                  className="mt-1 text-white/85"
+                  value={newItem.name_th}
+                  onChange={(event) => setNewItem({ ...newItem, name_th: event.target.value })}
+                  placeholder={th ? "เว้นว่างได้ถ้าใช้ชื่อเดียวกัน" : "Leave empty to reuse the name above"}
+                />
+              </label>
+              <label className="min-w-0">
+                <span className={LABEL}>{th ? "ชื่ออังกฤษ" : "English name"}</span>
+                <Input
+                  className="mt-1 text-white/85"
+                  value={newItem.name_en}
+                  onChange={(event) => setNewItem({ ...newItem, name_en: event.target.value })}
+                  placeholder={th ? "เว้นว่างได้ถ้าใช้ชื่อเดียวกัน" : "Leave empty to reuse the name above"}
                 />
               </label>
               <label className="min-w-0">
