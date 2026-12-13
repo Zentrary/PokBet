@@ -8,6 +8,10 @@ import { supabase } from "@/lib/supabase";
 import { Badge, Button, Card, Input, Skeleton } from "@/components/ui";
 import { boxName } from "@/lib/lootbox-name";
 import { cn, fmt } from "@/lib/utils";
+import { withTimeout } from "@/lib/with-timeout";
+
+/** Long enough for a cold read, short enough that a wedged database shows an error, not a skeleton. */
+const BOX_LOAD_DEADLINE_MS = 12_000;
 
 export type PublicBox = {
   id: string;
@@ -109,21 +113,44 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
   const [odds, setOdds] = useState<Record<string, BoxOdds>>({});
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"cheap" | "rich">("cheap");
+  /** A read that failed is not the same as a shop with nothing in it — they need different copy. */
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   // The server gives the first paint when it can reach Supabase. If that
   // returned nothing (no env at build time, or a cold cache) the browser reads
   // the same table directly, so the hall is never an empty page.
   useEffect(() => {
-    if (initialBoxes && initialBoxes.length) return;
-    void supabase
-      .from("tcg_loot_boxes")
-      .select("id,slug,name,name_th,name_en,image_url,description,price_points")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true })
-      .limit(200)
-      .then(({ data }) => setBoxes((data as PublicBox[] | null) ?? []));
-  }, [initialBoxes]);
+    if (attempt === 0 && initialBoxes && initialBoxes.length) return;
+    let alive = true;
+    void withTimeout(
+      supabase
+        .from("tcg_loot_boxes")
+        .select("id,slug,name,name_th,name_en,image_url,description,price_points")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true })
+        .limit(200),
+      BOX_LOAD_DEADLINE_MS,
+    )
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) {
+          setFailed(true);
+          return;
+        }
+        setFailed(false);
+        setBoxes((data as PublicBox[] | null) ?? []);
+      })
+      // A timeout or a dropped connection used to leave `boxes` at null forever: six skeleton
+      // tiles and a counter reading "0 กล่อง", which players read as "the shop is empty".
+      .catch(() => {
+        if (alive) setFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [initialBoxes, attempt]);
 
   // Server data can arrive as `null` (env missing) rather than `[]`. Normalise
   // once so "still loading" and "nothing on sale" are different states.
@@ -133,9 +160,11 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
   // box can be compared before it is opened.
   useEffect(() => {
     if (!boxes?.length) return;
-    void supabase
-      .from("tcg_loot_items")
-      .select("box_id,rarity,value_points")
+    void withTimeout(
+      supabase.from("tcg_loot_items").select("box_id,rarity,value_points"),
+      BOX_LOAD_DEADLINE_MS,
+    )
+      .catch(() => ({ data: null }))
       .then(({ data }) => {
         const rows = (data as { box_id: string; rarity: string; value_points: number }[] | null) ?? [];
         const acc: Record<string, BoxOdds> = {};
@@ -217,12 +246,34 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
           ))}
         </div>
         <Badge className="ml-auto">
-          {shown.length} {th ? "กล่อง" : "boxes"}
+          {loaded ? `${shown.length} ${th ? "กล่อง" : "boxes"}` : failed ? (th ? "โหลดไม่สำเร็จ" : "load failed") : "…"}
         </Badge>
       </div>
 
       {/* ── the hall ─────────────────────────────────────────────────────── */}
-      {!loaded ? (
+      {failed && !loaded ? (
+        <Card className="mt-5 flex flex-col items-center gap-3 px-6 py-14 text-center">
+          <PackageOpen className="h-9 w-9 text-white/20" />
+          <div className="font-display text-base font-bold text-white">
+            {th ? "โหลดรายการกล่องไม่สำเร็จ" : "Could not load the boxes"}
+          </div>
+          <div className="max-w-sm text-sm leading-6 text-white/50">
+            {th
+              ? "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ในขณะนี้ กล่องที่ซื้อไว้ยังอยู่ครบ ลองโหลดใหม่อีกครั้ง"
+              : "The server is not answering right now. Your boxes are still safe — try again."}
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {th ? "ลองใหม่" : "Retry"}
+          </Button>
+        </Card>
+      ) : !loaded ? (
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="aspect-[16/13] w-full rounded-2xl" />
