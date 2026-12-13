@@ -233,7 +233,7 @@ export function CrashMultiplayerFeed({ state, myCashout, className = "", style =
               <span style={{ fontSize: 11, color: "rgba(255,255,255,0.8)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 80 }}>{player.username}</span>
               <span style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 700, fontSize: 12, color: player.cashoutMultiplier >= 10 ? "#f5c24b" : "#22d3ee" }}>×{player.cashoutMultiplier.toFixed(2)}</span>
               <span style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 600, fontSize: 11, color: "#34d399" }}>+{formatNumber(player.payout)}</span>
-              {player.isDemo && <span style={{ fontSize: 9, color: "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.05)", padding: "1px 4px", borderRadius: 3 }}>DEMO</span>}
+              {player.isDemo && <span style={{ fontSize: 10, color: "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.05)", padding: "1px 4px", borderRadius: 3 }}>DEMO</span>}
             </div>
           ))
         )}
@@ -1114,11 +1114,11 @@ export function WheelHistory({ stats, className = "", style = {} }: WheelHistory
             <div style={{ fontSize: 10, fontWeight: 600, color: stat.hot ? "#f5c24b" : stat.cold ? "#ef4444" : "white" }}>
               {stat.percentage.toFixed(1)}%
             </div>
-            <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)" }}>
+            <div style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>
               {stat.hits} / {stat.expectedPercentage.toFixed(1)}%
             </div>
             {stat.streak > 2 && (
-              <div style={{ fontSize: 9, color: stat.color === "green" ? "#1d9e62" : stat.color === "red" ? "#c2333f" : "#232838", fontWeight: 600, marginTop: 2 }}>
+              <div style={{ fontSize: 10, color: stat.color === "green" ? "#1d9e62" : stat.color === "red" ? "#c2333f" : "#232838", fontWeight: 600, marginTop: 2 }}>
                 🔥 {stat.streak}
               </div>
             )}

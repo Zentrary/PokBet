@@ -863,7 +863,7 @@ export function ChatWindow({ channel, gameId, className = "", style = {}, height
             </select>
           )}
           {onClose && (
-            <button onClick={onClose} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer", padding: 4 }}>
+            <button onClick={onClose} aria-label="close" style={{ background: "none", border: "none", color: "rgba(255,255,255,0.5)", cursor: "pointer", padding: 4 }}>
               ✕
             </button>
           )}

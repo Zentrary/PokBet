@@ -329,13 +329,13 @@ export default function HomeView({
       <section className="mt-6 sm:mt-8">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-[15px] font-extrabold text-white sm:text-lg">TCG Originals</h2>
-          <div className="flex items-center gap-1.5">
-            <span className="hidden sm:inline text-xs text-white/30">TCG Originals</span>
-            <div className="flex gap-1">
-              <button className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-transparent text-white/30 hover:bg-white/5 hover:text-white"><ArrowRight className="h-3.5 w-3.5 rotate-180" /></button>
-              <button className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-transparent text-white/30 hover:bg-white/5 hover:text-white"><ArrowRight className="h-3.5 w-3.5" /></button>
-            </div>
-          </div>
+          {/* the two chevrons here did nothing; a real link out of the section is what a player wants */}
+          <Link
+            href="/games"
+            className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-white/10 px-3 text-xs font-semibold text-white/55 transition hover:border-white/25 hover:text-white"
+          >
+            {th ? "ดูทั้งหมด" : "View all"} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8 sm:gap-3">
           {bcOriginals.map((g) => (

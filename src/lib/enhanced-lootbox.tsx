@@ -757,7 +757,7 @@ export function TradeUpVisualizer({ contract, animating, result, onExecute, onCl
                 {getRarityEmoji(item.rarity)}
               </div>
               <div style={{ fontSize: 10, fontWeight: 600, color: RARITY_COLORS[item.rarity].text }}>{item.name}</div>
-              <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)" }}>{formatNumber(item.value)}</div>
+              <div style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>{formatNumber(item.value)}</div>
             </div>
           ))}
         </div>
@@ -782,7 +782,7 @@ export function TradeUpVisualizer({ contract, animating, result, onExecute, onCl
                 {getRarityEmoji(item.rarity)}
               </div>
               <div style={{ fontSize: 10, fontWeight: 600, color: RARITY_COLORS[item.rarity].text }}>{item.name}</div>
-              <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)" }}>{formatNumber(item.value)}</div>
+              <div style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>{formatNumber(item.value)}</div>
             </div>
           ))}
         </div>

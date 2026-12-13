@@ -989,11 +989,11 @@ export function SessionReplay({ sessionId, className = "", style = {} }: Session
 
       {/* Controls */}
       <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
-        <button onClick={reset} style={{ padding: "8px 16px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "rgba(255,255,255,0.7)", fontSize: 12, cursor: "pointer" }}>⏮</button>
-        <button onClick={playing ? pause : play} style={{ padding: "8px 16px", background: playing ? "rgba(239,68,68,0.2)" : "rgba(52,211,153,0.2)", border: `1px solid ${playing ? "rgba(239,68,68,0.3)" : "rgba(52,211,153,0.3)"}`, borderRadius: 8, color: playing ? "#ef4444" : "#34d399", fontSize: 12, cursor: "pointer" }}>
+        <button onClick={reset} aria-label="restart" style={{ padding: "8px 16px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "rgba(255,255,255,0.7)", fontSize: 12, cursor: "pointer" }}>⏮</button>
+        <button onClick={playing ? pause : play} aria-label={playing ? "pause" : "play"} style={{ padding: "8px 16px", background: playing ? "rgba(239,68,68,0.2)" : "rgba(52,211,153,0.2)", border: `1px solid ${playing ? "rgba(239,68,68,0.3)" : "rgba(52,211,153,0.3)"}`, borderRadius: 8, color: playing ? "#ef4444" : "#34d399", fontSize: 12, cursor: "pointer" }}>
           {playing ? "⏸" : "▶"}
         </button>
-        <button onClick={() => seek(currentEventIndex + 1)} style={{ padding: "8px 16px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "rgba(255,255,255,0.7)", fontSize: 12, cursor: "pointer" }}>⏭</button>
+        <button onClick={() => seek(currentEventIndex + 1)} aria-label="next" style={{ padding: "8px 16px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "rgba(255,255,255,0.7)", fontSize: 12, cursor: "pointer" }}>⏭</button>
       </div>
 
       {/* Event timeline */}
