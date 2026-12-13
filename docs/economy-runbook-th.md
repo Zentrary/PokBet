@@ -198,3 +198,19 @@ select jsonb_pretty(public.tcg_economy_check());
 - การ์ดปกติ = ราคา × `buyback_pct` ของระดับ rarity (secret 80 · illustration 70 · ultra 65 · rare 55 · uncommon 45 · common 40)
 - การ์ดที่ปักพอยต์ (`buyback_override`) = ใช้ค่าที่ปักไว้จนกว่าจะมีราคาจริง แล้วปักจะถูกยกเลิกอัตโนมัติเมื่อรันสคริปต์ยกเลิก
 - พอยต์ที่ผู้เล่นได้ไปแล้วถูก snapshot ไว้ตอนเปิดซอง ไม่เปลี่ยนตามราคาวันนี้
+
+## ซองที่ต้นทางไม่มีราคาตลาด (ตอนนี้ 19 ซอง)
+
+บางชุด (โปรโมชันญี่ปุ่นเก่า ฯลฯ) tcgdex ไม่มีข้อมูลราคาเลย — ซองพวกนี้ยังขายได้
+แต่การ์ดจะโชว์แค่พอยต์ขายคืน ไม่มี ฿ (ระบบไม่กุราคาขึ้นมาเอง)
+ดูจำนวนล่าสุดได้ที่การ์ด "เศรษฐกิจการ์ด" หน้าแอดมิน หรือ
+
+```sql
+select slug, price_points from tcg_packs k
+where k.status='active' and not exists (
+  select 1 from tcg_pack_pool pp join tcg_cards c on c.id=pp.card_id
+  where pp.pack_id=k.id and not pp.is_excluded and c.price_source like 'tcgdex market%')
+order by slug;
+```
+
+ถ้าไม่ต้องการขายชุดที่ไม่มีราคาตลาด ให้ตั้ง `status='draft'` เฉพาะซองเหล่านั้น

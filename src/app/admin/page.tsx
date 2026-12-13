@@ -54,6 +54,8 @@ type CardEconomy = {
   opens_7d: number;
   points_spent_7d: number;
   buyback_paid_7d: number;
+  packs_without_prices?: number;
+  pool_cards_without_price?: number;
   last_pull_at: string | null;
 };
 
@@ -302,6 +304,11 @@ export default function AdminHome() {
             {ce && ce.empty_active > 0 && (
               <Link href="/admin/packs">
                 <Badge className="border-red-400/30 bg-red-500/10 text-red-300">{ce.empty_active} {th ? "ซองว่าง" : "empty packs"}</Badge>
+              </Link>
+            )}
+            {ce && (ce.packs_without_prices ?? 0) > 0 && (
+              <Link href="/admin/packs">
+                <Badge className="border-white/15 bg-white/[0.06] text-white/55">{(ce.packs_without_prices ?? 0)} {th ? "ซองที่ต้นทางไม่มีราคา" : "packs with no market data"}</Badge>
               </Link>
             )}
             {ce && ce.cards_unpriced > 0 && (
