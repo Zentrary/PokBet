@@ -1,7 +1,7 @@
 "use client";
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import { useCallback, useState } from "react";
-import { CheckCircle2, Database, DownloadCloud, Layers, Loader2, RefreshCw, TriangleAlert, Wand2 } from "lucide-react";
+import { CheckCircle2, Database, DownloadCloud, Layers, Loader2, RefreshCw, ShieldCheck, TriangleAlert, Wand2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
@@ -12,6 +12,9 @@ type Job = { id: number; purpose: string; ref: string | null; status: string; er
 type Counts = { series: number; sets: number; cards: number; imaged: number; packs: number; pool: number };
 
 const QUEUE_LIMIT = 25;
+
+type EconomyCheck = { key: string; label_th: string; label_en: string; value: number; ok: boolean };
+type EconomyReport = { checked_at: string; checks: EconomyCheck[]; all_ok: boolean };
 
 function statusTone(status: string) {
   if (status === "done") return "border-emerald-400/30 bg-emerald-500/10 text-emerald-300";
@@ -27,6 +30,8 @@ export default function AdminSync() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [report, setReport] = useState<EconomyReport | null>(null);
+  const [checking, setChecking] = useState(false);
 
   const load = useCallback(async () => {
     const [{ count: series }, { count: sets }, { count: cards }, { count: imaged }, { count: packs }, { count: pool }, { data: queue }] =
@@ -78,6 +83,18 @@ export default function AdminSync() {
     { key: "refresh_chase", label: lang === "th" ? "จัด chase 3 ใบ/ชุด" : "Refresh chase cards", icon: Wand2 },
     { key: "fit_packs", label: lang === "th" ? "รีไพรซ์ + ตั้งสถานะซอง" : "Reprice & set pack status", icon: Layers },
   ];
+
+  /** One click health check: the standing economy rules, as eight pass/fail numbers. */
+  const checkEconomy = async () => {
+    setChecking(true);
+    const { data, error } = await supabase.rpc("tcg_economy_check");
+    setChecking(false);
+    if (error) {
+      push(error.message.replace(/_/g, " "), "error");
+      return;
+    }
+    setReport(data as EconomyReport);
+  };
 
   return (
     <div>
@@ -166,6 +183,49 @@ export default function AdminSync() {
           </div>
         </Card>
       </div>
+
+      <Card className="mt-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-1.5 font-display text-sm font-semibold">
+              <ShieldCheck className="h-4 w-4 text-emerald-300/80" /> {lang === "th" ? "ตรวจสุขภาพเศรษฐกิจ" : "Economy health check"}
+            </div>
+            <div className="mt-0.5 text-[11px] text-white/35">
+              {lang === "th" ? "ตรวจกฎที่ต้องเป็นจริงเสมอ 8 ข้อ ใช้เวลาประมาณไม่กี่วินาที" : "Eight invariants that must always hold — takes a few seconds."}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {report && (
+              <Badge className={report.all_ok ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300" : "border-red-400/30 bg-red-500/10 text-red-300"}>
+                {report.all_ok ? (lang === "th" ? "ผ่านทั้งหมด" : "All checks pass") : `${report.checks.filter((c) => !c.ok).length} ${lang === "th" ? "รายการต้องแก้" : "failing"}`}
+              </Badge>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => void checkEconomy()} loading={checking}>
+              <ShieldCheck className="h-4 w-4" /> {lang === "th" ? "ตรวจเลย" : "Run check"}
+            </Button>
+          </div>
+        </div>
+
+        {report ? (
+          <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            {report.checks.map((c) => (
+              <div key={c.key} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${c.ok ? "border-white/6 bg-black/20" : "border-red-400/30 bg-red-500/10"}`}>
+                {c.ok ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400/80" />
+                ) : (
+                  <TriangleAlert className="h-4 w-4 shrink-0 text-red-400/80" />
+                )}
+                <span className="min-w-0 flex-1 truncate text-[12px] text-white/65">{lang === "th" ? c.label_th : c.label_en}</span>
+                <span className={`shrink-0 font-mono text-[12px] tabular-nums ${c.ok ? "text-white/45" : "text-red-300"}`}>{fmt(c.value)}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-3 text-[12px] text-white/30">
+            {lang === "th" ? "ยังไม่ได้ตรวจ — กดปุ่ม \"ตรวจเลย\" เพื่อดูผล" : "Not run yet — press the run-check button."}
+          </p>
+        )}
+      </Card>
     </div>
   );
 }
