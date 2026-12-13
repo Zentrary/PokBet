@@ -173,7 +173,7 @@ export function LimboGame() {
   return (
     <ArcadeLayout
       title={th ? "ลิมโบ" : "Limbo"}
-      sub={th ? "ตั้งเป้าตัวคูณ · กดครั้งเดียวรู้ผล" : "Set a target multiplier — one draw decides it"}
+      sub={th ? "ตั้งเป้าตัวคูณแล้วกดครั้งเดียวรู้ผล" : "Set a target multiplier and let one draw decide."}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
           <div

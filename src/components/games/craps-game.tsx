@@ -313,7 +313,7 @@ export function CrapsGame() {
   return (
     <ArcadeLayout
       title={th ? "แครปส์" : "Craps"}
-      sub={th ? "ทอยลูกเต๋าสองลูก · pass · don't pass · field" : "Two dice · pass · don't pass · field"}
+      sub={th ? "ทอยลูกเต๋าสองลูก เลือกแทง pass, don't pass หรือ field" : "Two dice, with pass, don't pass and field bets."}
       stage={
         <div className="relative flex w-full flex-col items-center overflow-hidden px-2 py-4 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

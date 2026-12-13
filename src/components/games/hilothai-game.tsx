@@ -311,7 +311,7 @@ export function HiLoThaiGame() {
   return (
     <ArcadeLayout
       title={th ? "ไฮโลไทย" : "Thai Hi-Lo"}
-      sub={th ? "เสื่อสาน · ถ้วยมะพร้าว · ลูกเต๋าสามลูก" : "Rattan mat · coconut bowl · three dice"}
+      sub={th ? "ไฮโลไทยบนเสื่อสาน ถ้วยมะพร้าว และลูกเต๋าสามลูก" : "Thai hi-lo on a woven mat with a coconut bowl and three dice."}
       stage={
         <div className="relative flex w-full flex-col items-center overflow-hidden px-2 py-4 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

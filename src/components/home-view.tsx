@@ -94,7 +94,7 @@ export default function HomeView({
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#33ff88]/60" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#33ff88]" />
                   </span>
-                  TCGBet · {th ? "เปิดซองออนไลน์" : "Pack opening"}
+                  {th ? "เปิดซองออนไลน์" : "Pack opening"}
                 </span>
                 <span className="rounded-full border border-[#33ff88]/25 bg-[#33ff88]/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8dffb8]">
                   {th ? "Base Set 1999 → ชุดล่าสุด" : "Base Set 1999 → latest"}
@@ -149,7 +149,7 @@ export default function HomeView({
                 </li>
                 <li className="flex flex-col items-center justify-start gap-1 sm:flex-row sm:gap-1.5">
                   <Star className="h-4 w-4 shrink-0 text-[#33ff88] sm:h-3.5 sm:w-3.5" />
-                  <span>{th ? "สมัครฟรี ไม่ต้องผูกบัตร" : "Free · no card"}</span>
+                  <span>{th ? "สมัครฟรี ไม่ต้องผูกบัตร" : "Free to join"}</span>
                 </li>
                 <li className="flex flex-col items-center justify-start gap-1 sm:flex-row sm:gap-1.5">
                   <Layers className="h-4 w-4 shrink-0 text-[#33ff88] sm:h-3.5 sm:w-3.5" />
@@ -194,7 +194,7 @@ export default function HomeView({
                   {spotlight ? spotlight.name : th ? "ซองการ์ดพร้อมเปิด" : "A pack, ready to rip"}
                 </div>
                 <div className="mt-1.5 text-[11px] text-white/30">
-                  {spotlight ? `${spotlight.cards_per_pack ?? 10} ${th ? "การ์ด · พร้อมเปิด" : "cards · ready"}` : th ? "10 การ์ด · พร้อมเปิด" : "10 cards · ready"}
+                  {spotlight ? `${spotlight.cards_per_pack ?? 10} ${th ? "การ์ด พร้อมเปิด" : "cards ready"}` : th ? "10 การ์ด พร้อมเปิด" : "10 cards ready"}
                 </div>
               </div>
             </div>
@@ -373,7 +373,7 @@ export default function HomeView({
         <div className="flex items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-extrabold text-white sm:text-xl">{t("home.featured")}</h2>
-            <p className="mt-1 text-xs text-white/40">{th ? "ชุดล่าสุดก่อน · ซองปักหมุดขึ้นก่อนเสมอ" : "Newest sets first · pinned packs lead"}</p>
+            <p className="mt-1 text-xs text-white/40">{th ? "ชุดใหม่ขึ้นก่อน ซองปักหมุดอยู่บนสุด" : "Newest sets first, pinned packs on top"}</p>
           </div>
           <Link href="/packs" className="hidden sm:flex items-center gap-1 text-xs font-bold text-[#33ff88] hover:text-[#34f089]">
             {t("home.allpacks")} <ArrowRight className="h-3 w-3" />
@@ -444,7 +444,7 @@ export default function HomeView({
                 <Link href="/register"><Button size="lg" className="rounded-xl"> {t("nav.register")} <ArrowRight className="h-4 w-4" /> </Button></Link>
                 <Link href="/packs"><Button size="lg" variant="outline" className="rounded-xl"> {t("home.cta")} </Button></Link>
               </div>
-              <div className="mt-3 text-[11px] uppercase tracking-wider text-white/25">{th ? "สมัครฟรี · เติม PromptPay · เล่นอย่างมีสติ 18+" : "Free to join · PromptPay top-up · 18+ play responsibly"}</div>
+              <div className="mt-3 text-[11px] uppercase tracking-wider text-white/25">{th ? "เล่นอย่างมีสติ 18+" : "Free to join · PromptPay top-up · 18+ play responsibly"}</div>
             </div>
             <div className="hidden lg:block relative h-[160px]">
               <div className="absolute right-6 top-2 w-36 rotate-[6deg] rounded-xl overflow-hidden border border-white/10 shadow-xl">

@@ -414,7 +414,7 @@ export function PokDengGame() {
   return (
     <ArcadeLayout
       title={th ? "ป๊อกเด้ง" : "Pok Deng"}
-      sub={th ? "2 ใบ + จั่ว 1 · ป็อก 8/9" : "Two cards · optional third · Pok 8/9 and specials multiply winnings"}
+      sub={th ? "แจกสองใบ จั่วใบที่สามได้ ป็อก 8/9 จ่ายหนัก" : "Two cards, an optional third, and Pok 8/9 pays the most."}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-4 overflow-hidden px-4 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

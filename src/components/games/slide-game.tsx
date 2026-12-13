@@ -216,7 +216,7 @@ export function SlideGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "รางเลื่อน" : "Carousel"}
-      sub={th ? "วงล้อตัวคูณหมุนผ่านเข็ม · หยุดในโซนทองคือชนะ" : "A multiplier wheel spins past the needle · stop in the gold to win"}
+      sub={th ? "วงล้อตัวคูณหมุนผ่านเข็ม หยุดในโซนทองคือชนะ" : "The multiplier wheel spins past the needle. Stop in the gold to win."}
       stage={
         <div className="relative flex flex-col items-center justify-center gap-4 px-3 py-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

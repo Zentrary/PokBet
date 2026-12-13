@@ -395,7 +395,7 @@ export function SicBoGame() {
   return (
     <ArcadeLayout
       title={th ? "สิกโบ" : "Sic Bo"}
-      sub={th ? "ลูกเต๋า 3 ลูก · วางได้หลายช่อง" : "Three dice · multi-bet board · server-rolled result"}
+      sub={th ? "ลูกเต๋าสามลูก วางเดิมพันได้หลายช่องพร้อมกัน" : "Three dice on one board, with as many bets as you like."}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

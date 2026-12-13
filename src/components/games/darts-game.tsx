@@ -167,7 +167,7 @@ export function DartsGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "ปาลูกดอก" : "Darts"}
-      sub={th ? "กระดานซิสซัลหกวง · เลือกระดับความยาก · วงในสุดจ่ายสูงสุด 24.7 เท่า" : "Six-ring sisal board · pick a difficulty · the bull pays up to 24.7×"}
+      sub={th ? "ซิสซัลหกวง เลือกความยากได้ วงในสุดจ่ายถึง 24.7 เท่า" : "A six-ring sisal board. The bull pays up to 24.7×."}
       stage={
         <div className="relative flex flex-col items-center justify-center gap-3 px-3 py-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

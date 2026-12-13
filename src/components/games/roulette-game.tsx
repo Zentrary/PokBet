@@ -446,7 +446,7 @@ export function RouletteGame() {
   return (
     <ArcadeLayout
       title={th ? "รูเล็ตยุโรป" : "European Roulette"}
-      sub={th ? "0–36 · วางได้หลายช่อง" : "Single zero, 0–36 · multi-bet board · server-drawn result"}
+      sub={th ? "วงล้อ 0–36 วางเดิมพันได้หลายช่องพร้อมกัน" : "A single-zero 0–36 wheel with as many bets as you like."}
       stickyStage
       stage={
         <div className="relative flex min-h-[30rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">

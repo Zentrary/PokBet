@@ -789,7 +789,7 @@ export function ShellGame() {
             <p className="text-center text-[11px] leading-4 text-white/35">
               {th
                 ? `เดิมพัน ${fmt(minBet)}–${fmt(maxBet)} พอยต์ · ถูกถ้วยเดียวจบ`
-                : `Stake ${fmt(minBet)}–${fmt(maxBet)} · one cup out of three pays`}
+                : `Stake ${fmt(minBet)}–${fmt(maxBet)} and one cup out of three pays`}
             </p>
           </Card>
 

@@ -333,7 +333,7 @@ export function DragonTowerGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "รังมังกร" : "Dragon's Nest"}
-      sub={th ? "เก้าตะกร้าไข่ · เก็บทีละฟอง · หลบกะโหลก · ตัวคูณไต่ขึ้นทุกชั้น" : "Nine baskets · one egg per row · dodge the skulls · the multiplier climbs"}
+      sub={th ? "เก็บไข่ทีละฟองจากเก้าตะกร้า หลบกะโหลกแล้วตัวคูณจะไต่ขึ้น" : "Take one egg per row and dodge the skulls as the multiplier climbs."}
       stage={
         <div className="relative flex w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
