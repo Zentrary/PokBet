@@ -1448,6 +1448,6 @@ snapshot ของวันนี้ (05:05) ถูกถ่ายไว้ **�
 
 **แบ็กเอนด์:** ตาราง `tcg_aztec_symbols` / `tcg_aztec_paytable` / `tcg_aztec_lines` / `tcg_aztec_state` (RLS เปิด ไม่มี policy → น้ำหนักวงล้ออ่านจากเบราว์เซอร์ไม่ได้) + RPC `tcg_aztec_spin` / `tcg_aztec_buy` / `tcg_aztec_my_state` / `tcg_aztec_public_info` / `tcg_aztec_simulate` (ตัวหลังยกเลิกสิทธิ์ anon/authenticated แล้ว) ผ่าน `tcg_stake_take` / `tcg_payout_points` / `tcg_game_rounds` เดิม มี idempotency key, advisory lock, เพดาน 40 สปิน/60 วิ และเพดานเดิมพัน `aztec_max_stake`
 
-**ตั้งต้นแบบยังไม่เผยแพร่:** `aztec_enabled = false` → ล็อบบี้/ผู้เล่นทั่วไปยังไม่เห็น (ตามกติกาเดิมของรอบก่อน ๆ ที่ห้ามปล่อยเกมที่ยังไม่ตรวจ) แต่ `tcg_aztec_guard` ยอมให้ **แอดมิน** ทดลองเล่นได้ก่อน จึงทดสอบได้จาก `/games/aztec` โดยไม่ต้องเปิดให้คนอื่น
+**ตั้งต้นแบบยังไม่เผยแพร่:** `aztec_enabled = false` → บอร์ดปิดปุ่มหมุนให้ผู้เล่นทั่วไป (ล็อบบี้ยังโชว์ไทล์ตามกติกา "ล็อบบี้ไม่ซ่อนเกม") แต่ `tcg_aztec_guard` ยอมให้ **แอดมิน** ทดลองเล่นได้ก่อน จึงทดสอบได้จาก `/games/aztec` โดยไม่ต้องเปิดให้คนอื่น — เปิดให้ผู้เล่นเมื่อผู้ใช้สั่ง (สลับ `aztec_enabled` เป็น true)
 
 **ตรวจรับ:** tsc ผ่าน · eslint ผ่าน (เหลือแต่ warning `<img>`) · `next build` ผ่าน · `/games/aztec` ตอบ 200 และไฟล์ภาพทั้งชุดโหลด 200

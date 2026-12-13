@@ -84,7 +84,7 @@ function sym(code: string | undefined): SymMeta {
 export function AztecGame() {
   const { lang } = useI18n();
   const th = lang === "th";
-  const { profile } = useAuth();
+  const { profile, isAdmin } = useAuth();
   const { push } = useToast();
   const { wallet, setWallet } = useArcadeWallet(profile?.id ?? null);
   const { rows: history, reload: reloadHistory } = useRoundHistory("aztec", profile?.id ?? null);
@@ -140,9 +140,12 @@ export function AztecGame() {
   const balance = wallet;
   const inFree = freeLeft > 0;
 
-  // The server is the authority on whether the game is published; the board only refuses a stake
-  // above the operator's ceiling, which it can check honestly on its own.
-  const canSpin = Boolean(info) && !busy && (inFree || totalBet <= maxStake);
+  // The server is the authority on whether the game is published. While it is not, only an admin
+  // may spin (the server enforces the same rule), so a player is told before they tap rather than
+  // after a rejected round.
+  const published = info ? info.enabled : true;
+  const canSpin =
+    Boolean(info) && !busy && (inFree || totalBet <= maxStake) && (published || Boolean(isAdmin));
   const canAfford = inFree || (Boolean(profile) && (balance === null || balance >= totalBet));
 
   const winCells = useMemo(() => {
