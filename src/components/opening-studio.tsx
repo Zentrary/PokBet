@@ -350,6 +350,12 @@ export function OpeningStudio({
   }, [pulls]);
 
   const totalValue = result?.mode === "real" ? result.pulls.reduce((s, p) => s + (p.buyback_points ?? 0), 0) : 0;
+  // Real Cardmarket/TCGplayer value of what was just pulled, so the "real prices" work is visible
+  // right where it matters. Demo pulls never carry a price and stay at zero.
+  const marketValue =
+    result?.mode === "real"
+      ? result.pulls.reduce((s, p) => s + (p.market_price_thb ?? 0), 0)
+      : 0;
   const feePercent = fee.enabled ? Math.min(50, Math.max(0, fee.percent)) : 0;
   const feeAmount = Math.floor((totalValue * feePercent) / 100);
   const netValue = totalValue - feeAmount;
@@ -458,6 +464,9 @@ export function OpeningStudio({
             <div className="mt-1 text-sm text-white/60">
               {lang === "th" ? jackpot.tier_name_th : jackpot.tier_name_en}
               {jackpot.mode === "real" && <> {fmt(jackpot.buyback_points)} {t("common.points")}</>}
+              {jackpot.mode === "real" && (jackpot.market_price_thb ?? 0) > 0 && (
+                <span className="ml-2 text-white/45">฿{fmt(Math.round(jackpot.market_price_thb ?? 0))}</span>
+              )}
             </div>
           </div>
         </div>
@@ -628,6 +637,13 @@ export function OpeningStudio({
                 {lang === "th" ? zoom.tier_name_th : zoom.tier_name_en}
                 {zoom.mode === "real" && <> {fmt(zoom.buyback_points)} {t("common.points")}</>}
               </div>
+              {zoom.mode === "real" && (zoom.market_price_thb ?? 0) > 0 && (
+                <div className="mt-1 text-[11px] font-medium text-white/45">
+                  {lang === "th"
+                    ? `มูลค่าตลาดจริง ≈ ฿${fmt(Math.round(zoom.market_price_thb ?? 0))}`
+                    : `Real market ≈ ฿${fmt(Math.round(zoom.market_price_thb ?? 0))}`}
+                </div>
+              )}
               <div className="mt-3 inline-flex items-center rounded-[10px] bg-white/10 px-3 py-1 text-[11px] text-white/60">
                 {lang === "th" ? "แตะพื้นที่ว่างเพื่อปิด" : "Tap anywhere to close"}
               </div>
@@ -802,6 +818,12 @@ export function OpeningStudio({
                       </span>
                     )}
                   </span>
+                  {marketValue > 0 && (
+                    <span>
+                      {lang === "th" ? "มูลค่าตลาดจริง" : "Real market"}:{" "}
+                      <span className="font-semibold text-white/85">฿{fmt(Math.round(marketValue))}</span>
+                    </span>
+                  )}
                   <span className="text-white/20">|</span>
                   <span>{lang === "th" ? "คงเหลือ" : "Balance"}: <span className="font-semibold text-white">{fmt(result.data.balance)}</span></span>
                 </div>
