@@ -26,7 +26,7 @@ create table if not exists public.tcg_price_requests (
 alter table public.tcg_price_requests enable row level security;
 revoke all on public.tcg_price_requests from anon, authenticated;
 
-create or replace function public.tcg_price_sync_queue(p_limit int default 100)
+create or replace function public.tcg_price_sync_queue(p_limit int default 300)
 returns jsonb language plpgsql security definer set search_path to 'public','pg_temp' as $$
 declare v_n int := 0;
 begin
@@ -39,7 +39,7 @@ begin
         or c.price_source not like 'tcgdex%'
         or c.updated_at < now() - interval '5 days')
     order by c.updated_at asc nulls first
-    limit least(150, greatest(1, p_limit))
+    limit least(400, greatest(1, p_limit))
   ), ins as (
     insert into public.tcg_price_requests (card_id, req_id)
     select t.id, net.http_get('https://api.tcgdex.net/v2/en/cards/' || t.id) from target t
