@@ -151,3 +151,18 @@ select public.tcg_admin_sync('fit_packs');
 | ซอง draft | น้อยกว่า 10 และทุกซองมีเหตุผล (EV เกิน หรือพูลว่าง) |
 | การ์ดที่มีราคาจริง | มากกว่า 80% ของแคตตาล็อก |
 | ซอง active ที่พูลว่าง | **0** |
+
+## ตัวกันพลาด: `PACK_RTP_OUT_OF_BAND`
+
+ถ้าเปิดซองแล้วขึ้น error นี้ แปลว่าซองนั้นคำนวณ RTP ได้อยู่นอกวง 55–95% (เช่น การ์ดในซองราคาพุ่ง
+หลังการซิงก์ราคา) ระบบจะไม่ยอมขายซองนั้นจนกว่าจะแก้:
+
+```sql
+select slug, status, round(public.tcg_pack_rtp(id)*100,1) as rtp_pct
+from tcg_packs where status <> 'archived'
+order by rtp_pct desc nulls first;
+
+select public.tcg_fit_pack_sizes(0.79, 6000, 3, 10);  -- จัดขนาด+ราคาใหม่ทั้งระบบ
+```
+
+ปกติ cron `tcg-pack-reprice` (05:10) จะแก้ให้เองก่อนที่ผู้เล่นจะเจอ
