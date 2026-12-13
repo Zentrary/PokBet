@@ -87,6 +87,8 @@ export type RecentHit = {
   image_small: string | null;
   image_large: string | null;
   buyback_points: number | null;
+  market_price_thb: number | null;
+  price_source: string | null;
   tier_name_th: string | null;
   tier_name_en: string | null;
   tier_color: string | null;
@@ -96,7 +98,7 @@ export type RecentHit = {
 
 export async function getRecentHits<T>(limit = 60): Promise<T[] | null> {
   const rows = await rest<T[]>(
-    `tcg_v_recent_hits?select=id,created_at,card_name,image_small,image_large,buyback_points,tier_name_th,tier_name_en,tier_color,player_name,pack_name&order=created_at.desc&limit=${limit}`,
+    `tcg_v_recent_hits?select=id,created_at,card_name,image_small,image_large,buyback_points,market_price_thb,price_source,tier_name_th,tier_name_en,tier_color,player_name,pack_name&order=created_at.desc&limit=${limit}`,
     { revalidate: 20 },
   );
   return rows ?? null;

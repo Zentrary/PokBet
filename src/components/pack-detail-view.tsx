@@ -12,6 +12,7 @@ import { PackCover } from "@/components/pack-cover";
 import { CardImage } from "@/components/card-image";
 import { OpeningStudio } from "@/components/opening-studio";
 import { fmt, cn } from "@/lib/utils";
+import { liveValue } from "@/lib/price";
 import { fetchPackPool } from "@/lib/pack-pool";
 import type { PackPoolCard } from "@/lib/pack-demo";
 
@@ -39,7 +40,7 @@ type PackDetail = {
 };
 
 type Tier = { tier: string; weight: number; name_th: string; name_en: string; color: string; sort_order: number };
-type PoolCard = { id: string; name: string; image_small: string | null; rarity_tier: string | null; buyback_points: number | null };
+type PoolCard = { id: string; name: string; image_small: string | null; rarity_tier: string | null; buyback_points: number | null; market_price_thb?: number | null; price_source?: string | null };
 
 export default function PackDetailView({ slug }: { slug: string }) {
   const { t, lang } = useI18n();
@@ -82,7 +83,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
       setPack(data as PackDetail);
       const { data: cards } = await supabase
         .from("tcg_cards")
-        .select("id,name,image_small,rarity_tier,buyback_points")
+        .select("id,name,image_small,rarity_tier,buyback_points,market_price_thb,price_source")
         .eq("set_id", data.set_id)
         .eq("is_chase", true)
         .not("image_small", "is", null)
@@ -526,6 +527,9 @@ export default function PackDetailView({ slug }: { slug: string }) {
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-1.5 pb-1 pt-4">
                       <div className="truncate text-[11px] font-medium text-white/85">{c.name}</div>
                       {!demo && <div className="text-[10px] text-[#33ff88]/80">{fmt(c.buyback_points ?? 0)} pts</div>}
+                      {!demo && liveValue(c.price_source, c.market_price_thb) > 0 && (
+                        <div className="text-[10px] tabular-nums text-white/45">฿{fmt(Math.round(c.market_price_thb ?? 0))}</div>
+                      )}
                     </div>
                   </div>
                 ))}

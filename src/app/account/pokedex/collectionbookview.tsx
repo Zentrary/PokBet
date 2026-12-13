@@ -5,8 +5,9 @@ import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Search } from "l
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
-import { Button, Card, Input, Skeleton } from "@/components/ui";
+import { Button, Card, Input, Modal, Skeleton } from "@/components/ui";
 import { fmt } from "@/lib/utils";
+import { formatBaht, liveValue } from "@/lib/price";
 
 type SetIndex = {
   set_id: string;
@@ -31,8 +32,10 @@ type CardRow = {
   image_small: string | null;
   image_large: string | null;
   market_price_thb: number | null;
+  price_source: string | null;
   buyback_points: number | null;
   is_chase: boolean | null;
+  in_pool?: boolean | null;
 };
 
 const CARDS_PER_PAGE = 60;
@@ -58,6 +61,8 @@ export function CollectionBookView() {
   const [openSet, setOpenSet] = useState<SetIndex | null>(null);
   const [cards, setCards] = useState<CardRow[] | null>(null);
   const [cardSort, setCardSort] = useState<CardSort>("price-desc");
+  // Tapping a card opens its sheet: who it is, what it is worth, what it is worth back.
+  const [detail, setDetail] = useState<CardRow | null>(null);
   const [cardQ, setCardQ] = useState("");
   const [cardPage, setCardPage] = useState(1);
 
@@ -126,6 +131,21 @@ export function CollectionBookView() {
     const { data } = await supabase.rpc("tcg_set_cards", { p_set_id: s.set_id });
     setCards((data as CardRow[]) ?? []);
   };
+
+  // What the set is worth on the real market, so completing a set has a number attached.
+  const setValue = useMemo(() => {
+    if (!cards) return { total: 0, priced: 0 };
+    let total = 0;
+    let priced = 0;
+    for (const c of cards) {
+      const v = liveValue(c.price_source, c.market_price_thb);
+      if (v > 0) {
+        total += v;
+        priced += 1;
+      }
+    }
+    return { total, priced };
+  }, [cards]);
 
   const filteredCards = useMemo(() => {
     if (!cards) return [];
@@ -217,6 +237,15 @@ export function CollectionBookView() {
                 {openSet.series_name}
                 {openSet.release_date ? ` · ${openSet.release_date.slice(0, 4)}` : ""} · {fmt(openSet.card_count)} {th ? "ใบในชุด" : "cards"}
               </div>
+              {setValue.priced > 0 && (
+                <div className="mt-1 text-xs text-white/45">
+                  {th ? "มูลค่าตลาดรวมทั้งชุด" : "Set market value"}{" "}
+                  <span className="font-semibold text-gold">฿{fmt(Math.round(setValue.total))}</span>{" "}
+                  <span className="text-white/30">
+                    ({fmt(setValue.priced)}/{fmt(openSet.card_count)} {th ? "ใบมีราคาจริง" : "priced"})
+                  </span>
+                </div>
+              )}
             </div>
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
@@ -260,7 +289,10 @@ export function CollectionBookView() {
                     sub={c.rarity || undefined}
                     image={c.image_small}
                     owned={owned.get(c.species) ?? 0}
+                    price={liveValue(c.price_source, c.market_price_thb) || null}
                     lang={lang}
+                    outsidePool={c.in_pool === false}
+                    onOpen={() => setDetail(c)}
                   />
                 ))}
               </div>
@@ -438,14 +470,125 @@ export function CollectionBookView() {
           )}
         </>
       )}
+
+      <CardSheet card={detail} owned={detail ? (owned.get(detail.species) ?? 0) : 0} lang={lang} userId={profile?.id ?? null} onClose={() => setDetail(null)} />
     </div>
   );
 }
 
-function Tile({ name, sub, image, owned, lang }: { name: string; sub?: string; image: string | null; owned: number; lang: string }) {
+/**
+ * One card, up close: the big art, the real market price (never a placeholder), what the
+ * shop would pay back for it, and how many copies the player already has.
+ */
+function CardSheet({ card, owned, lang, userId, onClose }: { card: CardRow | null; owned: number; lang: string; userId: string | null; onClose: () => void }) {
+  const th = lang === "th";
+  const market = card ? liveValue(card.price_source, card.market_price_thb) : 0;
+  // What the player would actually get back is the snapshot taken when they pulled the card,
+  // not the card's price today — show the locked number, not a number that may have moved.
+  const [lockedState, setLockedState] = useState<{ cardId: string; points: number; status: string } | null>(null);
+  const cardId = card?.card_id ?? null;
+  const locked = lockedState && lockedState.cardId === cardId ? lockedState : null;
+  useEffect(() => {
+    if (!cardId || !userId) return;
+    let active = true;
+    void supabase
+      .from("tcg_vault_items")
+      .select("buyback_points_snapshot,status")
+      .eq("user_id", userId)
+      .eq("card_id", cardId)
+      .order("buyback_points_snapshot", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!active || !data) return;
+        setLockedState({ cardId, points: Number(data.buyback_points_snapshot ?? 0), status: String(data.status ?? "") });
+      });
+    return () => {
+      active = false;
+    };
+  }, [cardId, userId]);
+  return (
+    <Modal open={!!card} onClose={onClose} label={card?.species ?? ""}>
+      {card && (
+        <div className="flex max-h-[85dvh] flex-col gap-4 overflow-y-auto p-5 sm:flex-row">
+          <div className="mx-auto w-full max-w-[240px] shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+            {card.image_large || card.image_small ? (
+              <img src={card.image_large || card.image_small || ""} alt={card.species} className="h-full w-full object-contain" />
+            ) : (
+              <div className="flex aspect-[5/7] items-center justify-center px-3 text-center text-xs text-white/30">{card.species}</div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-bold text-white">{card.species}</h3>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {card.rarity && <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-white/70">{card.rarity}</span>}
+                  {card.rarity_tier && <span className="rounded-md bg-gold/15 px-2 py-0.5 text-[11px] capitalize text-gold/90">{card.rarity_tier}</span>}
+                  {card.is_chase && <span className="rounded-md bg-fuchsia-500/20 px-2 py-0.5 text-[11px] font-semibold text-fuchsia-200">{th ? "การ์ดไฮไลต์ของชุด" : "Set chase card"}</span>}
+                </div>
+              </div>
+              <button type="button" onClick={onClose} aria-label={th ? "ปิด" : "Close"} className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
+                <div className="text-[11px] text-white/40">{th ? "มูลค่าตลาด" : "Market value"}</div>
+                <div className="mt-0.5 text-base font-bold tabular-nums text-gold">
+                  {market > 0 ? formatBaht(market) : <span className="text-sm font-medium text-white/35">{th ? "ยังไม่มีราคา" : "No live price"}</span>}
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
+                <div className="text-[11px] text-white/40">{th ? "ขายคืนได้" : "Buyback"}</div>
+                <div className="mt-0.5 text-base font-bold tabular-nums text-emerald-300">
+                  {locked ? (
+                    <>
+                      {fmt(locked.points)} <span className="text-[11px] font-medium text-white/40">{th ? "พอยต์" : "pts"}</span>
+                    </>
+                  ) : (
+                    <span className="text-sm font-medium text-white/35">{th ? "—" : "—"}</span>
+                  )}
+                </div>
+                <div className="text-[10px] text-white/30">
+                  {locked
+                    ? locked.status === "in_vault"
+                      ? th ? "ขั้นต่ำล็อกไว้ตอนได้การ์ด" : "floor set at pull"
+                      : th ? "ขายคืนไปแล้ว" : "already sold"
+                    : th ? "ยังไม่มีในคลัง" : "not in vault"}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-2 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-[12px] text-white/55">
+              {owned > 0
+                ? th ? `คุณมีการ์ดนี้ ${owned} ใบ` : `You own ${owned} cop${owned === 1 ? "y" : "ies"}.`
+                : card.in_pool === false
+                  ? th ? "ยังไม่เคยได้การ์ดใบนี้ — ใบนี้ไม่ได้อยู่ในซองของชุดนี้" : "Not in your notebook yet — this card is not in the set's packs."
+                  : th ? "ยังไม่เคยได้การ์ดใบนี้ — อยู่ในพูลของชุดนี้" : "Not in your notebook yet — it is in this set's packs."}
+            </div>
+            {market > 0 && (
+              <p className="mt-2 text-[10px] leading-relaxed text-white/25">
+                {th ? "ราคาตลาดอัปเดตจาก tcgdex ทุกคืน · พอยต์ขายคืนมีขั้นต่ำล็อกไว้ตอนได้การ์ด ถ้าราคาตลาดขึ้นจะได้ตามราคาใหม่ ไม่ลดต่ำกว่าขั้นต่ำ" : "Market price refreshes nightly from tcgdex · buyback has a floor set at pull time; if the market rises you get the higher amount, never less than the floor."}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+function Tile({ name, sub, image, owned, price, lang, outsidePool, onOpen }: { name: string; sub?: string; image: string | null; owned: number; price?: number | null; lang: string; outsidePool?: boolean; onOpen?: () => void }) {
   const th = lang === "th";
   return (
-    <div className={`group relative overflow-hidden rounded-xl border ${owned > 0 ? "border-white/12 bg-white/[0.04]" : "border-white/6 bg-white/[0.015]"}`}>
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${name}${price ? ` ${formatBaht(price)}` : ""}`}
+      className={`group relative overflow-hidden rounded-xl border text-left transition hover:border-gold/40 focus-visible:border-gold/60 focus-visible:outline-none ${owned > 0 ? "border-white/12 bg-white/[0.04]" : "border-white/6 bg-white/[0.015]"}`}
+    >
       <div className={`relative aspect-[5/7] ${owned > 0 ? "" : "opacity-40 grayscale"}`}>
         {image ? (
           <img src={image} alt={name} loading="lazy" className="h-full w-full object-contain" />
@@ -457,16 +600,23 @@ function Tile({ name, sub, image, owned, lang }: { name: string; sub?: string; i
         <span className="min-w-0">
           <span className="block truncate text-[12px] font-medium text-white/80">{name}</span>
           {sub && <span className="block truncate text-[10px] text-white/35">{sub}</span>}
+          {(price ?? 0) > 0 && (
+            <span className="block truncate text-[10px] tabular-nums text-gold/70">฿{price!.toLocaleString("en-US")}</span>
+          )}
         </span>
         {owned > 0 ? (
           <span className="flex shrink-0 items-center gap-0.5 rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">
             <Check className="h-2.5 w-2.5" />×{owned}
           </span>
+        ) : outsidePool ? (
+          <span className="shrink-0 text-[10px] text-white/25" title={th ? "ไม่ได้อยู่ในพูลของซองที่ขายอยู่" : "not in any live pack pool"}>
+            {th ? "นอกพูล" : "not in packs"}
+          </span>
         ) : (
           <span className="shrink-0 text-[10px] text-white/25">{th ? "ยังไม่เคยได้" : "not yet"}</span>
         )}
       </div>
-    </div>
+    </button>
   );
 }
 

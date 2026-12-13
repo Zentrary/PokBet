@@ -10,7 +10,7 @@ import { ConfigWarning } from "@/components/stake-builder";
 import { Button, Card } from "@/components/ui";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
-import { boxName } from "@/lib/lootbox-name";
+import { boxName, itemName, itemSubName } from "@/lib/lootbox-name";
 import { imageGuards, useDevtoolsGuard } from "@/lib/use-devtools-guard";
 import { usePageTitle } from "@/components/page-title";
 import type { LootBox, LootItem } from "@/lib/lootbox-types";
@@ -247,7 +247,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
     setItemsLoading(true);
     const { data } = await supabase
       .from("tcg_loot_items")
-      .select("id,box_id,name,image_url,rarity,weight,value_points,sort_order")
+      .select("id,box_id,name,name_th,name_en,image_url,rarity,weight,value_points,sort_order")
       .eq("box_id", id)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -288,7 +288,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
         text:
           wonItems.length > 1
             ? `${th ? "เปิด" : "Opened"} ${wonItems.length} ${th ? "กล่อง" : "boxes"}`
-            : won.name,
+            : itemName(won, th),
         sub:
           wonItems.length > 1
             ? `${fmt(payout)} ${th ? "พอยต์ · สุทธิ" : "points · net"} ${profit >= 0 ? "+" : ""}${fmt(profit)}`
@@ -311,7 +311,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               detail: {
                 box_name: box ? boxName(box, th) : "",
                 qty: 1,
-                item: { name: won.name, rarity: won.rarity, value_points: won.value_points },
+                item: { name: itemName(won, th), rarity: won.rarity, value_points: won.value_points },
               },
             } as RoundRow)
           : null,
@@ -328,7 +328,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
               detail: {
                 box_name: box ? boxName(box, th) : "",
                 qty: wonItems.length,
-                item: { name: won.name, rarity: won.rarity, value_points: won.value_points },
+                item: { name: itemName(won, th), rarity: won.rarity, value_points: won.value_points },
               },
             } as RoundRow,
             ...r,
@@ -674,7 +674,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                         style={{ borderColor: `${info.color}44`, background: `${info.color}0f` }}
                       >
                         <span className="h-1.5 w-1.5 shrink-0 rounded-[3px]" style={{ background: info.color }} />
-                        <span className="truncate text-white/80">{item.name}</span>
+                        <span className="truncate text-white/80">{itemName(item, th)}</span>
                         <span className="shrink-0 font-mono font-bold tabular-nums text-gold">{fmt(item.value_points)}</span>
                       </span>
                     );
@@ -805,7 +805,7 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                       src={item.image_url}
-                      alt={item.name}
+                      alt={itemName(item, th)}
                       className="h-full w-full select-none object-contain"
                       loading="lazy"
                       {...imageGuards}
@@ -815,7 +815,10 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                       )}
                     </div>
                     <div className="px-2.5 pb-2.5">
-                      <div className="truncate text-xs font-semibold text-white/85">{item.name}</div>
+                      <div className="truncate text-xs font-semibold text-white/85">{itemName(item, th)}</div>
+                      {itemSubName(item, th) ? (
+                        <div className="truncate text-[10px] leading-3 text-white/40">{itemSubName(item, th)}</div>
+                      ) : null}
                       <div className="mt-0.5 flex items-center justify-between">
                         <span className="text-[11px] font-semibold" style={{ color: info.color }}>
                           {info.label[th ? 0 : 1]}

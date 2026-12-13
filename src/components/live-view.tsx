@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { Card, Skeleton, Badge } from "@/components/ui";
 import { CardImage } from "@/components/card-image";
 import { fmt } from "@/lib/utils";
+import { liveValue } from "@/lib/price";
 
 export type Hit = {
   id: number;
@@ -19,6 +20,9 @@ export type Hit = {
   tier_color: string | null;
   player_name: string | null;
   pack_name: string | null;
+  buyback_points?: number | null;
+  market_price_thb?: number | null;
+  price_source?: string | null;
 };
 
 const REFRESH_MS = 15000;
@@ -65,7 +69,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
     const load = async () => {
       const { data } = await supabase
         .from("tcg_v_recent_hits")
-        .select("id,created_at,card_name,image_small,tier_name_th,tier_name_en,tier_color,player_name,pack_name")
+        .select("id,created_at,card_name,image_small,tier_name_th,tier_name_en,tier_color,player_name,pack_name,buyback_points,market_price_thb,price_source")
         .order("created_at", { ascending: false })
         .limit(90);
       if (data) setRows(data as Hit[]);
@@ -195,6 +199,11 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
                   <div className="truncate text-[10px] text-white/45">
                     @{h.player_name ?? "player"} · {h.pack_name ?? "—"}
                   </div>
+                  {liveValue(h.price_source, h.market_price_thb) > 0 && (
+                    <div className="truncate text-[10px] font-semibold tabular-nums text-gold/80">
+                      ฿{h.market_price_thb!.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

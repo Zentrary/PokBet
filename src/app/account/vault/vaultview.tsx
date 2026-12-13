@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button, Card, Input, Modal, Select, Skeleton, Badge } from "@/components/ui";
 import { CardImage } from "@/components/card-image";
 import { fmt, uid } from "@/lib/utils";
+import { liveValue } from "@/lib/price";
 
 type VaultItem = {
   id: string;
@@ -23,6 +24,8 @@ type VaultItem = {
   tier_color: string;
   status: string;
   buyback_points_snapshot: number;
+  market_price_thb: number | null;
+  price_source: string | null;
   acquired_at: string;
 };
 
@@ -45,6 +48,8 @@ export function VaultView() {
   const [status, setStatus] = useState("in_vault");
   const [tier, setTier] = useState("all");
   const [q, setQ] = useState("");
+  // Sort by real market value once every card carries one; newest stays the default.
+  const [sort, setSort] = useState<"new" | "value-desc" | "value-asc">("new");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [pages, setPages] = useState(1);
@@ -71,7 +76,7 @@ export function VaultView() {
     if (!profile) return;
     const { data } = await supabase
       .from("tcg_v_vault")
-      .select("id,card_id,card_name,image_small,image_large,set_id,rarity_tier,tier_name_th,tier_name_en,tier_color,status,buyback_points_snapshot,acquired_at")
+      .select("id,card_id,card_name,image_small,image_large,set_id,rarity_tier,tier_name_th,tier_name_en,tier_color,status,buyback_points_snapshot,acquired_at,market_price_thb,price_source")
       .eq("user_id", profile.id)
       .order("acquired_at", { ascending: false })
       .range(0, PAGE * pages - 1);
@@ -102,8 +107,12 @@ export function VaultView() {
     if (status !== "all") rows = rows.filter((i) => i.status === status);
     if (tier !== "all") rows = rows.filter((i) => i.rarity_tier === tier);
     if (q) rows = rows.filter((i) => i.card_name.toLowerCase().includes(q.toLowerCase()) || i.set_id.includes(q.toLowerCase()));
+    if (sort !== "new") {
+      const valueOf = (i: VaultItem) => liveValue(i.price_source, i.market_price_thb);
+      rows = [...rows].sort((a, b) => (sort === "value-desc" ? valueOf(b) - valueOf(a) : valueOf(a) - valueOf(b)));
+    }
     return rows;
-  }, [items, status, tier, q]);
+  }, [items, status, tier, q, sort]);
 
   /* book-page pagination: one page of cards at a time */
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -114,7 +123,7 @@ export function VaultView() {
   );
 
   // Reset derived pagination during render so a filter change never paints a stale page.
-  const filterKey = JSON.stringify([status, tier, q]);
+  const filterKey = JSON.stringify([status, tier, q, sort]);
   const [previousFilterKey, setPreviousFilterKey] = useState(filterKey);
   if (previousFilterKey !== filterKey) {
     setPreviousFilterKey(filterKey);
@@ -127,6 +136,16 @@ export function VaultView() {
   };
 
   const selectedItems = useMemo(() => (items ?? []).filter((i) => selected.has(i.id)), [items, selected]);
+  // Real Cardmarket/TCGplayer value of the cards on screen, so the vault shows what the
+  // collection is actually worth, not only the in-game buyback points.
+  const marketValue = useMemo(
+    () =>
+      (items ?? []).reduce(
+        (s, i) => s + liveValue(i.price_source, i.market_price_thb),
+        0,
+      ),
+    [items],
+  );
   const selectedValue = selectedItems.reduce((s, i) => s + i.buyback_points_snapshot, 0);
   const feePercent = fee.enabled ? Math.min(50, Math.max(0, fee.percent)) : 0;
   const feeOf = (gross: number) => Math.floor((gross * feePercent) / 100);
@@ -336,13 +355,18 @@ export function VaultView() {
         <div>
           <h1 className="font-display text-2xl font-extrabold">{t("vault.title")}</h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Badge className="border-gold/25 bg-gold/10 text-gold"><Coins className="h-3 w-3" /> {fmt(balance)}</Badge>
           <Badge>{filtered.length} {lang === "th" ? "ใบ" : "cards"}</Badge>
+          {marketValue > 0 && (
+            <Badge className="border-white/15 bg-white/5 text-white/70">
+              {lang === "th" ? "มูลค่าตลาด" : "Market"} ฿{fmt(Math.round(marketValue))}
+            </Badge>
+          )}
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_160px_160px_auto]">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_150px_170px_150px_auto]">
         <Input className="col-span-2 sm:col-span-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "th" ? "ค้นหาชื่อการ์ด / ชุด" : "Search card or set"} />
         <Select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="in_vault">{t("vault.invault")}</option>
@@ -351,6 +375,11 @@ export function VaultView() {
           <option value="shipping_pending">{lang === "th" ? "รอแพ็ก" : "Pending"}</option>
           <option value="shipped">{lang === "th" ? "จัดส่งแล้ว" : "Shipped"}</option>
           <option value="all">{t("common.all")}</option>
+        </Select>
+        <Select value={sort} onChange={(e) => setSort(e.target.value as "new" | "value-desc" | "value-asc")}>
+          <option value="new">{lang === "th" ? "ใหม่สุดก่อน" : "Newest"}</option>
+          <option value="value-desc">{lang === "th" ? "มูลค่ามาก → น้อย" : "Value high → low"}</option>
+          <option value="value-asc">{lang === "th" ? "มูลค่าน้อย → มาก" : "Value low → high"}</option>
         </Select>
         <Select value={tier} onChange={(e) => setTier(e.target.value)}>
           <option value="all">{lang === "th" ? "ทุกระดับ" : "All tiers"}</option>
@@ -414,6 +443,11 @@ export function VaultView() {
                     <span className="truncate text-[10px]" style={{ color: it.tier_color }}>{lang === "th" ? it.tier_name_th : it.tier_name_en}</span>
                     <span className="text-[10px] text-gold/80">{fmt(it.buyback_points_snapshot)}</span>
                   </div>
+                  {liveValue(it.price_source, it.market_price_thb) > 0 && (
+                    <div className="truncate text-[10px] tabular-nums text-white/40">
+                      ฿{fmt(Math.round(it.market_price_thb ?? 0))}
+                    </div>
+                  )}
                 </div>
               </button>
             );

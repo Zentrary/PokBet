@@ -14,6 +14,7 @@ import {
   PackageOpen,
   Percent,
   Settings2,
+  Sparkles,
   Truck,
   TrendingUp,
   Users,
@@ -37,6 +38,27 @@ type Dash = {
   daily: { day: string; topup: number; opens: number }[];
 };
 
+type CardEconomy = {
+  active_packs: number;
+  draft_packs: number;
+  empty_active: number;
+  rtp_min: number | null;
+  rtp_avg: number | null;
+  rtp_max: number | null;
+  cards_total: number;
+  cards_priced: number;
+  cards_unpriced: number;
+  snapshot_rows: number;
+  snapshot_days: number;
+  vault_market_value: number;
+  opens_7d: number;
+  points_spent_7d: number;
+  buyback_paid_7d: number;
+  packs_without_prices?: number;
+  pool_cards_without_price?: number;
+  last_pull_at: string | null;
+};
+
 type WStats = { pending: number; pending_amount: number; paid_today: number; paid_amount_today: number; paid_amount_30d: number; paid_amount_total: number };
 
 /** Admin dashboard (Round 50 redesign): hero KPIs, money flow, then operations. */
@@ -45,10 +67,12 @@ export default function AdminHome() {
   const th = lang === "th";
   const [d, setD] = useState<Dash | null>(null);
   const [w, setW] = useState<WStats | null>(null);
+  const [ce, setCe] = useState<CardEconomy | null>(null);
 
   useEffect(() => {
     void supabase.rpc("tcg_admin_dashboard").then(({ data }) => setD(data as Dash));
     void supabase.rpc("tcg_admin_withdrawal_stats").then(({ data }) => setW(data as WStats));
+    void supabase.rpc("tcg_admin_card_economy").then(({ data }) => setCe(data as CardEconomy));
   }, []);
 
   if (!d)
@@ -264,6 +288,62 @@ export default function AdminHome() {
           </Link>
         ))}
       </div>
+
+      {/* card economy: is every pack priced off real prices, and is the catalogue healthy? */}
+      <Card className="mt-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+            <Sparkles className="h-3.5 w-3.5" /> {th ? "เศรษฐกิจการ์ด" : "Card economy"}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {ce && ce.draft_packs > 0 && (
+              <Link href="/admin/sync">
+                <Badge className="border-amber-400/30 bg-amber-500/10 text-amber-300">{ce.draft_packs} {th ? "ซองยังไม่เปิดขาย" : "packs drafted"}</Badge>
+              </Link>
+            )}
+            {ce && ce.empty_active > 0 && (
+              <Link href="/admin/packs">
+                <Badge className="border-red-400/30 bg-red-500/10 text-red-300">{ce.empty_active} {th ? "ซองว่าง" : "empty packs"}</Badge>
+              </Link>
+            )}
+            {ce && (ce.packs_without_prices ?? 0) > 0 && (
+              <Link href="/admin/packs">
+                <Badge className="border-white/15 bg-white/[0.06] text-white/55">{(ce.packs_without_prices ?? 0)} {th ? "ซองที่ต้นทางไม่มีราคา" : "packs with no market data"}</Badge>
+              </Link>
+            )}
+            {ce && ce.cards_unpriced > 0 && (
+              <Link href="/admin/sync">
+                <Badge className="border-white/15 bg-white/[0.06] text-white/55">{fmt(ce.cards_unpriced)} {th ? "ใบยังไม่มีราคาจริง" : "cards without a live price"}</Badge>
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {ce ? (
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+            {[
+              { label: th ? "ซองที่ขายอยู่" : "Packs live", value: fmt(ce.active_packs), sub: `${th ? "ร่าง" : "draft"} ${fmt(ce.draft_packs)}` },
+              { label: th ? "RTP เฉลี่ย" : "Avg RTP", value: ce.rtp_avg === null ? "—" : `${ce.rtp_avg.toFixed(1)}%`, sub: ce.rtp_min === null ? "" : `${ce.rtp_min.toFixed(1)}–${(ce.rtp_max ?? 0).toFixed(1)}%` },
+              { label: th ? "การ์ดมีราคาจริง" : "Cards priced", value: `${fmt(ce.cards_priced)}`, sub: `${th ? "จาก" : "of"} ${fmt(ce.cards_total)}` },
+              { label: th ? "ประวัติราคา" : "Price history", value: fmt(ce.snapshot_rows), sub: `${fmt(ce.snapshot_days)} ${th ? "วัน" : "days"}` },
+              { label: th ? "มูลค่าคลังรวม" : "Vault market value", value: `฿${fmt(ce.vault_market_value)}`, sub: `${th ? "เปิด 7 วัน" : "opens 7d"} ${fmt(ce.opens_7d)}` },
+              { label: th ? "ขายคืน 7 วัน" : "Buyback paid 7d", value: fmt(ce.buyback_paid_7d), sub: `${th ? "ใช้ไป" : "spent"} ${fmt(ce.points_spent_7d)}` },
+            ].map((cell) => (
+              <div key={cell.label} className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-white/35">{cell.label}</div>
+                <div className="mt-1 font-display text-base font-extrabold tabular-nums text-white/90">{cell.value}</div>
+                {cell.sub && <div className="text-[10px] tabular-nums text-white/35">{cell.sub}</div>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-20" />
+            ))}
+          </div>
+        )}
+      </Card>
 
       {/* quick actions */}
       <div className="mt-3 flex flex-wrap gap-2">

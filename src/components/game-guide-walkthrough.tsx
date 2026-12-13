@@ -35,7 +35,10 @@ export function GameGuideWalkthrough({ id, title, th }: { id: string; title: str
           <h3 className="font-bold">{expanded + 1}. {selected.title[th ? 0 : 1]}</h3>
 
         </div>
+        {/* audit-ignore: the screenshots are 560px wide on purpose so the detail stays readable;
+            on a phone the player pans left/right instead of squinting at a shrunk image. */}
         <div className="overflow-x-auto rounded-xl bg-black/30">
+          {/* audit-ignore: 560px min width keeps the screenshot readable; phones pan it */}
           <Image src={`/guides/${id}/step-${expanded + 1}.webp`} width={sizes[expanded]?.width ?? 560} height={sizes[expanded]?.height ?? 300} alt={selected.title[th ? 0 : 1]} className="h-auto min-w-[560px]" sizes="100vw" />
         </div>
         <p className="mt-3 text-sm leading-7 text-white/70">{selected.body[th ? 0 : 1]}</p>

@@ -412,7 +412,7 @@ function BetArea({ label, amount, onPlace, onRemove, hovered = false, onHover, o
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
         <span style={{ fontWeight: 600, fontSize: 12, color: oneRoll ? "#f472b6" : "white" }}>{label}</span>
-        {oneRoll && <span style={{ fontSize: 9, color: "#f472b6", background: "rgba(244,114,182,0.2)", padding: "1px 4px", borderRadius: 3 }}>ONE ROLL</span>}
+        {oneRoll && <span style={{ fontSize: 10, color: "#f472b6", background: "rgba(244,114,182,0.2)", padding: "1px 4px", borderRadius: 3 }}>ONE ROLL</span>}
       </div>
       {amount > 0 ? (
         <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
@@ -469,7 +469,7 @@ function NumberBetArea({ number, placeAmount, buyAmount, layAmount, onPlacePlace
           {placeAmount > 0 ? (
             <>
               <span style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 700, color: "#f5c24b", flex: 1 }}>{fmt(placeAmount)}</span>
-              <button onClick={onRemovePlace} style={{ padding: "2px 6px", background: "rgba(239,68,68,0.2)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 3, color: "#ef4444", fontSize: 9, cursor: "pointer" }}>×</button>
+              <button onClick={onRemovePlace} aria-label="clear place" style={{ padding: "2px 6px", background: "rgba(239,68,68,0.2)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 3, color: "#ef4444", fontSize: 10, cursor: "pointer" }}>×</button>
             </>
           ) : (
             <>
@@ -477,7 +477,7 @@ function NumberBetArea({ number, placeAmount, buyAmount, layAmount, onPlacePlace
               <button onClick={() => placeInput && onPlacePlace(Number(placeInput))} style={{ padding: "4px 8px", background: "#34d399", border: "none", borderRadius: 3, color: "#0d1117", fontSize: 10, fontWeight: 600, cursor: "pointer" }}>PLACE</button>
             </>
           )}
-          <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)" }}>Pays {placePayouts[number]}</span>
+          <span style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>Pays {placePayouts[number]}</span>
         </div>
 
         {/* Buy */}
@@ -486,7 +486,7 @@ function NumberBetArea({ number, placeAmount, buyAmount, layAmount, onPlacePlace
           {buyAmount > 0 ? (
             <>
               <span style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 700, color: "#f5c24b", flex: 1 }}>{fmt(buyAmount)}</span>
-              <button onClick={onRemoveBuy} style={{ padding: "2px 6px", background: "rgba(239,68,68,0.2)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 3, color: "#ef4444", fontSize: 9, cursor: "pointer" }}>×</button>
+              <button onClick={onRemoveBuy} aria-label="clear buy" style={{ padding: "2px 6px", background: "rgba(239,68,68,0.2)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 3, color: "#ef4444", fontSize: 10, cursor: "pointer" }}>×</button>
             </>
           ) : (
             <>
@@ -494,7 +494,7 @@ function NumberBetArea({ number, placeAmount, buyAmount, layAmount, onPlacePlace
               <button onClick={() => buyInput && onPlaceBuy(Number(buyInput))} style={{ padding: "4px 8px", background: "#a78bfa", border: "none", borderRadius: 3, color: "#0d1117", fontSize: 10, fontWeight: 600, cursor: "pointer" }}>BUY</button>
             </>
           )}
-          <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)" }}>True Odds (5% vig)</span>
+          <span style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>True Odds (5% vig)</span>
         </div>
 
         {/* Lay */}
@@ -503,7 +503,7 @@ function NumberBetArea({ number, placeAmount, buyAmount, layAmount, onPlacePlace
           {layAmount > 0 ? (
             <>
               <span style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 700, color: "#f5c24b", flex: 1 }}>{fmt(layAmount)}</span>
-              <button onClick={onRemoveLay} style={{ padding: "2px 6px", background: "rgba(239,68,68,0.2)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 3, color: "#ef4444", fontSize: 9, cursor: "pointer" }}>×</button>
+              <button onClick={onRemoveLay} aria-label="clear lay" style={{ padding: "2px 6px", background: "rgba(239,68,68,0.2)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 3, color: "#ef4444", fontSize: 10, cursor: "pointer" }}>×</button>
             </>
           ) : (
             <>
@@ -511,7 +511,7 @@ function NumberBetArea({ number, placeAmount, buyAmount, layAmount, onPlacePlace
               <button onClick={() => layInput && onPlaceLay(Number(layInput))} style={{ padding: "4px 8px", background: "#f472b6", border: "none", borderRadius: 3, color: "#0d1117", fontSize: 10, fontWeight: 600, cursor: "pointer" }}>LAY</button>
             </>
           )}
-          <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)" }}>True Odds (5% vig)</span>
+          <span style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>True Odds (5% vig)</span>
         </div>
       </div>
     </div>

@@ -103,7 +103,7 @@ function CardFace({ code }: { code: number }) {
       <div className={cn("self-center text-2xl sm:text-3xl", red ? "text-red-400" : "text-[#3a3358]")}>
         {SUITS[Math.floor(code / 13)]}
       </div>
-      <div className="flex justify-between font-mono text-[9px] font-bold text-[#241f3a]/45">
+      <div className="flex justify-between font-mono text-[10px] font-bold text-[#241f3a]/50">
         <span>POKÉBET</span>
         <span>{RANKS[code % 13]}</span>
       </div>

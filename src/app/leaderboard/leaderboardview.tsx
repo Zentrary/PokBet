@@ -31,6 +31,8 @@ type Row = {
   joined_at: string | null;
   cards: number;
   vault_value: number;
+  market_value: number;
+  best_card_market: number | null;
   secret_count: number;
   illustration_count: number;
   ultra_count: number;
@@ -117,7 +119,7 @@ export function LeaderboardView() {
   }, [refreshBoard]);
 
   const valueOf = (r: Row) =>
-    tab === "value" ? r.vault_value : tab === "cards" ? r.cards : tab === "secret" ? r.secret_count : tab === "opens" ? r.opens : r.gained_30d;
+    tab === "value" ? r.market_value : tab === "cards" ? r.cards : tab === "secret" ? r.secret_count : tab === "opens" ? r.opens : r.gained_30d;
 
   const sorted = useMemo(
     () => [...(rows ?? [])].sort((a, b) => valueOf(b) - valueOf(a) || b.vault_value - a.vault_value),
@@ -138,7 +140,7 @@ export function LeaderboardView() {
       : tab === "secret" ? `${fmt(r.secret_count)} ${th ? "ใบ" : "hits"}`
       : tab === "opens" ? `${fmt(r.opens)} ${th ? "ซอง" : "packs"}`
       : tab === "hot" ? `+${fmt(r.gained_30d)} ${th ? "พอยต์" : "pts"}`
-      : `${fmt(r.vault_value)} ${th ? "พอยต์" : "pts"}`;
+      : `฿${fmt(Math.round(r.market_value ?? 0))}`;
 
   const podiumTone = [
     "border-[#f59e0b]/40 bg-[#1e232e]",
@@ -293,7 +295,10 @@ export function LeaderboardView() {
                       <CardImage src={r.best_card_image} alt={r.best_card_name ?? ""} className="w-8 shrink-0 rounded" />
                       <div className="min-w-0">
                         <div className="truncate text-[11px] font-semibold text-white/70">{r.best_card_name}</div>
-                        <div className="text-[10px] text-white/35">{th ? "การ์ดแพงสุด" : "top card"} {fmt(r.best_card_value ?? 0)}</div>
+                        <div className="text-[10px] text-white/35">
+                          {th ? "การ์ดแพงสุด" : "top card"}{" "}
+                          {r.best_card_market ? `฿${fmt(Math.round(r.best_card_market))}` : `${fmt(r.best_card_value ?? 0)} pts`}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -337,7 +342,7 @@ export function LeaderboardView() {
                     <div className="w-24 shrink-0 text-right">
                       <div className="font-display text-sm font-bold text-[#33ff88]">{metricLabel(r)}</div>
                       <div className="text-[11px] text-white/30">
-                        {tab === "value" ? `${fmt(r.cards)} ${th ? "ใบ" : "cards"}` : `${fmt(r.vault_value)} ${th ? "พอยต์" : "pts"}`}
+                        {tab === "value" ? `${fmt(r.vault_value)} ${th ? "พอยต์รับซื้อคืน" : "pts buyback"}` : `${fmt(r.vault_value)} ${th ? "พอยต์" : "pts"}`}
                       </div>
                     </div>
                   </div>
