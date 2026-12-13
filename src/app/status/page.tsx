@@ -1,4 +1,5 @@
 import { fmtDateTime } from "@/lib/utils";
+import { SERVER_READ_TIMEOUT_MS, timeoutSignal } from "@/lib/fetch-timeout";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 
@@ -26,6 +27,9 @@ async function getStats(): Promise<{ stats: Stats | null; error: string | null; 
       headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: "{}",
       cache: "no-store",
+      // This page is the one you open *because* something is wrong, so it must answer even when
+      // the thing it is polling never does.
+      signal: timeoutSignal(SERVER_READ_TIMEOUT_MS),
     });
     if (!res.ok) return { stats: null, error: `HTTP ${res.status}`, ms: Date.now() - started };
     return { stats: (await res.json()) as Stats, error: null, ms: Date.now() - started };
@@ -36,10 +40,16 @@ async function getStats(): Promise<{ stats: Stats | null; error: string | null; 
 
 async function checkCss(origin: string): Promise<{ ok: boolean; detail: string }> {
   try {
-    const html = await fetch(`${origin}/`, { cache: "no-store" }).then((r) => r.text());
+    const html = await fetch(`${origin}/`, {
+      cache: "no-store",
+      signal: timeoutSignal(SERVER_READ_TIMEOUT_MS),
+    }).then((r) => r.text());
     const href = html.match(/\/_next\/static\/[^"']+\.css/)?.[0];
     if (!href) return { ok: false, detail: "ไม่พบไฟล์ CSS ในหน้าแรก" };
-    const res = await fetch(`${origin}${href}`, { cache: "no-store" });
+    const res = await fetch(`${origin}${href}`, {
+      cache: "no-store",
+      signal: timeoutSignal(SERVER_READ_TIMEOUT_MS),
+    });
     const css = await res.text();
     const bytes = Buffer.byteLength(css, "utf8");
     const hasUtilities = css.includes(".mx-auto{") && css.includes(".grid{");
@@ -50,6 +60,23 @@ async function checkCss(origin: string): Promise<{ ok: boolean; detail: string }
   } catch (e) {
     return { ok: false, detail: (e as Error).message };
   }
+}
+
+/**
+ * Which build is actually serving traffic.
+ *
+ * Vercel exposes these as system environment variables, so the page can answer the question the
+ * owner asks after every change — "เว็บอัปเดตแล้วหรือยัง" — without opening the dashboard.
+ */
+function buildInfo(): { sha: string; message: string; env: string; deployedAt: string } {
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
+  const message = (process.env.VERCEL_GIT_COMMIT_MESSAGE ?? "").split("\n")[0];
+  return {
+    sha: sha ? sha.slice(0, 7) : "ไม่ทราบ (รันในเครื่อง)",
+    message: message || "—",
+    env: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "development",
+    deployedAt: fmtDateTime(new Date().toISOString(), "th-TH"),
+  };
 }
 
 export default async function StatusPage() {
@@ -70,6 +97,7 @@ export default async function StatusPage() {
       ]
     : [];
 
+  const build = buildInfo();
   const checks = [
     { name: "ฐานข้อมูล (Supabase REST)", ok: dbOk, detail: dbOk ? `ตอบสนองใน ${ms} ms` : `เชื่อมต่อไม่ได้ · ${error ?? "unknown"}` },
     { name: "สไตล์ชีต (Tailwind CSS)", ok: css.ok, detail: css.detail },
@@ -104,6 +132,20 @@ export default async function StatusPage() {
             ))}
           </dl>
         )}
+      </div>
+
+      <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-sm">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/35">
+          เวอร์ชันที่เปิดให้ใช้ตอนนี้
+        </div>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-mono text-base font-bold text-[#33ff88]">{build.sha}</span>
+          <span className="rounded-md border border-white/15 px-2 py-0.5 text-[11px] font-semibold text-white/60">
+            {build.env}
+          </span>
+        </div>
+        <p className="mt-1 text-[13px] leading-6 text-white/55">{build.message}</p>
+        <p className="mt-1 text-[11px] text-white/30">ตรวจเมื่อ {build.deployedAt}</p>
       </div>
 
       <p className="mt-4 text-[12px] leading-relaxed text-white/30">

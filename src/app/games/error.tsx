@@ -61,6 +61,12 @@ export default function GamesError({
         >
           กลับไปหน้ารวมเกม
         </Link>
+        <Link
+          href="/status"
+          className="inline-flex h-11 items-center justify-center text-sm font-semibold text-[#8ff3bd] underline underline-offset-4 transition hover:text-[#33ff88]"
+        >
+          ดูสถานะระบบ
+        </Link>
       </div>
     </div>
   );

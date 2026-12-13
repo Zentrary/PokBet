@@ -262,16 +262,21 @@ export function LootboxHall({ initialBoxes = null }: { initialBoxes?: PublicBox[
               ? "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ในขณะนี้ กล่องที่ซื้อไว้ยังอยู่ครบ ลองโหลดใหม่อีกครั้ง"
               : "The server is not answering right now. Your boxes are still safe — try again."}
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setFailed(false);
-              setAttempt((n) => n + 1);
-            }}
-          >
-            {th ? "ลองใหม่" : "Retry"}
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setFailed(false);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {th ? "ลองใหม่" : "Retry"}
+            </Button>
+            <Link href="/status" className="text-xs font-semibold text-[#8ff3bd] underline underline-offset-2">
+              {th ? "ดูสถานะระบบ" : "System status"}
+            </Link>
+          </div>
         </Card>
       ) : !loaded ? (
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
