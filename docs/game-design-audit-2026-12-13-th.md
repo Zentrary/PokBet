@@ -357,3 +357,41 @@ curl 200 ที่ `/games/fishing`, `/games/fantan`, `/games/horseracing`, `/ga
 
 ตรวจสอบรอบนี้: `npx tsc --noEmit` ผ่าน, `npx next build` exit 0, curl 200 ที่
 `/games/dice`, `/games/darts`, `/games/bars`, `/games/tome`, `/games`
+
+## 11) รอบที่ 5 — RTP/ความโปร่งใส (คิวข้อ 7)
+
+ก่อนแก้ได้ตรวจแหล่งข้อมูลจริงในฐานข้อมูลก่อน (ตามกติกา "หาความรู้ก่อนลงมือ") ผลคือ:
+
+1. `tcg_settings` เก็บ `<game>_edge_percent` ของ 15 เกม แต่ **RLS ของตารางนี้เปิดให้ anon อ่านได้เพียง 27 คีย์**
+   (ชื่อร้าน, โลโก้, ค่าเงิน, ช่องทางติดต่อ, เพดานถอน ฯลฯ) — **ไม่มีคีย์ edge/RTP อยู่ในลิสต์นั้น**
+   จึงอ่านค่าจากตารางตรง ๆ ไม่ได้และไม่ควรแก้ RLS เพื่อเปิดเผยค่าบ้าน
+2. ทางที่ถูกคือ RPC สาธารณะที่มีอยู่แล้ว: `tcg_games_public_config()` → `tcg_stake_config()`
+   ซึ่ง **ประกาศ `*_edge_percent` ออกมาเป็น public contract อยู่แล้ว 9 ตัว**
+   (casebreak, crash, mines, limbo, dice, coinflip, hilo, tower, chicken)
+3. ค่าที่อ่านได้ ณ วันนี้: chicken 3 · crash 3 · mines 3 · limbo 3 · dice 3 · hilo 3 · tower 3 · coinflip 2 · casebreak 12
+   → RTP ตามทฤษฎี = **97%** (coinflip **98%**, casebreak 88%)
+
+### สิ่งที่ทำ
+
+| ไฟล์ | สิ่งที่แก้ |
+|---|---|
+| `src/components/stake-amount-input.tsx` | เพิ่ม prop `rtpPercent` (ไม่ใส่ = ไม่แสดงอะไรเลย) แสดงเป็นบรรทัดจิ๋วใต้ปุ่ม ±10: ไอคอนโล่ + `RTP 97%` + คำอธิบาย "คืนเฉลี่ยตามทฤษฎีต่อการเดิมพัน 100 พอยต์ · ค่าจริงแกว่งได้ในระยะสั้น" (11px, เขียวมรกต, ผ่านคอนทราสต์) |
+| `chicken` `crash` `mines` `limbo` `dice` `coinflip` `hilo` `tower` | ส่ง `rtpPercent={100 - config.<game>_edge_percent}` จาก `useGameConfig()` ที่โหลดอยู่แล้ว — **ไม่มีการเรียกเครือข่ายเพิ่มเลย** และค่ายังอัปเดตตามเดิมทุกครั้งที่แอดมินปรับ edge |
+
+### เกมที่ไม่แสดง RTP และเหตุผล
+
+- **บาคาร่า / ป๊อกเด้ง / แบล็คแจ็ค / แครปส์ / ไฮโล / รูเล็ต / สิกโบ / ฟานถัน / แข่งม้า / บิงโก ฯลฯ** —
+  ไม่มีค่า `edge_percent` ที่ประกาศเป็น public; อัตราจ่ายอยู่ในกติกาเกม (คำนวณจากตารางจ่าย) ไม่ใช่ค่าที่แอดมินตั้ง
+  การเดาตัวเลขขึ้นไปเองจะเป็นการโฆษณาเกินจริง จึง **ไม่แสดง** ดีกว่าแสดงเลขที่พิสูจน์ไม่ได้
+- **dragontower / moles / rps / drill / slide / upgrade** — มี `*_edge_percent` ใน `tcg_settings`
+  แต่ไม่ได้อยู่ใน public RPC จึงอ่านจากฝั่งผู้เล่นไม่ได้ ถ้าต้องการให้แสดงด้วย ต้องเพิ่มคีย์เหล่านี้ใน
+  `tcg_stake_config()` (เป็นการตัดสินใจของเจ้าของระบบ ไม่ใช่ฝั่ง UI)
+- **casebreak** — ค่า 12% เป็นของกล่องสุ่ม ไม่ใช่เกมพอยต์ และ panel ที่แสดงเป็นการเดโม่ จึงข้ามไป
+
+ตรวจสอบ: `npx tsc --noEmit` ผ่าน · `npx eslint` 9 ไฟล์ 0 error · `npx vitest run` 109/109 ·
+`npx next build` exit 0 · curl ยืนยันข้อความ RTP ปรากฏบน `/games/chicken`, `/games/coinflip`,
+`/games/dice`, `/games/hilo`, `/games/limbo`, `/games/tower` และ **ไม่ปรากฏ** บน `/games/baccarat`,
+`/games/roulette`, `/games/fishing` (ตามที่ออกแบบ)
+หมายเหตุ: `/games/crash` และ `/games/mines` แสดงผลหลัง auth+config โหลดเสร็จ (มี skeleton อยู่ก่อน)
+จึงไม่เห็นข้อความใน HTML แรก — เป็นพฤติกรรมเดิมของสองหน้านี้ ไม่ใช่ผลจากรอบนี้
+

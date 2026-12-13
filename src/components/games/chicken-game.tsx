@@ -548,7 +548,14 @@ export function ChickenGame() {
               </>
             ) : (
               <>
-                <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
+                <StakeAmountInput
+                  value={pointsText}
+                  onChange={setPointsText}
+                  th={th}
+                  max={maxStake}
+                  disabled={busy}
+                  rtpPercent={100 - config.chicken_edge_percent}
+                />
                 <div>
                   <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                     {th ? "ความยาก" : "Difficulty"}

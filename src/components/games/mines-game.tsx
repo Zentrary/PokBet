@@ -742,6 +742,7 @@ export function MinesGame() {
               accent="#f472b6"
               min={config.min_points}
               max={Math.min(maxStake, effectiveBalance ?? maxStake)}
+              rtpPercent={100 - config.mines_edge_percent}
             />
             </div>
 

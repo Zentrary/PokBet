@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Coins } from "lucide-react";
+import { Coins, ShieldCheck } from "lucide-react";
 import { sfx } from "@/lib/sound";
 import { fmt } from "@/lib/utils";
 
@@ -26,6 +26,7 @@ export function StakeAmountInput({
   label,
   compact = false,
   onClear,
+  rtpPercent,
 }: {
   /** the raw text in the field (games keep their own `pointsText` state) */
   value: string;
@@ -46,6 +47,12 @@ export function StakeAmountInput({
    * passes it, so games that do not want one keep exactly the previous control.
    */
   onClear?: () => void;
+  /**
+   * Theoretical return-to-player for this board, already derived from the published house edge
+   * (`100 - edge`). Only pass it when the backend publishes that edge — a made-up number on a
+   * points wallet is worse than no number at all.
+   */
+  rtpPercent?: number;
 }) {
   const amount = Math.max(0, Math.floor(Number(value) || 0));
   const minStake = Math.max(10, Math.floor(min ?? 10));
@@ -162,6 +169,20 @@ export function StakeAmountInput({
           );
         })}
       </div>
+
+      {rtpPercent !== undefined && (
+        <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-snug text-white/45">
+          <ShieldCheck className="mt-px h-3 w-3 shrink-0 text-emerald-300/70" aria-hidden />
+          <span>
+            <b className="font-bold tabular-nums text-emerald-200/85">
+              RTP {Number.isInteger(rtpPercent) ? rtpPercent : rtpPercent.toFixed(1)}%
+            </b>{" "}
+            {th
+              ? "คืนเฉลี่ยตามทฤษฎีต่อการเดิมพัน 100 พอยต์ · ค่าจริงแกว่งได้ในระยะสั้น"
+              : "theoretical return per 100 points staked · short runs swing either way"}
+          </span>
+        </p>
+      )}
     </div>
   );
 }

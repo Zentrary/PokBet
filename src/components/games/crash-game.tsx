@@ -1143,6 +1143,7 @@ export function CrashGame() {
                 // CHANGED (item 4): Crash had no way to clear the stake — every other game
                 // has ½ / 2× / MAX but this one only had a field. Only this board passes it.
                 onClear={() => setPointsText("")}
+                rtpPercent={100 - config.crash_edge_percent}
               />
               </div>
             </div>

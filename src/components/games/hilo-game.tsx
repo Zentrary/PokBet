@@ -442,7 +442,14 @@ export function HiloGame() {
               </>
             ) : (
               <>
-                <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
+                <StakeAmountInput
+                  value={pointsText}
+                  onChange={setPointsText}
+                  th={th}
+                  max={maxStake}
+                  disabled={busy}
+                  rtpPercent={100 - config.hilo_edge_percent}
+                />
                 {!demo && !profile ? (
                   <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
                     {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real points, or switch to demo mode"}
