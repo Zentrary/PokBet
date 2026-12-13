@@ -198,7 +198,7 @@ export function PacksGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "ซองการ์ด" : "Card Packs"}
-      sub={th ? "ฉีกซองเปิดห้าใบ · ผลรวมตัวคูณทั้งซองคือเงินรางวัล · มีสเตคหมื่นเท่า" : "Tear the foil · five cards · the sum of all five is the payout · a 10,000× Stake card is in there"}
+      sub={th ? "ฉีกซองได้ห้าใบ ผลรวมตัวคูณทั้งซองคือเงินรางวัล" : "Tear the foil for five cards. Their multipliers add up to the payout."}
       stage={
         <div className="relative flex flex-col justify-center gap-4 px-3 py-6 sm:px-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

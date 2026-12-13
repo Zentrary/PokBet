@@ -333,7 +333,7 @@ export function HiloGame() {
   return (
     <ArcadeLayout
       title={th ? "ไพ่สูง–ต่ำ" : "Hi-Lo"}
-      sub={th ? "ทายสูง/ต่ำ · แต้มเท่าไม่แพ้ · ถอนได้ทุกเมื่อ" : "Call the next card higher or lower — rank only, suits never count; an equal rank pushes and becomes the current card. Chain multipliers, cash out anytime"}
+      sub={th ? "ทายไพ่ใบถัดไปว่าสูงหรือต่ำ ไพ่เท่ากันไม่แพ้ ถอนเมื่อไรก็ได้" : "Call the next card higher or lower. Equal ranks push, and you can cash out anytime."}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-8">
           <style>{`@keyframes hilo-deal { from { opacity: 0; transform: rotateY(70deg) translateY(10px); } to { opacity: 1; transform: none; } } @media (prefers-reduced-motion: reduce) { .hilo-card-deal { animation: none !important; } }`}</style>

@@ -418,7 +418,7 @@ export function OpeningStudio({
               <FlaskConical className="h-3 w-3" /> {lang === "th" ? "ทดลอง" : "DEMO"}
             </span>
           ) : <Layers className="h-3.5 w-3.5 shrink-0 text-gold" />}
-          <span className="truncate">{lang === "th" ? pack.name : pack.name_en || pack.name} · {qtyClamped} {lang === "th" ? "ซอง" : qtyClamped === 1 ? "pack" : "packs"}</span>
+          <span className="truncate">{lang === "th" ? pack.name : pack.name_en || pack.name} {qtyClamped} {lang === "th" ? "ซอง" : qtyClamped === 1 ? "pack" : "packs"}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {!(demo && phase === "summary") && (
@@ -453,11 +453,11 @@ export function OpeningStudio({
         <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
           <div className="animate-burst absolute h-[70vmin] w-[70vmin] rounded-full bg-[radial-gradient(circle,#f5c24b66,transparent_62%)]" />
           <div className="animate-up relative rounded-3xl border border-gold/40 bg-black/70 px-8 py-6 text-center backdrop-blur">
-            <div className="font-display text-3xl font-extrabold gold-text sm:text-4xl">{demo ? (lang === "th" ? "การ์ดพิเศษ · ทดลอง" : "Special card · Demo") : t("open.bigwin")}</div>
+            <div className="font-display text-3xl font-extrabold gold-text sm:text-4xl">{demo ? (lang === "th" ? "การ์ดพิเศษ (ทดลอง)" : "Special card (demo)") : t("open.bigwin")}</div>
             <div className="mt-1 text-lg font-semibold text-white">{jackpot.name}</div>
             <div className="mt-1 text-sm text-white/60">
               {lang === "th" ? jackpot.tier_name_th : jackpot.tier_name_en}
-              {jackpot.mode === "real" && <> · {fmt(jackpot.buyback_points)} {t("common.points")}</>}
+              {jackpot.mode === "real" && <> {fmt(jackpot.buyback_points)} {t("common.points")}</>}
             </div>
           </div>
         </div>
@@ -574,7 +574,7 @@ export function OpeningStudio({
 
             <p className="mt-3 text-center text-[12px] text-white/35">
               {demo
-                ? (lang === "th" ? "ลากเพื่อทดลองฉีกซอง · การ์ดไม่เข้าคลัง" : "Drag to try opening · cards are not awarded")
+                ? (lang === "th" ? "ลากเพื่อทดลองฉีกซอง การ์ดไม่เข้าคลัง" : "Drag to try opening. Cards are not awarded.")
                 : (lang === "th" ? "ลากแถบไปทางขวาเพื่อฉีกซอง" : "Drag the slider right to tear the pack")}
             </p>
             {openError && (
@@ -626,7 +626,7 @@ export function OpeningStudio({
               <div className="font-display text-lg font-bold text-white">{zoom.name}</div>
               <div className="mt-1 text-xs font-semibold" style={{ color: zoom.tier_color }}>
                 {lang === "th" ? zoom.tier_name_th : zoom.tier_name_en}
-                {zoom.mode === "real" && <> · {fmt(zoom.buyback_points)} {t("common.points")}</>}
+                {zoom.mode === "real" && <> {fmt(zoom.buyback_points)} {t("common.points")}</>}
               </div>
               <div className="mt-3 inline-flex items-center rounded-[10px] bg-white/10 px-3 py-1 text-[11px] text-white/60">
                 {lang === "th" ? "แตะพื้นที่ว่างเพื่อปิด" : "Tap anywhere to close"}
@@ -790,7 +790,7 @@ export function OpeningStudio({
               </div>
               {result.mode === "demo" ? (
                 <p className="mt-2 text-xs leading-relaxed text-amber-100/75">
-                  {lang === "th" ? "ผลทดลองเท่านั้น · การ์ดไม่ได้เข้าคลังหรือเป็นรางวัล" : "Demo only · These cards are not awarded or added to your vault."}
+                  {lang === "th" ? "ผลทดลองเท่านั้น การ์ดไม่ได้เข้าคลังหรือเป็นรางวัล" : "Demo only. These cards are not awarded or added to your vault."}
                 </p>
               ) : (
                 <div className="mt-1 flex flex-wrap items-center justify-center gap-3 text-sm text-white/60">
@@ -888,7 +888,7 @@ export function OpeningStudio({
                   {/* the one number that decides the next tap, kept in the rail */}
                   <p className="mt-1.5 text-center text-[11px] tabular-nums text-white/35">
                     {lang === "th" ? "ขายคืนได้" : "Buyback"}: <span className="font-semibold text-gold">{fmt(netValue)}</span> {t("common.points")}
-                    {feePercent > 0 && <> · {lang === "th" ? "หลังหัก" : "after"} {feePercent}%</>}
+                    {feePercent > 0 && <span className="text-white/45"> ({lang === "th" ? "หลังหัก" : "after"} {feePercent}%)</span>}
                   </p>
                 </>
               )}

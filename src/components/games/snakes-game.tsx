@@ -386,7 +386,7 @@ export function SnakesGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "งูบันไดกระดาน" : "Snakes & Ladders"}
-      sub={th ? "ทอยสองลูกเต๋าเดินวน 11 ช่อง · หลบงู · ห้าตาจบรอบอัตโนมัติ" : "Two dice, eleven tiles, five rolls — dodge the snakes and let all five play out"}
+      sub={th ? "ทอยสองลูกเต๋าเดินบนกระดาน 11 ช่อง หลบงูให้ครบห้าตา" : "Roll two dice around eleven tiles and dodge the snakes for five rolls."}
       fillStage
       stage={
         <div className="relative flex w-full flex-col gap-3 px-3 py-4 sm:px-5 sm:py-5">

@@ -301,7 +301,7 @@ export function ChickenGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "ไก่ข้ามถนน" : "Chicken Road"}
-      sub={th ? "ข้ามถนน 20 ก้าว · หยุดเก็บเงินได้ทุกเมื่อ" : "Walk the chick across 20 steps — one hidden danger lane each, collect anytime"}
+      sub={th ? "พาไก่ข้ามถนน 20 ก้าว ถอนเงินได้ทุกเมื่อก่อนรถชน" : "Walk the chick across twenty steps and cash out before the car lands."}
       stage={
         // DESIGN PASS (2026-12-13): the road is now a real board, not a strip of boxes.
         //  - a numbered lane gutter that never scrolls away, so "which lane am I on?" is answered
@@ -347,7 +347,7 @@ export function ChickenGame() {
               <div className="chk-board__bar">
                 <span className="chk-legend">
                   <span className="chk-legend__road" aria-hidden />
-                  {th ? `ถนน ${lanes} เลน · มีรถซ่อน 1 เลนทุกก้าว` : `${lanes} lanes · one hidden car per step`}
+                  {th ? `ถนน ${lanes} เลน มีรถซ่อนอยู่เลนเดียวทุกก้าว` : `${lanes} lanes, one hidden car per step`}
                 </span>
                 <span className={cn("chk-board__hint", status === "alive" && "is-live")}>
                   {status === "alive"
@@ -542,7 +542,7 @@ export function ChickenGame() {
                   {step < 1 ? (th ? "ก้าวแรกก่อนถึงถอนได้" : "One step to cash out") : `${th ? "ถอน" : "Cash out"} ${fmt(potential)}`}
                 </Button>
                 <p className="text-center text-[12px] text-white/50">
-                  {th ? `ตัวคูณสูงสุด ×${fmt(cap)} · ครบ 20 ก้าวจ่ายเต็มทันที` : `Cap ×${fmt(cap)} · step 20 pays at once`}
+                  {th ? `ตัวคูณสูงสุด ×${fmt(cap)} ถึงก้าวที่ 20 จ่ายเต็ม` : `The cap is ×${fmt(cap)} at step 20`}
                 </p>
               </>
             ) : (
@@ -573,8 +573,8 @@ export function ChickenGame() {
                   />
                   <p className="mt-1.5 text-[12px] text-white/50">
                     {th
-                      ? `แต่ละก้าวโต ×${multAt(1, LANES[difficulty]).toFixed(2)} · เลนอันตราย 1 จาก ${LANES[difficulty]}`
-                      : `×${multAt(1, LANES[difficulty]).toFixed(2)} per step · 1 danger in ${LANES[difficulty]} lanes`}
+                      ? `ก้าวละ ×${multAt(1, LANES[difficulty]).toFixed(2)} มีเลนอันตราย 1 จาก ${LANES[difficulty]} เลน`
+                      : `×${multAt(1, LANES[difficulty]).toFixed(2)} a step, with 1 danger in ${LANES[difficulty]} lanes`}
                   </p>
                 </div>
                 {!demo && !profile ? (

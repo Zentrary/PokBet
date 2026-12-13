@@ -350,7 +350,7 @@ export function PlinkoGame() {
   return (
     <ArcadeLayout
       title={th ? "พลิงโก้" : "Plinko"}
-      sub={th ? "ปล่อยลูกผ่านตะปู · ขอบจ่ายสูงสุด ×1,000" : "Drop through 8–16 peg rows — edge bins pay up to ×1,000"}
+      sub={th ? "หยอดลูกผ่านตะปู ขอบกระดานจ่ายถึง ×1,000" : "Drop a ball through the pegs. The edge bins pay up to ×1,000."}
       stage={
         // CHANGED (items 1 + 5): the board used to sit inside a cabinet inside the card, with a
         // reserved band above it for the last result — two frames and a strip of dead space that
@@ -602,14 +602,14 @@ export function PlinkoGame() {
                   </div>
                   <p className="mt-1.5 text-[12px] text-white/35">
                     {th
-                      ? `ใช้ทั้งหมด ${fmt(autoCount * points)} พอยต์ · หยุดเองเมื่อเงินไม่พอ`
-                      : `${fmt(autoCount * points)} points total · stops when the balance runs short`}
+                      ? `ใช้ทั้งหมด ${fmt(autoCount * points)} พอยต์ หยุดเองเมื่อเงินไม่พอ`
+                      : `${fmt(autoCount * points)} points in total. It stops if the balance runs short.`}
                   </p>
                 </div>
                 {autoRunning ? (
                   <Button onClick={stopAuto} variant="outline" className="w-full">
                     <Square className="mr-1.5 h-3.5 w-3.5" />
-                    {th ? `หยุด · เหลือ ${autoLeft} ลูก` : `Stop · ${autoLeft} left`}
+                    {th ? `หยุด (เหลือ ${autoLeft} ลูก)` : `Stop (${autoLeft} left)`}
                   </Button>
                 ) : (
                   <Button onClick={() => void runAuto()} disabled={!canDrop} className="w-full">

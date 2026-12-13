@@ -216,7 +216,7 @@ export function WheelGame() {
   return (
     <ArcadeLayout
       title={th ? "วงล้อแรร์" : "Wheel"}
-      sub={th ? "15 ช่อง · แดง/ดำ ×2 · เขียว ×14" : "15 segments — red/black pay ×2, the one green pays ×14"}
+      sub={th ? "วงล้อ 15 ช่อง แดง/ดำจ่าย ×2 เขียวจ่าย ×14" : "Fifteen segments: red and black pay ×2, the single green pays ×14."}
       stage={
         <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

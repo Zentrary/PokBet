@@ -342,7 +342,7 @@ export function DrillGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "แท่นเจาะ" : "Drill Rig"}
-      sub={th ? `ตั้งเป้าความลึก · สามสว่านเจาะพร้อมกัน · จ่ายเฉพาะดอกที่ถึงเส้นเป้า` : "Set the depth · three rigs bore at once · only your bit pays if it crosses the line"}
+      sub={th ? "ตั้งความลึกเป้าหมาย สามสว่านเจาะพร้อมกัน ดอกที่ถึงเส้นเป้าคือผู้ชนะ" : "Set a target depth. Three rigs bore at once and only the bit that crosses the line pays."}
       stage={
         <div className="relative flex w-full flex-col justify-center gap-3 px-3 py-5 sm:px-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

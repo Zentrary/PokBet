@@ -240,7 +240,7 @@ export function BarsGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "แท่งไม้วัด" : "Bar Gauge"}
-      sub={th ? "กริด 5×6 · เลือก 1–5 แท่ง · รวมตัวคูณจากความสูง" : "A 5×6 grid · pick one to five bars · heights decide the pay"}
+      sub={th ? "เลือกหนึ่งถึงห้าแท่งจากกริด 5×6 ความสูงของแท่งคือตัวคูณ" : "Pick one to five bars from a 5×6 grid. Their heights set the multiplier."}
       stage={
         <div className="relative flex w-full flex-col items-center justify-center gap-3 px-3 py-5 sm:px-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

@@ -276,7 +276,7 @@ export function TowerGame() {
   return (
     <ArcadeLayout
       title={th ? "หอคอยยิม" : "Gym Tower"}
-      sub={th ? "ปีน 9 ชั้น · ถอนได้ทุกชั้น" : "Climb 9 floors, dodge one mine per floor — cash out on any floor"}
+      sub={th ? "ปีนเก้าชั้น หลบระเบิดชั้นละลูก ถอนได้ทุกชั้น" : "Climb nine floors, dodging one mine each, and cash out whenever you like."}
       stage={
         <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

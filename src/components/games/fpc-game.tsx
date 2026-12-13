@@ -287,7 +287,7 @@ export function FpcGame() {
   return (
     <ArcadeLayout
       title={th ? "น้ำเต้า ปู ปลา" : "Fish–Prawn–Crab"}
-      sub={th ? "ลูกเต๋าสามลูกใต้ฝาทองเหลือง · วางชิปได้ทุกหน้า" : "Three dice under the brass dome · bet any symbol"}
+      sub={th ? "ลูกเต๋าสามลูกใต้ฝาทองเหลือง ทายหน้าไหนก็ได้" : "Three dice under a brass dome, and you back any symbol."}
       stage={
         <div className="relative flex w-full flex-col items-center overflow-hidden px-2 py-4 sm:px-5">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

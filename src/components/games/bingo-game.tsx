@@ -277,8 +277,8 @@ export function BingoGame() {
   return (
     <ArcadeLayout
       title={th ? "บิงโก 75" : "Bingo 75"}
-      sub={th ? `ซื้อ 1–${maxCards} ใบ · จั่ว ${ballLimit} ลูก · ครบเส้นเร็วรับพอยต์มาก`
-        : `Buy 1–${maxCards} cards · ${ballLimit}-ball draw · faster lines pay more`}
+      sub={th ? `ซื้อได้ 1–${maxCards} ใบ จั่ว ${ballLimit} ลูก ใครครบเส้นก่อนได้พอยต์มากกว่า`
+        : `Buy 1–${maxCards} cards and race to a line in a ${ballLimit}-ball draw.`}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-4 overflow-hidden px-3 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

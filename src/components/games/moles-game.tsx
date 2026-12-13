@@ -368,7 +368,7 @@ export function MolesGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "ทุบตุ่น" : "Whack-a-Mole"}
-      sub={th ? `ตุ่นโผล่ 1–6 ตัว · ทุบให้โดนทุกตัวที่เลือก ตัวคูณไต่ขึ้น · ทุบพลาดจบรอบ` : "One to six moles surface — whack every one you named to climb; miss and the round is gone"}
+      sub={th ? "ตุ่นโผล่ทีละหนึ่งถึงหกตัว ทุบให้ครบตามที่เลือกเพื่อไต่ตัวคูณ ทุบพลาดจบรอบ" : "Moles surface one to six at a time. Whack every one you named."}
       stage={
         <div className="relative flex w-full flex-col items-center justify-center gap-4 px-3 py-5 sm:px-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

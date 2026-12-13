@@ -188,8 +188,8 @@ export function GamesHub() {
       <p className="mt-8 flex items-center gap-1.5 text-[11.5px] text-white/50">
         <Flame className="h-3 w-3" />
         {th
-          ? "เกมทุกเกมใช้ระบบสุ่มที่ตรวจสอบได้ · เล่นอย่างมีสติ · 18+"
-          : "Every game is provably fair · play responsibly · 18+"}
+          ? "เกมทุกเกมใช้ระบบสุ่มที่ตรวจสอบได้ เล่นอย่างมีสติ 18+"
+          : "Every game is provably fair. Play responsibly, 18+."}
       </p>
     </div>
   );

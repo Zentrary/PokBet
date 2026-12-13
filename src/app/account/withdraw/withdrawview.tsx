@@ -456,8 +456,8 @@ export function WithdrawView() {
                 </div>
                 <p className="mt-1 text-xs text-white/45">
                   {th
-                    ? `฿${fmt(pending.receive_thb)} → ${pending.bank_name} · xxx${String(pending.account_no).slice(-4)} · ${pending.account_name}`
-                    : `฿${fmt(pending.receive_thb)} to ${pending.bank_name} · xxx${String(pending.account_no).slice(-4)} · ${pending.account_name}`}
+                    ? `฿${fmt(pending.receive_thb)} → ${pending.bank_name} xxx${String(pending.account_no).slice(-4)} (${pending.account_name})`
+                    : `฿${fmt(pending.receive_thb)} to ${pending.bank_name} xxx${String(pending.account_no).slice(-4)} (${pending.account_name})`}
                 </p>
               </div>
 
@@ -789,7 +789,7 @@ export function WithdrawView() {
                         </span>
                       </div>
                       <div className="mt-1 text-[12px] text-white/45">
-                        {r.bank_name} · xxx{String(r.account_no).slice(-4)} ·{" "}
+                        {r.bank_name} xxx{String(r.account_no).slice(-4)}{" "}
                         {r.account_name}
                       </div>
                       <div className="mt-0.5 text-[11px] text-white/30">

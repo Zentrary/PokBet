@@ -304,7 +304,7 @@ export function UpDownGame() {
   return (
     <ArcadeLayout
       title={th ? "เซเว่น อัป–ดาวน์" : "7 Up 7 Down"}
-      sub={th ? "ลูกเต๋า 2 ลูก · ต่ำ/7/สูง" : "Two dice · call down, seven or up"}
+      sub={th ? "ทอยลูกเต๋าสองลูก ทายว่าต่ำ เจ็ด หรือสูง" : "Roll two dice and call down, seven or up."}
       stage={
         <div className="relative flex min-h-[32rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

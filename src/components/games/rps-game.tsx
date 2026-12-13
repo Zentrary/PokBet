@@ -285,7 +285,7 @@ export function RpsGame() {
     <ArcadeLayout
       compactLayout
       title={th ? "เป่ายิ้งฉุบต่อเนื่อง" : "RPS Chain"}
-      sub={th ? `ชนะต่อเนื่องสะสม · ชนะละ ×${perWin.toFixed(2)} · สูงสุด ${maxRounds} ตา` : `Chain your wins · ×${perWin.toFixed(2)} each · up to ${maxRounds}`}
+      sub={th ? `ชนะติดกันได้ตัวคูณเพิ่มรอบละ ×${perWin.toFixed(2)} สูงสุด ${maxRounds} ตา` : `Win in a row to add ×${perWin.toFixed(2)} a round, up to ${maxRounds}.`}
       stage={
         <div className="relative flex flex-col items-center justify-center gap-4 px-3 py-5 sm:px-5">
           <ResultBanner compact mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />

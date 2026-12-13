@@ -65,7 +65,7 @@ const TABS: { id: TabId; th: string; en: string; icon: typeof Trophy }[] = [
   { id: "cards", th: "จำนวนการ์ด", en: "Cards", icon: Layers },
   { id: "secret", th: "ซีเคร็ต", en: "Secret hits", icon: Gem },
   { id: "opens", th: "ซองที่เปิด", en: "Packs opened", icon: Package },
-  { id: "hot", th: "มาแรง 30 วัน", en: "Hot · 30 days", icon: Flame },
+  { id: "hot", th: "มาแรง 30 วัน", en: "Hot 30 days", icon: Flame },
 ];
 
 function RankAvatar({ row, size = 36 }: { row: Row; size?: number }) {
@@ -184,11 +184,11 @@ export function LeaderboardView() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold">
-              {th ? "อันดับของคุณ" : "Your rank"} · @{profile.username}
+              {th ? "อันดับของคุณ" : "Your rank"} @{profile.username}
             </div>
             <div className="text-[12px] text-white/45">
               {me
-                ? `${fmt(me.vault_value)} ${th ? "พอยต์มูลค่าคลัง" : "vault value"} · ${fmt(me.cards)} ${th ? "ใบ" : "cards"} · ${fmt(me.secret_count)} secret+`
+                ? `${fmt(me.vault_value)} ${th ? "พอยต์" : "pts"} (${fmt(me.cards)} ${th ? "ใบ" : "cards"})`
                 : th ? "ยังไม่มีข้อมูลจัดอันดับ" : "No ranking data yet"}
             </div>
           </div>
@@ -293,7 +293,7 @@ export function LeaderboardView() {
                       <CardImage src={r.best_card_image} alt={r.best_card_name ?? ""} className="w-8 shrink-0 rounded" />
                       <div className="min-w-0">
                         <div className="truncate text-[11px] font-semibold text-white/70">{r.best_card_name}</div>
-                        <div className="text-[10px] text-white/35">{th ? "ใบแพงสุดในคลัง" : "top card"} · {fmt(r.best_card_value ?? 0)}</div>
+                        <div className="text-[10px] text-white/35">{th ? "การ์ดแพงสุด" : "top card"} {fmt(r.best_card_value ?? 0)}</div>
                       </div>
                     </div>
                   )}
@@ -360,8 +360,8 @@ export function LeaderboardView() {
 
           <p className="mt-6 text-center text-[12px] text-white/30">
             {th
-              ? "คิดจากมูลค่าซื้อคืนของการ์ดในคลัง · 50 อันดับแรก"
-              : "Ranked by buyback value of vault cards · top 50"}
+              ? "50 อันดับแรกตามมูลค่าซื้อคืนของการ์ดในคลัง"
+              : "Top 50 by buyback value of the cards in the vault."}
           </p>
         </>
       )}
