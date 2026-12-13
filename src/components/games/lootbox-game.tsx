@@ -73,6 +73,34 @@ function weightedPick(items: LootItem[]): LootItem {
   return items[items.length - 1];
 }
 
+/**
+ * Item art with a floor under it.
+ *
+ * A broken file (a box stocked from a build that is not deployed yet, or a typo in the URL) used to
+ * render the browser's broken-image icon with the alt text spilling over the tile. The item is
+ * real, so the art falls back to the brand plate instead of an error.
+ */
+function ItemArt({ src, label, className }: { src?: string | null; label: string; className?: string }) {
+  const [broken, setBroken] = useState(false);
+  if (!src || broken) {
+    return (
+      <span className={cn("flex items-center justify-center", className)} aria-label={label} role="img">
+        <Gift className="h-8 w-8 text-white/20" />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={label}
+      className={className}
+      onError={() => setBroken(true)}
+      {...imageGuards}
+    />
+  );
+}
+
 function ItemTile({ item, landed, dim }: { item: LootItem; landed?: boolean; dim?: boolean }) {
   const info = rarityInfo(item.rarity);
   return (
@@ -85,17 +113,7 @@ function ItemTile({ item, landed, dim }: { item: LootItem; landed?: boolean; dim
       style={landed ? { boxShadow: `0 0 42px -6px ${info.color}aa, inset 0 0 24px ${info.color}33` } : undefined}
     >
       <div className="flex h-[4.9rem] items-center justify-center bg-black p-1.5">
-        {item.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.image_url}
-            alt={item.name}
-            className="h-full w-full select-none object-contain"
-            {...imageGuards}
-          />
-        ) : (
-          <Gift className="h-10 w-10 text-white/25" />
-        )}
+        <ItemArt src={item.image_url} label={item.name} className="h-full w-full select-none object-contain" />
       </div>
       <div className="px-1.5 pb-1 text-center">
         <div className="truncate text-[11px] font-semibold leading-4 text-white/85">{item.name}</div>
@@ -801,18 +819,11 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
                 return (
                   <div key={item.id} className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0d1017]">
                     <div className="flex aspect-square items-center justify-center bg-black p-2.5">
-                      {item.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                      src={item.image_url}
-                      alt={itemName(item, th)}
-                      className="h-full w-full select-none object-contain"
-                      loading="lazy"
-                      {...imageGuards}
-                    />
-                      ) : (
-                        <Gift className="h-10 w-10 text-white/25" />
-                      )}
+                      <ItemArt
+                        src={item.image_url}
+                        label={itemName(item, th)}
+                        className="h-full w-full select-none object-contain"
+                      />
                     </div>
                     <div className="px-2.5 pb-2.5">
                       <div className="truncate text-xs font-semibold text-white/85">{itemName(item, th)}</div>
