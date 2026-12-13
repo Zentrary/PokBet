@@ -183,3 +183,18 @@ select public.tcg_daily_fit();  -- จัดขนาด+ราคาใหม�
 ```sql
 select jsonb_pretty(public.tcg_economy_check());
 ```
+
+## ราคาตลาดคิดจากอะไร
+
+`tcg_price_sync_apply` เรียก `tcg_price_pick(pricing)` ซึ่งแปลงทุกสัญญาณเป็นบาทแล้วใช้ค่ามัธยฐาน:
+
+- Cardmarket (EUR→บาท): `trend`, `avg30`, `avg`, `trend-holo`, `avg30-holo`
+- TCGplayer (USD→บาท): `holofoil`, `normal`, `reverseHolofoil` (marketPrice)
+
+สัญญาณไหนหายไปก็ข้าม · ค่าเดียวที่เพี้ยนไม่ทำให้ราคาทั้งใบเพี้ยน
+ถ้าทั้งใบไม่มีสัญญาณเลย → ติดแท็ก `tcgdex unavailable` และไม่โชว์ ฿ ให้ผู้เล่น
+
+**พอยต์ขายคืน:**
+- การ์ดปกติ = ราคา × `buyback_pct` ของระดับ rarity (secret 80 · illustration 70 · ultra 65 · rare 55 · uncommon 45 · common 40)
+- การ์ดที่ปักพอยต์ (`buyback_override`) = ใช้ค่าที่ปักไว้จนกว่าจะมีราคาจริง แล้วปักจะถูกยกเลิกอัตโนมัติเมื่อรันสคริปต์ยกเลิก
+- พอยต์ที่ผู้เล่นได้ไปแล้วถูก snapshot ไว้ตอนเปิดซอง ไม่เปลี่ยนตามราคาวันนี้
