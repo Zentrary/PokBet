@@ -9,7 +9,7 @@ import { Badge, Button, Card, Skeleton, Stat } from "@/components/ui";
 import { fmt } from "@/lib/utils";
 
 type Job = { id: number; purpose: string; ref: string | null; status: string; err: string | null; created_at: string; processed_at: string | null };
-type Counts = { series: number; sets: number; cards: number; imaged: number; packs: number; pool: number };
+type Counts = { series: number; sets: number; cards: number; imaged: number; packs: number; pool: number; setsPartial: number; setsUnavailable: number };
 
 const QUEUE_LIMIT = 25;
 
@@ -52,7 +52,7 @@ export default function AdminSync() {
   const [payBusy, setPayBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const [{ count: series }, { count: sets }, { count: cards }, { count: imaged }, { count: packs }, { count: pool }, { data: queue }] =
+    const [{ count: series }, { count: sets }, { count: cards }, { count: imaged }, { count: packs }, { count: pool }, { data: setStatus }, { data: queue }] =
       await Promise.all([
         supabase.from("tcg_series").select("*", { count: "exact", head: true }),
         supabase.from("tcg_sets").select("*", { count: "exact", head: true }),
@@ -60,9 +60,15 @@ export default function AdminSync() {
         supabase.from("tcg_cards").select("*", { count: "exact", head: true }).not("image_small", "is", null),
         supabase.from("tcg_packs").select("*", { count: "exact", head: true }),
         supabase.from("tcg_pack_pool").select("*", { count: "exact", head: true }),
+        supabase.from("tcg_sets").select("catalogue_status").not("catalogue_status", "is", null),
         supabase.from("tcg_net_queue").select("id,purpose,ref,status,err,created_at,processed_at").order("id", { ascending: false }).limit(QUEUE_LIMIT),
       ]);
-    setCounts({ series: series ?? 0, sets: sets ?? 0, cards: cards ?? 0, imaged: imaged ?? 0, packs: packs ?? 0, pool: pool ?? 0 });
+    const rows = (setStatus ?? []) as { catalogue_status: string | null }[];
+    const statusCount = (value: string) => rows.filter((row) => row.catalogue_status === value).length;
+    setCounts({
+      series: series ?? 0, sets: sets ?? 0, cards: cards ?? 0, imaged: imaged ?? 0, packs: packs ?? 0, pool: pool ?? 0,
+      setsPartial: statusCount("partial"), setsUnavailable: statusCount("unavailable"),
+    });
     setJobs((queue as Job[]) ?? []);
     setLoading(false);
   }, []);
@@ -158,6 +164,12 @@ export default function AdminSync() {
           <Stat label={lang === "th" ? "มีรูป" : "With art"} value={`${Math.round((counts.imaged / Math.max(1, counts.cards)) * 100)}%`} hint={fmt(counts.imaged)} accent="text-emerald-400" />
           <Stat label={lang === "th" ? "ซอง" : "Packs"} value={fmt(counts.packs)} />
           <Stat label={lang === "th" ? "พูล" : "Pool rows"} value={fmt(counts.pool)} />
+          <Stat
+            label={lang === "th" ? "ชุดที่ขาดการ์ด" : "Incomplete sets"}
+            value={`${fmt(counts.setsPartial)} / ${fmt(counts.setsUnavailable)}`}
+            hint={lang === "th" ? "ขาดบางส่วน / ไม่มีข้อมูล" : "partial / no data"}
+            accent={counts.setsUnavailable > 0 ? "text-amber-400" : "text-emerald-400"}
+          />
         </div>
       )}
 
