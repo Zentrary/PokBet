@@ -1381,3 +1381,34 @@ snapshot ของวันนี้ (05:05) ถูกถ่ายไว้ **�
 - ปุ่มบนการ์ดเปลี่ยนจาก "ตั้งค่า" เป็น "ปรับตัวคูณ" และเพิ่มทางลัดไปหน้าจัดการเกม/สนามทดสอบที่หัวหน้า
 
 **ตรวจรับ:** tsc ผ่าน · vitest 122/122 (เพิ่ม 3) · `next build` ผ่าน · `audit:ui` player-facing 0 · smoke 84 routes 200
+
+---
+
+## §57 ระบบล็อกอิน / เกมโหลดไม่ขึ้น / กล่องสุ่มขึ้น 0 กล่อง (2026-12-13)
+
+**สาเหตุที่ตรวจพบ**
+
+1. **โปรเจกต์ Supabase `mzspbgebttteegyvztmf` ล่มที่ฝั่งผู้ให้บริการ** — ตรวจสุขภาพบริการได้ `auth` UNHEALTHY, `db` UNHEALTHY, `pg_bouncer` UNHEALTHY, `rest` UNHEALTHY, `storage` UNHEALTHY (เฉพาะ `pooler`/`realtime` ที่ยัง healthy แต่ `realtime` รายงาน `db_connected: false`) และ query ตรงไปที่ฐานข้อมูลล้มด้วย `Connection terminated due to connection timeout` → ล็อกอินไม่ได้, REST อ่านข้อมูลไม่ได้ (0 กล่อง), เกมดึง config ไม่ได้
+2. **การอ่านที่ค้างไม่จำกัดเวลา** — เมื่อฐานข้อมูลไม่ตอบ ไม่ได้ error เร็ว แต่ค้างจนแพลตฟอร์มตัดเอง (เป็นนาที) ทำให้:
+   - build บน Vercel ของ `main` (commit `05f8779`, PR #222) **ล้ม** ที่ static generation ของ `/live`: "took more than 60 seconds" → production ค้างอยู่ที่ `3889e9d` (PR #220) มาตั้งแต่รอบก่อน
+   - `/lootbox` ค้างที่ skeleton 6 ช่อง + ตัวนับ 0 กล่อง (อ่านไม่เคย resolve)
+   - ปุ่มล็อกอินไม่กลับมา / เกมค้างที่ skeleton
+3. **ข้อความ error รวมทุกกรณีเป็นประโยคเดียว** — "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือไม่สามารถเข้าสู่ระบบได้" ทำให้ตอนเซิร์ฟเวอร์ล่ม ผู้เล่นนึกว่ารหัสผิด แล้วพิมพ์ซ้ำจนโดน rate limit
+4. **สี toast** — แดงโปร่ง 15% บนพื้นเข้ม คอนทราสต์ประมาณ 3:1 อ่านไม่ออก
+5. **ไม่มี error boundary ของเส้นทางเกม** — บอร์ดเกมที่ throw พาเพจล้มทั้งหน้า = "เกมโหลดไม่ขึ้น"
+
+**สิ่งที่แก้ (โค้ด)**
+
+- `src/lib/fetch-timeout.ts` ใหม่: `timeoutSignal` / `boundedSignal` (มี fallback ให้ Safari เก่า)
+- `server-data.ts` ทุก `rest()`/`rpc()` มี deadline 6s → หน้า static สร้างไม่เกิน 60s อีก (แก้ต้นเหตุ build ล้ม)
+- `supabase.ts` (เบราว์เซอร์) ใส่ global fetch ที่มี deadline 15s → บอร์ดเกมทุกตัว settle แน่นอน ไม่ค้าง skeleton
+- `supabase-admin.ts` route handler deadline 12s
+- `auth-error.ts` ใหม่ + `loginview.tsx`: แยกข้อความ — รหัสผิด / อีเมลยังไม่ยืนยัน / ยิงถี่เกิน / เซิร์ฟเวอร์ขัดข้อง / ต่อเซิร์ฟเวอร์ไม่ได้ และล็อกอินมี deadline 20s
+- toast เป็นสีทึบ (`#c0273a` / `#0e7a4e`) ตัวอักษรขาว
+- `/lootbox`: แยก "อ่านไม่สำเร็จ" ออกจาก "ไม่มีกล่องขาย" — การ์ดแจ้ง + ปุ่มลองใหม่ที่ยิงอ่านจริง
+- ล็อบบี้: flag RPC มี deadline และถ้าอ่านไม่สำเร็จ **ไม่ซ่อนเกม** (แสดงครบเป็นค่าเริ่มต้น)
+- `src/app/games/error.tsx` ใหม่: การ์ด error ต่อเส้นทางเกม (ลองใหม่ / โหลดหน้าใหม่เมื่อเป็น chunk เก่า / กลับล็อบบี้)
+
+**สิ่งที่ผู้ใช้ต้องทำเอง:** รีสตาร์ทโปรเจกต์ Supabase (Dashboard → Settings → General → Restart project) เพราะฝั่งเราไม่มีสิทธิ์รีสตาร์ท compute ได้จาก connector (คำสั่ง pause/restore ตอบ `Supabase could not be reached`)
+
+**ตรวจรับ:** tsc ผ่าน · vitest 125/125 (เพิ่ม 3) · `next build` ผ่าน

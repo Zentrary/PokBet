@@ -52,12 +52,14 @@ function ToastHost({ toasts, remove }: { toasts: Toast[]; remove: (id: string) =
         <div
           key={t.id}
           onClick={() => remove(t.id)}
-          className={`pointer-events-auto animate-up max-w-sm rounded-2xl px-4 py-3 text-sm shadow-2xl backdrop-blur ${
+          // Solid fills, not 15%-alpha washes: on a dark page a translucent red pill left the
+          // message barely legible, which is how a readable error became a red blur.
+          className={`pointer-events-auto animate-up max-w-sm rounded-2xl px-4 py-3 text-sm font-medium leading-6 shadow-2xl ${
             t.kind === "error"
-              ? "border border-red-400/30 bg-red-500/15 text-red-100"
+              ? "border border-red-200/40 bg-[#c0273a] text-white"
               : t.kind === "success"
-                ? "border border-emerald-400/30 bg-emerald-500/15 text-emerald-100"
-                : "border border-white/15 bg-white/10 text-white"
+                ? "border border-emerald-200/40 bg-[#0e7a4e] text-white"
+                : "border border-white/20 bg-[#252a33] text-white"
           }`}
         >
           {t.message}

@@ -1,11 +1,27 @@
 import { createClient } from "@supabase/supabase-js";
+import { boundedSignal, CLIENT_TIMEOUT_MS } from "@/lib/fetch-timeout";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://example.supabase.co";
 const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4YW1wbGUifQ.fake";
 
+const rawFetch = globalThis.fetch.bind(globalThis);
+
+/**
+ * Every browser request to Supabase carries a deadline.
+ *
+ * A board whose config read never settles keeps its skeletons up forever, which reads to a player
+ * as "the game does not load". Bounding the request here fixes that once for all 50-odd games
+ * instead of teaching every board its own timeout: the read fails in 15s, the hook's existing
+ * fallback runs, and the player gets a playable board (or an honest error) rather than a spinner.
+ */
+function boundedFetch(input: RequestInfo | URL, init?: RequestInit) {
+  return rawFetch(input, { ...init, signal: boundedSignal(init?.signal, CLIENT_TIMEOUT_MS) });
+}
+
 export const supabase = createClient(url, anon, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   realtime: { params: { eventsPerSecond: 5 } },
+  global: { fetch: boundedFetch },
 });
 
 export type Profile = {

@@ -1,5 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { boundedSignal, SERVER_ROUTE_TIMEOUT_MS } from "@/lib/fetch-timeout";
+
+const rawFetch = globalThis.fetch.bind(globalThis);
+
+/**
+ * Route handlers must answer even when the database will not: an unresponsive Supabase otherwise
+ * keeps a request open until the platform kills it, so the caller sees a gateway error instead of
+ * a readable failure. The deadline turns that into a normal rejected read.
+ */
+function boundedFetch(input: RequestInfo | URL, init?: RequestInit) {
+  return rawFetch(input, {
+    ...init,
+    signal: boundedSignal(init?.signal, SERVER_ROUTE_TIMEOUT_MS),
+  });
+}
 
 /**
  * Server-only Supabase client with the service role key.
@@ -25,6 +40,7 @@ export function getSupabaseAdmin(): SupabaseClient {
         autoRefreshToken: false,
         detectSessionInUrl: false,
       },
+      global: { fetch: boundedFetch },
     });
   }
   return cached;

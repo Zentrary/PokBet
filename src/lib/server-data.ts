@@ -1,5 +1,6 @@
 
 import type { PackRow } from "@/components/pack-card";
+import { SERVER_READ_TIMEOUT_MS, timeoutSignal } from "@/lib/fetch-timeout";
 
 const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -15,6 +16,9 @@ async function rest<T>(path: string, opts: FetchOpts = {}): Promise<T | null> {
     const res = await fetch(`${URL_BASE}/rest/v1/${path}`, {
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
       next: { revalidate: opts.revalidate ?? 60 },
+      // A wedged database returns nothing at all, so an unbounded read here is a page that never
+      // finishes — and, for a prerendered page, a build that dies at the 60s limit.
+      signal: timeoutSignal(SERVER_READ_TIMEOUT_MS),
     });
     if (!res.ok) return null;
     return (await res.json()) as T;
@@ -31,6 +35,7 @@ async function rpc<T>(fn: string, body: unknown = {}, opts: FetchOpts = {}): Pro
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify(body),
       next: { revalidate: opts.revalidate ?? 60 },
+      signal: timeoutSignal(SERVER_READ_TIMEOUT_MS),
     });
     if (!res.ok) return null;
     return (await res.json()) as T;

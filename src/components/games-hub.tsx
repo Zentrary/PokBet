@@ -8,6 +8,13 @@ import { gameTitle } from "@/lib/game-labels";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import { withTimeout } from "@/lib/with-timeout";
+
+/**
+ * The lobby must not wait on the back office. If this read is slow or fails, every tile stays
+ * visible — hiding games on a failed flag read is how a working lobby looks broken.
+ */
+const FLAGS_DEADLINE_MS = 8_000;
 
 /**
  * Casino lobby.
@@ -62,8 +69,7 @@ export function GamesHub() {
   const [offGames, setOffGames] = useState<Record<string, boolean>>({});
   useEffect(() => {
     let alive = true;
-    void supabase
-      .rpc("tcg_public_game_flags")
+    void withTimeout(supabase.rpc("tcg_public_game_flags"), FLAGS_DEADLINE_MS)
       .then(({ data }) => {
         if (!alive || !data) return;
         const flags = data as Record<string, boolean>;
@@ -72,6 +78,9 @@ export function GamesHub() {
           if (flags[id] === false) off[id] = true;
         });
         setOffGames(off);
+      })
+      .catch(() => {
+        // Nothing to do: an unknown flag set means "show everything", which is `offGames` as-is.
       });
     return () => {
       alive = false;
