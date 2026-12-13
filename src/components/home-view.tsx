@@ -450,7 +450,7 @@ export default function HomeView({
               <div className="absolute right-6 top-2 w-36 rotate-[6deg] rounded-xl overflow-hidden border border-white/10 shadow-xl">
                 <img src="/foil-pack.jpg" alt="" className="w-full" loading="lazy" />
               </div>
-              <img src="/hero-mega-charizard-y.png" alt="" className="absolute left-2 bottom-0 w-28 -rotate-6 drop-shadow-xl" loading="lazy" />
+              <img src="/hero-mega-charizard-y.webp" alt="" className="absolute left-2 bottom-0 w-28 -rotate-6 drop-shadow-xl" loading="lazy" />
             </div>
           </div>
         </div>

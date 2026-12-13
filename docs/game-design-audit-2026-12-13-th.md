@@ -722,3 +722,33 @@ SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… EUR_THB=38.2 USD_THB=34.6 npm run
 สคริปต์ `scripts/sync-tcg-prices.mjs` ยังเก็บไว้สำหรับรันจากเครื่องตัวเอง (`npm run sync:prices`)
 แต่เส้นทางหลักคือ cron ข้างบน
 
+## 21) รอบที่ 15 — การ์ดที่ไม่มีภาพ, ซองที่หลุดการ์ดไม่มีภาพ, และน้ำหนักไฟล์ภาพ
+
+### 21.1 ต้นตอของการ์ด "ไม่มีรูป" (266 ใบ)
+ตรวจถึงต้นทางแล้วด้วย `pg_net`: tcgdex ตอบ 200 พร้อมราคา แต่ฟิลด์ `image` เป็น `null`
+แปลว่าเป็นการ์ดที่ **ต้นทางไม่มีสแกนจริง** (ชุดโปรโมท McDonald's: `2012bw`, `2014xy`, `2015xy`,
+`2017sm`, `2018sm`, …) ไม่ใช่ปัญหาที่ฝั่งเรา และ `api.pokemontcg.io` ปิดอยู่ (502) จึงใช้รูปจากที่อื่นไม่ได้
+
+สิ่งที่ทำแทน:
+- **ตัดการ์ดเหล่านี้ออกจากพูลซอง** (`tcg_pack_pool.is_excluded = true`, 254 แถว) เพื่อไม่ให้มีใคร
+  สุ่มได้การ์ดที่ไม่มีรูป — การ์ดยังอยู่ในคลังของคนที่ถืออยู่แล้ว และยังโชว์ในหน้าเซ็ต
+- UI มี fallback อยู่แล้ว: `CardImage` จะไล่ locale/ขนาด แล้วจบที่แผ่นการ์ดแบรนด์ TCGBet พร้อมชื่อการ์ด
+  (ไม่ใช่ภาพแตก) — จึงไม่มีหน้าจอไหนพัง
+- เมื่อต้นทางมีภาพเมื่อไร สคริปต์/ครอนชุดเดียวกับ §20 จะเติม `image_*` ให้เองอัตโนมัติ
+
+### 21.2 น้ำหนักไฟล์ภาพ (มือถือโหลดช้า)
+| ไฟล์ | ก่อน | หลัง |
+|---|---|---|
+| `games/chicken-token.png` | 1,079 KB | **8 KB** (`webp`) |
+| `games/chicken-roasted.png` | 332 KB | **19 KB** (`webp`) |
+| `hero-mega-charizard-y.png` | 164 KB | **21 KB** (`webp`) |
+| `games/horse-racer.png` | 252 KB | **16 KB** (`webp`) |
+| `games/lottery-ticket.jpg` | 402 KB | 317 KB |
+| `foil-pack.jpg` / `limbo.jpg` / `coinflip.jpg` / `hilothai.jpg` | 303/300/294/268 KB | 271/231/229/202 KB |
+| `hero-mega-charizard.png` (ไม่มีที่ใช้) | 374 KB | ลบทิ้ง |
+
+อัปเดต reference แล้วใน `game-scene-assets.ts`, `home-view.tsx`, `new-casino-game.tsx`
+รวม `public/` ทั้งโฟลเดอร์เหลือ **32 MB**
+
+**ตรวจสอบ:** `tsc` ผ่าน · `vitest` 115/115 · `next build` exit 0
+

@@ -63,7 +63,7 @@ const SCENE_ART: Partial<Record<string, string>> = {
 
 /** Art that is visible in a play scene and should be warm in the cache at entry. */
 const EXTRA_SCENE_ASSETS: Partial<Record<string, readonly string[]>> = {
-  chicken: ["/games/chicken-roasted.png", "/games/chicken-token.png"],
+  chicken: ["/games/chicken-roasted.webp", "/games/chicken-token.webp"],
   fishing: [
     "/games/fish/reef.webp",
     "/games/fish/clown.webp",
@@ -75,7 +75,7 @@ const EXTRA_SCENE_ASSETS: Partial<Record<string, readonly string[]>> = {
     "/games/fish/turtle.webp",
     "/games/fish/whale.webp",
   ],
-  horseracing: ["/games/horse-racer.png"],
+  horseracing: ["/games/horse-racer.webp"],
 };
 
 function colorToRgb(hex: string) {
