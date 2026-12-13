@@ -204,6 +204,9 @@ export function LootboxCreate() {
         description: draft.description.trim(),
         price_points: Math.max(0, Math.floor(Number(draft.price_points) || 0)),
         sort_order: Math.floor(Number(draft.sort_order) || 0),
+        // A box made from this form follows the starter shape (15-18 items, half of them cheap);
+        // the older vault boxes keep their own cohort and are not created here.
+        cohort: "starter",
         // CHANGED: a new box always starts off sale — it has no items yet.
         is_active: false,
       })
