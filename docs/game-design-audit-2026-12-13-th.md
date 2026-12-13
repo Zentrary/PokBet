@@ -695,3 +695,30 @@ SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… EUR_THB=38.2 USD_THB=34.6 npm run
 
 **ตรวจสอบ:** `tsc` ผ่าน · `eslint` 0 error · `vitest` 115/115 · `next build` exit 0
 
+## 20) รอบที่ 14 — ราคาการ์ดกลายเป็นราคาตลาดจริง (ทำในฐานข้อมูล ไม่ต้องรอสคริปต์)
+
+รอบก่อนผมเขียนสคริปต์ Node ไว้ แต่เครื่องนี้ไม่มีเน็ตออกไปข้างนอก ตรวจแล้วว่าโปรเจกต์เปิด
+`pg_net` + `pg_cron` อยู่แล้ว จึงย้ายงานดึงราคาเข้าไปทำ **ใน Postgres** ซึ่งออกเน็ตได้:
+
+- `tcg_price_requests` (ตารางใหม่) เก็บ mapping `card_id → net request id`
+- `tcg_price_sync_queue(n)` ยิง `net.http_get` ไป `api.tcgdex.net/v2/en/cards/{id}` ทีละการ์ด
+- `tcg_price_sync_apply(eur_thb, usd_thb)` อ่าน response แล้วเขียน
+  - `market_price_thb` = **Cardmarket trend (EUR) → บาท**, ถ้าไม่มีใช้ avg30 → avg → TCGplayer market (USD)
+  - `buyback_points` = ราคา × `tcg_rarity_tiers.buyback_pct` (กฎเดิม ไม่แตะเศรษฐศาสตร์)
+  - ซ่อม `image_small/image_large/image_status` จาก `image` ที่ tcgdex ส่งกลับมา
+  - ข้ามการ์ดที่แอดมินตั้งราคาเอง (`buyback_override = true`)
+- `cron.schedule('tcg-price-sync', '*/2 * * * *', apply + queue(150))` → เดินทั้งแคตตาล็อก
+  ประมาณ 4,500 ใบ/ชั่วโมง (23,912 ใบ ≈ 5–6 ชั่วโมง) แล้ววนรีเฟรชทุก 5 วัน
+
+**ทำไมเลือก `trend` ก่อน `avg`:** ลองด้วย `avg` ก่อนแล้วเจอ Treecko (ex5.5-1) เด้งไป 43,930 บาท
+เพราะมีคนตั้งขายสูงมากอยู่รายเดียว — `trend` คือราคาเฉลี่ยแบบปรับเรียบที่ Cardmarket เผยแพร่
+จึงนิ่งกว่า หลังสลับค่า median ของชุดที่ซิงก์แล้วอยู่ที่ ~22 บาท สูงสุด ~2,455 บาท (สมจริงกว่าเดิมมาก)
+
+**ตรวจแล้วในฐานข้อมูลจริง:** queue 150 → apply ได้ 141 ใบ, queue 60 → apply ได้ 46 ใบ,
+`price_source = 'tcgdex market 2026-12-13'`, ตัวเลข + buyback ถูกคำนวณคู่กัน, ไม่มีการ์ดใบไหนถูกตั้งเป็น 0
+ไฟล์: `supabase/migrations/20261213160000_card_price_sync.sql` (รันซ้ำได้, ปรับเรตด้วย
+`select public.tcg_price_sync_apply(38.6, 34.9)` และ `cron.alter_job`)
+
+สคริปต์ `scripts/sync-tcg-prices.mjs` ยังเก็บไว้สำหรับรันจากเครื่องตัวเอง (`npm run sync:prices`)
+แต่เส้นทางหลักคือ cron ข้างบน
+
