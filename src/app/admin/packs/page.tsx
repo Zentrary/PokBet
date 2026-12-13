@@ -44,6 +44,8 @@ export default function AdminPacks() {
   const [busy, setBusy] = useState(false);
   const [store, setStore] = useState("open");
   const [page, setPage] = useState(1);
+  // Live payout of every pack, straight from the DB EV table (weighted pool value / price).
+  const [payout, setPayout] = useState<Record<string, { ev: number; rtp: number }>>({});
 
   const load = useCallback(async () => {
     const run = async (cols: string) => {
@@ -77,6 +79,16 @@ export default function AdminPacks() {
   }, [status, push]);
 
   useDeferredEffect(() => load(), [load]);
+
+  useDeferredEffect(() => {
+    void supabase.rpc("tcg_pack_ev_table").then(({ data }) => {
+      const map: Record<string, { ev: number; rtp: number }> = {};
+      for (const r of ((data as { pack_id: string; pack_ev: number; payout_pct: number }[] | null) ?? [])) {
+        map[r.pack_id] = { ev: Number(r.pack_ev), rtp: Number(r.payout_pct) };
+      }
+      setPayout(map);
+    });
+  }, []);
 
   useEffect(() => {
     void supabase
@@ -238,6 +250,7 @@ export default function AdminPacks() {
                   <th className="px-3 py-2">{lang === "th" ? "ซอง" : "Pack"}</th>
                   <th className="px-3 py-2">{lang === "th" ? "ราคา" : "Price"}</th>
                   <th className="px-3 py-2">Cards</th>
+                  <th className="px-3 py-2">RTP</th>
                   <th className="px-3 py-2">{lang === "th" ? "สต็อก" : "Stock"}</th>
                   <th className="px-3 py-2">{lang === "th" ? "สถานะ" : "Status"}</th>
                   <th className="px-3 py-2" />
@@ -265,6 +278,22 @@ export default function AdminPacks() {
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-gold">{fmt(p.price_points)}</td>
                     <td className="px-3 py-2.5 text-white/60">{p.cards_per_pack}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5">
+                      {payout[p.id] ? (
+                        <span
+                          className={
+                            payout[p.id].rtp < 70 || payout[p.id].rtp > 90
+                              ? "font-mono text-[12px] font-semibold text-amber-300"
+                              : "font-mono text-[12px] text-[#33ff88]"
+                          }
+                          title={`EV ${fmt(Math.round(payout[p.id].ev))} pts`}
+                        >
+                          {payout[p.id].rtp.toFixed(1)}%
+                        </span>
+                      ) : (
+                        <span className="text-[12px] text-white/25">—</span>
+                      )}
+                    </td>
                     <td className="px-3 py-2.5 text-white/60">{p.stock_sold ?? 0}/{p.stock_total ?? "∞"}</td>
                     <td className="px-3 py-2.5">
                       <select
@@ -333,8 +362,20 @@ export default function AdminPacks() {
                   <div className="font-mono text-xs font-semibold text-gold">{fmt(p.price_points)}</div>
                 </div>
                 <div className="rounded-lg border border-white/8 bg-black/25 px-2 py-1.5">
-                  <div className="text-[10px] uppercase tracking-wide text-white/40">Cards</div>
+                  <div className="text-[10px] uppercase tracking-wide text-white/40">{lang === "th" ? "ใบ/ซอง" : "Cards"}</div>
                   <div className="font-mono text-xs text-white/70">{p.cards_per_pack}</div>
+                </div>
+                <div className="rounded-lg border border-white/8 bg-black/25 px-2 py-1.5">
+                  <div className="text-[10px] uppercase tracking-wide text-white/40">RTP</div>
+                  <div
+                    className={
+                      payout[p.id] && (payout[p.id].rtp < 70 || payout[p.id].rtp > 90)
+                        ? "font-mono text-xs font-semibold text-amber-300"
+                        : "font-mono text-xs text-[#33ff88]"
+                    }
+                  >
+                    {payout[p.id] ? `${payout[p.id].rtp.toFixed(1)}%` : "—"}
+                  </div>
                 </div>
                 <div className="rounded-lg border border-white/8 bg-black/25 px-2 py-1.5">
                   <div className="text-[10px] uppercase tracking-wide text-white/40">{lang === "th" ? "สต็อก" : "Stock"}</div>
