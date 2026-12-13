@@ -469,7 +469,7 @@ export function CollectionBookView() {
         </>
       )}
 
-      <CardSheet card={detail} owned={detail ? (owned.get(detail.species) ?? 0) : 0} lang={lang} onClose={() => setDetail(null)} />
+      <CardSheet card={detail} owned={detail ? (owned.get(detail.species) ?? 0) : 0} lang={lang} userId={profile?.id ?? null} onClose={() => setDetail(null)} />
     </div>
   );
 }
@@ -478,9 +478,33 @@ export function CollectionBookView() {
  * One card, up close: the big art, the real market price (never a placeholder), what the
  * shop would pay back for it, and how many copies the player already has.
  */
-function CardSheet({ card, owned, lang, onClose }: { card: CardRow | null; owned: number; lang: string; onClose: () => void }) {
+function CardSheet({ card, owned, lang, userId, onClose }: { card: CardRow | null; owned: number; lang: string; userId: string | null; onClose: () => void }) {
   const th = lang === "th";
   const market = card ? liveValue(card.price_source, card.market_price_thb) : 0;
+  // What the player would actually get back is the snapshot taken when they pulled the card,
+  // not the card's price today — show the locked number, not a number that may have moved.
+  const [lockedState, setLockedState] = useState<{ cardId: string; points: number; status: string } | null>(null);
+  const cardId = card?.card_id ?? null;
+  const locked = lockedState && lockedState.cardId === cardId ? lockedState : null;
+  useEffect(() => {
+    if (!cardId || !userId) return;
+    let active = true;
+    void supabase
+      .from("tcg_vault_items")
+      .select("buyback_points_snapshot,status")
+      .eq("user_id", userId)
+      .eq("card_id", cardId)
+      .order("buyback_points_snapshot", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!active || !data) return;
+        setLockedState({ cardId, points: Number(data.buyback_points_snapshot ?? 0), status: String(data.status ?? "") });
+      });
+    return () => {
+      active = false;
+    };
+  }, [cardId, userId]);
   return (
     <Modal open={!!card} onClose={onClose} label={card?.species ?? ""}>
       {card && (
@@ -516,7 +540,22 @@ function CardSheet({ card, owned, lang, onClose }: { card: CardRow | null; owned
               </div>
               <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
                 <div className="text-[11px] text-white/40">{th ? "ขายคืนได้" : "Buyback"}</div>
-                <div className="mt-0.5 text-base font-bold tabular-nums text-emerald-300">{fmt(card.buyback_points ?? 0)} <span className="text-[11px] font-medium text-white/40">{th ? "พอยต์" : "pts"}</span></div>
+                <div className="mt-0.5 text-base font-bold tabular-nums text-emerald-300">
+                  {locked ? (
+                    <>
+                      {fmt(locked.points)} <span className="text-[11px] font-medium text-white/40">{th ? "พอยต์" : "pts"}</span>
+                    </>
+                  ) : (
+                    <span className="text-sm font-medium text-white/35">{th ? "—" : "—"}</span>
+                  )}
+                </div>
+                <div className="text-[10px] text-white/30">
+                  {locked
+                    ? locked.status === "in_vault"
+                      ? th ? "ล็อกไว้ตอนได้การ์ด" : "locked at pull"
+                      : th ? "ขายคืนไปแล้ว" : "already sold"
+                    : th ? "ยังไม่มีในคลัง" : "not in vault"}
+                </div>
               </div>
             </div>
 
@@ -527,7 +566,7 @@ function CardSheet({ card, owned, lang, onClose }: { card: CardRow | null; owned
             </div>
             {market > 0 && (
               <p className="mt-2 text-[10px] leading-relaxed text-white/25">
-                {th ? "ราคาตลาดอัปเดตจาก tcgdex ทุกคืน · พอยต์ขายคืนล็อกไว้ตอนที่คุณได้การ์ด" : "Market price refreshes nightly from tcgdex · buyback points are locked when you pull the card."}
+                {th ? "ราคาตลาดอัปเดตจาก tcgdex ทุกคืน · พอยต์ขายคืนล็อกไว้ตอนที่คุณได้การ์ด ไม่ขึ้นลงตามราคาวันนี้" : "Market price refreshes nightly from tcgdex · buyback points are locked at pull time and do not follow today's price."}
               </p>
             )}
           </div>

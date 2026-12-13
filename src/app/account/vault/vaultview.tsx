@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button, Card, Input, Modal, Select, Skeleton, Badge } from "@/components/ui";
 import { CardImage } from "@/components/card-image";
 import { fmt, uid } from "@/lib/utils";
-import { formatBaht, liveValue } from "@/lib/price";
+import { liveValue } from "@/lib/price";
 
 type VaultItem = {
   id: string;
