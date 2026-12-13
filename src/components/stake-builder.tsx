@@ -782,9 +782,14 @@ export function ConfigWarning({ show, th }: { show: boolean; th: boolean }) {
       className="mt-4 flex items-start gap-2 rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-3 py-2 text-[12px] leading-relaxed text-amber-200/85"
     >
       <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-[3px] bg-amber-300" aria-hidden />
-      {th
-        ? "อ่านค่าตั้งต้นไม่ได้ ใช้ค่ามาตรฐานชั่วคราว"
-        : "Couldn't read live settings — using defaults."}
+      <span>
+        {th
+          ? "เซิร์ฟเวอร์อ่านค่าตั้งไม่ตอบสนอง รอบนี้ใช้ค่ามาตรฐานของระบบ (อัตราจ่ายเท่าเดิม) "
+          : "The settings server did not answer, so this board runs on system defaults (same payout odds). "}
+        <a href="/status" className="underline underline-offset-2">
+          {th ? "ดูสถานะระบบ" : "System status"}
+        </a>
+      </span>
     </div>
   );
 }

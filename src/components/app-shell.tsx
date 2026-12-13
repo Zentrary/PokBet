@@ -43,6 +43,7 @@ import { Button, setBodyScrollRestoreY, useBodyScrollLock } from "@/components/u
 import { Avatar } from "@/components/avatar";
 import { SeasonalFx } from "@/components/seasonal-fx";
 import { PointsGameExperience } from "@/components/points-game-experience";
+import { ServiceStatusBanner } from "@/components/service-status-banner";
 
 
 /** One sidebar row. The icon always lives in the same 16px box, so icon-only (collapsed) rows stay
@@ -253,6 +254,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {maintenance.message || t("maintenance.default")}
           </div>
         )}
+        <ServiceStatusBanner />
         {children}
       </div>
     );
@@ -271,6 +273,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {maintenance.message || t("maintenance.default")}
         </div>
       )}
+      <ServiceStatusBanner />
 
       {/* DESKTOP SIDEBAR — TCGBet style */}
       <aside
