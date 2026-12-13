@@ -5,9 +5,9 @@ import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Search } from "l
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
-import { Button, Card, Input, Skeleton } from "@/components/ui";
+import { Button, Card, Input, Modal, Skeleton } from "@/components/ui";
 import { fmt } from "@/lib/utils";
-import { liveValue } from "@/lib/price";
+import { formatBaht, liveValue } from "@/lib/price";
 
 type SetIndex = {
   set_id: string;
@@ -60,6 +60,8 @@ export function CollectionBookView() {
   const [openSet, setOpenSet] = useState<SetIndex | null>(null);
   const [cards, setCards] = useState<CardRow[] | null>(null);
   const [cardSort, setCardSort] = useState<CardSort>("price-desc");
+  // Tapping a card opens its sheet: who it is, what it is worth, what it is worth back.
+  const [detail, setDetail] = useState<CardRow | null>(null);
   const [cardQ, setCardQ] = useState("");
   const [cardPage, setCardPage] = useState(1);
 
@@ -288,6 +290,7 @@ export function CollectionBookView() {
                     owned={owned.get(c.species) ?? 0}
                     price={liveValue(c.price_source, c.market_price_thb) || null}
                     lang={lang}
+                    onOpen={() => setDetail(c)}
                   />
                 ))}
               </div>
@@ -465,14 +468,84 @@ export function CollectionBookView() {
           )}
         </>
       )}
+
+      <CardSheet card={detail} owned={detail ? (owned.get(detail.species) ?? 0) : 0} lang={lang} onClose={() => setDetail(null)} />
     </div>
   );
 }
 
-function Tile({ name, sub, image, owned, price, lang }: { name: string; sub?: string; image: string | null; owned: number; price?: number | null; lang: string }) {
+/**
+ * One card, up close: the big art, the real market price (never a placeholder), what the
+ * shop would pay back for it, and how many copies the player already has.
+ */
+function CardSheet({ card, owned, lang, onClose }: { card: CardRow | null; owned: number; lang: string; onClose: () => void }) {
+  const th = lang === "th";
+  const market = card ? liveValue(card.price_source, card.market_price_thb) : 0;
+  return (
+    <Modal open={!!card} onClose={onClose} label={card?.species ?? ""}>
+      {card && (
+        <div className="flex max-h-[85dvh] flex-col gap-4 overflow-y-auto p-5 sm:flex-row">
+          <div className="mx-auto w-full max-w-[240px] shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+            {card.image_large || card.image_small ? (
+              <img src={card.image_large || card.image_small || ""} alt={card.species} className="h-full w-full object-contain" />
+            ) : (
+              <div className="flex aspect-[5/7] items-center justify-center px-3 text-center text-xs text-white/30">{card.species}</div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-bold text-white">{card.species}</h3>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {card.rarity && <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-white/70">{card.rarity}</span>}
+                  {card.rarity_tier && <span className="rounded-md bg-gold/15 px-2 py-0.5 text-[11px] capitalize text-gold/90">{card.rarity_tier}</span>}
+                  {card.is_chase && <span className="rounded-md bg-fuchsia-500/20 px-2 py-0.5 text-[11px] font-semibold text-fuchsia-200">{th ? "การ์ดไฮไลต์ของชุด" : "Set chase card"}</span>}
+                </div>
+              </div>
+              <button type="button" onClick={onClose} aria-label={th ? "ปิด" : "Close"} className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
+                <div className="text-[11px] text-white/40">{th ? "มูลค่าตลาด" : "Market value"}</div>
+                <div className="mt-0.5 text-base font-bold tabular-nums text-gold">
+                  {market > 0 ? formatBaht(market) : <span className="text-sm font-medium text-white/35">{th ? "ยังไม่มีราคา" : "No live price"}</span>}
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
+                <div className="text-[11px] text-white/40">{th ? "ขายคืนได้" : "Buyback"}</div>
+                <div className="mt-0.5 text-base font-bold tabular-nums text-emerald-300">{fmt(card.buyback_points ?? 0)} <span className="text-[11px] font-medium text-white/40">{th ? "พอยต์" : "pts"}</span></div>
+              </div>
+            </div>
+
+            <div className="mt-2 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-[12px] text-white/55">
+              {owned > 0
+                ? th ? `คุณมีการ์ดนี้ ${owned} ใบ` : `You own ${owned} cop${owned === 1 ? "y" : "ies"}.`
+                : th ? "ยังไม่เคยได้การ์ดใบนี้ — อยู่ในพูลของชุดนี้" : "Not in your notebook yet — it is in this set's packs."}
+            </div>
+            {market > 0 && (
+              <p className="mt-2 text-[10px] leading-relaxed text-white/25">
+                {th ? "ราคาตลาดอัปเดตจาก tcgdex ทุกคืน · พอยต์ขายคืนล็อกไว้ตอนที่คุณได้การ์ด" : "Market price refreshes nightly from tcgdex · buyback points are locked when you pull the card."}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+function Tile({ name, sub, image, owned, price, lang, onOpen }: { name: string; sub?: string; image: string | null; owned: number; price?: number | null; lang: string; onOpen?: () => void }) {
   const th = lang === "th";
   return (
-    <div className={`group relative overflow-hidden rounded-xl border ${owned > 0 ? "border-white/12 bg-white/[0.04]" : "border-white/6 bg-white/[0.015]"}`}>
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${name}${price ? ` ${formatBaht(price)}` : ""}`}
+      className={`group relative overflow-hidden rounded-xl border text-left transition hover:border-gold/40 focus-visible:border-gold/60 focus-visible:outline-none ${owned > 0 ? "border-white/12 bg-white/[0.04]" : "border-white/6 bg-white/[0.015]"}`}
+    >
       <div className={`relative aspect-[5/7] ${owned > 0 ? "" : "opacity-40 grayscale"}`}>
         {image ? (
           <img src={image} alt={name} loading="lazy" className="h-full w-full object-contain" />
@@ -496,7 +569,7 @@ function Tile({ name, sub, image, owned, price, lang }: { name: string; sub?: st
           <span className="shrink-0 text-[10px] text-white/25">{th ? "ยังไม่เคยได้" : "not yet"}</span>
         )}
       </div>
-    </div>
+    </button>
   );
 }
 
