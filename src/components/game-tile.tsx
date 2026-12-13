@@ -5,6 +5,7 @@ import { ArrowUpRight, Flame, Play, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { GameEntry } from "@/lib/games";
 import { gameTitle } from "@/lib/game-labels";
+import { rememberGame } from "@/lib/recent-games";
 import { cn } from "@/lib/utils";
 
 const ACCENT: Record<GameEntry["accent"], string> = {
@@ -43,6 +44,7 @@ export function GameTile({
     <Link
       href={game.href}
       aria-label={`${label} — ${th ? "เล่น" : "play"}`}
+      onClick={() => rememberGame(game.id)}
       className={cn("gh-tile group", className)}
       style={{ ["--gh-accent" as string]: accent }}
     >

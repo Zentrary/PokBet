@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Dices, Flame, Layers, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, Clock3, Dices, Flame, Layers, Search, Sparkles, X } from "lucide-react";
 import { GameTile } from "@/components/game-tile";
 import { games, type GameEntry } from "@/lib/games";
+import { clearRecentGames, getRecentServerSnapshot, getRecentSnapshot, rememberGame, subscribeRecent } from "@/lib/recent-games";
 import { gameTitle } from "@/lib/game-labels";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,9 @@ export function GamesHub() {
   const th = lang === "th";
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  // localStorage is an external store: the server snapshot is empty and the client one arrives
+  // after hydration, so the shelf can never disagree with the server HTML.
+  const recent = useSyncExternalStore(subscribeRecent, getRecentSnapshot, getRecentServerSnapshot);
 
   const featured = games.find((g) => g.id === "chicken") ?? games[0];
 
@@ -68,6 +72,12 @@ export function GamesHub() {
       game.id.includes(q)
     );
   });
+
+  // Most recent first, unknown ids dropped (a game can be retired between visits).
+  const recentGames = recent
+    .map((id) => games.find((game) => game.id === id))
+    .filter((game): game is GameEntry => Boolean(game))
+    .slice(0, 8);
 
   const cardShelf = matches.filter((g) => g.category === "cards");
   const pointShelf = matches.filter((g) => g.category === "points");
@@ -125,7 +135,7 @@ export function GamesHub() {
                 : "Walk the chick across 20 steps. One lane hides a car on every step — cash out before it lands."}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <Link href={featured.href} className="gh-play">
+              <Link href={featured.href} className="gh-play" onClick={() => rememberGame(featured.id)}>
                 {th ? "เล่นเลย" : "Play now"} <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/games/demo-slots" className="gh-play gh-play--ghost">
@@ -214,6 +224,39 @@ export function GamesHub() {
         </div>
       ) : (
         <>
+          {!searching && recentGames.length > 0 && (
+            <section className="mt-7 sm:mt-9" aria-labelledby="gh-recent-title">
+              <div className="flex items-end justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="gh-shelf__icon"><Clock3 className="h-4 w-4" /></span>
+                  <div>
+                    <h2 id="gh-recent-title" className="font-display text-[15px] font-extrabold text-white sm:text-lg">
+                      {th ? "เล่นล่าสุด" : "Recently played"}
+                    </h2>
+                    <p className="text-xs text-white/55">{th ? "กลับไปเล่นต่อได้ทันที" : "Jump straight back in"}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={clearRecentGames}
+                  className="rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/45 transition hover:border-white/25 hover:text-white"
+                >
+                  {th ? "ล้าง" : "Clear"}
+                </button>
+              </div>
+              <div className="gh-shelf mt-3">
+                {recentGames.map((game) => (
+                  <GameTile
+                    key={game.id}
+                    game={game}
+                    title={titleOf(game)}
+                    badge={HOT_IDS.has(game.id) ? "hot" : NEW_IDS.has(game.id) ? "new" : null}
+                    className="gh-shelf__item"
+                  />
+                ))}
+              </div>
+            </section>
+          )}
           {shelf(th ? "เกมการ์ด" : "Card Games", th ? "ใช้การ์ดสะสม" : "Stake your cards", cardShelf, <Layers className="h-4 w-4" />)}
           {shelf(th ? "เกมพอยต์" : "Points Games", th ? "ออริจินัล & คาสิโน" : "Originals & casino", pointShelf, <Dices className="h-4 w-4" />)}
         </>

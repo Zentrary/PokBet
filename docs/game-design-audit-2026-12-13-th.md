@@ -536,3 +536,23 @@ grant execute on function public.tcg_public_rtp() to anon, authenticated;
 curl 200 ที่ `/games`, `/games/demo-slots`, `/games/crash`, `/games/mines`, `/games/chicken` ·
 `identify` ยืนยันปก JPG 39/39 = 1200×750 · ไม่เหลือการอ้างอิง `mines.png`/`fishing-reef.jpg` ในโค้ด
 
+## 15) รอบที่ 9 — ชั้น "เล่นล่าสุด" ในล็อบบี้ (ปิดงาน)
+
+ล็อบบี้มี 43 เกม ผู้เล่นที่กลับมาแล้วอยากเล่นเกมเดิมเมื่อ 10 นาทีก่อนต้องไล่หาด้วยตา
+คาสิโนจริงทุกเจ้ามีแถว "Recently played" — รอบนี้จึงเพิ่มให้ โดยเก็บฝั่งเบราว์เซอร์เท่านั้น
+
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `src/lib/recent-games.ts` (ใหม่) | external store เล็ก ๆ บน `localStorage`: เก็บเฉพาะ **id ของเกม** (ไม่มีข้อมูลรอบ ยอดเงิน หรือโปรไฟล์), เก็บสูงสุด 8 รายการ, เกมล่าสุดขึ้นก่อน, ไม่ซ้ำ, ทน payload เสียรูป และทน storage ที่เขียนไม่ได้ (โหมดส่วนตัว) |
+| `src/components/game-tile.tsx` | บันทึกการเข้าชมตอนคลิกการ์ด (`rememberGame`) |
+| `src/components/games-hub.tsx` | แถว **"เล่นล่าสุด"** เหนือ shelf อื่น + ปุ่ม "ล้าง" — แสดงเฉพาะเมื่อมีข้อมูลและไม่ได้กำลังค้นหา/กรอง |
+| `tests/lib/recent-games.test.ts` (ใหม่) | 6 เทสต์: เริ่มว่าง/อ้างอิงคงที่ · ล่าสุดก่อน + ไม่ซ้ำ + cap 8 · payload เสียรูป · ตัด non-string · storage เขียนไม่ได้ · clear |
+
+เหตุผลที่ใช้ `useSyncExternalStore` ไม่ใช่ `useEffect + setState`: ค่า localStorage อ่านได้เฉพาะฝั่ง client
+ถ้าอ่านตอน render จะ hydration mismatch และ React Compiler lint ของโปรเจกต์ก็ห้าม `setState` ใน effect
+โดยตรง — store จึงแคช array ไว้คู่กับ raw string (snapshot อ้างอิงคงที่) และให้ server snapshot เป็นลิสต์ว่าง
+แถวจึงโผล่หลัง hydration เท่านั้น ไม่มีอาการกระพริบ
+
+ตรวจสอบ: `npx tsc --noEmit` ผ่าน · `npx eslint` 3 ไฟล์ 0 error (เหลือ warning `<img>` เดิมของไทล์) ·
+`npx vitest run` **115/115** (109 เดิม + 6 ใหม่) · `npx next build` exit 0 · curl `/games` 200
+
