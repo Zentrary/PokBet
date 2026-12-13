@@ -7,6 +7,7 @@ import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
 import { Button, Card, Input, Skeleton } from "@/components/ui";
 import { fmt } from "@/lib/utils";
+import { liveValue } from "@/lib/price";
 
 type SetIndex = {
   set_id: string;
@@ -134,7 +135,7 @@ export function CollectionBookView() {
     let total = 0;
     let priced = 0;
     for (const c of cards) {
-      const v = isLivePrice(c.price_source) ? (c.market_price_thb ?? 0) : 0;
+      const v = liveValue(c.price_source, c.market_price_thb);
       if (v > 0) {
         total += v;
         priced += 1;
@@ -285,7 +286,7 @@ export function CollectionBookView() {
                     sub={c.rarity || undefined}
                     image={c.image_small}
                     owned={owned.get(c.species) ?? 0}
-                    price={isLivePrice(c.price_source) ? c.market_price_thb : null}
+                    price={liveValue(c.price_source, c.market_price_thb) || null}
                     lang={lang}
                   />
                 ))}
@@ -507,9 +508,4 @@ function TileSkeletons() {
       ))}
     </div>
   );
-}
-
-/** Only a price the sync actually read from the market may be shown as a market value. */
-function isLivePrice(source: string | null | undefined): boolean {
-  return Boolean(source && source.startsWith("tcgdex market"));
 }

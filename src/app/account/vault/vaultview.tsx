@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button, Card, Input, Modal, Select, Skeleton, Badge } from "@/components/ui";
 import { CardImage } from "@/components/card-image";
 import { fmt, uid } from "@/lib/utils";
+import { formatBaht, liveValue } from "@/lib/price";
 
 type VaultItem = {
   id: string;
@@ -134,7 +135,7 @@ export function VaultView() {
   const marketValue = useMemo(
     () =>
       (items ?? []).reduce(
-        (s, i) => s + (i.price_source?.startsWith("tcgdex market") ? (i.market_price_thb ?? 0) : 0),
+        (s, i) => s + liveValue(i.price_source, i.market_price_thb),
         0,
       ),
     [items],
@@ -431,7 +432,7 @@ export function VaultView() {
                     <span className="truncate text-[10px]" style={{ color: it.tier_color }}>{lang === "th" ? it.tier_name_th : it.tier_name_en}</span>
                     <span className="text-[10px] text-gold/80">{fmt(it.buyback_points_snapshot)}</span>
                   </div>
-                  {it.price_source?.startsWith("tcgdex market") && (it.market_price_thb ?? 0) > 0 && (
+                  {liveValue(it.price_source, it.market_price_thb) > 0 && (
                     <div className="truncate text-[10px] tabular-nums text-white/40">
                       ฿{fmt(Math.round(it.market_price_thb ?? 0))}
                     </div>

@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { Card, Skeleton, Badge } from "@/components/ui";
 import { CardImage } from "@/components/card-image";
 import { fmt } from "@/lib/utils";
+import { liveValue } from "@/lib/price";
 
 export type Hit = {
   id: number;
@@ -198,7 +199,7 @@ export default function LiveView({ initialRows = null }: { initialRows?: Hit[] |
                   <div className="truncate text-[10px] text-white/45">
                     @{h.player_name ?? "player"} · {h.pack_name ?? "—"}
                   </div>
-                  {h.price_source?.startsWith("tcgdex market") && (h.market_price_thb ?? 0) > 0 && (
+                  {liveValue(h.price_source, h.market_price_thb) > 0 && (
                     <div className="truncate text-[10px] font-semibold tabular-nums text-gold/80">
                       ฿{h.market_price_thb!.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                     </div>

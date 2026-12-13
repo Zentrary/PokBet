@@ -8,6 +8,7 @@ import { useAuth, useToast } from "@/components/providers";
 import { useConfirm } from "@/components/confirm";
 import { useI18n } from "@/lib/i18n";
 import { cn, fmt, uid } from "@/lib/utils";
+import { liveValue } from "@/lib/price";
 import { sfx, setSoundEnabled, unlockAudio } from "@/lib/sound";
 import { useSoundEnabled } from "@/lib/use-sound-enabled";
 import { Button, ViewportPortal, useBodyScrollLock } from "@/components/ui";
@@ -368,7 +369,7 @@ export function OpeningStudio({
         if (!active || !data) return;
         const map: Record<string, boolean> = {};
         for (const row of data as { id: string; price_source: string | null }[]) {
-          map[row.id] = Boolean(row.price_source && row.price_source.startsWith("tcgdex market"));
+          map[row.id] = liveValue(row.price_source, 1) > 0;
         }
         setLivePriced(map);
       });

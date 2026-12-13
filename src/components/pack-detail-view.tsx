@@ -12,6 +12,7 @@ import { PackCover } from "@/components/pack-cover";
 import { CardImage } from "@/components/card-image";
 import { OpeningStudio } from "@/components/opening-studio";
 import { fmt, cn } from "@/lib/utils";
+import { liveValue } from "@/lib/price";
 import { fetchPackPool } from "@/lib/pack-pool";
 import type { PackPoolCard } from "@/lib/pack-demo";
 
@@ -526,7 +527,7 @@ export default function PackDetailView({ slug }: { slug: string }) {
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-1.5 pb-1 pt-4">
                       <div className="truncate text-[11px] font-medium text-white/85">{c.name}</div>
                       {!demo && <div className="text-[10px] text-[#33ff88]/80">{fmt(c.buyback_points ?? 0)} pts</div>}
-                      {!demo && c.price_source?.startsWith("tcgdex market") && (c.market_price_thb ?? 0) > 0 && (
+                      {!demo && liveValue(c.price_source, c.market_price_thb) > 0 && (
                         <div className="text-[10px] tabular-nums text-white/45">฿{fmt(Math.round(c.market_price_thb ?? 0))}</div>
                       )}
                     </div>
