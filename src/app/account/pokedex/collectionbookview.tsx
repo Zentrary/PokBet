@@ -260,6 +260,7 @@ export function CollectionBookView() {
                     sub={c.rarity || undefined}
                     image={c.image_small}
                     owned={owned.get(c.species) ?? 0}
+                    price={c.market_price_thb}
                     lang={lang}
                   />
                 ))}
@@ -442,7 +443,7 @@ export function CollectionBookView() {
   );
 }
 
-function Tile({ name, sub, image, owned, lang }: { name: string; sub?: string; image: string | null; owned: number; lang: string }) {
+function Tile({ name, sub, image, owned, price, lang }: { name: string; sub?: string; image: string | null; owned: number; price?: number | null; lang: string }) {
   const th = lang === "th";
   return (
     <div className={`group relative overflow-hidden rounded-xl border ${owned > 0 ? "border-white/12 bg-white/[0.04]" : "border-white/6 bg-white/[0.015]"}`}>
@@ -457,6 +458,9 @@ function Tile({ name, sub, image, owned, lang }: { name: string; sub?: string; i
         <span className="min-w-0">
           <span className="block truncate text-[12px] font-medium text-white/80">{name}</span>
           {sub && <span className="block truncate text-[10px] text-white/35">{sub}</span>}
+          {(price ?? 0) > 0 && (
+            <span className="block truncate text-[10px] tabular-nums text-gold/70">฿{price!.toLocaleString("en-US")}</span>
+          )}
         </span>
         {owned > 0 ? (
           <span className="flex shrink-0 items-center gap-0.5 rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">
