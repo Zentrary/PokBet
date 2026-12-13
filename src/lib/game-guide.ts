@@ -29,7 +29,7 @@ const COVERS = {
   tradeup: { image: "/games/tradeup.webp", focus: "center 52%" },
   casebreak: { image: "/games/casebreak.webp", focus: "center 50%" },
   crash: { image: "/games/crash.webp", focus: "center 55%" },
-  mines: { image: "/games/mines.png", focus: "center 50%" },
+  mines: { image: "/games/mines.jpg", focus: "center 50%" },
   plinko: { image: "/games/plinko.jpg", focus: "center 50%" },
   limbo: { image: "/games/limbo.jpg", focus: "center 50%" },
   dice: { image: "/games/dice.jpg", focus: "center 50%" },

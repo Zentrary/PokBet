@@ -216,7 +216,14 @@ export function LimboGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
+            <StakeAmountInput
+              value={pointsText}
+              onChange={setPointsText}
+              th={th}
+              max={maxStake}
+              disabled={busy}
+              rtpPercent={100 - config.limbo_edge_percent}
+            />
             <div>
               <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <Crosshair className="h-3.5 w-3.5" />

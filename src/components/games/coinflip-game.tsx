@@ -216,7 +216,14 @@ export function CoinflipGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={flipping} />
+            <StakeAmountInput
+              value={pointsText}
+              onChange={setPointsText}
+              th={th}
+              max={maxStake}
+              disabled={flipping}
+              rtpPercent={100 - config.coinflip_edge_percent}
+            />
             <div>
               <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "เลือกด้าน" : "Your call"}

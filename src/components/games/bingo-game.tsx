@@ -295,7 +295,7 @@ export function BingoGame() {
                   </div>
                   <div className="mt-1 flex max-w-[14rem] flex-wrap gap-1">
                     {shownDraws.slice(-12).map((ball, index) => (
-                      <span key={`${ball}-${index}`} className="flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-white/10 px-1 font-mono text-[10px] font-bold text-white/70">
+                      <span key={`${ball}-${index}`} className="flex h-6 min-w-6 items-center justify-center rounded-[6px] bg-white/10 px-1 font-mono text-[11.5px] font-bold text-white/85">
                         {ball}
                       </span>
                     ))}
@@ -308,13 +308,26 @@ export function BingoGame() {
                   const lineBall = Number(result.lineBall ?? 0);
                   const marked = markedCells(result.card, draws, revealCount);
                   const winning = phase === "done" ? winningLineCells(result.card, draws, lineBall) : new Set<number>();
+                  // A completed line is the whole point of the round, so the card that holds it
+                  // gets its own frame instead of relying on five tinted cells a player may miss.
+                  // The frame also appears the moment the line completes mid-draw, not only on
+                  // the settled result, so the player sees which card won without waiting.
+                  const wonCard = winning.size > 0 || (lineBall > 0 && revealCount >= lineBall);
                   return (
-                    <div key={cardIndex} className="rounded-2xl border border-amber-200/20 bg-[#171106]/80 p-2.5 shadow-[0_14px_34px_-16px_#000]">
+                    <div
+                      key={cardIndex}
+                      className={cn(
+                        "relative rounded-2xl border p-2.5 transition-shadow duration-300",
+                        wonCard
+                          ? "bingo-card-win border-gold/55 bg-[#1d1607]/90 shadow-[0_0_0_1px_rgba(245,194,75,0.35),0_18px_40px_-18px_rgba(245,194,75,0.4)]"
+                          : "border-amber-200/20 bg-[#171106]/80 shadow-[0_14px_34px_-16px_#000]",
+                      )}
+                    >
                       <div className="mb-1.5 flex items-center justify-between gap-2">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200/70">
                           {th ? `การ์ด ${cardIndex + 1}` : `Card ${cardIndex + 1}`}
                         </span>
-                        <span className="font-mono text-[11px] font-bold text-white/60">
+                        <span className={cn("font-mono text-[11px] font-bold", wonCard ? "text-gold" : "text-white/60")}>
                           {phase === "done"
                             ? lineBall > 0
                               ? `${th ? "เส้น" : "Line"} ${lineBall} · ${result.multiplier}×`
@@ -339,7 +352,7 @@ export function BingoGame() {
                               className={cn(
                                 "flex h-9 items-center justify-center rounded-md border font-mono text-[12px] font-bold transition-colors duration-300 sm:h-10 sm:text-xs",
                                 isWinning
-                                  ? "border-gold bg-gold/30 text-gold shadow-[0_0_14px_-4px_#f5c24b]"
+                                  ? "bingo-cell-win border-gold bg-gold/30 text-gold shadow-[0_0_14px_-4px_#f5c24b]"
                                   : isMarked
                                     ? "border-emerald-300/50 bg-emerald-500/25 text-emerald-100"
                                     : "border-white/[0.07] bg-black/30 text-white/70",

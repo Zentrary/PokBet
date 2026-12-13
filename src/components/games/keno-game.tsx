@@ -230,7 +230,7 @@ export function KenoGame() {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-8 gap-1.5 sm:gap-2">
+          <div className="mt-4 grid grid-cols-5 gap-1.5 sm:grid-cols-8 sm:gap-2 lg:grid-cols-10">
             {Array.from({ length: 40 }, (_, i) => i + 1).map((n) => {
               const picked = picks.includes(n);
               const isDrawn = shownDrawn.includes(n);
@@ -242,14 +242,14 @@ export function KenoGame() {
                   disabled={playing}
                   onClick={() => togglePick(n)}
                   className={cn(
-                    "aspect-square rounded-lg border font-mono text-sm font-bold tabular-nums transition sm:text-base",
+                    "aspect-square min-h-11 rounded-lg border font-mono text-sm font-bold tabular-nums transition sm:text-base",
                     hit
                       ? "border-gold bg-gold text-[#231a04] shadow-[0_0_18px_-2px_#f5c24b99]"
                       : picked
                         ? "border-violet bg-violet/80 text-white shadow-[0_0_14px_-4px_#7c5cff]"
                         : isDrawn
                           ? "border-white/40 bg-white/[0.13] text-white"
-                          : "border-white/[0.08] bg-white/[0.03] text-white/60 hover:border-white/25 hover:bg-white/[0.07] hover:text-white",
+                          : "border-white/[0.14] bg-white/[0.045] text-white/75 hover:border-[#33ff88]/50 hover:bg-white/[0.09] hover:text-white",
                     playing && !hit && "cursor-default",
                   )}
                 >

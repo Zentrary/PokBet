@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Spade } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -97,19 +98,19 @@ function PlayCardView({ card, index }: { card: BCard; index: number }) {
       // On phones the three cards fan with a slight overlap — full-size cards
       // would spill out of the hand zone (owner screenshot, Round 64 fix).
       className={cn(
-        "bacc-deal relative flex h-[5.4rem] w-[3.15rem] shrink-0 flex-col justify-between overflow-hidden rounded-lg bg-gradient-to-br from-white to-slate-200 p-1 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.7)] sm:h-32 sm:w-[4.6rem] sm:p-2",
+        "bacc-deal relative flex h-[6rem] w-[3.5rem] shrink-0 flex-col justify-between overflow-hidden rounded-lg bg-gradient-to-br from-white to-slate-200 p-1 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.7)] sm:h-32 sm:w-[4.6rem] sm:p-2",
         index > 0 && "-ml-[1.15rem] sm:ml-0",
       )}
       style={{ animationDelay: `${index * 90}ms`, zIndex: index + 1 }}
     >
-      <div className={cn("font-display text-xs font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-slate-900")}>
+      <div className={cn("font-display text-sm font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-slate-900")}>
         {rankLabel(card.rank)}
-        <div className="text-[11px] sm:text-sm">{SUITS[card.suit]}</div>
+        <div className="text-[12px] sm:text-sm">{SUITS[card.suit]}</div>
       </div>
-      <div className={cn("self-center text-xl sm:text-[1.7rem]", red ? "text-red-500/90" : "text-slate-800/90")}>{SUITS[card.suit]}</div>
+      <div className={cn("self-center text-2xl sm:text-[1.7rem]", red ? "text-red-500/90" : "text-slate-800/90")}>{SUITS[card.suit]}</div>
       <div className={cn("rotate-180 self-end font-display text-xs font-black leading-[1.05] sm:text-base", red ? "text-red-600" : "text-slate-900")}>
         {rankLabel(card.rank)}
-        <div className="text-[11px] sm:text-sm">{SUITS[card.suit]}</div>
+        <div className="text-[12px] sm:text-sm">{SUITS[card.suit]}</div>
       </div>
     </div>
   );
@@ -155,12 +156,12 @@ function HandZone({
         <span className="flex h-7 min-w-7 items-center justify-center rounded-[10px] border border-white/15 bg-black/40 px-1.5 font-display text-sm font-black tabular-nums text-white">
           {total === null ? "–" : total}
         </span>
-        <span className="text-[11px] text-white/35">{th ? "แต้ม" : "pts"}</span>
+        <span className="text-[11px] text-white/60">{th ? "แต้ม" : "pts"}</span>
       </div>
-      <div className="mt-3 flex min-h-[5.4rem] items-start justify-center sm:min-h-[8rem] sm:gap-2">
+      <div className="mt-3 flex min-h-[6rem] items-start justify-center sm:min-h-[8rem] sm:gap-2">
         {visible.length === 0 ? (
-          <div className="flex h-[5.4rem] w-[3.15rem] items-center justify-center rounded-lg border border-dashed border-white/10 text-white/20 sm:h-32 sm:w-[4.6rem]">
-            <span className="text-2xl">🂠</span>
+          <div className="flex h-[6rem] w-[3.5rem] items-center justify-center rounded-lg border border-dashed border-white/15 text-white/25 sm:h-32 sm:w-[4.6rem]">
+            <Spade className="h-5 w-5" />
           </div>
         ) : (
           visible.map((card, i) => <PlayCardView key={`${card.suit}-${card.rank}-${i}`} card={card} index={i} />)
@@ -361,6 +362,10 @@ export function BaccaratGame() {
                 "radial-gradient(ellipse 90% 65% at 50% 0%, rgba(16,120,80,0.30), transparent 60%), radial-gradient(circle at 50% 115%, rgba(245,194,75,0.10), transparent 55%), linear-gradient(180deg, rgba(6,40,28,0.55), rgba(4,20,14,0.2))",
             }}
           />
+          <div className="bacc-table" aria-hidden>
+            <span className="bacc-table__ring" />
+            <span className="bacc-table__mark">BACCARAT</span>
+          </div>
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
           <style>{`@keyframes bacc-deal { from { opacity: 0; transform: translateY(-16px) rotate(-4deg) scale(0.92); } to { opacity: 1; transform: none; } } .bacc-deal { animation: bacc-deal 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }`}</style>
 
@@ -386,7 +391,7 @@ export function BaccaratGame() {
                 { label: th ? "เสมอ จ่าย" : "Tie pays", value: "8 : 1" },
               ].map((row) => (
                 <div key={row.label} className="rounded-xl border border-white/[0.07] bg-black/25 px-2 py-2">
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-white/35">{row.label}</div>
+                  <div className="text-[11.5px] font-medium uppercase tracking-wider text-white/60">{row.label}</div>
                   <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-gold">{row.value}</div>
                 </div>
               ))}

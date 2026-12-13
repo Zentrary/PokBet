@@ -77,7 +77,7 @@ export function LiveTicker({ initialHits = null }: { initialHits?: Hit[] | null 
             />
             <div className="pointer-events-none absolute inset-0 holo-shine opacity-20" />
             <div
-              className="absolute left-1 top-1 rounded-lg px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide backdrop-blur"
+              className="absolute left-1 top-1 rounded-lg px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide backdrop-blur"
               style={{ background: `${h.tier_color}22`, color: h.tier_color, border: `1px solid ${h.tier_color}40` }}
             >
               {lang === "th" ? h.tier_name_th : h.tier_name_en}

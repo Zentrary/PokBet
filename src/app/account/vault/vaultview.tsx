@@ -400,7 +400,7 @@ export function VaultView() {
                     <div className="pointer-events-none absolute inset-0 holo-shine opacity-25" />
                   )}
                   {it.status === "upgrade_consumed" && (
-                    <span className="absolute bottom-1 left-1 right-1 rounded-md bg-black/75 px-1 py-0.5 text-center text-[9px] font-semibold text-amber-100/80">{t("vault.upgrade_consumed")}</span>
+                    <span className="absolute bottom-1 left-1 right-1 rounded-md bg-black/75 px-1 py-0.5 text-center text-[10px] font-semibold text-amber-100/90">{t("vault.upgrade_consumed")}</span>
                   )}
                   {selectable && (
                     <span className="absolute right-1 top-1 text-white/70">

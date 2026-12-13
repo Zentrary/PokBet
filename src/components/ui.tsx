@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { Loader2, X } from "lucide-react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 
 // Lock the scrolling root rather than moving the entire body off-screen. Fixed
 // body + a negative top can clip viewport overlays when iOS browser chrome changes.
@@ -146,8 +146,12 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   );
 }
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("glass rounded-2xl", className)}>{children}</div>;
+export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("glass rounded-2xl", className)} {...props}>
+      {children}
+    </div>
+  );
 }
 
 export function Badge({ children, className }: { children: ReactNode; className?: string }) {

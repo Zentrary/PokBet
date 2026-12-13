@@ -185,7 +185,7 @@ export default function HomeView({
                       <img src="/foil-pack.jpg" alt="" className="aspect-[3/4] w-full object-cover" loading="lazy" />
                     )}
                   </div>
-                  <span className="absolute -right-3 -top-3 rounded-xl border border-[#33ff88]/35 bg-[#0b0e13] px-2.5 py-1 text-[9.5px] font-black uppercase tracking-[0.14em] text-[#8dffb8] shadow-[0_10px_24px_-14px_rgba(51,255,136,0.9)]">
+                  <span className="absolute -right-3 -top-3 rounded-xl border border-[#33ff88]/35 bg-[#0b0e13] px-2.5 py-1 text-[10.5px] font-black uppercase tracking-[0.14em] text-[#8dffb8] shadow-[0_10px_24px_-14px_rgba(51,255,136,0.9)]">
                     {th ? "ซองแนะนำ" : "Featured"}
                   </span>
                 </div>

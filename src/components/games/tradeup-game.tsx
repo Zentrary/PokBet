@@ -544,12 +544,12 @@ export function TradeUpGame() {
                         {tierName(step.code, th)}
                       </span>
                       {isFrom && (
-                        <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-white/55">
+                        <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-white/55">
                           {th ? "ของคุณ" : "yours"}
                         </span>
                       )}
                       {isTo && (
-                        <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-gold/80">
+                        <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-gold/80">
                           {th ? "เป้าหมาย" : "target"}
                         </span>
                       )}

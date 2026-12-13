@@ -268,7 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {NAV_GROUPS.map((group) => (
               <div key={group.key}>
                 <div
-                  className={`px-2 pb-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/25 ${
+                  className={`px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/25 ${
                     sidebarCollapsed ? "sr-only" : ""
                   }`}
                 >
@@ -500,7 +500,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="space-y-3">
                 {NAV_GROUPS.map((group) => (
                   <div key={group.key}>
-                    <div className="px-1 pb-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/25">
+                    <div className="px-1 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/25">
                       {lang === "th" ? group.th : group.en}
                     </div>
                     <div className="space-y-1">

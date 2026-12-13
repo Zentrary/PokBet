@@ -416,7 +416,7 @@ export function PenaltyPitch({
                 )}
                 style={{ left: `${(p.x / 720) * 100}%`, top: `${((p.y + 6) / 480) * 100}%` }}
               >
-                <span className="pointer-events-none absolute inset-x-0 -bottom-4 hidden justify-center text-[9px] font-bold uppercase tracking-wide text-[#d6ffe8]/0 transition group-hover:text-[#d6ffe8] sm:flex">
+                <span className="pointer-events-none absolute inset-x-0 -bottom-4 hidden justify-center text-[10px] font-bold uppercase tracking-wide text-[#d6ffe8]/0 transition group-hover:text-[#d6ffe8] sm:flex">
                   {th ? ZONE_SHORT[zone][0] : ZONE_SHORT[zone][1]}
                 </span>
               </button>
@@ -428,7 +428,7 @@ export function PenaltyPitch({
       {/* ladder + shots, along the bottom edge so the goal stays clear */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2 sm:p-2.5">
         <div className="rounded-lg border border-white/10 bg-black/55 px-2 py-1 backdrop-blur-sm">
-          <div className="flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[0.16em] text-white/45">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">
             <Trophy className="h-2.5 w-2.5 text-gold" /> {th ? "ตัวคูณ" : "Ladder"}
           </div>
           <div className="mt-0.5 flex items-center gap-1">
@@ -436,7 +436,7 @@ export function PenaltyPitch({
               <span
                 key={i}
                 className={cn(
-                  "rounded px-1 py-0.5 font-mono text-[9px] font-bold transition",
+                  "rounded px-1 py-0.5 font-mono text-[10px] font-bold transition",
                   i < goals ? "bg-[#8affc0]/20 text-[#b6ffd6]" : "bg-white/[0.06] text-white/40",
                 )}
               >
@@ -446,7 +446,7 @@ export function PenaltyPitch({
           </div>
         </div>
         <div className="rounded-lg border border-white/10 bg-black/55 px-2 py-1 text-right backdrop-blur-sm">
-          <div className="text-[8px] font-bold uppercase tracking-[0.16em] text-white/45">{th ? "ยิงแล้ว" : "Shots"}</div>
+          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">{th ? "ยิงแล้ว" : "Shots"}</div>
           <div className="font-mono text-xs font-black text-white">
             {shots}/{PENALTY_SHOTS}
           </div>

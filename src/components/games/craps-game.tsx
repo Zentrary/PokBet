@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw, Undo2 } from "lucide-react";
+import { Info, RotateCcw, Undo2 } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { BetPlaque, Chip, CoinSplash } from "@/components/games/casino/stage";
 import { CrapsFelt, DiceTray } from "@/components/games/casino/craps-table";
@@ -329,7 +329,7 @@ export function CrapsGame() {
                   <div className="flex items-center gap-3">
                     <DiceTray faces={dice} rolling={throwing} size={52} />
                     <div className="font-mono text-[11px] leading-tight text-[#e9f7ee]/70">
-                      <div className="text-[9px] uppercase tracking-[0.18em] text-[#e9f7ee]/60">{th ? "รวมแต้ม" : "Total"}</div>
+                      <div className="text-[10.5px] uppercase tracking-[0.14em] text-[#e9f7ee]/75">{th ? "รวมแต้ม" : "Total"}</div>
                       <div className="text-lg font-black text-white">{dice[0] + dice[1]}</div>
                     </div>
                   </div>
@@ -348,7 +348,7 @@ export function CrapsGame() {
                         {point ?? "OFF"}
                       </span>
                     </div>
-                    <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.16em] text-[#8ff0bf]/60">
+                    <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8ff0bf]/60">
                       {point ? (th ? "แต้มเป้า" : "POINT") : th ? "เปิดรอบ" : "COME OUT"}
                     </span>
                   </div>
@@ -358,10 +358,10 @@ export function CrapsGame() {
                     the end of the table, one cell each, pays printed underneath */}
                 <div className="rounded-[7px] border border-[#e9d59a]/25 bg-[#2a0d18]/60 p-1.5">
                   <div className="mb-1 flex items-baseline justify-between px-0.5">
-                    <span className="font-display text-[9px] font-bold uppercase tracking-[0.28em] text-[#f3d9a0]/70">
+                    <span className="font-display text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#f3d9a0]/85">
                       {th ? "โพซิชั่น" : "PROPOSITION BETS"}
                     </span>
-                    <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[#f3d9a0]/45">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3d9a0]/45">
                       {th ? "รอบเดียว" : "ONE ROLL"}
                     </span>
                   </div>
@@ -372,7 +372,7 @@ export function CrapsGame() {
                       return spot(
                         id,
                         <span className="flex flex-col items-center gap-0.5">
-                          <span className="font-display text-[10px] font-bold leading-tight sm:text-[11px]">{th ? thaName : en}</span>
+                          <span className="font-display text-[11px] font-bold leading-tight sm:text-[12px]">{th ? thaName : en}</span>
                         </span>,
                         `${pays - 1}:1`,
                         "min-h-[2.9rem] rounded-[6px] border-[#f0b0b0]/25 bg-[#3a1220]/80",
@@ -385,7 +385,7 @@ export function CrapsGame() {
                 {spot(
                   "field",
                   <span className="flex w-full items-center justify-between gap-2 px-1">
-                    <span className="font-display text-[10px] font-bold uppercase tracking-[0.24em] text-[#ffe6a6]/80">
+                    <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffe6a6]/90">
                       {th ? "ฟิลด์" : "FIELD"}
                     </span>
                     <span className="flex flex-1 items-center justify-center gap-2 font-display text-[13px] font-black tracking-wide text-[#fff3cf] sm:text-[15px]">
@@ -395,7 +395,7 @@ export function CrapsGame() {
                         </span>
                       ))}
                     </span>
-                    <span className="hidden font-mono text-[8px] uppercase tracking-[0.14em] text-[#ffe6a6]/45 sm:block">
+                    <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#ffe6a6]/45 sm:block">
                       2 · 12 {th ? "จ่ายคู่" : "PAYS DOUBLE"}
                     </span>
                   </span>,
@@ -407,10 +407,10 @@ export function CrapsGame() {
                 {spot(
                   "dontpass",
                   <span className="flex w-full items-center justify-between gap-2 px-1">
-                    <span className="font-display text-[10px] font-bold uppercase tracking-[0.24em] text-[#dbe8ff]/85 sm:text-[11px]">
+                    <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-[#dbe8ff]/90 sm:text-[12px]">
                       {th ? "ไม่ผ่าน" : "DON'T PASS"} <span className="opacity-60">BAR 12</span>
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#dbe8ff]/55">
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#dbe8ff]/70">
                       {th ? "12 เสมอ · 7 ชนะ" : "12 PUSHES · SEVEN-OUT WINS"}
                     </span>
                   </span>,
@@ -425,7 +425,7 @@ export function CrapsGame() {
                     <span className="font-display text-[13px] font-extrabold uppercase tracking-[0.3em] text-[#f4ffe9] sm:text-[15px]">
                       {th ? "ผ่าน" : "PASS LINE"}
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#dcefe4]/55">
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#dcefe4]/70">
                       {th ? "7 / 11 ออกก่อน" : "7 / 11 ON THE COME OUT"}
                     </span>
                   </span>,
@@ -434,6 +434,34 @@ export function CrapsGame() {
                 )}
               </div>
             </CrapsFelt>
+
+            {/* Beginner legend. The table has five bet families that a new player cannot
+                decode from English-only felt printing; a native <details> keeps the felt
+                clean for regulars and gives everyone else the rules in one tap. */}
+            <details className="craps-help">
+              <summary className="craps-help__summary">
+                <Info className="h-3.5 w-3.5" />
+                {th ? "วิธีอ่านโต๊ะนี้" : "How to read this table"}
+              </summary>
+              <ul className="craps-help__list">
+                <li>
+                  <b>{th ? "ผ่าน (PASS)" : "PASS"}</b>{" "}
+                  {th ? "รอบเปิดออก 7 หรือ 11 ชนะทันที · ออก 2/3/12 แพ้ · อื่น ๆ ตั้งแต้มเป้าแล้วทอยซ้ำจนออก 7" : "7 or 11 wins on the come-out · 2/3/12 loses · anything else sets a point"}
+                </li>
+                <li>
+                  <b>{th ? "ไม่ผ่าน (DON'T PASS)" : "DON'T PASS"}</b>{" "}
+                  {th ? "กลับด้านกับ PASS แต่ 12 เสมอ (คืนเงิน)" : "The mirror of PASS, but a 12 pushes"}
+                </li>
+                <li>
+                  <b>{th ? "ฟิลด์ (FIELD)" : "FIELD"}</b>{" "}
+                  {th ? "จ่ายครั้งเดียว: 2/3/4/9/10/11/12 (2 กับ 12 จ่ายคู่)" : "One roll: 2/3/4/9/10/11/12, with 2 and 12 paying double"}
+                </li>
+                <li>
+                  <b>{th ? "โพซิชัน" : "PROPOSITION"}</b>{" "}
+                  {th ? "เดิมพันรอบเดียว อัตราจ่ายพิมพ์ใต้ช่อง" : "One-roll bets — the odds are printed under each cell"}
+                </li>
+              </ul>
+            </details>
 
             {/* the roll readout sits under the rail, off the felt */}
             <div className="mx-auto mt-1 flex items-center justify-between gap-2 rounded-full border border-[#e9d59a]/20 bg-black/35 px-3 py-1 font-mono text-[10px] text-[#dcefe4]/70">
@@ -502,7 +530,7 @@ export function CrapsGame() {
                 {throwing ? (th ? "กำลังทอย…" : "Rolling…") : th ? "โยนลูกเต๋า" : "Throw the dice"}
               </Button>
             )}
-            <p className="text-center text-[11px] leading-4 text-white/35">
+            <p className="text-center text-[11.5px] leading-5 text-white/55">
               {th ? `ขั้นต่ำ ${fmt(minBet)} · สูงสุด ${fmt(maxBet)} พอยต์` : `Min ${fmt(minBet)} · max ${fmt(maxBet)} points`}
             </p>
           </Card>

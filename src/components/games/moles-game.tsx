@@ -19,6 +19,7 @@ import { cn, fmt } from "@/lib/utils";
 import { useWinCelebration } from "@/lib/win-animations";
 import { particlePresets, useFullscreenParticles } from "@/lib/particles";
 import { rtpEngine } from "@/lib/rtp-stats";
+import { usePublicRtp } from "@/lib/use-public-rtp";
 
 /**
  * Moles. Ten holes dug in a hexagon cluster inside a pit, 1–6 of them hold a
@@ -96,6 +97,7 @@ type Payload = Settle & {
 export function MolesGame() {
   const { lang } = useI18n();
   const th = lang === "th";
+  const rtpMap = usePublicRtp();
   const { profile } = useAuth();
   const { push } = useToast();
   const { config, loading: configLoading, usingDefaults } = useOriginalsConfig();
@@ -465,7 +467,7 @@ export function MolesGame() {
                           ✕
                         </span>
                       ) : null}
-                      <span className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-[9px] font-bold uppercase tracking-[0.14em] text-amber-200/30 sm:text-[10px]">
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-amber-200/30 sm:text-[10px]">
                         {idx + 1}
                       </span>
                     </button>
@@ -531,7 +533,14 @@ export function MolesGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy || live} />
+            <StakeAmountInput
+              value={pointsText}
+              onChange={setPointsText}
+              th={th}
+              max={maxStake}
+              disabled={busy || live}
+              rtpPercent={rtpMap.moles}
+            />
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <span>{th ? "จำนวนตุ่น" : "Moles"}</span>

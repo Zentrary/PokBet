@@ -511,7 +511,7 @@ export function RouletteGame() {
                 <span>{th ? "เดิมพันรวม" : "Total stake"}</span>
                 <span className="font-mono text-base font-black text-white">{fmt(total)}</span>
               </div>
-              <div className="mt-1 text-[11px] text-white/35">
+              <div className="mt-1 text-[11px] text-white/55">
                 {th ? `ต่ำสุด ${fmt(minStake)} · สูงสุด ${fmt(maxStake)}` : `Min ${fmt(minStake)} · Max ${fmt(maxStake)}`}
               </div>
             </div>
@@ -568,7 +568,7 @@ export function RouletteGame() {
               <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 {th ? "วางเดิมพัน" : "Place bets"}
               </span>
-              <span className="text-[11px] text-white/30">{th ? "คลิกขวาลบชิป" : "Right-click removes"}</span>
+              <span className="text-[11px] text-white/50">{th ? "คลิกขวาลบชิป" : "Right-click removes"}</span>
             </div>
 
             <div className="grid grid-cols-3 gap-1.5">

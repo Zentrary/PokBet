@@ -219,7 +219,7 @@ export function MobilePlayBar({
             "min-w-0 flex-1",
             secondary && "max-[360px]:flex max-[360px]:flex-auto max-[360px]:basis-full max-[360px]:items-baseline max-[360px]:justify-between max-[360px]:gap-2",
           )}>
-            <div className="truncate text-[11px] font-medium uppercase tracking-wider text-white/55">{label}</div>
+            <div className="truncate text-[11px] font-semibold uppercase tracking-wider text-white/70">{label}</div>
             <div className="truncate font-mono text-base font-black tabular-nums text-white max-[360px]:text-xs">{value}</div>
           </div>
           {secondary}
@@ -280,7 +280,7 @@ export function MobileBarButton({
 export function BalanceLine({ balance, demo, th }: { balance: number | null; demo: boolean; th: boolean }) {
   return (
     <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2">
-      <span className="flex items-center gap-1.5 text-[12px] font-medium text-white/45">
+      <span className="flex items-center gap-1.5 text-[12px] font-medium text-white/60">
         {demo ? <FlaskConical className="h-3.5 w-3.5 text-gold" /> : <Coins className="h-3.5 w-3.5 text-gold" />}
         {demo ? (th ? "ยอดทดลอง" : "Demo balance") : th ? "ยอดพอยต์" : "Balance"}
       </span>

@@ -975,7 +975,7 @@ export function CrashGame() {
                 {[0.25, 0.5, 0.75, 1].map((f) => (
                   <span
                     key={f}
-                    className="absolute text-[9px] tabular-nums text-white/40"
+                    className="absolute text-[10px] tabular-nums text-white/40"
                     style={{ left: `${f * 100}%`, bottom: -13, transform: "translateX(-50%)" }}
                   >
                     {(t0 + f * 26).toFixed(0)}s
@@ -1046,7 +1046,7 @@ export function CrashGame() {
                       </span>
                     </div>
                     <div className="mt-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1.5">
-                      <div className="text-[9.5px] uppercase tracking-wider text-emerald-200/50">
+                      <div className="text-[10.5px] uppercase tracking-wider text-emerald-200/50">
                         {th ? "ถอนตอนนี้ (ประมาณ)" : "cash out now (est.)"}
                       </div>
                       <div className="font-display text-lg font-extrabold tabular-nums leading-tight text-emerald-300">≈ {fmt(potential)}</div>
@@ -1143,6 +1143,7 @@ export function CrashGame() {
                 // CHANGED (item 4): Crash had no way to clear the stake — every other game
                 // has ½ / 2× / MAX but this one only had a field. Only this board passes it.
                 onClear={() => setPointsText("")}
+                rtpPercent={100 - config.crash_edge_percent}
               />
               </div>
             </div>

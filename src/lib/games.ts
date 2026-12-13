@@ -58,7 +58,7 @@ export const games: GameEntry[] = [
   {
     id: "mines",
     href: "/games/mines",
-    image: "/games/mines.png",
+    image: "/games/mines.jpg",
     focus: "center 50%",
     accent: "pink",
     category: "points",

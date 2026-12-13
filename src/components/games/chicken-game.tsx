@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { HandCoins } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, scrollToGameStage, ResultBanner, Seg, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
+import { fmtMult } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
 import { ConfigWarning } from "@/components/stake-builder";
@@ -109,10 +110,21 @@ export function ChickenGame() {
 
   const multAt = (s: number, l: number) => round4((1 - edge / 100) * Math.pow(l / (l - 1), s));
 
+  // Centre the live column inside the road instead of guessing at 62px per step: the
+  // cell width changes between phone / tablet / desktop, and the player must never have
+  // to hunt for the column they are allowed to tap.
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTo({ left: Math.max(0, step * 62 - 40), behavior: "smooth" });
-  }, [step]);
+    if (!el) return;
+    const active = el.querySelector<HTMLElement>(".chk-cell.is-play");
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (!active) {
+      el.scrollTo({ left: 0, behavior: reduced ? "auto" : "smooth" });
+      return;
+    }
+    const left = active.offsetLeft - el.clientWidth / 2 + active.offsetWidth / 2;
+    el.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
+  }, [step, status, lanes]);
 
   const pushDemoRound = (won: boolean, payout: number, stakeValue: number, steps: number, m: number) => {
     setDemoRounds((r) =>
@@ -147,7 +159,7 @@ export function ChickenGame() {
       setBanner({
         won: true,
         text: v.progress.step >= STEPS ? (th ? "ข้ามสำเร็จ!" : "Crossed!") : `${th ? "ก้าวที่" : "Rung"} ${v.progress.step}`,
-        sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${Number(v.progress.multiplier).toFixed(2)}`,
+        sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${fmtMult(Number(v.progress.multiplier))}`,
       });
       if (!demo) void reloadHistory();
     } else if (v.status === "busted") {
@@ -235,7 +247,7 @@ export function ChickenGame() {
           setRevealedKillers([...demoKillers.current]);
           setStatus("cashed");
           sfx.cashout();
-          setBanner({ won: true, text: th ? "ข้ามสำเร็จ!" : "Crossed!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${nm.toFixed(2)}` });
+          setBanner({ won: true, text: th ? "ข้ามสำเร็จ!" : "Crossed!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${fmtMult(nm)}` });
           pushDemoRound(true, payout, stake, ns, nm);
         } else {
           setProgress(np);
@@ -268,7 +280,7 @@ export function ChickenGame() {
       setStatus("cashed");
       setBusy(false);
       sfx.cashout();
-      setBanner({ won: true, text: `${th ? "ก้าวที่" : "Rung"} ${step}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${mult.toFixed(2)}` });
+      setBanner({ won: true, text: `${th ? "ก้าวที่" : "Rung"} ${step}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"} · ×${fmtMult(mult)}` });
       pushDemoRound(payout > stake, payout, stake, step, mult);
       return;
     }
@@ -292,15 +304,31 @@ export function ChickenGame() {
       title={th ? "ไก่ข้ามถนน" : "Chicken Road"}
       sub={th ? "ข้ามถนน 20 ก้าว · หยุดเก็บเงินได้ทุกเมื่อ" : "Walk the chick across 20 steps — one hidden danger lane each, collect anytime"}
       stage={
-        // CHANGED (items 4 + 5): the result banner and the "20-step road · step 0/20" band used
-        // to sit above the board, so the road only got the middle of the card. The road now fills
-        // the stage — the step and multiplier are a HUD chip over the tarmac, and the last result
-        // is a chip in the same corner instead of a strip that pushed the board down.
-        <div className="chicken-stage relative flex flex-col overflow-hidden">
-          <div className="chicken-scene relative overflow-hidden">
-            {/* grass verges + the lane dashes painted on the tarmac */}
+        // DESIGN PASS (2026-12-13): the road is now a real board, not a strip of boxes.
+        //  - a numbered lane gutter that never scrolls away, so "which lane am I on?" is answered
+        //  - one continuous tarmac with painted lane dashes + a hard grid edge on every tile
+        //  - the live column gets a spotlight, 44px+ targets and a readable "?" marker
+        //  - the multiplier for every step is a high-contrast chip in the column header
+        //  - a HUD row (stake / step / multiplier / cash-out) and a 20-segment progress rail
+        //    replace the tiny grey footer that failed contrast at phone size.
+        <div className="chicken-stage">
+          <div className="chk-hud">
+            {[
+              { k: "stake", label: th ? "เดิมพัน" : "Stake", value: fmt(status === "alive" || settled ? stake : points) },
+              { k: "step", label: th ? "ก้าว" : "Step", value: `${step}/${STEPS}` },
+              { k: "mult", label: th ? "ตัวคูณ" : "Multiplier", value: `×${fmtMult(mult)}` },
+              { k: "cash", label: th ? "ถอนได้" : "Cash out", value: step >= 1 && status === "alive" ? fmt(potential) : "—" },
+            ].map((item) => (
+              <div key={item.k} className={cn("chk-hud__cell", `is-${item.k}`)}>
+                <span className="chk-hud__label">{item.label}</span>
+                <span className="chk-hud__value">{item.value}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="chicken-scene">
             {/* a low city skyline behind the road, drawn as boxes so it costs nothing */}
-            <svg className="pointer-events-none absolute inset-x-0 top-0 h-9 w-full opacity-[0.55]" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden>
+            <svg className="chk-skyline" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden>
               {[
                 [0, 14, 26, 22], [28, 20, 18, 16], [48, 9, 30, 27], [80, 17, 14, 19],
                 [96, 6, 24, 30], [122, 19, 20, 17], [144, 12, 34, 24], [180, 21, 16, 15],
@@ -308,167 +336,195 @@ export function ChickenGame() {
                 [304, 7, 22, 29], [328, 15, 26, 21], [356, 20, 18, 16], [376, 10, 24, 26],
               ].map(([x, y, w, h], i) => (
                 <g key={i}>
-                  <rect x={x} y={y} width={w} height={h} fill="#0d1c26" />
+                  <rect x={x} y={y} width={w} height={h} fill="#0b1a22" />
                   {Array.from({ length: Math.max(1, Math.floor(h / 9)) }, (_, r) => (
-                    <rect key={r} x={x + 4} y={y + 5 + r * 8} width={Math.max(2, w - 8)} height="2" fill="#8affc0" opacity={[0.16, 0.26, 0.12, 0.2][(i + r) % 4]} />
+                    <rect key={r} x={x + 4} y={y + 5 + r * 8} width={Math.max(2, w - 8)} height="2" fill="#8affc0" opacity={[0.22, 0.34, 0.16, 0.26][(i + r) % 4]} />
                   ))}
                 </g>
               ))}
             </svg>
-            <div className="chicken-verge pointer-events-none absolute inset-x-0 top-0 h-8" />
-            <div className="chicken-verge pointer-events-none absolute inset-x-0 bottom-0 h-7 rotate-180" />
-            <div ref={scrollRef} className="relative w-full overflow-x-auto px-3 py-4 [scrollbar-width:thin]">
-              <div className="chicken-lanes relative flex min-w-max gap-1.5">
-                {/* the road itself — asphalt, painted lane lines and lamp pools, all under
-                    the columns so the cells read as one surface instead of a grid of boxes */}
-                <div className="pointer-events-none absolute inset-0" aria-hidden>
-                  <div className="absolute inset-x-0" style={{ top: 38, height: lanes * 50 - 6 }}>
-                    <div className="chicken-road" />
+
+            <div className="chk-board">
+              <div className="chk-board__bar">
+                <span className="chk-legend">
+                  <span className="chk-legend__road" aria-hidden />
+                  {th ? `ถนน ${lanes} เลน · มีรถซ่อน 1 เลนทุกก้าว` : `${lanes} lanes · one hidden car per step`}
+                </span>
+                <span className={cn("chk-board__hint", status === "alive" && "is-live")}>
+                  {status === "alive"
+                    ? th
+                      ? "กดช่อง ? ในคอลัมน์ที่ไฮไลต์"
+                      : "Tap a ? in the highlighted column"
+                    : settled
+                      ? th
+                        ? "เริ่มรอบใหม่ได้เลย"
+                        : "Start a new run"
+                      : th
+                        ? "ตั้งเดิมพันแล้วเริ่มข้ามถนน"
+                        : "Set a stake, then start crossing"}
+                </span>
+              </div>
+
+              <div ref={scrollRef} className="chk-scroll">
+                <div
+                  className={cn("chk-grid", settled && "is-settled")}
+                  style={{
+                    "--chk-lanes": lanes,
+                    gridTemplateColumns: `var(--chk-gutter) var(--chk-nest) repeat(${STEPS}, var(--chk-cell-w)) var(--chk-finish)`,
+                    gridTemplateRows: `var(--chk-label-h) repeat(${lanes}, var(--chk-cell-h))`,
+                  } as CSSProperties}
+                >
+                  {/* the tarmac: one surface under every tile, with a painted dashed edge per lane */}
+                  <div className="chk-road" style={{ gridColumn: "2 / -1", gridRow: "2 / -1" }} aria-hidden>
+                    <div className="chk-road__edge" />
                     {Array.from({ length: Math.max(0, lanes - 1) }, (_, i) => (
-                      <div key={i} className="chicken-lane-line" style={{ top: (i + 1) * 50 - 3 }} />
+                      <div
+                        key={i}
+                        className="chk-road__line"
+                        style={{ top: `calc((var(--chk-cell-h) + var(--chk-gap)) * ${i + 1} - var(--chk-gap) / 2)` }}
+                      />
                     ))}
+                    <div className="chk-road__sheen" />
                   </div>
-                </div>
-                {/* street lamps down the verge, spaced along the whole road */}
-                {[6, 30, 54, 78].map((left) => (
-                  <svg key={left} className="pointer-events-none absolute -top-1 h-14 w-10" style={{ left: `${left}%` }} viewBox="0 0 32 56" aria-hidden>
-                    <rect x="14" y="10" width="2.2" height="38" rx="1" fill="#2a3a44" />
-                    <path d="M14 10 Q16 4 22 5" stroke="#2a3a44" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-                    <ellipse cx="23" cy="7" rx="5" ry="2.8" fill="#d9f7e6" opacity="0.85" />
-                    <path d="M18 8 L28 8 L34 34 L12 34 Z" fill="url(#chkLamp)" opacity="0.5" />
-                    <defs>
-                      <linearGradient id="chkLamp" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#eafff2" stopOpacity="0.45" />
-                        <stop offset="100%" stopColor="#eafff2" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                ))}
-                {/* start nest */}
-                <div className="flex w-16 shrink-0 flex-col gap-1.5">
-                  <div className="h-8 text-center font-mono text-[10px] leading-8 tracking-[0.16em] text-white/30">START</div>
-                  <div
-                    className={cn(
-                      "relative flex flex-1 items-center justify-center rounded-xl border",
-                      status === "alive" && step === 0
-                        ? "border-gold/50 bg-gold/10"
-                        : "border-white/[0.07] bg-white/[0.03]",
-                    )}
-                    style={{ minHeight: `${lanes * 44 + (lanes - 1) * 6}px` }}
-                  >
+
+                  {/* spotlight on the only column the player may tap */}
+                  {status === "alive" && step < STEPS && (
+                    <div className="chk-spot" style={{ gridColumn: `${3 + step}`, gridRow: "1 / -1" }} aria-hidden />
+                  )}
+
+                  <div className="chk-head chk-head--gutter" style={{ gridColumn: 1, gridRow: 1 }}>
+                    {th ? "เลน" : "LANE"}
+                  </div>
+                  <div className="chk-head chk-head--nest" style={{ gridColumn: 2, gridRow: 1 }}>
+                    START
+                  </div>
+                  {Array.from({ length: STEPS }, (_, c) => {
+                    const passed = c < step;
+                    const next = status === "alive" && c === step;
+                    const hit = progress?.hit_step === c;
+                    return (
+                      <div
+                        key={c}
+                        className={cn("chk-head chk-head--step", passed && "is-passed", next && "is-next", hit && "is-hit")}
+                        style={{ gridColumn: 3 + c, gridRow: 1 }}
+                      >
+                        <span className="chk-head__n">{c + 1}</span>
+                        <span className="chk-head__m">×{fmtMult(multAt(c + 1, lanes))}</span>
+                      </div>
+                    );
+                  })}
+                  <div className="chk-head chk-head--finish" style={{ gridColumn: 3 + STEPS, gridRow: 1 }}>
+                    FINISH
+                  </div>
+
+                  {Array.from({ length: lanes }, (_, l) => (
+                    <div key={l} className="chk-lane-no" style={{ gridColumn: 1, gridRow: 2 + l }}>
+                      {l + 1}
+                    </div>
+                  ))}
+
+                  <div className="chk-nest" style={{ gridColumn: 2, gridRow: `2 / span ${lanes}` }}>
                     {step === 0 && status !== "busted" && status !== "cashed" ? (
                       <span className="relative z-10 flex flex-col items-center">
-                        <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-[4.6rem] w-[4.6rem] drop-shadow-[0_10px_12px_rgba(0,0,0,0.55)]" />
-                        <NestPad className="-mt-5 h-10 w-14 opacity-80" />
+                        <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-[3.4rem] w-[3.4rem] drop-shadow-[0_10px_12px_rgba(0,0,0,0.55)]" />
+                        <NestPad className="-mt-4 h-9 w-12 opacity-90" />
                       </span>
                     ) : (
-                      <span className="relative z-10 flex flex-col items-center">
-                        <NestPad className="h-9 w-12 opacity-45" />
-                      </span>
+                      <NestPad className="h-9 w-12 opacity-40" />
                     )}
                   </div>
-                </div>
 
-                {Array.from({ length: STEPS }, (_, c) => {
-                  const done = c < step;
-                  const isNext = status === "alive" && c === step;
-                  const isHitCol = progress?.hit_step === c;
-                  return (
-                    <div key={c} className={cn("flex w-[3.4rem] shrink-0 flex-col gap-1.5", status === "alive" && c === step && "rounded-lg bg-cyan-300/[0.05] ring-1 ring-cyan-300/25")}>
-                      <div
-                        className={cn(
-                          "rounded-md px-1 py-1 text-center font-mono text-[11px] tabular-nums leading-tight",
-                          isNext ? "bg-cyan-300/15 font-bold text-cyan-200 ring-1 ring-cyan-300/30" : "text-white/35",
-                        )}
-                      >
-                        <div>{c + 1}</div>
-                        <div>×{multAt(c + 1, lanes).toFixed(2)}</div>
-                      </div>
-                      {Array.from({ length: lanes }, (_, l) => {
-                        const chosen = done && progress?.path[c] === l;
-                        const killerHere = revealedKillers?.[c] === l;
-                        const isHit = isHitCol && progress?.hit_lane === l;
-                        const chickenHere = status === "alive" && step > 0 && c === step - 1 && l === chickenLane;
-                        const contents = isHit ? (
-                          <span className="chicken-dead block">
-                            <ChickenSprite pose="dead" className="h-14 w-14" />
-                          </span>
-                        ) : chickenHere ? (
-                          <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-14 w-14 drop-shadow-[0_8px_10px_rgba(0,0,0,0.5)]" />
-                        ) : killerHere && settled ? (
-                          <RoadCar className="chk-car h-9 w-[4.2rem]" />
-                        ) : chosen ? (
-                          <span className="h-2 w-2 rounded-full bg-emerald-300/80 shadow-[0_0_8px_#6ee7b7]" aria-hidden />
-                        ) : isNext ? (
-                          <span className="font-display text-base font-black text-cyan-100/80">?</span>
-                        ) : (
-                          <span aria-hidden />
-                        );
-                        const cls = isHit
-                          ? "border-red-400/70 bg-red-500/30 text-red-100 shadow-[0_0_18px_-4px_#ef4444]"
-                          : chickenHere
-                            ? "border-gold/70 bg-gold/[0.14] text-gold shadow-[0_0_20px_-6px_#f5c24b]"
-                            : killerHere && settled
-                              ? "border-red-300/30 bg-red-500/[0.12] text-red-300/80"
-                              : chosen
-                                ? "border-emerald-300/35 bg-emerald-400/[0.10] text-emerald-300"
-                                : isNext
-                                  ? "border-cyan-300/45 bg-cyan-300/[0.12] text-white/75 hover:border-cyan-200/80 hover:bg-cyan-300/25 hover:text-white cursor-pointer"
-                                  : "border-white/[0.07] bg-white/[0.04] text-white/20";
-                        return isNext ? (
-                          <button
-                            key={l}
-                            type="button"
-                            disabled={busy}
-                            onClick={() => stepInto(l)}
-                            className={cn("flex h-11 items-center justify-center rounded-lg border font-mono text-sm transition", cls)}
-                          >
-                            {contents}
-                          </button>
-                        ) : (
-                          <div key={l} className={cn("flex h-11 items-center justify-center rounded-xl border font-mono text-sm", cls)}>
-                            {contents}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })}
+                  {Array.from({ length: STEPS }, (_, c) =>
+                    Array.from({ length: lanes }, (_, l) => {
+                      const done = c < step;
+                      const isNextColumn = status === "alive" && c === step;
+                      // Before the first bet the board still shows where the first choice will be,
+                      // as a dashed preview (not a button) so the road never looks like decoration.
+                      const isPreview = status === "idle" && c === 0;
+                      const chosen = done && progress?.path[c] === l;
+                      const killerHere = revealedKillers?.[c] === l;
+                      const isHit = progress?.hit_step === c && progress?.hit_lane === l;
+                      const chickenHere = status === "alive" && step > 0 && c === step - 1 && l === chickenLane;
+                      const isTrail = chosen && !chickenHere;
+                      const cls = cn(
+                        "chk-cell",
+                        isNextColumn && "is-play",
+                        isPreview && "is-preview",
+                        chosen && "is-trail",
+                        chickenHere && "is-current",
+                        killerHere && settled && "is-killer",
+                        isHit && "is-hit",
+                        !done && !isNextColumn && !isPreview && "is-future",
+                      );
+                      const inner = isHit ? (
+                        <span className="chicken-dead block">
+                          <ChickenSprite pose="dead" className="h-[3rem] w-[3rem]" />
+                        </span>
+                      ) : chickenHere ? (
+                        <ChickenSprite pose={busy ? "walk" : "idle"} className="chicken-hop h-[3rem] w-[3rem] drop-shadow-[0_8px_10px_rgba(0,0,0,0.5)]" />
+                      ) : killerHere && settled ? (
+                        <RoadCar className="chk-car h-7 w-[3.6rem]" />
+                      ) : isTrail ? (
+                        <span className="chk-cell__dot" aria-hidden />
+                      ) : isNextColumn || isPreview ? (
+                        <>
+                          <span className="chk-cell__lane">{l + 1}</span>
+                          <span className="chk-cell__q">?</span>
+                        </>
+                      ) : (
+                        <span className="chk-cell__empty" aria-hidden />
+                      );
+                      return isNextColumn ? (
+                        <button
+                          key={`${c}-${l}`}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => stepInto(l)}
+                          aria-label={
+                            th
+                              ? `ก้าวไปเลน ${l + 1} ตัวคูณ ×${fmtMult(multAt(step + 1, lanes))}`
+                              : `Step to lane ${l + 1}, multiplier ×${fmtMult(multAt(step + 1, lanes))}`
+                          }
+                          className={cls}
+                          style={{ gridColumn: 3 + c, gridRow: 2 + l }}
+                        >
+                          {inner}
+                        </button>
+                      ) : (
+                        <div key={`${c}-${l}`} className={cls} style={{ gridColumn: 3 + c, gridRow: 2 + l }}>
+                          {inner}
+                        </div>
+                      );
+                    }),
+                  )}
 
-                {/* finish line */}
-                <div className="flex w-12 shrink-0 flex-col gap-1.5">
-                  <div className="h-8" />
-                  <div
-                    className={cn(
-                      "flex flex-1 items-center justify-center rounded-xl border border-emerald-300/25 bg-emerald-400/[0.07]",
-                      step >= STEPS && "border-emerald-300/70 bg-emerald-400/20",
-                    )}
-                    style={{ minHeight: `${lanes * 44 + (lanes - 1) * 6}px` }}
-                  >
+                  <div className="chk-finish" style={{ gridColumn: 3 + STEPS, gridRow: `2 / span ${lanes}` }}>
                     <FinishFlag className="h-full max-h-16 w-8" />
+                    <span>{th ? "ครบ 20" : "FINISH"}</span>
                   </div>
                 </div>
+              </div>
+
+              {/* progress rail: the whole run visible at a glance, even when the road is scrolled */}
+              <div className="chk-rail" aria-hidden>
+                <span className="chk-rail__cap">0</span>
+                <div className="chk-rail__track">
+                  {Array.from({ length: STEPS }, (_, c) => (
+                    <span
+                      key={c}
+                      className={cn(
+                        "chk-rail__seg",
+                        c < step && "is-done",
+                        c === step && status === "alive" && "is-now",
+                        progress?.hit_step === c && "is-hit",
+                      )}
+                    />
+                  ))}
+                </div>
+                <span className="chk-rail__cap">20</span>
               </div>
             </div>
           </div>
-
-          <div className="grid shrink-0 grid-cols-3 divide-x divide-white/[0.06] border-t border-white/[0.07] bg-black/30 text-center">
-            {[
-              { label: `${th ? "ก้าว" : "Step"} ${step}/${STEPS}`, value: `×${mult.toFixed(2)}` },
-              { label: th ? "ถอนตอนนี้ได้" : "Cash out", value: step >= 1 ? fmt(potential) : "—" },
-              { label: th ? "ก้าวถัดไป" : "Next step", value: step < STEPS ? `×${multAt(step + 1, lanes).toFixed(2)}` : "—" },
-            ].map((s) => (
-              <div key={s.label} className="px-2 py-2">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">{s.label}</div>
-                <div className="mt-0.5 font-mono text-[13px] font-bold tabular-nums text-white">{s.value}</div>
-              </div>
-            ))}
-          </div>
-          {status === "alive" && (
-            <p className="mt-3 text-center text-xs text-white/40">
-              {th ? "เลือกช่องเพื่อก้าวต่อไป" : "Click a lane in the highlighted column to step"}
-            </p>
-          )}
         </div>
       }
       panel={
@@ -486,13 +542,20 @@ export function ChickenGame() {
                   <HandCoins className="mr-1.5 h-4 w-4" />
                   {step < 1 ? (th ? "ก้าวแรกก่อนถึงถอนได้" : "One step to cash out") : `${th ? "ถอน" : "Cash out"} ${fmt(potential)}`}
                 </Button>
-                <p className="text-center text-[12px] text-white/35">
+                <p className="text-center text-[12px] text-white/50">
                   {th ? `ตัวคูณสูงสุด ×${fmt(cap)} · ครบ 20 ก้าวจ่ายเต็มทันที` : `Cap ×${fmt(cap)} · step 20 pays at once`}
                 </p>
               </>
             ) : (
               <>
-                <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
+                <StakeAmountInput
+                  value={pointsText}
+                  onChange={setPointsText}
+                  th={th}
+                  max={maxStake}
+                  disabled={busy}
+                  rtpPercent={100 - config.chicken_edge_percent}
+                />
                 <div>
                   <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                     {th ? "ความยาก" : "Difficulty"}
@@ -509,7 +572,7 @@ export function ChickenGame() {
                       { value: "extreme", label: th ? "โหด" : "Extreme" },
                     ]}
                   />
-                  <p className="mt-1.5 text-[12px] text-white/35">
+                  <p className="mt-1.5 text-[12px] text-white/50">
                     {th
                       ? `แต่ละก้าวโต ×${multAt(1, LANES[difficulty]).toFixed(2)} · เลนอันตราย 1 จาก ${LANES[difficulty]}`
                       : `×${multAt(1, LANES[difficulty]).toFixed(2)} per step · 1 danger in ${LANES[difficulty]} lanes`}
@@ -534,7 +597,7 @@ export function ChickenGame() {
             detail={(row) => {
               const d = row.detail as { steps?: number; multiplier?: number } | null;
               return d?.steps !== undefined
-                ? `${th ? "ถึงก้าว" : "Step"} ${d.steps} · ×${Number(d.multiplier ?? 0).toFixed(2)}`
+                ? `${th ? "ถึงก้าว" : "Step"} ${d.steps} · ×${fmtMult(Number(d.multiplier ?? 0))}`
                 : `${fmt(row.stake_value)} → ${fmt(row.payout_value)}`;
             }}
           />
@@ -544,7 +607,7 @@ export function ChickenGame() {
         <MobilePlayBar
           result={banner}
           label={status === "alive" ? (th ? "ถอนได้ตอนนี้" : "Cash-out value") : th ? "เดิมพัน" : "Stake"}
-          value={status === "alive" ? `${fmt(potential)} ${th ? "พอยต์" : "pts"} · ×${mult.toFixed(2)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
+          value={status === "alive" ? `${fmt(potential)} ${th ? "พอยต์" : "pts"} · ×${fmtMult(mult)}` : `${fmt(points)} ${th ? "พอยต์" : "pts"}`}
           actionLabel={status === "alive" ? step < 1 ? (th ? "เลือกเลนแรก" : "Choose first lane") : th ? "ถอน" : "Cash out" : th ? "เริ่มข้ามถนน" : "Start crossing"}
           onAction={() => {
             if (status !== "alive") void start();

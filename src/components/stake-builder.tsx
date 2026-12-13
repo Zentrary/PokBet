@@ -695,7 +695,7 @@ export function StakeBuilder({
                       sizes="90px"
                     />
                     <div className="mt-1 truncate text-[10px] font-medium leading-3 text-white/75">{row.card_name}</div>
-                    <div className="truncate text-[9px] leading-3 text-white/55">{tierName(row.rarity_tier)}</div>
+                    <div className="truncate text-[10px] leading-3 text-white/55">{tierName(row.rarity_tier)}</div>
                     <div className="text-[10px] font-bold leading-3 tabular-nums text-gold">
                       {fmt(Number(row.buyback_points_snapshot || 0))}
                     </div>

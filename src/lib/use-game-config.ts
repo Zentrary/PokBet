@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_STAKE_CONFIG, type StakeConfig } from "@/components/stake-builder";
 import { supabase } from "@/lib/supabase";
+import { withTimeout } from "@/lib/with-timeout";
 
 export type TierRow = { name_th: string; name_en: string; color: string | null };
 
@@ -33,10 +34,13 @@ export function useGameConfig() {
   }, []);
 
   useEffect(() => {
-    void Promise.all([
-      supabase.rpc("tcg_games_public_config"),
-      supabase.from("tcg_rarity_tiers").select("code,name_th,name_en,color"),
-    ])
+    void withTimeout(
+      Promise.all([
+        supabase.rpc("tcg_games_public_config"),
+        supabase.from("tcg_rarity_tiers").select("code,name_th,name_en,color"),
+      ]),
+      8_000,
+    )
       .then(([cfg, tierRows]) => {
         if (!mounted.current) return;
         if (cfg.data) {

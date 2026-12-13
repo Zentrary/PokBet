@@ -21,6 +21,7 @@ import { supabase } from "@/lib/supabase";
 import { useRoundHistory, type RoundRow } from "@/lib/use-game-config";
 import { cn, fmt } from "@/lib/utils";
 import { useMotionScale, useSleep } from "@/lib/table-fx";
+import { usePublicRtp } from "@/lib/use-public-rtp";
 
 /**
  * Drill. Pick one of three coloured rigs and a target multiplier; all three rigs
@@ -123,7 +124,7 @@ function DrillRig({
         <div className="absolute inset-x-0" style={{ top: `${targetPct}%` }}>
           <div className="h-px w-full" style={{ background: `repeating-linear-gradient(90deg, ${rig.ring}88 0 4px, transparent 4px 8px)` }} />
           <div
-            className="absolute -top-2 right-1 rounded px-1 py-px font-mono text-[9px] font-black leading-tight"
+            className="absolute -top-2 right-1 rounded px-1 py-px font-mono text-[10px] font-black leading-tight"
             style={{ background: `${rig.ring}22`, color: rig.ring }}
           >
             ×{fmtMult(target)}
@@ -177,7 +178,7 @@ function DrillRig({
         ) : null}
 
         {active ? (
-          <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1 py-px text-[9px] font-black uppercase tracking-wider" style={{ color: rig.ring }}>
+          <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1 py-px text-[10px] font-black uppercase tracking-wider" style={{ color: rig.ring }}>
             {th ? "เดิมพัน" : "bet"}
           </span>
         ) : null}
@@ -194,6 +195,7 @@ function DrillRig({
 export function DrillGame() {
   const { lang } = useI18n();
   const th = lang === "th";
+  const rtpMap = usePublicRtp();
   const { profile } = useAuth();
   const { push } = useToast();
   const { config, loading: configLoading, usingDefaults } = useOriginalsConfig();
@@ -349,16 +351,16 @@ export function DrillGame() {
           <div className="flex items-stretch gap-2">
             <div className="flex flex-1 items-center justify-between rounded-xl border border-gold/25 bg-gold/[0.07] px-3 py-2">
               <div className="min-w-0">
-                <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-gold/70">{th ? "เป้าที่ตั้งไว้" : "Your target"}</div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold/70">{th ? "เป้าที่ตั้งไว้" : "Your target"}</div>
                 <div className="font-mono text-xl font-black leading-tight text-gold">×{fmtMult(target)}</div>
               </div>
               <div className="text-right">
-                <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-white/35">{th ? "โอกาสชนะ" : "Win chance"}</div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/35">{th ? "โอกาสชนะ" : "Win chance"}</div>
                 <div className="font-mono text-sm font-bold text-white/70">{winChance.toFixed(1)}%</div>
               </div>
             </div>
             <div className="flex flex-col justify-center rounded-xl border border-white/[0.07] bg-black/25 px-2.5 py-2 text-center">
-              <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-white/35">{th ? "จ่ายถ้าชนะ" : "Pays"}</div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/35">{th ? "จ่ายถ้าชนะ" : "Pays"}</div>
               <div className="font-mono text-sm font-black text-emerald-300">{fmt(Math.floor(points * Math.min(target, config.drill.max_multiplier)))}</div>
             </div>
           </div>
@@ -407,7 +409,14 @@ export function DrillGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
+            <StakeAmountInput
+              value={pointsText}
+              onChange={setPointsText}
+              th={th}
+              max={maxStake}
+              disabled={busy}
+              rtpPercent={rtpMap.drill}
+            />
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <span>{th ? "เป้าตัวคูณ" : "Target"}</span>

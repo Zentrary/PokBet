@@ -357,7 +357,7 @@ export function FpcGame() {
                             {th ? symbol.th : symbol.en}
                           </span>
                           <FpcArt symbol={symbol.id} size={68} className="my-0.5 drop-shadow-[0_3px_4px_rgba(90,60,30,0.35)]" />
-                          <span className="font-mono text-[9px] font-bold leading-none text-[#a52c1f]/75">
+                          <span className="font-mono text-[10px] font-bold leading-none text-[#a52c1f]/75">
                             {plaquePayout} {hitLabel}
                           </span>
                         </span>

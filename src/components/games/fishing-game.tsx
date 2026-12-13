@@ -472,7 +472,7 @@ export function FishingGame() {
                 <Crosshair className="h-4 w-4" />
               </span>
               <div>
-                <div className="text-xs font-bold text-cyan-50">{th ? "แตะปลาเพื่อยิง" : "Tap a fish to fire"}</div>
+                <div className="text-[13px] font-bold text-cyan-50">{th ? "แตะปลาเพื่อยิง" : "Tap a fish to fire"}</div>
                 <div className="mt-0.5 text-[12px] text-cyan-100/80">
                   <span className="font-mono font-bold text-white">{fmt(stake)}</span> {th ? "พอยต์/นัด" : "points per shot"}
                 </div>
@@ -617,17 +617,17 @@ export function FishingGame() {
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)] gap-1.5 rounded-xl border border-white/[0.07] bg-black/25 p-2.5 text-center">
               <div>
                 <div className="font-mono text-sm font-black text-white">{session.shots}</div>
-                <div className="text-[10px] uppercase tracking-wide text-white/35">{th ? "นัด" : "Shots"}</div>
+                <div className="text-[11.5px] uppercase tracking-wide text-white/55">{th ? "นัด" : "Shots"}</div>
               </div>
               <div>
                 <div className="font-mono text-sm font-black text-cyan-200">{session.hits}</div>
-                <div className="text-[10px] uppercase tracking-wide text-white/35">{th ? "จับได้" : "Catches"}</div>
+                <div className="text-[11.5px] uppercase tracking-wide text-white/55">{th ? "จับได้" : "Catches"}</div>
               </div>
               <div>
                 <div className={cn("break-all font-mono text-sm font-black max-[360px]:text-xs", netSession >= 0 ? "text-emerald-300" : "text-red-300")}>
                   {netSession >= 0 ? "+" : "−"}{fmt(Math.abs(netSession))}
                 </div>
-                <div className="text-[10px] uppercase tracking-wide text-white/35">{th ? "สุทธิรอบนี้" : "Session net"}</div>
+                <div className="text-[11.5px] uppercase tracking-wide text-white/55">{th ? "สุทธิรอบนี้" : "Session net"}</div>
               </div>
             </div>
 
@@ -649,7 +649,7 @@ export function FishingGame() {
                 <RefreshCw className="h-3.5 w-3.5" /> {th ? "เติมพอยต์ทดลอง" : "Refill demo points"}
               </Button>
             )}
-            <div className="flex items-center justify-center gap-1.5 text-[10px] text-white/30">
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-white/45">
               <Waves className="h-3 w-3" />
               {th ? "ตัดสินบนเซิร์ฟเวอร์" : "Every catch is decided server-side"}
             </div>

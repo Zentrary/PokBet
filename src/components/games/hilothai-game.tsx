@@ -352,7 +352,7 @@ export function HiLoThaiGame() {
                     "low",
                     <span className="flex flex-col items-center">
                       <span className="whitespace-nowrap font-display text-[13px] font-extrabold text-[#8e2418] sm:text-[15px]">{th ? "ต่ำ 4–10" : "LOW 4–10"}</span>
-                      <span className="text-[9px] text-[#8e2418]/55">{th ? "ตองเสีย" : "triple loses"}</span>
+                      <span className="text-[10.5px] text-[#8e2418]/70">{th ? "ตองเสีย" : "triple loses"}</span>
                     </span>,
                     `1:${payouts.lowHigh}`,
                     "bg-[#e8efdb]",
@@ -361,7 +361,7 @@ export function HiLoThaiGame() {
                     "high",
                     <span className="flex flex-col items-center">
                       <span className="whitespace-nowrap font-display text-[13px] font-extrabold text-[#8e2418] sm:text-[15px]">{th ? "สูง 11–17" : "HIGH 11–17"}</span>
-                      <span className="text-[9px] text-[#8e2418]/55">{th ? "ตองเสีย" : "triple loses"}</span>
+                      <span className="text-[10.5px] text-[#8e2418]/70">{th ? "ตองเสีย" : "triple loses"}</span>
                     </span>,
                     `1:${payouts.lowHigh}`,
                     "bg-[#f7e1d9]",
@@ -371,9 +371,9 @@ export function HiLoThaiGame() {
                 </div>
 
                 <div className="mt-0.5 flex items-center gap-2 px-0.5">
-                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8e2418]/85">{th ? "หน้าเดียว" : "SINGLE"}</span>
+                  <span className="font-display text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#8e2418]/95">{th ? "หน้าเดียว" : "SINGLE"}</span>
                   <span className="h-px flex-1 bg-[#8e2418]/25" />
-                  <span className="text-[9px] text-[#8e2418]/55">{th ? "ออกกี่ลูกก็ได้" : "every die counts"}</span>
+                  <span className="text-[10.5px] text-[#8e2418]/70">{th ? "ออกกี่ลูกก็ได้" : "every die counts"}</span>
                 </div>
                 <div className="grid grid-cols-6 gap-1">
                   {[1, 2, 3, 4, 5, 6].map((n) =>
@@ -382,9 +382,9 @@ export function HiLoThaiGame() {
                 </div>
 
                 <div className="mt-0.5 flex items-center gap-2 px-0.5">
-                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8e2418]/85">{th ? "คู่" : "PAIR"}</span>
+                  <span className="font-display text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#8e2418]/95">{th ? "คู่" : "PAIR"}</span>
                   <span className="h-px flex-1 bg-[#8e2418]/25" />
-                  <span className="text-[9px] text-[#8e2418]/55">{th ? "ออกอย่างน้อย 2 ลูก" : "at least two dice"}</span>
+                  <span className="text-[10.5px] text-[#8e2418]/70">{th ? "ออกอย่างน้อย 2 ลูก" : "at least two dice"}</span>
                 </div>
                 <div className="grid grid-cols-6 gap-1">
                   {[1, 2, 3, 4, 5, 6].map((n) =>
@@ -393,14 +393,14 @@ export function HiLoThaiGame() {
                 </div>
 
                 <div className="mt-0.5 flex items-center gap-2 px-0.5">
-                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8e2418]/85">{th ? "ตอง" : "TRIPLE"}</span>
+                  <span className="font-display text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#8e2418]/95">{th ? "ตอง" : "TRIPLE"}</span>
                   <span className="h-px flex-1 bg-[#8e2418]/25" />
-                  <span className="text-[9px] text-[#8e2418]/55">{th ? "ออกเหมือนกันทั้ง 3 ลูก" : "all three the same"}</span>
+                  <span className="text-[10.5px] text-[#8e2418]/70">{th ? "ออกเหมือนกันทั้ง 3 ลูก" : "all three the same"}</span>
                 </div>
                 <div className="grid grid-cols-7 gap-1">
                   {spot(
                     "anytriple",
-                    <span className="font-display text-[10px] font-bold leading-tight">{th ? "ตองรวม" : "ANY TRIPLE"}</span>,
+                    <span className="font-display text-[11px] font-bold leading-tight">{th ? "ตองรวม" : "ANY TRIPLE"}</span>,
                     `${payouts.anyTriple}:1`,
                     "bg-[#e8efdb]",
                   )}
@@ -410,22 +410,34 @@ export function HiLoThaiGame() {
                 </div>
 
                 <div className="mt-0.5 flex items-center gap-2 px-0.5">
-                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.2em] text-[#8e2418]/85">{th ? "แตงแต้ม" : "TOTAL"}</span>
+                  <span className="font-display text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#8e2418]/95">{th ? "แตงแต้ม" : "TOTAL"}</span>
                   <span className="h-px flex-1 bg-[#8e2418]/25" />
-                  <span className="text-[9px] text-[#8e2418]/55">{th ? "ทายผลรวม 4–17" : "call the total"}</span>
+                  <span className="text-[10.5px] text-[#8e2418]/70">{th ? "ทายผลรวม 4–17" : "call the total"}</span>
                 </div>
+                {/* Printed the way a real sic-bo mat is: LOW runs 4→10 across the top and HIGH
+                    runs back 17→11 underneath, so every column holds a mirrored pair with the
+                    same chance (4/17, 5/16 …). Sequential numbering made the board look like a
+                    plain list and hid that symmetry. */}
                 <div className="grid grid-cols-7 gap-1">
-                  {Array.from({ length: 14 }, (_, i) => i + 4).map((n) =>
+                  {[
+                    [4, 5, 6, 7, 8, 9, 10],
+                    [17, 16, 15, 14, 13, 12, 11],
+                  ].flat().map((n) =>
                     spot(
                       `sum:${n}`,
                       <span className="flex flex-col items-center leading-none">
                         <span className="font-mono text-[13px] font-black">{n}</span>
-                        <span className="text-[8px] text-[#8e2418]/55">{sumPayout(n)}</span>
+                        <span className="text-[10.5px] font-semibold text-[#8e2418]/70">{sumPayout(n)}</span>
                       </span>,
                       null,
-                      "py-0.5 bg-[#f7f2e6]",
+                      "py-1 bg-[#f7f2e6]",
                     ),
                   )}
+                </div>
+                <div className="flex items-center justify-between px-0.5 text-[10.5px] font-semibold text-[#8e2418]/65">
+                  <span>{th ? "ต่ำ 4–10" : "LOW 4–10"}</span>
+                  <span>{th ? "จ่ายเท่ากันทุกคู่" : "mirrored pairs pay alike"}</span>
+                  <span>{th ? "สูง 11–17" : "HIGH 11–17"}</span>
                 </div>
               </div>
             </HiLoMat>

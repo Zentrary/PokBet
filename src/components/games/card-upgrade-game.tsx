@@ -37,7 +37,7 @@ import { useAuth, useToast } from "@/components/providers";
 import { Badge, Button, Card, Input, Select, Skeleton, useBodyScrollLock } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
-import { fmt, uid } from "@/lib/utils";
+import { cn, fmt, uid } from "@/lib/utils";
 
 const INVENTORY_SORTS: { value: PriceSort; label: [string, string] }[] = [
   { value: "price-desc", label: ["ราคามาก → น้อย", "Price: high → low"] },
@@ -920,6 +920,28 @@ export function CardUpgradeGame() {
 
       <PlayModeToggle th={th} />
 
+      {/* Phone / tablet parity: the desktop board shows three columns side by side, so the
+          "pick cards → pick a target → upgrade" order is obvious there. Stacked on a phone it
+          was not, and the vault ended up below the fold. This three-step strip states the order
+          and jumps to each column, so every control exists on every device. */}
+      <div className="cu-steps lg:hidden" aria-label={th ? "ขั้นตอนการเล่น" : "How to play"}>
+        {[
+          { n: 1, id: "cu-vault", label: th ? "เลือกการ์ด" : "Pick cards", done: demo ? submittedValue > 0 : selectedInputs.length > 0 },
+          { n: 2, id: "cu-targets", label: th ? "เลือกเป้า" : "Pick target", done: Boolean(selectedTarget) },
+          { n: 3, id: "cu-action", label: th ? "กดอัปเกรด" : "Upgrade", done: false },
+        ].map((step) => (
+          <button
+            key={step.id}
+            type="button"
+            onClick={() => document.getElementById(step.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            className={cn("cu-step", step.done && "is-done")}
+          >
+            <span className="cu-step__n">{step.done ? <Check className="h-3 w-3" /> : step.n}</span>
+            {step.label}
+          </button>
+        ))}
+      </div>
+
       {!config.enabled && (
         <div role="status" className="mt-4 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-white/55">
           <LockKeyhole className="h-4 w-4 shrink-0" />
@@ -929,7 +951,7 @@ export function CardUpgradeGame() {
 
       <div className="mt-3 grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-3">
         {demo ? (
-          <Card className="order-2 flex min-h-0 flex-col overflow-hidden p-4 lg:order-1">
+          <Card className="order-1 flex min-h-0 flex-col overflow-hidden p-4 lg:order-1">
             <div className="flex items-center gap-2 text-sm font-semibold text-white/85">
               <Layers className="h-4 w-4 text-violet-200" />
               {th ? "เดิมพันเดโม่" : "Demo stake"}
@@ -962,7 +984,7 @@ export function CardUpgradeGame() {
         ) : (
           <>
         {/* ---------- vault / submitted cards ---------- */}
-        <Card className="order-2 flex min-h-0 flex-col overflow-hidden p-0 lg:order-1">
+        <Card id="cu-vault" className="cu-anchor order-1 flex min-h-0 flex-col overflow-hidden p-0 lg:order-1">
           <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-white/85">
               <Layers className="h-4 w-4 text-violet-200" />
@@ -1012,9 +1034,9 @@ export function CardUpgradeGame() {
                 </Link>
               </div>
             ) : inventoryLoading && inventory.length === 0 ? (
-              <div className="grid grid-cols-4 gap-1.5">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
             ) : inventory.length ? (
-              <div className="grid grid-cols-4 content-start gap-1.5">
+              <div className="grid grid-cols-3 content-start gap-1.5 sm:grid-cols-4">
                 {inventory.map((card) => {
                   const active = selectedInputs.some((item) => item.id === card.id);
                   const price = Number(card.buyback_points_snapshot || 0);
@@ -1110,7 +1132,7 @@ export function CardUpgradeGame() {
         )}
 
         {/* ---------- odds wheel + action ---------- */}
-        <Card className="order-1 flex min-h-0 flex-col overflow-hidden p-0 lg:order-2">
+        <Card id="cu-odds" className="cu-anchor order-3 flex min-h-0 flex-col overflow-hidden p-0 lg:order-2">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-white/[0.07] px-3 py-2.5 text-center">
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-white/35">{t("games.upgrade.inputValue")}</div>
@@ -1170,7 +1192,7 @@ export function CardUpgradeGame() {
                   <div className="flex items-center gap-1">
                       <span className="truncate text-[12px] font-semibold text-white/85">{selectedTarget.name}</span>
                       {autoTarget?.id === selectedTarget.id && (
-                        <span className="shrink-0 rounded bg-cyan/15 px-1 text-[9px] font-bold leading-4 text-cyan">
+                        <span className="shrink-0 rounded bg-cyan/15 px-1 text-[10px] font-bold leading-4 text-cyan">
                           {th ? "เลือกให้" : "AUTO"}
                         </span>
                       )}
@@ -1247,7 +1269,7 @@ export function CardUpgradeGame() {
         </Card>
 
         {/* ---------- target cards ---------- */}
-        <Card className="order-3 flex min-h-0 flex-col overflow-hidden p-0">
+        <Card id="cu-targets" className="cu-anchor order-2 flex min-h-0 flex-col overflow-hidden p-0 lg:order-3">
           <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-white/85">
               <Target className="h-4 w-4 text-cyan" />
@@ -1308,9 +1330,9 @@ export function CardUpgradeGame() {
 
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3">
             {targetLoading && targets.length === 0 ? (
-              <div className="grid grid-cols-4 gap-1.5">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
             ) : targets.length ? (
-              <div className="grid grid-cols-4 content-start gap-1.5">
+              <div className="grid grid-cols-3 content-start gap-1.5 sm:grid-cols-4">
                 {targets.map((card) => {
                   const active = selectedTarget?.id === card.id;
                   // A card that is not worth more than the stake can never be a target; everything
@@ -1352,7 +1374,7 @@ export function CardUpgradeGame() {
                         </span>
                       )}
                       {!active && overMax && (
-                        <span className="absolute right-1 top-1 z-10 rounded bg-amber-400/20 px-1 text-[9px] font-bold leading-4 text-amber-200">
+                        <span className="absolute right-1 top-1 z-10 rounded bg-amber-400/20 px-1 text-[10px] font-bold leading-4 text-amber-200">
                           {th ? "เกิน x" : ">x"}
                           {maxWin.toFixed(0)}
                         </span>
@@ -1449,7 +1471,7 @@ export function CardUpgradeGame() {
       </div>
 
       {/* CHANGED: one board-wide action stays in view on mobile and desktop, including safe areas. */}
-      <div className="sticky bottom-0 z-40 -mx-3 mt-3 shrink-0 border-t border-white/[0.07] bg-[#0c0e14]/95 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:-mx-4 sm:px-4 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0">
+      <div id="cu-action" className="cu-anchor sticky bottom-0 z-40 -mx-3 mt-3 shrink-0 border-t border-white/[0.07] bg-[#0c0e14]/95 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:-mx-4 sm:px-4 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0">
         <div className="mx-auto w-full lg:max-w-[340px]">
           <Button
             className="w-full"
