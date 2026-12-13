@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Coins, FlaskConical, History } from "lucide-react";
+import { ArrowLeft, Coins, FlaskConical, History, SlidersHorizontal, X } from "lucide-react";
 import { PlayModeToggle } from "@/components/play-mode-toggle";
 import { ResultSummary, type ResultMessage } from "@/components/result-banner";
 import { useAuth } from "@/components/providers";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, useBodyScrollLock } from "@/components/ui";
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
 import { useI18n } from "@/lib/i18n";
@@ -130,9 +130,33 @@ export function ArcadeLayout({
   compactLayout?: boolean;
 }) {
   const { lang } = useI18n();
+  const th = lang === "th";
   const pointGame = usePointGameScene();
+
+  /**
+   * Phone layout: the betting panel becomes a sheet.
+   *
+   * Every board already renders a `MobilePlayBar` that keeps the stake and the primary action
+   * under the thumb, but the panel underneath it — difficulty, rows, risk, payouts, the same
+   * action again — still sat in the page flow, so a phone player had to scroll down to change a
+   * setting and back up to see the board. Here the panel docks to the bottom of the viewport on
+   * small screens and opens from one button under the stage; desktop and tablet keep the column
+   * exactly as before. The panel is never unmounted, so no game loses state when the sheet closes.
+   */
+  const sheetPanel = Boolean(mobileBar);
+  const [panelOpen, setPanelOpen] = useState(false);
+  useBodyScrollLock(panelOpen && sheetPanel);
+  useEffect(() => {
+    if (!panelOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPanelOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [panelOpen]);
+
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Link
@@ -147,7 +171,7 @@ export function ArcadeLayout({
                 the one-line pitch under it and the in-page sound button are all gone — the
                 top nav already carries the only sound control, and the owner wants the game
                 name on its own. */}
-            <h1 className="truncate font-display text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
+            <h1 className="truncate font-display text-xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
           </div>
         </div>
         {/* Keep this width independent of a changing wallet so the stage doesn't jump after a result. */}
@@ -162,8 +186,63 @@ export function ArcadeLayout({
             <div className={cn("w-full", compactLayout ? "originals-stage" : fillStage ? "flex flex-1" : stickyStage ? "lg:sticky lg:top-20" : "m-auto")}>{stage}</div>
           </div>
         </Card>
-        <div data-game-controls className="flex min-h-0 min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start">{panel}</div>
+        <div
+          id="game-panel"
+          data-game-controls
+          className={cn(
+            "flex min-h-0 min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start",
+            sheetPanel && [
+              "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[64px] max-lg:z-[45]",
+              "max-lg:max-h-[78dvh] max-lg:overflow-y-auto max-lg:overscroll-contain",
+              "max-lg:rounded-t-3xl max-lg:border-t max-lg:border-white/10",
+              "max-lg:bg-[#0b0e14]/[0.985] max-lg:px-3 max-lg:pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-lg:pt-1.5",
+              "max-lg:shadow-[0_-24px_50px_-26px_#000] max-lg:backdrop-blur-xl",
+              "max-lg:transition-transform max-lg:duration-300 max-lg:ease-out",
+              panelOpen ? "max-lg:translate-y-0" : "max-lg:pointer-events-none max-lg:translate-y-[112%]",
+            ],
+          )}
+        >
+          {sheetPanel && (
+            <div className="sticky top-0 z-10 -mx-3 flex items-center justify-between gap-3 border-b border-white/[0.07] bg-[#0b0e14]/95 px-3 pb-2 pt-2 lg:hidden">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">
+                {th ? "เดิมพัน & ตั้งค่า" : "Stake & settings"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPanelOpen(false)}
+                aria-label={th ? "ปิดแผงตั้งค่า" : "Close settings"}
+                className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+          {panel}
+        </div>
       </div>
+
+      {/* One tap from the board to every setting. Hidden once the sheet is open. */}
+      {sheetPanel && !panelOpen && (
+        <button
+          type="button"
+          onClick={() => setPanelOpen(true)}
+          aria-expanded={panelOpen}
+          aria-controls="game-panel"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] py-3 text-[13px] font-bold text-white/80 transition hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 lg:hidden"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          {th ? "เดิมพัน & ตั้งค่า" : "Stake & settings"}
+        </button>
+      )}
+
+      {sheetPanel && panelOpen && (
+        <button
+          type="button"
+          aria-label={th ? "ปิดแผงตั้งค่า" : "Close settings"}
+          onClick={() => setPanelOpen(false)}
+          className="fixed inset-0 z-[44] bg-black/55 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
       {below && <div className="mt-4">{below}</div>}
       {mobileBar}
       {mobileBar && <div aria-hidden className="mobile-play-bar-spacer h-[calc(10rem+env(safe-area-inset-bottom))] max-[360px]:h-[calc(11rem+env(safe-area-inset-bottom))]" />}

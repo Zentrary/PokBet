@@ -120,16 +120,16 @@ export function GamesHub() {
       <section className="gh-hero" aria-labelledby="gh-featured-title">
         <img src={featured.image} alt="" className="gh-hero__img" fetchPriority="high" />
         <div className="gh-hero__veil" aria-hidden />
-        <div className="relative z-10 flex flex-col gap-4 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative z-10 flex flex-col gap-3 p-4 sm:p-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             <span className="gh-eyebrow">
               <Sparkles className="h-3.5 w-3.5" />
               {th ? "เกมแนะนำ · ออริจินัล" : "FEATURED · ORIGINAL"}
             </span>
-            <h1 id="gh-featured-title" className="mt-2.5 font-display text-3xl font-black leading-[1.05] text-white sm:text-4xl">
+            <h1 id="gh-featured-title" className="mt-2 font-display text-2xl font-black leading-[1.05] text-white sm:mt-2.5 sm:text-4xl">
               {titleOf(featured)}
             </h1>
-            <p className="mt-2 max-w-md text-[13px] leading-6 text-white/65">
+            <p className="mt-1.5 max-w-md text-[12.5px] leading-5 text-white/65 sm:mt-2 sm:text-[13px] sm:leading-6">
               {th
                 ? "พาไก่ข้ามถนน 20 ก้าว เลือกเลนให้ดี มีรถซ่อนอยู่หนึ่งเลนทุกก้าว ถอนเงินได้ทุกเมื่อก่อนจะโดนทับ"
                 : "Walk the chick across 20 steps. One lane hides a car on every step — cash out before it lands."}
@@ -143,7 +143,7 @@ export function GamesHub() {
               </Link>
             </div>
           </div>
-          <dl className="gh-hero__stats">
+          <dl className="gh-hero__stats max-sm:hidden">
             {[
               { label: th ? "ก้าวสูงสุด" : "Max steps", value: "20" },
               { label: th ? "ตัวคูณ" : "Max win", value: "×5,000" },
