@@ -3290,31 +3290,9 @@ html[data-season="songkran"]  { --bc-accent: #59d7ff; --bc-accent-rgb: 89, 215, 
 .gh-badge--hot { background: linear-gradient(180deg, #ffd074, #ff9f43); }
 .gh-badge--new { background: linear-gradient(180deg, #a8ffcd, #33ff88); }
 .gh-badge--demo { background: rgba(255, 255, 255, 0.85); color: #10151b; }
-.gh-tile__play {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  gap: 0.3rem;
-  transform: translate(-50%, -50%) scale(0.94);
-  border-radius: 999px;
-  background: rgba(7, 14, 10, 0.78);
-  border: 1px solid rgba(51, 255, 136, 0.5);
-  padding: 0 0.7rem;
-  font-size: 11px;
-  font-weight: 800;
-  color: #d9ffe9;
-  opacity: 0;
-  backdrop-filter: blur(4px);
-  transition: opacity 160ms ease, transform 160ms ease;
-}
-.gh-tile:hover .gh-tile__play,
-.gh-tile:focus-visible .gh-tile__play { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-@media (hover: none) {
-  .gh-tile__play { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
+/* The centred "Play" pill was removed on the owner's request: on touch screens it sat permanently
+   on top of the cover art and covered the middle of every game key art. The whole tile is the
+   button, and the footer already says "เล่นเลย" / "Play now". */
 .gh-tile__name {
   position: absolute;
   inset-inline: 0;

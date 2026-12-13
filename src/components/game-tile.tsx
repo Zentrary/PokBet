@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Flame, Play, Sparkles } from "lucide-react";
+import { ArrowUpRight, Flame, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { GameEntry } from "@/lib/games";
 import { gameTitle } from "@/lib/game-labels";
@@ -68,9 +68,6 @@ export function GameTile({
         )}
         {game.demoOnly && !badge && <span className="gh-badge gh-badge--demo">{th ? "ทดลอง" : "DEMO"}</span>}
 
-        <span className="gh-tile__play">
-          <Play className="h-3 w-3" /> {th ? "เล่น" : "Play"}
-        </span>
         <h3 className="gh-tile__name">{label}</h3>
       </div>
       <div className="gh-tile__foot">
