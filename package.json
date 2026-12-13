@@ -31,7 +31,8 @@
     "test:ui:naga": "node tests/ui/naga-fortune.mjs",
     "sync:prices": "node scripts/sync-tcg-prices.mjs",
     "audit:ui": "node scripts/audit-ui.mjs",
-    "audit:ui:strict": "node scripts/audit-ui.mjs --strict"
+    "audit:ui:strict": "node scripts/audit-ui.mjs --strict",
+    "smoke:routes": "node scripts/smoke-routes.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
