@@ -23,6 +23,7 @@ type VaultItem = {
   tier_color: string;
   status: string;
   buyback_points_snapshot: number;
+  market_price_thb: number | null;
   acquired_at: string;
 };
 
@@ -71,7 +72,7 @@ export function VaultView() {
     if (!profile) return;
     const { data } = await supabase
       .from("tcg_v_vault")
-      .select("id,card_id,card_name,image_small,image_large,set_id,rarity_tier,tier_name_th,tier_name_en,tier_color,status,buyback_points_snapshot,acquired_at")
+      .select("id,card_id,card_name,image_small,image_large,set_id,rarity_tier,tier_name_th,tier_name_en,tier_color,status,buyback_points_snapshot,acquired_at,market_price_thb")
       .eq("user_id", profile.id)
       .order("acquired_at", { ascending: false })
       .range(0, PAGE * pages - 1);
@@ -127,6 +128,12 @@ export function VaultView() {
   };
 
   const selectedItems = useMemo(() => (items ?? []).filter((i) => selected.has(i.id)), [items, selected]);
+  // Real Cardmarket/TCGplayer value of the cards on screen, so the vault shows what the
+  // collection is actually worth, not only the in-game buyback points.
+  const marketValue = useMemo(
+    () => (items ?? []).reduce((s, i) => s + (i.market_price_thb ?? 0), 0),
+    [items],
+  );
   const selectedValue = selectedItems.reduce((s, i) => s + i.buyback_points_snapshot, 0);
   const feePercent = fee.enabled ? Math.min(50, Math.max(0, fee.percent)) : 0;
   const feeOf = (gross: number) => Math.floor((gross * feePercent) / 100);
@@ -339,6 +346,11 @@ export function VaultView() {
         <div className="flex items-center gap-2">
           <Badge className="border-gold/25 bg-gold/10 text-gold"><Coins className="h-3 w-3" /> {fmt(balance)}</Badge>
           <Badge>{filtered.length} {lang === "th" ? "ใบ" : "cards"}</Badge>
+          {marketValue > 0 && (
+            <Badge className="border-white/15 bg-white/5 text-white/70">
+              {lang === "th" ? "มูลค่าตลาด" : "Market"} ฿{fmt(Math.round(marketValue))}
+            </Badge>
+          )}
         </div>
       </div>
 
@@ -414,6 +426,11 @@ export function VaultView() {
                     <span className="truncate text-[10px]" style={{ color: it.tier_color }}>{lang === "th" ? it.tier_name_th : it.tier_name_en}</span>
                     <span className="text-[10px] text-gold/80">{fmt(it.buyback_points_snapshot)}</span>
                   </div>
+                  {(it.market_price_thb ?? 0) > 0 && (
+                    <div className="truncate text-[10px] tabular-nums text-white/40">
+                      ฿{fmt(Math.round(it.market_price_thb ?? 0))}
+                    </div>
+                  )}
                 </div>
               </button>
             );
