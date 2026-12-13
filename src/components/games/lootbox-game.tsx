@@ -549,10 +549,12 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
+          {/* Back goes to the box list, not the game lobby: a player who opened one crate is still
+              shopping crates. The lobby is one click away from there. */}
           <Link
-            href="/games"
+            href="/lootbox"
             className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/60 transition hover:bg-white/10 hover:text-white"
-            aria-label="Games"
+            aria-label={th ? "กลับไปรวมกล่องสุ่ม" : "Back to loot boxes"}
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
@@ -570,8 +572,8 @@ export function LootboxGame({ slug, initialName }: { slug: string; initialName?:
           <PackageOpen className="h-5 w-5 shrink-0 text-white/35" />
           <span>
             {th ? "ไม่พบกล่องนี้" : "This box was not found, or it is off sale."}{" "}
-            <Link href="/games" className="font-semibold text-violet-200 underline underline-offset-2">
-              {th ? "กลับไปหน้าเกม" : "Back to games"}
+            <Link href="/lootbox" className="font-semibold text-violet-200 underline underline-offset-2">
+              {th ? "กลับไปรวมกล่องสุ่ม" : "Back to loot boxes"}
             </Link>
           </span>
         </Card>

@@ -1,0 +1,402 @@
+/* Treasures of Aztec — the board.
+ *
+ * Scoped to `.azt-` so nothing here can leak into the other 40 game boards. The cabinet is a
+ * fixed-proportion frame around a 5×3 reel grid; the reels themselves are plain DOM, so a phone
+ * with WebGL disabled still plays.
+ */
+
+.azt-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #0b0805;
+  isolation: isolate;
+}
+
+.azt-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0.9;
+  z-index: 0;
+}
+
+.azt-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.65) 100%);
+}
+
+.azt-cabinet {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 16px;
+}
+
+.azt-logo {
+  height: clamp(44px, 9vw, 74px);
+  width: auto;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.75));
+  user-select: none;
+}
+
+/* ── reel window ─────────────────────────────────────────────────────────── */
+.azt-window {
+  position: relative;
+  width: min(100%, 460px);
+  padding: 7px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #23180f 0%, #120c08 60%, #0a0705 100%);
+  border: 1px solid rgba(214, 168, 74, 0.45);
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.85),
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.65);
+}
+
+.azt-window::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 214, 130, 0.12);
+  pointer-events: none;
+}
+
+.azt-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.azt-col {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.azt-cell {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: radial-gradient(80% 80% at 50% 20%, rgba(255, 236, 190, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.azt-cell img.azt-sym {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+  will-change: transform, filter;
+}
+
+.azt-cell.is-spinning img.azt-sym {
+  filter: blur(2.6px) saturate(0.75);
+  animation: azt-roll 130ms linear infinite alternate;
+}
+
+@keyframes azt-roll {
+  from {
+    transform: translateY(-6%) scale(1.02);
+  }
+  to {
+    transform: translateY(6%) scale(1.02);
+  }
+}
+
+.azt-cell.is-landed img.azt-sym {
+  animation: azt-land 220ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+@keyframes azt-land {
+  from {
+    transform: translateY(-14%) scale(0.94);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* win frames ride on top of the symbol, exactly like the supplied tile art */
+.azt-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.azt-cell.is-win-gold {
+  animation: azt-pulse-gold 1100ms ease-in-out infinite;
+}
+
+.azt-cell.is-win-silver {
+  animation: azt-pulse-silver 1100ms ease-in-out infinite;
+}
+
+@keyframes azt-pulse-gold {
+  0%, 100% {
+    box-shadow: inset 0 0 0 2px rgba(245, 196, 90, 0.9), 0 0 12px rgba(245, 196, 90, 0.35);
+  }
+  50% {
+    box-shadow: inset 0 0 0 2px rgba(255, 226, 150, 1), 0 0 22px rgba(245, 196, 90, 0.7);
+  }
+}
+
+@keyframes azt-pulse-silver {
+  0%, 100% {
+    box-shadow: inset 0 0 0 2px rgba(214, 222, 236, 0.75), 0 0 10px rgba(214, 222, 236, 0.25);
+  }
+  50% {
+    box-shadow: inset 0 0 0 2px rgba(240, 246, 255, 0.95), 0 0 18px rgba(214, 222, 236, 0.5);
+  }
+}
+
+/* ── overlays ────────────────────────────────────────────────────────────── */
+.azt-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #2a1a05;
+  background: linear-gradient(180deg, #ffe6a8, #e3ae43);
+  box-shadow: 0 4px 14px rgba(227, 174, 67, 0.35);
+}
+
+.azt-mult {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffe9bd;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 214, 130, 0.35);
+}
+
+.azt-winline {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 6;
+  transform: translateX(-50%);
+  padding: 5px 16px;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 900;
+  color: #2a1a05;
+  background: linear-gradient(180deg, #ffe9b5, #dfa93c);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  animation: azt-pop 420ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  white-space: nowrap;
+}
+
+@keyframes azt-pop {
+  from {
+    transform: translateX(-50%) scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.azt-free {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 206, 112, 0.14), transparent 70%);
+}
+
+.azt-free span {
+  font-size: clamp(18px, 4vw, 28px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffe6ab;
+  text-shadow: 0 0 24px rgba(255, 196, 84, 0.65), 0 4px 10px rgba(0, 0, 0, 0.8);
+  animation: azt-free-in 700ms ease-out both;
+}
+
+@keyframes azt-free-in {
+  from {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── controls ────────────────────────────────────────────────────────────── */
+.azt-spin {
+  position: relative;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #2b1a04;
+  background: linear-gradient(180deg, #ffe7ac 0%, #e9b845 45%, #c98f21 100%);
+  box-shadow: 0 10px 26px rgba(201, 143, 33, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.azt-spin:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.azt-spin:active:not(:disabled) {
+  transform: translateY(1px) scale(0.995);
+}
+
+.azt-spin:disabled {
+  filter: grayscale(0.55) brightness(0.75);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.azt-spin--free {
+  color: #08210d;
+  background: linear-gradient(180deg, #c9ffd4 0%, #5fe08a 45%, #2ea85c 100%);
+  box-shadow: 0 10px 26px rgba(46, 168, 92, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.azt-coins {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.azt-coin {
+  padding: 6px 0;
+  border-radius: 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.azt-coin[data-on="true"] {
+  color: #ffe9b8;
+  background: rgba(245, 196, 90, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(245, 196, 90, 0.4);
+}
+
+.azt-coin:disabled {
+  opacity: 0.45;
+}
+
+.azt-buy {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe4bd;
+  border: 1px solid rgba(245, 196, 90, 0.45);
+  background: linear-gradient(180deg, rgba(245, 196, 90, 0.2), rgba(245, 196, 90, 0.07));
+}
+
+.azt-buy:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.azt-pay {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.azt-pay th {
+  padding: 4px 2px;
+  text-align: right;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.azt-pay td {
+  padding: 3px 2px;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.azt-pay td:first-child {
+  text-align: left;
+}
+
+.azt-pay img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.azt-pay tr + tr td {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.azt-note {
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .azt-cell.is-spinning img.azt-sym,
+  .azt-cell.is-landed img.azt-sym,
+  .azt-cell.is-win-gold,
+  .azt-cell.is-win-silver,
+  .azt-winline,
+  .azt-free span {
+    animation: none !important;
+  }
+}

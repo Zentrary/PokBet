@@ -61,7 +61,8 @@ export default function AdminTestArena() {
   const [enabled, setEnabled] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [tab, setTab] = useState<"held" | "live" | "all">("held");
+  const [tab, setTab] = useState<"held" | "all">("held");
+  const [pick, setPick] = useState("");
 
   const games = useMemo(() => GAMES.filter((game) => game.category !== "boxes"), []);
   const enabledKeys = useMemo(
@@ -159,17 +160,29 @@ export default function AdminTestArena() {
     push(publishGame ? (th ? "เผยแพร่แล้ว — เกมขึ้นในล็อบบี้" : "Published — the game is in the lobby") : th ? "ถอดออกจากเว็บแล้ว" : "Pulled from the site", "success");
   };
 
+  /**
+   * The arena is a queue, not an inventory.
+   *
+   * It lists a game only when someone put it there on purpose (a `tcg_game_lab` row) or when the
+   * game is switched off in the lobby. The 40 games already published are deliberately absent —
+   * they are managed on /admin/games, not re-tested here, and seeing them in a test queue was
+   * noise that read like they had never been released.
+   */
   const decorated = games.map((game) => {
     const enabledKey = game.keys.find((key) => key.endsWith("_enabled")) ?? "";
     const row = rowFor(game.id);
     const cover = lobbyGames.find((entry) => entry.id === game.id)?.image ?? game.image ?? "/games/lootbox.jpg";
-    return { game, enabledKey, row, cover, live: Boolean(enabled[enabledKey]) };
+    // A game with no setting row is visible in the lobby, so only an explicit false switches it off.
+    const live = enabledKey ? enabled[enabledKey] !== false : true;
+    return { game, enabledKey, row, cover, live, registered: Boolean(lab[game.id]) };
   });
 
-  const held = decorated.filter((item) => !item.live);
-  const live = decorated.filter((item) => item.live);
-  const shown = tab === "held" ? held : tab === "live" ? live : decorated;
+  const arena = decorated.filter((item) => item.registered || !item.live);
+  const held = arena.filter((item) => !item.live);
+  const shown = tab === "held" ? held : arena;
   const readyCount = held.filter((item) => allChecked(item.row)).length;
+  /** Published games that are not in the queue yet — the only way a game enters the arena. */
+  const addable = decorated.filter((item) => item.live && !item.registered).sort((a, b) => a.game.id.localeCompare(b.game.id));
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
@@ -194,8 +207,7 @@ export default function AdminTestArena() {
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: "held" as const, th: `รอตรวจ ${held.length}`, en: `Held ${held.length}` },
-            { id: "live" as const, th: `เผยแพร่แล้ว ${live.length}`, en: `Live ${live.length}` },
-            { id: "all" as const, th: `ทั้งหมด ${decorated.length}`, en: `All ${decorated.length}` },
+            { id: "all" as const, th: `ในสนาม ${arena.length}`, en: `In arena ${arena.length}` },
           ].map((chip) => (
             <button
               key={chip.id}
@@ -220,8 +232,43 @@ export default function AdminTestArena() {
         </Badge>
         <span>
           {th
-            ? "ผลตรวจที่บันทึกไว้จะอยู่ติดเกมจนกว่าจะถึงรอบทดสอบครั้งถัดไป — เปิดกล่อง/เกมในแท็บใหม่แล้วเล่นจริงก่อนติ๊ก"
-            : "Saved checks stay attached to the game until the next test round — open the game in a new tab and play it before ticking."}
+            ? "สนามนี้เก็บเฉพาะเกมที่ยังไม่ขึ้นเว็บหรือเกมที่ถูกถอดออก — เกมที่เผยแพร่แล้วดูและสั่งถอดได้ที่หน้าจัดการเกม"
+            : "This queue only holds games that are not on the site, or were pulled. Published games are managed on the games page."}
+        </span>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2">
+        <span className="text-[11px] font-semibold text-white/55">
+          {th ? "เพิ่มเกมเข้าสนามทดสอบ" : "Add a game to the queue"}
+        </span>
+        <select
+          value={pick}
+          onChange={(event) => setPick(event.target.value)}
+          aria-label={th ? "เลือกเกมที่ต้องการทดสอบ" : "Choose a game to test"}
+          className="h-8 min-w-[10rem] flex-1 rounded-lg border border-white/[0.10] bg-[#151920] px-2 text-[11px] text-white/80"
+        >
+          <option value="">{th ? "— เลือกเกม —" : "— pick a game —"}</option>
+          {addable.map((item) => (
+            <option key={item.game.id} value={item.game.id}>
+              {th ? item.game.label[0] : item.game.label[1]}
+            </option>
+          ))}
+        </select>
+        <Button
+          className="h-8 text-[11px]"
+          disabled={!pick || busy === pick}
+          onClick={() => {
+            const item = addable.find((entry) => entry.game.id === pick);
+            if (!item) return;
+            void save(item.game.id, th ? item.game.label[0] : item.game.label[1], rowFor(item.game.id), {}, th ? "เพิ่มเข้าสนามแล้ว" : "Added to the queue").then(() => setPick(""));
+          }}
+        >
+          {th ? "เพิ่มเข้าสนาม" : "Add"}
+        </Button>
+        <span className="w-full text-[10px] leading-4 text-white/30 sm:w-auto">
+          {th
+            ? "เกมที่เผยแพร่แล้วจะไม่ถูกดึงกลับมาที่นี่เอง — ต้องเลือกเพิ่มเองเท่านั้น"
+            : "Published games are never pulled back in automatically; you add them yourself."}
         </span>
       </div>
 
