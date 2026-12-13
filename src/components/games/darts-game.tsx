@@ -97,10 +97,10 @@ export function DartsGame() {
     tableSfx.dartThud(r >= 5);
     if (won) {
       sfx.win(mult >= 3);
-      setBanner({ won: true, text: th ? `วงที่ ${7 - r}` : `Ring ${7 - r}`, sub: `×${fmtMult(mult)} · +${fmt(payout)}` });
+      setBanner({ won: true, text: th ? `วงที่ ${7 - r}` : `Ring ${7 - r}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "pts"}` });
     } else {
       sfx.land(false);
-      setBanner({ won: false, text: th ? "วงนอก" : "Outer ring", sub: `×${fmtMult(mult)}` });
+      setBanner({ won: false, text: th ? "วงนอก" : "Outer ring" });
     }
     if (demo) {
       if (payout > 0) demoWallet.gain(payout);

@@ -92,7 +92,7 @@ export function DiceGame() {
         setBanner({ won: true, text: result.toFixed(2), sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
       } else {
         sfx.land(false);
-        setBanner({ won: false, text: result.toFixed(2), sub: `-${fmt(stakeValue)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: false, text: result.toFixed(2) });
       }
       if (demo) {
         if (payout > 0) demoWallet.gain(payout);

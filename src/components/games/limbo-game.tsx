@@ -104,7 +104,7 @@ export function LimboGame() {
         setBanner({ won: true, text: `×${fmtMult(result)}`, sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
       } else {
         sfx.land(false);
-        setBanner({ won: false, text: `×${fmtMult(result)}`, sub: `-${fmt(stakeValue)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: false, text: `×${fmtMult(result)}` });
       }
       if (demo) {
         if (payout > 0) demoWallet.gain(payout);

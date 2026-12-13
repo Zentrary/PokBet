@@ -263,12 +263,12 @@ export function DrillGame() {
       setBanner({
         won: true,
         text: th ? "เจาะถึงเป้า" : "Hit the target",
-        sub: `×${fmtMult(multiplier)} · +${fmt(payout)}`,
+        sub: `+${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
       });
     } else {
       tableSfx.drillBit(6);
       sfx.land(false);
-      setBanner({ won: false, text: th ? "ไม่ถึงเป้า" : "Missed", sub: `-${fmt(stake)} ${th ? "พอยต์" : "pts"}` });
+      setBanner({ won: false, text: th ? "ไม่ถึงเป้า" : "Missed" });
     }
 
     if (demo) {

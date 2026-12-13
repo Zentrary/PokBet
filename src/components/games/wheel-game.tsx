@@ -132,7 +132,7 @@ export function WheelGame() {
       if (won) {
         setBanner({ won: true, text: `${colorName} ×${hit === "green" ? 14 : 2}`, sub: `+${fmt(finalPayout)} ${th ? "พอยต์" : "points"}` });
       } else {
-        setBanner({ won: false, text: colorName, sub: `-${fmt(stakeValue)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: false, text: colorName });
       }
       if (demo) {
         if (finalPayout > 0) demoWallet.gain(finalPayout);

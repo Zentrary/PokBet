@@ -95,7 +95,7 @@ export function CoinflipGame() {
         setBanner({ won: true, text: th ? "ทายถูก" : "Called it!", sub: `+${fmt(payout)} ${th ? "พอยต์" : "points"}` });
       } else {
         sfx.land(false);
-        setBanner({ won: false, text: th ? "ผิดด้าน" : "Wrong side", sub: `-${fmt(stakeValue)} ${th ? "พอยต์" : "points"}` });
+        setBanner({ won: false, text: th ? "ผิดด้าน" : "Wrong side" });
       }
       if (demo) {
         if (payout > 0) demoWallet.gain(payout);

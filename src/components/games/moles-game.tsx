@@ -197,7 +197,7 @@ export function MolesGame() {
     setBanner({
       won,
       text: won ? (th ? "เก็บกำไร" : "Cashed out") : th ? "เจอตุ่น!" : "Hit a mole",
-      sub: `×${fmtMult(multiplier)} · ${payout > 0 ? "+" : ""}${fmt(payout)}`,
+      sub: `${payout > 0 ? "+" : ""}${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
     });
     if (demo) {
       if (payout > 0) demoWallet.gain(payout);

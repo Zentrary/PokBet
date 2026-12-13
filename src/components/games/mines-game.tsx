@@ -468,10 +468,8 @@ export function MinesGame() {
   const ended = phase === "busted" || phase === "cashed";
   const resultMessage = ended ? {
     won: phase === "cashed",
-    text: phase === "busted" ? (th ? "โดนระเบิด!" : "Mine!") : `${th ? "ถอนสำเร็จ" : "Cashed out"} +${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
-    sub: phase === "busted"
-      ? `${th ? "เสียเดิมพัน" : "Stake lost"} ${fmt(stake)} ${th ? "พอยต์" : "pts"}${picks.length > 0 ? ` · ${th ? "เปิดรอดมา" : "Survived"} ${picks.length} ${th ? "ช่อง" : "tiles"}` : ""}`
-      : `${fmt(stake)} × ${multiplier.toFixed(2)} · ${th ? "เปิด" : "Revealed"} ${picks.length}/${safeTotal}`,
+    text: phase === "busted" ? (th ? "โดนระเบิด!" : "Mine!") : `${th ? "ถอนที่" : "Cashed at"} ×${multiplier.toFixed(2)}`,
+    sub: phase === "busted" ? undefined : `+${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
   } : null;
 
   return (

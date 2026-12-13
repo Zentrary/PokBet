@@ -130,7 +130,7 @@ export function BarsGame() {
         sfx.win(total >= 3);
         tableSfx.payout();
       } else sfx.land(false);
-      setBanner({ won, text: won ? (th ? "กำไร!" : "In profit") : th ? "ไม่ถึงทุน" : "Below stake", sub: `×${total.toFixed(2)} · ${payout > 0 ? "+" : ""}${fmt(payout)}` });
+      setBanner({ won, text: won ? (th ? "กำไร!" : "In profit") : th ? "ไม่ถึงทุน" : "Below stake", sub: `${payout > 0 ? "+" : ""}${fmt(payout)} ${th ? "พอยต์" : "pts"}` });
       setBusy(false);
       setRoundId(null);
       if (demo) {

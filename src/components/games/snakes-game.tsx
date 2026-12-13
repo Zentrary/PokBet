@@ -210,7 +210,7 @@ export function SnakesGame() {
       setBanner({
         won,
         text: won ? (th ? "รอดตัว เก็บกำไร" : "Safe — banked") : th ? "งูกัด!" : "Snake bite",
-        sub: `×${fmtMult(multiplier)} · ${payout > 0 ? "+" : ""}${fmt(payout)}`,
+        sub: `${payout > 0 ? "+" : ""}${fmt(payout)} ${th ? "พอยต์" : "pts"}`,
       });
       setBusy(false);
       setRoundId(null);

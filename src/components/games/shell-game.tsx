@@ -275,7 +275,6 @@ export function ShellGame() {
         setBanner({
           won: false,
           text: th ? `ลูกบอลอยู่ถ้วย ${ballSlot}` : `The ball was in cup ${ballSlot}`,
-          sub: `−${fmt(stakeValue)} ${th ? "พอยต์" : "points"}`,
         });
       }
       busy.current = false;
