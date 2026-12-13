@@ -125,3 +125,22 @@ begin
   return jsonb_build_object('ok', true, 'step', p_step, 'result', v_out);
 end;
 $$;
+
+-- Live feed shows the real value of a hit, so it needs the price provenance too.
+-- price_source is appended last: CREATE OR REPLACE VIEW cannot reorder columns.
+create or replace view public.tcg_v_recent_hits with (security_invoker = false) as
+ SELECT i.id, i.created_at, i.rarity_tier, i.pack_id,
+    pk.name AS pack_name, pk.slug AS pack_slug,
+    c.id AS card_id, c.name AS card_name, c.image_small, c.image_large,
+    c.set_id, c.set_id AS set_name_id, c.rarity, c.buyback_points, c.market_price_thb,
+    t.name_th AS tier_name_th, t.name_en AS tier_name_en, t.color AS tier_color, t.vfx_level,
+    CASE WHEN (pr.role = ANY (ARRAY['admin'::text, 'staff'::text])) OR pr.status <> 'active'::text THEN 'Player'::text
+         ELSE COALESCE(NULLIF(pr.display_name, ''::text), pr.username::text, 'Collector'::text) END AS player_name,
+    c.price_source
+   FROM public.tcg_pull_items i
+     JOIN public.tcg_cards c ON c.id = i.card_id
+     JOIN public.tcg_packs pk ON pk.id = i.pack_id
+     LEFT JOIN public.tcg_rarity_tiers t ON t.code = i.rarity_tier
+     LEFT JOIN public.tcg_profiles pr ON pr.id = i.user_id
+  WHERE (i.rarity_tier = ANY (ARRAY['ultra'::text, 'illustration'::text, 'secret'::text]))
+    AND i.created_at > (now() - '30 days'::interval);
