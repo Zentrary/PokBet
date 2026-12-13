@@ -69,6 +69,14 @@ export default function AdminSync() {
     { key: "ingest_rarity", label: lang === "th" ? "อัปเดต rarity" : "Enrich rarity", icon: Wand2 },
     { key: "finalize_cards", label: lang === "th" ? "จัด tier + ราคาขายคืน" : "Finalize tiers & buyback", icon: Wand2 },
     { key: "build_packs", label: lang === "th" ? "สร้างซองจากชุดใหม่" : "Build packs", icon: Layers },
+    // Economy pipeline — the same chain the nightly cron runs, step by step for a human.
+    { key: "price_queue", label: lang === "th" ? "คิวราคาการ์ด 400 ใบ" : "Queue 400 card prices", icon: DownloadCloud },
+    { key: "price_apply", label: lang === "th" ? "รับราคากลับเข้าฐาน" : "Apply price responses", icon: Database },
+    { key: "snapshot_prices", label: lang === "th" ? "บันทึกราคาประจำวัน" : "Snapshot prices today", icon: Database },
+    { key: "align_tiers", label: lang === "th" ? "จัด tier ตามราคาจริง" : "Align tiers to price", icon: Wand2 },
+    { key: "ensure_tiers", label: lang === "th" ? "เติม tier ที่ขาดในซอง" : "Fill missing pack tiers", icon: Wand2 },
+    { key: "refresh_chase", label: lang === "th" ? "จัด chase 3 ใบ/ชุด" : "Refresh chase cards", icon: Wand2 },
+    { key: "fit_packs", label: lang === "th" ? "รีไพรซ์ + ตั้งสถานะซอง" : "Reprice & set pack status", icon: Layers },
   ];
 
   return (

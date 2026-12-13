@@ -76,6 +76,9 @@ export function OpeningStudio({
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [sold, setSold] = useState(false);
+  // Ids of pulled cards whose market price came from the live sync. Anything else keeps
+  // its curve placeholder, and a placeholder must never be shown as a market value.
+  const [livePriced, setLivePriced] = useState<Record<string, boolean>>({});
   // Resale fee (admin setting) so the "sell back" button shows the real payout.
   const [fee, setFee] = useState<{ percent: number; enabled: boolean }>({ percent: 0, enabled: false });
   const [jackpot, setJackpot] = useState<OpeningCard | null>(null);
@@ -349,12 +352,37 @@ export function OpeningStudio({
     setPhase("summary");
   }, [pulls]);
 
+  const realPullIds = useMemo(
+    () => (result?.mode === "real" ? Array.from(new Set(result.pulls.map((p) => p.card_id))) : []),
+    [result],
+  );
+
+  useEffect(() => {
+    if (!realPullIds.length) return;
+    let active = true;
+    void supabase
+      .from("tcg_cards")
+      .select("id,price_source")
+      .in("id", realPullIds)
+      .then(({ data }) => {
+        if (!active || !data) return;
+        const map: Record<string, boolean> = {};
+        for (const row of data as { id: string; price_source: string | null }[]) {
+          map[row.id] = Boolean(row.price_source && row.price_source.startsWith("tcgdex market"));
+        }
+        setLivePriced(map);
+      });
+    return () => {
+      active = false;
+    };
+  }, [realPullIds]);
+
   const totalValue = result?.mode === "real" ? result.pulls.reduce((s, p) => s + (p.buyback_points ?? 0), 0) : 0;
   // Real Cardmarket/TCGplayer value of what was just pulled, so the "real prices" work is visible
   // right where it matters. Demo pulls never carry a price and stay at zero.
   const marketValue =
     result?.mode === "real"
-      ? result.pulls.reduce((s, p) => s + (p.market_price_thb ?? 0), 0)
+      ? result.pulls.reduce((s, p) => s + (livePriced[p.card_id] ? (p.market_price_thb ?? 0) : 0), 0)
       : 0;
   const feePercent = fee.enabled ? Math.min(50, Math.max(0, fee.percent)) : 0;
   const feeAmount = Math.floor((totalValue * feePercent) / 100);
@@ -464,7 +492,7 @@ export function OpeningStudio({
             <div className="mt-1 text-sm text-white/60">
               {lang === "th" ? jackpot.tier_name_th : jackpot.tier_name_en}
               {jackpot.mode === "real" && <> {fmt(jackpot.buyback_points)} {t("common.points")}</>}
-              {jackpot.mode === "real" && (jackpot.market_price_thb ?? 0) > 0 && (
+              {jackpot.mode === "real" && livePriced[jackpot.card_id] && (jackpot.market_price_thb ?? 0) > 0 && (
                 <span className="ml-2 text-white/45">฿{fmt(Math.round(jackpot.market_price_thb ?? 0))}</span>
               )}
             </div>
@@ -637,7 +665,7 @@ export function OpeningStudio({
                 {lang === "th" ? zoom.tier_name_th : zoom.tier_name_en}
                 {zoom.mode === "real" && <> {fmt(zoom.buyback_points)} {t("common.points")}</>}
               </div>
-              {zoom.mode === "real" && (zoom.market_price_thb ?? 0) > 0 && (
+              {zoom.mode === "real" && livePriced[zoom.card_id] && (zoom.market_price_thb ?? 0) > 0 && (
                 <div className="mt-1 text-[11px] font-medium text-white/45">
                   {lang === "th"
                     ? `มูลค่าตลาดจริง ≈ ฿${fmt(Math.round(zoom.market_price_thb ?? 0))}`

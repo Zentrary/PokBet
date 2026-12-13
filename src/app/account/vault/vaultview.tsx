@@ -24,6 +24,7 @@ type VaultItem = {
   status: string;
   buyback_points_snapshot: number;
   market_price_thb: number | null;
+  price_source: string | null;
   acquired_at: string;
 };
 
@@ -72,7 +73,7 @@ export function VaultView() {
     if (!profile) return;
     const { data } = await supabase
       .from("tcg_v_vault")
-      .select("id,card_id,card_name,image_small,image_large,set_id,rarity_tier,tier_name_th,tier_name_en,tier_color,status,buyback_points_snapshot,acquired_at,market_price_thb")
+      .select("id,card_id,card_name,image_small,image_large,set_id,rarity_tier,tier_name_th,tier_name_en,tier_color,status,buyback_points_snapshot,acquired_at,market_price_thb,price_source")
       .eq("user_id", profile.id)
       .order("acquired_at", { ascending: false })
       .range(0, PAGE * pages - 1);
@@ -131,7 +132,11 @@ export function VaultView() {
   // Real Cardmarket/TCGplayer value of the cards on screen, so the vault shows what the
   // collection is actually worth, not only the in-game buyback points.
   const marketValue = useMemo(
-    () => (items ?? []).reduce((s, i) => s + (i.market_price_thb ?? 0), 0),
+    () =>
+      (items ?? []).reduce(
+        (s, i) => s + (i.price_source?.startsWith("tcgdex market") ? (i.market_price_thb ?? 0) : 0),
+        0,
+      ),
     [items],
   );
   const selectedValue = selectedItems.reduce((s, i) => s + i.buyback_points_snapshot, 0);
@@ -426,7 +431,7 @@ export function VaultView() {
                     <span className="truncate text-[10px]" style={{ color: it.tier_color }}>{lang === "th" ? it.tier_name_th : it.tier_name_en}</span>
                     <span className="text-[10px] text-gold/80">{fmt(it.buyback_points_snapshot)}</span>
                   </div>
-                  {(it.market_price_thb ?? 0) > 0 && (
+                  {it.price_source?.startsWith("tcgdex market") && (it.market_price_thb ?? 0) > 0 && (
                     <div className="truncate text-[10px] tabular-nums text-white/40">
                       ฿{fmt(Math.round(it.market_price_thb ?? 0))}
                     </div>

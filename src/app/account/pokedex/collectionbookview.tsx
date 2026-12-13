@@ -31,6 +31,7 @@ type CardRow = {
   image_small: string | null;
   image_large: string | null;
   market_price_thb: number | null;
+  price_source: string | null;
   buyback_points: number | null;
   is_chase: boolean | null;
 };
@@ -127,6 +128,21 @@ export function CollectionBookView() {
     setCards((data as CardRow[]) ?? []);
   };
 
+  // What the set is worth on the real market, so completing a set has a number attached.
+  const setValue = useMemo(() => {
+    if (!cards) return { total: 0, priced: 0 };
+    let total = 0;
+    let priced = 0;
+    for (const c of cards) {
+      const v = isLivePrice(c.price_source) ? (c.market_price_thb ?? 0) : 0;
+      if (v > 0) {
+        total += v;
+        priced += 1;
+      }
+    }
+    return { total, priced };
+  }, [cards]);
+
   const filteredCards = useMemo(() => {
     if (!cards) return [];
     let rows = cards;
@@ -217,6 +233,15 @@ export function CollectionBookView() {
                 {openSet.series_name}
                 {openSet.release_date ? ` · ${openSet.release_date.slice(0, 4)}` : ""} · {fmt(openSet.card_count)} {th ? "ใบในชุด" : "cards"}
               </div>
+              {setValue.priced > 0 && (
+                <div className="mt-1 text-xs text-white/45">
+                  {th ? "มูลค่าตลาดรวมทั้งชุด" : "Set market value"}{" "}
+                  <span className="font-semibold text-gold">฿{fmt(Math.round(setValue.total))}</span>{" "}
+                  <span className="text-white/30">
+                    ({fmt(setValue.priced)}/{fmt(openSet.card_count)} {th ? "ใบมีราคาจริง" : "priced"})
+                  </span>
+                </div>
+              )}
             </div>
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
@@ -260,7 +285,7 @@ export function CollectionBookView() {
                     sub={c.rarity || undefined}
                     image={c.image_small}
                     owned={owned.get(c.species) ?? 0}
-                    price={c.market_price_thb}
+                    price={isLivePrice(c.price_source) ? c.market_price_thb : null}
                     lang={lang}
                   />
                 ))}
@@ -482,4 +507,9 @@ function TileSkeletons() {
       ))}
     </div>
   );
+}
+
+/** Only a price the sync actually read from the market may be shown as a market value. */
+function isLivePrice(source: string | null | undefined): boolean {
+  return Boolean(source && source.startsWith("tcgdex market"));
 }
