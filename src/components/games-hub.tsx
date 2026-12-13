@@ -81,12 +81,12 @@ export function GamesHub() {
             <span className="gh-shelf__icon">{icon}</span>
             <div>
               <h2 className="font-display text-[15px] font-extrabold text-white sm:text-lg">{title}</h2>
-              <p className="text-xs text-white/45">
+              <p className="text-xs text-white/55">
                 {subtitle} · {list.length} {th ? "เกม" : "games"}
               </p>
             </div>
           </div>
-          <span className="hidden items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/25 sm:flex">
+          <span className="hidden items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40 sm:flex">
             {th ? "เลื่อนดูทั้งหมด" : "Scroll"} <ArrowRight className="h-3 w-3" />
           </span>
         </div>
@@ -219,7 +219,7 @@ export function GamesHub() {
         </>
       )}
 
-      <p className="mt-8 flex items-center gap-1.5 text-[11px] text-white/30">
+      <p className="mt-8 flex items-center gap-1.5 text-[11.5px] text-white/50">
         <Flame className="h-3 w-3" />
         {th
           ? "เกมทุกเกมใช้ระบบสุ่มที่ตรวจสอบได้ · เล่นอย่างมีสติ · 18+"

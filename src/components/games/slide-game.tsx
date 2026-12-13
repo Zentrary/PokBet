@@ -16,6 +16,7 @@ import { cn, fmt } from "@/lib/utils";
 import { useWinCelebration } from "@/lib/win-animations";
 import { particlePresets, useFullscreenParticles } from "@/lib/particles";
 import { rtpEngine } from "@/lib/rtp-stats";
+import { usePublicRtp } from "@/lib/use-public-rtp";
 
 /**
  * Carousel. A fairground wheel of multiplier wedges spins past a fixed needle.
@@ -53,6 +54,7 @@ function angleToMult(angle: number) {
 export function SlideGame() {
   const { lang } = useI18n();
   const th = lang === "th";
+  const rtpMap = usePublicRtp();
   const { profile } = useAuth();
   const { push } = useToast();
   const { config, loading: configLoading, usingDefaults } = useOriginalsConfig();
@@ -354,7 +356,14 @@ export function SlideGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy} />
+            <StakeAmountInput
+              value={pointsText}
+              onChange={setPointsText}
+              th={th}
+              max={maxStake}
+              disabled={busy}
+              rtpPercent={rtpMap.slide}
+            />
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
                 <span>{th ? "เป้า" : "Target"}</span>

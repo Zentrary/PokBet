@@ -1192,7 +1192,7 @@ export function CardUpgradeGame() {
                   <div className="flex items-center gap-1">
                       <span className="truncate text-[12px] font-semibold text-white/85">{selectedTarget.name}</span>
                       {autoTarget?.id === selectedTarget.id && (
-                        <span className="shrink-0 rounded bg-cyan/15 px-1 text-[9px] font-bold leading-4 text-cyan">
+                        <span className="shrink-0 rounded bg-cyan/15 px-1 text-[10px] font-bold leading-4 text-cyan">
                           {th ? "เลือกให้" : "AUTO"}
                         </span>
                       )}
@@ -1374,7 +1374,7 @@ export function CardUpgradeGame() {
                         </span>
                       )}
                       {!active && overMax && (
-                        <span className="absolute right-1 top-1 z-10 rounded bg-amber-400/20 px-1 text-[9px] font-bold leading-4 text-amber-200">
+                        <span className="absolute right-1 top-1 z-10 rounded bg-amber-400/20 px-1 text-[10px] font-bold leading-4 text-amber-200">
                           {th ? "เกิน x" : ">x"}
                           {maxWin.toFixed(0)}
                         </span>

@@ -415,7 +415,7 @@ export function SnakesGame() {
                 className="rounded-[0.8rem]"
                 medallion={
                   <div className="flex flex-col items-center gap-0.5">
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-emerald-200/45">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-200/45">
                       {th ? "ตัวคูณ" : "Multiplier"}
                     </span>
                     <span
@@ -426,7 +426,7 @@ export function SnakesGame() {
                     >
                       ×{fmtMult(mult)}
                     </span>
-                    <span className="mt-0.5 flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/30">
+                    <span className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">
                       {live ? (
                         <>
                           {th ? "เหลือ" : "Left"} <span className="font-mono text-emerald-300/80">{rollsLeft}</span>

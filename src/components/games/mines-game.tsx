@@ -639,7 +639,7 @@ export function MinesGame() {
                       {isPicked ? (
                         <span className="mines-tile-safe-reveal slot-pop flex flex-col items-center">
                           <Gem className="mines-tile-gem h-6 w-6 text-emerald-300" />
-                          <span className="mt-0.5 text-[9px] font-bold tabular-nums text-emerald-200/80">
+                          <span className="mt-0.5 text-[10px] font-bold tabular-nums text-emerald-200/80">
                             {String(picks.indexOf(tile) + 1).padStart(2, "0")}
                           </span>
                         </span>

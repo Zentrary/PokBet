@@ -314,7 +314,7 @@ export function TowerGame() {
                       <div className={cn("font-mono text-[12px] font-bold tabular-nums", isCurrent ? "text-cyan-200" : "text-white/55")}>
                         ×{multAt(f + 1, tiles).toFixed(2)}
                       </div>
-                      <div className={cn("font-mono text-[9.5px] font-semibold", isCurrent ? "text-cyan-200/70" : "text-white/35")}>
+                      <div className={cn("font-mono text-[10.5px] font-semibold", isCurrent ? "text-cyan-200/70" : "text-white/35")}>
                         #{f + 1}
                       </div>
                     </div>

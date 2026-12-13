@@ -641,7 +641,7 @@ export function ShellGame() {
                       aria-hidden
                       className="pointer-events-none absolute inset-x-0 bottom-full mb-1 flex justify-center"
                     >
-                      <span className="rounded-full border border-[#ffd166]/70 bg-[#2c1c06]/90 px-2 py-[1px] text-[9px] font-black uppercase tracking-[0.12em] text-[#ffe6a6] shadow-[0_4px_10px_rgba(0,0,0,0.6)]">
+                      <span className="rounded-full border border-[#ffd166]/70 bg-[#2c1c06]/90 px-2 py-[1px] text-[10px] font-black uppercase tracking-[0.12em] text-[#ffe6a6] shadow-[0_4px_10px_rgba(0,0,0,0.6)]">
                         {th ? "ที่เลือก" : "Yours"}
                       </span>
                     </span>
@@ -656,7 +656,7 @@ export function ShellGame() {
         {/* your stake, pushed out on the felt as chips */}
         {stake !== null && (
           <div className="pointer-events-none absolute bottom-[3.2%] right-[4%] z-40 flex flex-col items-end gap-1">
-            <span className="rounded-full border border-[#ffd166]/30 bg-black/50 px-2 py-[1px] font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#ffe0a3]">
+            <span className="rounded-full border border-[#ffd166]/30 bg-black/50 px-2 py-[1px] font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#ffe0a3]">
               {th ? "เดิมพัน" : "Stake"} {fmt(stake)}
             </span>
             <ChipStack amount={stake} size={20} max={4} />

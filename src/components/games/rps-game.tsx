@@ -17,6 +17,7 @@ import { cn, fmt } from "@/lib/utils";
 import { useWinCelebration } from "@/lib/win-animations";
 import { particlePresets, useFullscreenParticles } from "@/lib/particles";
 import { rtpEngine } from "@/lib/rtp-stats";
+import { usePublicRtp } from "@/lib/use-public-rtp";
 
 /**
  * Rock Paper Scissors, chained. Every win multiplies the running stake by the
@@ -88,7 +89,7 @@ function ShowdownCard({
         {who}
       </span>
       {winner ? (
-        <span className="absolute -top-2 right-2 rounded-full bg-emerald-400 px-1.5 text-[9px] font-black text-emerald-950">WIN</span>
+        <span className="absolute -top-2 right-2 rounded-full bg-emerald-400 px-1.5 text-[10px] font-black text-emerald-950">WIN</span>
       ) : null}
     </div>
   );
@@ -97,6 +98,7 @@ function ShowdownCard({
 export function RpsGame() {
   const { lang } = useI18n();
   const th = lang === "th";
+  const rtpMap = usePublicRtp();
   const { profile } = useAuth();
   const { push } = useToast();
   const { config, loading: configLoading, usingDefaults } = useOriginalsConfig();
@@ -297,7 +299,7 @@ export function RpsGame() {
                 <div
                   key={i}
                   className={cn(
-                    "flex h-5 w-5 items-center justify-center rounded-full border text-[9px] font-black transition-all",
+                    "flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-black transition-all",
                     state === "won" && "border-emerald-400/50 bg-emerald-400/20 text-emerald-300",
                     state === "lost" && "border-rose-500/50 bg-rose-500/20 text-rose-300",
                     state === "next" && "border-gold/60 bg-gold/15 text-gold animate-[tap-pulse_1600ms_ease-out_infinite]",
@@ -329,7 +331,7 @@ export function RpsGame() {
               <span className="font-mono text-[10px] font-black text-gold">×{fmtMult(mult)}</span>
               <span
                 className={cn(
-                  "rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider",
+                  "rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
                   !last && "text-white/25",
                   last?.outcome === "win" && "bg-emerald-400/15 text-emerald-300",
                   last?.outcome === "tie" && "bg-white/10 text-white/50",
@@ -338,7 +340,7 @@ export function RpsGame() {
               >
                 {!last ? (th ? "เดิมพัน" : "stake") : last.outcome === "win" ? (th ? "ชนะ" : "win") : last.outcome === "tie" ? (th ? "เสมอ" : "tie") : th ? "แพ้" : "lose"}
               </span>
-              <span className="text-[9px] text-white/25">{roundNo}/{maxRounds}</span>
+              <span className="text-[10px] text-white/25">{roundNo}/{maxRounds}</span>
             </div>
 
             <ShowdownCard
@@ -395,7 +397,14 @@ export function RpsGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={balance} demo={demo} th={th} />
-            <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxStake} disabled={busy || live} />
+            <StakeAmountInput
+              value={pointsText}
+              onChange={setPointsText}
+              th={th}
+              max={maxStake}
+              disabled={busy || live}
+              rtpPercent={rtpMap.rps}
+            />
             {!demo && !profile ? (
               <p className="rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2.5 text-center text-sm text-white/55">
                 {th ? "เข้าสู่ระบบเพื่อเล่นจริง หรือใช้โหมดทดลอง" : "Sign in to play for real, or switch to demo"}

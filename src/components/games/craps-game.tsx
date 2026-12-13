@@ -348,7 +348,7 @@ export function CrapsGame() {
                         {point ?? "OFF"}
                       </span>
                     </div>
-                    <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.16em] text-[#8ff0bf]/60">
+                    <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8ff0bf]/60">
                       {point ? (th ? "แต้มเป้า" : "POINT") : th ? "เปิดรอบ" : "COME OUT"}
                     </span>
                   </div>
@@ -361,7 +361,7 @@ export function CrapsGame() {
                     <span className="font-display text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#f3d9a0]/85">
                       {th ? "โพซิชั่น" : "PROPOSITION BETS"}
                     </span>
-                    <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[#f3d9a0]/45">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3d9a0]/45">
                       {th ? "รอบเดียว" : "ONE ROLL"}
                     </span>
                   </div>
@@ -395,7 +395,7 @@ export function CrapsGame() {
                         </span>
                       ))}
                     </span>
-                    <span className="hidden font-mono text-[8px] uppercase tracking-[0.14em] text-[#ffe6a6]/45 sm:block">
+                    <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#ffe6a6]/45 sm:block">
                       2 · 12 {th ? "จ่ายคู่" : "PAYS DOUBLE"}
                     </span>
                   </span>,

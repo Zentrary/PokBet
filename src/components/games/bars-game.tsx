@@ -249,7 +249,7 @@ export function BarsGame() {
           <div className="relative w-full max-w-[34rem] rounded-2xl border border-white/[0.07] bg-black/35 p-2.5">
             {/* the 1.0× reference line, so a short bar reads as a loss at a glance */}
             <div className="pointer-events-none absolute inset-x-2.5 bottom-[3.4rem] z-10 border-t border-dashed border-gold/25" />
-            <div className="pointer-events-none absolute bottom-[3.15rem] right-3 z-10 rounded bg-black/70 px-1 font-mono text-[8px] font-bold text-gold/50">1.0×</div>
+            <div className="pointer-events-none absolute bottom-[3.15rem] right-3 z-10 rounded bg-black/70 px-1 font-mono text-[10px] font-bold text-gold/50">1.0×</div>
 
             <div className="relative grid grid-cols-6 gap-1">
               {Array.from({ length: 30 }, (_, i) => {

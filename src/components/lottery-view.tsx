@@ -925,7 +925,7 @@ export function LotteryView() {
                 key={dz.tier}
                 className="rounded-xl border border-emerald-400/25 bg-emerald-500/[0.08] p-3 text-center"
               >
-                <div className="text-[9px] font-black uppercase tracking-[0.14em] text-emerald-200/70">
+                <div className="text-[10px] font-black uppercase tracking-[0.14em] text-emerald-200/70">
                   {th ? dz.label : dz.labelEn}
                 </div>
                 <div className="mt-1 font-display text-base font-extrabold tabular-nums leading-none text-emerald-100 sm:text-lg">

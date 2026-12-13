@@ -281,16 +281,20 @@
 
 ---
 
-## 7) ยังไม่ได้ทำ (เสนอเป็นคิวถัดไป)
+## 7) คิวงาน — สถานะปัจจุบัน
 
-1. **ไฮโลไทย** — ขยายตัวอักษรขั้นต่ำแล้ว แต่ควรจัดกลุ่มโซนเดิมพันใหม่และทดสอบการตัดบรรทัดบน 360px
-2. ~~แครปส์~~ — ขยายตัวอักษรแล้ว และเพิ่ม **คู่มืออ่านโต๊ะ** (`<details>` ใต้ผ้า) อธิบาย PASS / DON'T PASS / FIELD / โพซิชันครบทั้ง 4 ตระกูล
-3. ~~แบล็คแจ็ค/บาคาร่า/ป๊อกเด้ง~~ — บาคาร่า/ป๊อกเด้ง/วิดีโอโป๊กเกอร์ปรับไพ่และป้ายแล้ว; แบล็คแจ็คตรวจแล้วไม่ต้องแก้
-4. ~~บิงโก~~ — ชิปเลขบอลขยายแล้ว; ยังเหลือแอนิเมชันไฮไลต์การ์ดที่ชนะ
-5. ~~ยิงปลา / ฟานถัน~~ — ป้าย HUD ยิงปลา 10px/เทา 35% → 11.5px/เทา 55%, ฟานถัน/แข่งม้ายกป้าย eyebrow และหัวตารางลูกปัดเป็น 11px/ทอง 85%
-6. **ปกที่เหลือ** — รอบนี้เปลี่ยน **packs · snakes · slide** เป็นภาพวาดใหม่ (สว่าง 20.8 / 23.0 / 31.4)
-   รวมเป็น 6 ภาพใหม่จาก 3 รอบ; ภาพที่ยังเป็นของเดิม+ปรับแสงคือ tome · fishing-reef · dice · darts · bars และกลุ่มโต๊ะไพ่
-7. **ตารางเทียบ RTP/ความผันผวน** ในการ์ดเกม (ตามแนวทาง Stake) ถ้าต้องการความโปร่งใสเพิ่ม
+คิวเดิมถูกปิดครบแล้ว (รายละเอียดใน §8–§13):
+
+| # | งาน | สถานะ |
+|---|---|---|
+| 1 | ไฮโลไทย — จัดกลุ่มโซนเดิมพัน + ทดสอบ 360px | ✅ §9 + §12 (ผังยอดรวมแบบคู่กระจก) |
+| 2 | แครปส์ — guided bet slip | ✅ §9 (คู่มือ `<details>` ใต้ผ้า) |
+| 3 | ไพ่แบล็คแจ็ค/บาคาร่า/ป๊อกเด้ง | ✅ §8 + §10 (blinkjack ตรวจแล้วไม่ต้องแก้) |
+| 4 | บิงโก — ไฮไลต์เส้นที่ชนะ | ✅ §12 (กรอบทอง + pop ครั้งเดียว) |
+| 5 | ยิงปลา / ฟานถัน typography | ✅ §9 |
+| 6 | ปกเกมชุดใหม่ | ✅ §9–§10 (รวม 10 ภาพ) |
+| 7 | RTP / ความโปร่งใสบนการ์ดเกม | ✅ §11 + §13 (14 เกม) |
+| 8 | พื้นฐานตัวอักษรขั้นต่ำทั้งเว็บ | ✅ §13 (ไม่เหลือข้อความที่อ่านไม่ออกต่ำกว่า 10px) |
 
 ## 8) รอบที่ 2 — โต๊ะไพ่/โต๊ะคาสิโน (ต่อเนื่องในวันเดียวกัน)
 
@@ -428,4 +432,65 @@ curl 200 ที่ `/games/fishing`, `/games/fantan`, `/games/horseracing`, `/ga
 `npx next build` exit 0 · curl 200 ที่ `/games/bingo` และ `/games/hilothai` ·
 ยืนยันคำอธิบายผังใหม่ ("จ่ายเท่ากันทุกคู่") ใน HTML และยืนยันว่า CSS `bingo-cell-win`/`bingo-frame`
 ถูกคอมไพล์ลงไฟล์ CSS จริงที่เสิร์ฟให้หน้า `/games/bingo`
+
+## 13) รอบที่ 7 — ปิดคิวทั้งหมด: RTP ครบ 14 เกม + กวาดตัวอักษรขั้นต่ำทั้งเว็บ
+
+### 13.1 เพิ่ม read-out RTP ที่ปลอดภัยในฐานข้อมูล
+
+รอบที่ 5 แสดง RTP ได้เพียง 8 เกม เพราะ `tcg_stake_config()` ประกาศ edge ไว้แค่ชุดนั้น
+รอบนี้จึงเพิ่ม **ฟังก์ชันใหม่แบบเพิ่มอย่างเดียว (additive)** ไม่แก้ฟังก์ชันเดิมและไม่แตะ RLS:
+
+```sql
+create or replace function public.tcg_public_rtp()
+returns jsonb language sql stable security definer
+set search_path to 'public','pg_temp'
+as $$
+  select coalesce(jsonb_object_agg(game, round(100 - least(20, greatest(0, edge)), 1)), '{}'::jsonb)
+  from (
+    select regexp_replace(regexp_replace(key,'_house_edge_percent$',''),'_edge_percent$','') as game,
+           (value #>> '{}')::numeric as edge
+    from public.tcg_settings
+    where key like '%edge_percent' and (value #>> '{}') ~ '^[0-9]+(\.[0-9]+)?$'
+  ) s;
+$$;
+revoke all on function public.tcg_public_rtp() from public;
+grant execute on function public.tcg_public_rtp() to anon, authenticated;
+```
+
+- คืน **เฉพาะ RTP ที่คำนวณแล้ว** ไม่ส่งค่า edge ดิบ ไม่ส่งเพดานเดิมพัน/สถานะเกม/ค่าตั้งอื่นใด
+- ACL หลังรัน: `{postgres, service_role, anon, authenticated}` + `prosecdef = true` (ตรวจแล้ว)
+- ผลจริงจากฐานข้อมูล: chicken 97 · crash 97 · mines 97 · limbo 97 · dice 97 · hilo 97 · tower 97 ·
+  coinflip 98 · rps 98 · moles 98 · drill 98 · slide 98 · dragontower 98 · casebreak 88 · upgrade 82
+- **ถ้าต้องการย้อนกลับ:** `drop function if exists public.tcg_public_rtp();` (ไม่มีตาราง/ข้อมูลถูกแก้)
+
+### 13.2 ต่อสายเข้า UI
+
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `src/lib/use-public-rtp.ts` (ใหม่) | hook เรียก `tcg_public_rtp()` ครั้งเดียวต่อแท็บ และแคชผลไว้ (6 หน้ากดพร้อมกันยังเรียกครั้งเดียว); ค่าที่ผิดรูป/นอกช่วง 0–100 ถูกทิ้ง; ถ้าอ่านไม่สำเร็จ = ไม่แสดงอะไร ไม่เดาตัวเลข |
+| `dragontower` `moles` `rps` `drill` `slide` | ส่ง `rtpPercent={rtpMap.<game>}` เข้า `StakeAmountInput` (98%) |
+| `chicken` `crash` `mines` `limbo` `dice` `coinflip` `hilo` `tower` | คงเดิมจาก §11 (อ่าน edge จาก `useGameConfig()` ที่โหลดอยู่แล้ว) |
+| `casebreak` `upgrade` | ไม่แสดง — panel ที่ผู้เล่นเห็นเป็นการเดโม่/มูลค่ากล่อง ไม่ใช่เดิมพันพอยต์จริง |
+
+### 13.3 กวาดตัวอักษรขั้นต่ำทั้งเว็บ
+
+เดิมทั้งไซต์มีข้อความ **ต่ำกว่า 10px อยู่ 45 จุด** (บางจุด 8px) ซึ่งอ่านไม่ออกบนมือถือ:
+- เปลี่ยน `text-[8px]` → `text-[10px]`, `text-[9px]` → `text-[10px]`, `text-[9.5px]` → `text-[10.5px]`
+  รวม **42 จุดใน 18 ไฟล์** (`app-shell`, `home-view`, `lottery-view`, `ticker`, `stake-builder` และเกม
+  bars · card-upgrade · craps · crash · drill · fpc · hilothai · mines · moles · packs · rps · shell ·
+  snakes · tower · tradeup · casino/penalty-pitch) + อีก 3 จุดใน `src/app` (vault, wallet, admin chart)
+- **ข้อยกเว้นที่ตั้งใจ:** ตัวเลขมุมไพ่ใน `blackjack-game.tsx` คงไว้ 9px เพราะเป็นการพิมพ์บนหน้าไพ่จริง
+  (ขนาดมาตรฐานของการ์ด ไม่ใช่ label ของ UI)
+- ผลลัพธ์: ไม่เหลือข้อความระดับ UI ที่ต่ำกว่า 10px; ที่ยังเป็น 10px คือป้ายบนกระดาน/เหรียญที่พื้นที่จำกัด
+
+### 13.4 ล็อบบี้ `/games`
+
+- บรรทัดท้าย "ตรวจสอบได้ · 18+" 11px/30% → **11.5px/50%**
+- ป้าย "เลื่อนดูทั้งหมด" 25% → 40% และคำอธิบายใต้ชื่อ shelf 45% → 55%
+
+ตรวจสอบรอบนี้: `npx tsc --noEmit` ผ่าน · `npx eslint` ไฟล์ที่แตะ 0 error (เหลือ warning เดิม) ·
+`npx vitest run` 109/109 · `npx next build` exit 0 · curl 200 ที่ `/games`, `/games/moles`, `/games/rps`,
+`/games/drill`, `/games/slide`, `/games/dragontower`, `/games/upgrade`, `/games/packs`, `/games/snakes`,
+`/games/tradeup`, `/games/penalty`, `/games/fpc`, `/games/blackjack`, `/games/bars` ·
+เรียก `public.tcg_public_rtp()` บนฐานข้อมูลจริงแล้วได้ค่าครบ 15 เกมตามรายการข้างต้น
 

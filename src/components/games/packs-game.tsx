@@ -231,7 +231,7 @@ export function PacksGame() {
                     <Sparkles className="h-7 w-7 text-gold" />
                   </div>
                   <div className="font-mono text-lg font-black tracking-[0.18em] text-white/90">5 CARDS</div>
-                  <div className="rounded-full bg-black/40 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-gold/80">
+                  <div className="rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-gold/80">
                     {th ? "หมื่นเท่า" : "up to 10,000×"}
                   </div>
                 </div>
@@ -276,8 +276,8 @@ export function PacksGame() {
                         ) : null}
                         <Sparkles className={cn("h-4 w-4", style.text)} />
                         <div className={cn("font-mono text-[clamp(0.7rem,2.2vw,1.125rem)] font-black leading-none tabular-nums", style.text)}>×{fmtMult(card.mult)}</div>
-                        <div className={cn("max-w-full truncate px-0.5 text-[8px] sm:text-[9px] font-bold uppercase sm:tracking-[0.14em]", style.text)}>{style.name[th ? 0 : 1]}</div>
-                        <div className="absolute bottom-1 left-0 right-0 text-center font-mono text-[8px] text-white/25">
+                        <div className={cn("max-w-full truncate px-0.5 text-[10px] sm:text-[10px] font-bold uppercase sm:tracking-[0.14em]", style.text)}>{style.name[th ? 0 : 1]}</div>
+                        <div className="absolute bottom-1 left-0 right-0 text-center font-mono text-[10px] text-white/25">
                           {card.face}/7
                         </div>
                       </>

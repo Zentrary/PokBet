@@ -427,7 +427,7 @@ export function HiLoThaiGame() {
                       `sum:${n}`,
                       <span className="flex flex-col items-center leading-none">
                         <span className="font-mono text-[13px] font-black">{n}</span>
-                        <span className="text-[9.5px] font-semibold text-[#8e2418]/70">{sumPayout(n)}</span>
+                        <span className="text-[10.5px] font-semibold text-[#8e2418]/70">{sumPayout(n)}</span>
                       </span>,
                       null,
                       "py-1 bg-[#f7f2e6]",

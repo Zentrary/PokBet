@@ -189,7 +189,7 @@ export default function AdminHome() {
                     style={{ height: `${Math.max(2, (Number(row.opens) * 10 / max) * 100)}%` }}
                   />
                 </div>
-                <span className="text-[9px] tabular-nums text-white/30">{String(row.day).slice(5)}</span>
+                <span className="text-[10px] tabular-nums text-white/45">{String(row.day).slice(5)}</span>
               </div>
             ))}
           </div>
