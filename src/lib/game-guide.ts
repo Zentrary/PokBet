@@ -63,6 +63,8 @@ const COVERS = {
   packs: { image: "/games/packs.jpg", focus: "center 50%" },
   rps: { image: "/games/rps.jpg", focus: "center 50%" },
   tome: { image: "/games/tome.jpg", focus: "center 50%" },
+  // 2026-12-15: our own 5x3 slot.
+  aztec: { image: "/games/aztec/tile.webp", focus: "center 50%" },
 } as const;
 
 export const gameGuide: GuideEntry[] = [
@@ -949,6 +951,30 @@ export const gameGuide: GuideEntry[] = [
     tips: [
       ["ซื้อโบนัสเหมาะกับงบที่รับขาดทุนได้", "Bonus buy suits a budget that can take a loss"],
       ["สล็อตผันผวนสูง — กำหนดงบต่อเซสชัน", "Slots swing hard — set a session budget"],
+    ],
+  },
+  {
+    id: "aztec",
+    title: "Treasures of Aztec",
+    href: "/games/aztec",
+    chapter: "points",
+    cover: COVERS.aztec,
+    summary: ["สล็อต 5×3 สิบไลน์ ไวลด์คูณ ×2 ×3 ×5 ในฟรีสปิน", "A 5×3, ten-line slot — the wilds multiply inside the free spins."],
+    steps: [
+      ["เลือกเหรียญต่อไลน์ เดิมพันรวม = เหรียญ × 10 ไลน์", "Pick a coin per line — the total bet is the coin times the ten lines"],
+      ["กดหมุน เซิร์ฟเวอร์จับวงล้อและจ่ายผลในทรานแซกชันเดียว", "Spin: the server draws the reels and pays in one transaction"],
+      ["สแคทเทอร์ 3/4/5 ตัวเปิดฟรีสปิน 10/12/15 ตา", "Three, four or five scatters open 10, 12 or 15 free spins"],
+      ["ในฟรีสปิน ไวลด์ที่มีบนไลน์คูณไลน์นั้น ×2 ×3 หรือ ×5", "In free spins every wild on a line multiplies that line ×2, ×3 or ×5"],
+    ],
+    note: ["ซื้อฟรีสปินได้ที่ 80 เท่าของเดิมพันรวม", "The feature can be bought for 80x the total bet."],
+    details: [
+      ["RTP ที่วัดได้จริงบนเซิร์ฟเวอร์ 98.9% จากการจำลอง 180,000 สปิน", "The measured RTP is 98.9%, from 180,000 simulated spins on the server."],
+      ["สิบไลน์คงที่ ไม่มีways — แมตช์จากซ้ายอย่างน้อยสามวง", "Ten fixed lines, no ways — match at least three reels from the left."],
+      ["น้ำหนักวงล้อเก็บไว้ในฐานข้อมูล ไม่เคยส่งลงเบราว์เซอร์", "The reel weights stay in the database and never reach the browser."],
+    ],
+    tips: [
+      ["สล็อตผันผวนสูง — กำหนดงบต่อเซสชัน", "Slots swing hard — set a session budget"],
+      ["ฟรีสปินเก็บไว้ฝั่งเซิร์ฟเวอร์ ปิดแท็บแล้วกลับมาเล่นต่อได้", "Free spins are kept server-side, so closing the tab does not lose them"],
     ],
   },
 ];

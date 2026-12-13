@@ -161,6 +161,8 @@ export type HistoryGame =
   | "drill" | "moles" | "dragontower" | "snakes" | "slide" | "darts" | "bars" | "packs" | "rps" | "tome"
   // 2026-12-13: the five casino tables built this round.
   | "fpc" | "hilothai" | "shell" | "craps" | "penalty"
+  // 2026-12-15: the 5x3 Aztec slot.
+  | "aztec"
   ;
 
 export function useRoundHistory(game: HistoryGame, profileId: string | null) {
