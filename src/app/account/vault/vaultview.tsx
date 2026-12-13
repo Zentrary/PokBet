@@ -343,7 +343,7 @@ export function VaultView() {
         <div>
           <h1 className="font-display text-2xl font-extrabold">{t("vault.title")}</h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Badge className="border-gold/25 bg-gold/10 text-gold"><Coins className="h-3 w-3" /> {fmt(balance)}</Badge>
           <Badge>{filtered.length} {lang === "th" ? "ใบ" : "cards"}</Badge>
           {marketValue > 0 && (
