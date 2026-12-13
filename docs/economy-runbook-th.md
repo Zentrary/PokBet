@@ -13,7 +13,7 @@
 |---|---|---|
 | ทุกนาที | ดึงราคาการ์ดจาก tcgdex | `tcg_price_sync_apply()` + `tcg_price_sync_queue(400)` |
 | 05:05 | เก็บราคาประจำวันลงประวัติ | `tcg_snapshot_prices(120)` |
-| 05:10 | จัดระบบซองทั้งร้าน | `tcg_fit_pack_sizes(0.79, 6000, 3, 10)` |
+| 05:10 | จัดระบบซองทั้งร้าน + คำนวณการ์ดไฮไลต์ใหม่ | `tcg_daily_fit()` → ข้างในเรียก `tcg_fit_pack_sizes(0.79, 6000, 3, 10)` แล้ว `tcg_refresh_chase(3)` |
 | ทุกนาที | ออกรางวัลหวยที่ถึงเวลา | `tcg_lottery_run_due()` |
 | 03:17 | ล้างประวัติหวยเก่า | `tcg_lottery_purge_history()` |
 
@@ -38,8 +38,8 @@ select jobid, jobname, schedule, command from cron.job order by jobid;
 ## 2) คำสั่งที่ใช้บ่อย
 
 ```sql
--- รีไพรซ์ซองทั้งร้านเดี๋ยวนี้ (ปกติ cron ทำเองทุก 05:10)
-select public.tcg_fit_pack_sizes(0.79, 6000, 3, 10);
+-- รีไพรซ์ซองทั้งร้านเดี๋ยวนี้ (ปกติ cron ทำเองทุก 05:10) — ใช้ตัวเดียวกับ cron ดีที่สุด
+select public.tcg_daily_fit();
 
 -- ดูสุขภาพเศรษฐกิจรายซอง
 select pack_name, cards_per_pack, price_points,
@@ -80,10 +80,18 @@ select card_id, price_then, price_now, pct_7d
 select public.tcg_fit_pack_sizes(0.85, 8000, 3, 10);
 ```
 
-แล้วแก้ cron ให้ใช้ค่าเดียวกัน (ไม่เช่นนั้นพรุ่งนี้ 05:10 จะกลับไปใช้ค่าเดิม):
+แล้วแก้ "ตัวห่อ" ให้ใช้ค่าเดียวกัน (cron job 6 เรียก `tcg_daily_fit()` อยู่แล้ว จึงไม่ต้องแตะ cron):
 
 ```sql
-select cron.alter_job(6, command => 'select public.tcg_fit_pack_sizes(0.85, 8000, 3, 10);');
+create or replace function public.tcg_daily_fit() returns jsonb
+language plpgsql security definer set search_path to 'public','pg_temp' as $$
+begin
+  return jsonb_build_object(
+    'fit', public.tcg_fit_pack_sizes(0.85, 8000, 3, 10),
+    'chase', public.tcg_refresh_chase(3));
+end $$;
+
+select public.tcg_daily_fit();  -- รันมือหนึ่งครั้งเพื่อดูผลทันที
 ```
 
 ข้อควรรู้:
@@ -162,7 +170,7 @@ select slug, status, round(public.tcg_pack_rtp(id)*100,1) as rtp_pct
 from tcg_packs where status <> 'archived'
 order by rtp_pct desc nulls first;
 
-select public.tcg_fit_pack_sizes(0.79, 6000, 3, 10);  -- จัดขนาด+ราคาใหม่ทั้งระบบ
+select public.tcg_daily_fit();  -- จัดขนาด+ราคาใหม่ทั้งระบบ แล้วคำนวณการ์ดไฮไลต์ใหม่
 ```
 
 ปกติ cron `tcg-pack-reprice` (05:10) จะแก้ให้เองก่อนที่ผู้เล่นจะเจอ
