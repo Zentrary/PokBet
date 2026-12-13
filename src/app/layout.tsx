@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { SiteFavicon } from "@/components/site-favicon";
 import { PageTitleProvider } from "@/components/page-title";
 import { ViewportGuard } from "@/components/viewport-guard";
+import { ChunkRecovery } from "@/components/chunk-recovery";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -113,6 +114,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-[100vh] min-h-[100dvh] antialiased">
         {/* Watches rotation / tab switches / bfcache restores and strips stray geometry. */}
         <ViewportGuard />
+        {/* Reloads a tab that is still on the previous build when a game chunk 404s. */}
+        <ChunkRecovery />
         <Providers>
           {/* Applies the admin-configured favicon (Admin → Settings → ไอคอนเว็บ); renders nothing. */}
           <SiteFavicon />

@@ -1412,3 +1412,12 @@ snapshot ของวันนี้ (05:05) ถูกถ่ายไว้ **�
 **สิ่งที่ผู้ใช้ต้องทำเอง:** รีสตาร์ทโปรเจกต์ Supabase (Dashboard → Settings → General → Restart project) เพราะฝั่งเราไม่มีสิทธิ์รีสตาร์ท compute ได้จาก connector (คำสั่ง pause/restore ตอบ `Supabase could not be reached`)
 
 **ตรวจรับ:** tsc ผ่าน · vitest 125/125 (เพิ่ม 3) · `next build` ผ่าน
+
+## §57.1 หน้าสถานะที่ใช้ได้ตอนระบบล่ม + กู้แท็บที่ค้างเวอร์ชันเก่า
+
+- `/status` เดิมยิง fetch สองครั้งโดยไม่จำกัดเวลา → ตอนฐานข้อมูลล่ม หน้าสถานะเองก็ค้าง (ทั้งที่มันคือหน้าที่ไว้ใช้ตอนเกิดเหตุ) → ใส่ deadline 6s ทั้งคู่
+- เพิ่มบล็อก "เวอร์ชันที่เปิดให้ใช้ตอนนี้" อ่าน `VERCEL_GIT_COMMIT_SHA` / `VERCEL_GIT_COMMIT_MESSAGE` / `VERCEL_ENV` → ตอบคำถาม "เว็บอัปเดตแล้วหรือยัง" ได้โดยไม่ต้องเปิด dashboard
+- `ChunkRecovery` (mount ใน root layout): ถ้าแท็บที่เปิดค้างไว้โหลด chunk เก่าไม่เจอหลัง deploy (`Loading chunk failed` / dynamic import ล้ม) → reload เองหนึ่งครั้ง หน่วง 20 วินาทีกันลูป ถ้ายังพังซ้ำจะตกไปที่การ์ด error ของเส้นทางเกม
+- การ์ด error ของกล่องสุ่มและของเกมมีลิงก์ไป `/status` แล้ว
+
+**ตรวจรับ:** tsc ผ่าน · eslint ผ่าน · vitest 125/125 · `next build` ผ่าน
