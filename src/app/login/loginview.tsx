@@ -7,6 +7,14 @@ import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/components/providers";
 import { Button, Input } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
+import { signInFailureMessage } from "@/lib/auth-error";
+import { withTimeout } from "@/lib/with-timeout";
+
+/**
+ * Longer than a healthy sign-in (a few hundred ms) and shorter than a player's patience. A hung
+ * request is what turned an outage into a button that never finished loading.
+ */
+const SIGN_IN_DEADLINE_MS = 20_000;
 
 export function LoginView() {
   const { t, lang } = useI18n();
@@ -21,16 +29,19 @@ export function LoginView() {
     if (busy) return;
     setBusy(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: identifier.trim(),
-        password,
-      });
+      const { error } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: identifier.trim(),
+          password,
+        }),
+        SIGN_IN_DEADLINE_MS,
+      );
       if (error) throw error;
-    } catch {
+    } catch (error) {
+      // Say which failure it actually was: "wrong password" for a database that is down sends
+      // people into a retry loop that ends in a lockout.
       push(
-        lang === "th"
-          ? "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือไม่สามารถเข้าสู่ระบบได้"
-          : "Unable to sign in. Check your email and password.",
+        signInFailureMessage(error as { message?: string; code?: string; status?: number }, lang === "th"),
         "error",
       );
       return;
