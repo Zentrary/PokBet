@@ -119,6 +119,14 @@ export default function AdminSync() {
     { key: "ensure_tiers", label: lang === "th" ? "เติม tier ที่ขาดในซอง" : "Fill missing pack tiers", icon: Wand2 },
     { key: "refresh_chase", label: lang === "th" ? "จัด chase 3 ใบ/ชุด" : "Refresh chase cards", icon: Wand2 },
     { key: "fit_packs", label: lang === "th" ? "รีไพรซ์ + ตั้งสถานะซอง" : "Reprice & set pack status", icon: Layers },
+    // Round 55: the price-integrity chain. Quarantine runs first everywhere — a card without a
+    // trustworthy market price must be out of every pool before a pack is priced on it.
+    { key: "quarantine", label: lang === "th" ? "กักการ์ดราคาไม่น่าเชื่อถือ" : "Quarantine bad prices", icon: Wand2 },
+    { key: "fx_refresh", label: lang === "th" ? "ดึงอัตราแลกเปลี่ยนวันนี้" : "Fetch today's FX", icon: DownloadCloud },
+    { key: "fx_apply", label: lang === "th" ? "บันทึกอัตราแลกเปลี่ยน" : "Apply FX rates", icon: Database },
+    { key: "catalogue_sets", label: lang === "th" ? "รับรายชื่อชุด (รวมญี่ปุ่น)" : "Ingest set list", icon: Layers },
+    { key: "catalogue_cards", label: lang === "th" ? "รับการ์ดที่ยังขาด" : "Ingest missing cards", icon: Database },
+    { key: "catalogue_packs", label: lang === "th" ? "สร้างซองให้ชุดใหม่" : "Create packs for new sets", icon: Layers },
   ];
 
   /** One click health check: the standing economy rules, as eight pass/fail numbers. */

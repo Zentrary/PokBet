@@ -68,6 +68,8 @@ export default function PackDetailView({ slug }: { slug: string }) {
   const poolFocus = useRef<HTMLButtonElement | null>(null);
   const [poolQ, setPoolQ] = useState("");
   const [notFound, setNotFound] = useState(false);
+  // Market value of what is actually inside the pack, straight from the server's own EV table.
+  const [packValue, setPackValue] = useState<{ market_ev: number | null; price_points: number | null } | null>(null);
 
   // Real purchases are confirmed here and validated again by the server.
 
@@ -91,6 +93,16 @@ export default function PackDetailView({ slug }: { slug: string }) {
       if (active) setChase((cards as PoolCard[]) ?? []);
     };
     void load();
+    return () => { active = false; };
+  }, [slug]);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.rpc("tcg_pack_public_value", { p_slug: slug }).then(({ data }) => {
+      if (!active || !data) return;
+      const row = data as { market_ev: number | string | null; price_points: number | null };
+      setPackValue({ market_ev: row.market_ev === null ? null : Number(row.market_ev), price_points: row.price_points });
+    });
     return () => { active = false; };
   }, [slug]);
 
@@ -333,6 +345,13 @@ export default function PackDetailView({ slug }: { slug: string }) {
               <div className="text-xs text-white/40">
                 {lang === "th" ? "คงเหลือในกระเป๋า" : "Your balance"}: <span className="font-semibold text-white/80">{fmt(balance)}</span>
               </div>
+              {packValue?.market_ev != null && packValue.market_ev > 0 && (
+                <div className="w-full text-[11px] leading-relaxed text-white/40">
+                  {lang === "th"
+                    ? `มูลค่าตลาดรวมของการ์ดในซอง (ตามราคาตลาดวันนี้) ≈ ฿${fmt(Math.round(packValue.market_ev))}`
+                    : `Cards inside are worth about ฿${fmt(Math.round(packValue.market_ev))} at today's market price`}
+                </div>
+              )}
             </div>
           )}
 

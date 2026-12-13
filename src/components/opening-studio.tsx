@@ -857,6 +857,13 @@ export function OpeningStudio({
                   <span>{lang === "th" ? "คงเหลือ" : "Balance"}: <span className="font-semibold text-white">{fmt(result.data.balance)}</span></span>
                 </div>
               )}
+              {result.mode === "real" && marketValue > 0 && (
+                <p className="mx-auto mt-2 max-w-md text-[11px] leading-relaxed text-white/35">
+                  {lang === "th"
+                    ? "มูลค่าตลาดจริงอ้างอิงราคาซื้อ-ขายการ์ดวันนี้ (Cardmarket/TCGplayer) ส่วนมูลค่าขายคืนคือราคาที่ระบบรับซื้อคืนเป็นพอยต์"
+                    : "Real market = today's card prices (Cardmarket/TCGplayer). Buyback value is what we pay back in points."}
+                </p>
+              )}
             </div>
 
             <p className="mt-4 text-center text-[12px] text-white/35">
