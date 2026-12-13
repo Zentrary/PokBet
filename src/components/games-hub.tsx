@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dices, Flame, Layers, Search, X } from "lucide-react";
 import { GameTile } from "@/components/game-tile";
 import { games, type GameEntry } from "@/lib/games";
 import { gameTitle } from "@/lib/game-labels";
 import { useI18n } from "@/lib/i18n";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 /**
@@ -51,10 +52,38 @@ export function GamesHub() {
   const [query, setQuery] = useState("");
   const titleOf = (game: GameEntry) => gameTitle(game.id, th);
 
+  /**
+   * Only games that passed the back-office test arena are listed.
+   *
+   * `tcg_public_game_flags()` returns the boolean `*_enabled` state of every game (a game with no
+   * row stays visible), so "ถอดออกจากเว็บ" in the arena hides the tile on the next load instead of
+   * leaving a game that plays but is not finished in front of players.
+   */
+  const [offGames, setOffGames] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    let alive = true;
+    void supabase
+      .rpc("tcg_public_game_flags")
+      .then(({ data }) => {
+        if (!alive || !data) return;
+        const flags = data as Record<string, boolean>;
+        const off: Record<string, boolean> = {};
+        Object.keys(flags).forEach((id) => {
+          if (flags[id] === false) off[id] = true;
+        });
+        setOffGames(off);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const playable = games.filter((game) => !offGames[game.id]);
+
   // 43 items: filtering inline is cheaper than the bookkeeping a memo would add (and keeps the
   // React Compiler able to prove the value is fresh when the language switches).
   const q = query.trim().toLowerCase();
-  const matches = games.filter((game) => {
+  const matches = playable.filter((game) => {
     if (filter === "cards" && game.category !== "cards") return false;
     if (filter === "points" && game.category !== "points") return false;
     if (filter === "casino" && !CASINO_IDS.has(game.id)) return false;
@@ -133,7 +162,7 @@ export function GamesHub() {
               className={cn("gh-chip", filter === chip.id && "is-active")}
             >
               {th ? chip.th : chip.en}
-              <span className="gh-chip__count">{countFor(chip.id)}</span>
+              <span className="gh-chip__count">{countFor(chip.id, playable)}</span>
             </button>
           ))}
         </div>
@@ -195,9 +224,9 @@ export function GamesHub() {
   );
 }
 
-function countFor(filter: Filter) {
-  if (filter === "all") return games.length;
-  if (filter === "cards") return games.filter((g) => g.category === "cards").length;
-  if (filter === "casino") return games.filter((g) => CASINO_IDS.has(g.id)).length;
-  return games.filter((g) => g.category === "points").length;
+function countFor(filter: Filter, list: GameEntry[]) {
+  if (filter === "all") return list.length;
+  if (filter === "cards") return list.filter((g) => g.category === "cards").length;
+  if (filter === "casino") return list.filter((g) => CASINO_IDS.has(g.id)).length;
+  return list.filter((g) => g.category === "points").length;
 }
