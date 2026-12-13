@@ -19,6 +19,7 @@ import { Badge, Button, Card, Skeleton } from "@/components/ui";
 import { Seg } from "@/components/arcade-ui";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
+import { GAMES } from "@/components/admin/games-registry";
 import { useCasinoConfig, DEFAULT_CASINO_CONFIG, type CasinoConfig } from "@/lib/use-casino-config";
 import { fpcRtp } from "@/lib/fpc";
 import { lowHighRtp, type HiLoThaiPayouts } from "@/lib/hilothai";
@@ -271,11 +272,32 @@ export default function AuditPage() {
           <h1 className="font-display text-2xl font-extrabold">{th ? "ตรวจสอบระบบ" : "System audit"}</h1>
           <p className="mt-1 max-w-2xl text-sm text-white/45">
             {th
-              ? "เทียบ RTP ตามทฤษฎี (คำนวณจากค่าที่ตั้งไว้จริง) กับ RTP ที่จ่ายจริงในรอบที่ปิดแล้ว พร้อมตรวจช่วงเดิมพัน สถานะเกม และค่าที่อาจยังไม่ได้บันทึก"
-              : "Compares the theoretical RTP (from the live settings) with what settled rounds actually paid, and checks limits, enabled state and unsaved knobs."}
+              ? "หน้าดูอย่างเดียว — เทียบ RTP ตามทฤษฎี (คำนวณจากค่าที่ตั้งไว้จริง) กับ RTP ที่จ่ายจริงในรอบที่ปิดแล้ว พร้อมตรวจช่วงเดิมพัน สถานะเกม และค่าที่อาจยังไม่ได้บันทึก"
+              : "Read-only. Compares the theoretical RTP (from the live settings) with what settled rounds actually paid, and checks limits, enabled state and unsaved knobs."}
+          </p>
+          <p className="mt-1.5 max-w-2xl text-[12px] leading-5 text-white/30">
+            {th
+              ? `ทำไมมีแค่ 5 เกม: ทั้งห้าโต๊ะนี้เป็นเกมที่ผลตอบแทนคำนวณสดจากตัวคูณที่คุณตั้งไว้ (ไพ่ไฟ/ไฮโลไทย/เชลล์/แครปส์/เพนัลตี้) จึงมี "ทฤษฎี" ให้เทียบกับของจริงได้ ส่วนเกมอาร์เคดอีก ${
+                  GAMES.filter((g) => g.category !== "boxes").length - tables.length
+                } เกมมีสูตรตายตัวและไม่มีปุ่มปรับค่า ปรับค่าได้ที่หน้าจัดการเกม และดูสถานะเปิด/ปิดได้ที่สนามทดสอบ`
+              : `Why five games: these are the five tables whose return is computed live from the multipliers you set (FPC / Hi-Lo Thai / Shell / Craps / Penalty), so there is a theoretical number to compare against real play. The other ${
+                  GAMES.filter((g) => g.category !== "boxes").length - tables.length
+                } arcade games have fixed maths and no knobs — tune them (and see what is live) from the games page and the test arena.`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/games"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.10] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-white/65 transition hover:bg-white/[0.08] hover:text-white"
+          >
+            <Settings2 className="h-3.5 w-3.5" /> {th ? "ไปหน้าจัดการเกม" : "Game settings"}
+          </Link>
+          <Link
+            href="/admin/lab"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.10] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-white/65 transition hover:bg-white/[0.08] hover:text-white"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" /> {th ? "สนามทดสอบ" : "Test arena"}
+          </Link>
           <Seg
             value={days}
             onChange={(v) => setDays(v)}
@@ -416,7 +438,7 @@ export default function AuditPage() {
                   {defaultsInUse(t) && <span className="ml-1.5 text-amber-200/70">· {th ? "ยังใช้ค่าตั้งต้น" : "defaults"}</span>}
                 </div>
                 <Link href={`/admin/games/${t.id}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-gold/85 hover:text-gold">
-                  <Settings2 className="h-3.5 w-3.5" /> {th ? "ตั้งค่า" : "Settings"}
+                  <Settings2 className="h-3.5 w-3.5" /> {th ? "ไปปรับตัวคูณ" : "Tune multipliers"}
                 </Link>
               </div>
             </Card>
