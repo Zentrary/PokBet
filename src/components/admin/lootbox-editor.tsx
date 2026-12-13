@@ -448,6 +448,41 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
     setDraft((current) => ({ ...current, is_active: next }));
   };
 
+  /**
+   * Every item picture is fetched with HEAD and reported. A box can look finished in the editor and
+   * still show broken tiles to players when a picture was never committed or a deploy is stale, so
+   * the owner gets a straight "N รูปไม่ขึ้น" answer here instead of hearing it from a player.
+   */
+  const [artCheck, setArtCheck] = useState<{ checked: number; broken: string[] } | null>(null);
+  const [checkingArt, setCheckingArt] = useState(false);
+  const checkArt = async () => {
+    setCheckingArt(true);
+    const broken: string[] = [];
+    await Promise.all(
+      items.map(async (item) => {
+        const label = item.name_th?.trim() || item.name;
+        if (!item.image_url) {
+          broken.push(`${label} — ${th ? "ยังไม่ได้ใส่รูป" : "no image"}`);
+          return;
+        }
+        try {
+          const res = await fetch(item.image_url, { method: "HEAD", cache: "no-store" });
+          if (!res.ok) broken.push(`${label} — ${res.status}`);
+        } catch {
+          broken.push(`${label} — ${th ? "โหลดไม่ได้" : "unreachable"}`);
+        }
+      }),
+    );
+    setCheckingArt(false);
+    setArtCheck({ checked: items.length, broken: broken.sort() });
+    push(
+      broken.length === 0
+        ? th ? `รูปครบทั้ง ${items.length} ชิ้น` : `All ${items.length} pictures load`
+        : th ? `รูปไม่ขึ้น ${broken.length} ชิ้น` : `${broken.length} pictures do not load`,
+      broken.length === 0 ? "success" : "error",
+    );
+  };
+
   const saveItem = async (itemId: string) => {
     const item = itemDrafts[itemId];
     if (!item) return;
@@ -671,6 +706,34 @@ export function LootboxEditor({ boxId }: { boxId: string }) {
                 <p className="mt-0.5 text-[12px] leading-4 text-white/40">
                   {th ? "โอกาสคำนวณสดจากน้ำหนัก · สีแสดงเฉพาะระดับความหายาก" : "Chances are computed live from the weights · colour marks the rarity only"}
                 </p>
+                {items.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void checkArt()}
+                    disabled={checkingArt}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-white/70 transition hover:bg-white/[0.08] hover:text-white disabled:opacity-50"
+                  >
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    {checkingArt
+                      ? th ? "กำลังตรวจรูป…" : "Checking pictures…"
+                      : th ? "ตรวจรูปทั้งกล่อง" : "Check every picture"}
+                  </button>
+                )}
+                {artCheck && (
+                  <div
+                    className={cn(
+                      "mt-2 rounded-lg border px-2.5 py-1.5 text-[11px] leading-4",
+                      artCheck.broken.length === 0
+                        ? "border-emerald-400/25 bg-emerald-500/[0.08] text-emerald-200"
+                        : "border-amber-400/25 bg-amber-500/[0.08] text-amber-100",
+                    )}
+                  >
+                    {artCheck.broken.length === 0
+                      ? th ? `รูปครบทั้ง ${artCheck.checked} ชิ้น` : `All ${artCheck.checked} pictures load`
+                      : th ? `รูปไม่ขึ้น ${artCheck.broken.length} จาก ${artCheck.checked} ชิ้น: ${artCheck.broken.join(", ")}`
+                           : `${artCheck.broken.length} of ${artCheck.checked} do not load: ${artCheck.broken.join(", ")}`}
+                  </div>
+                )}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[

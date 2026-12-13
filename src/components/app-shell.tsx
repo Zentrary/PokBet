@@ -129,6 +129,39 @@ const NAV_ITEM_TONE: Record<string, string> = {
   "/leaderboard": "text-[#f59e0b]",
 };
 
+/**
+ * Some game screens sit under /games but belong to their own sidebar row.
+ * /games/lootbox/<slug> is the loot box a player just opened, /games/packs is the pack catalogue,
+ * /games/demo-slots is the slot hall.
+ */
+const GAME_ROUTE_ALIASES: { prefix: string; href: string }[] = [
+  { prefix: "/games/demo-slots", href: "/games/demo-slots" },
+  { prefix: "/games/lootbox", href: "/lootbox" },
+  { prefix: "/games/packs", href: "/packs" },
+];
+
+const NAV_HREFS: string[] = [...NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href)), "/admin"];
+
+/**
+ * Exactly one sidebar row may be highlighted.
+ *
+ * The old rule was `pathname.startsWith(href)`, so every screen under /games lit the casino lobby
+ * — opening a slot highlighted both "คาสิโนล็อบบี้" and "สล็อต", and opening a loot box left the
+ * lobby lit while the loot box row stayed dark. The winner is now the most specific match:
+ * aliases first, then the longest href that still prefix-matches.
+ */
+export function resolveNavActive(pathname: string): string | null {
+  for (const alias of GAME_ROUTE_ALIASES) {
+    if (pathname === alias.prefix || pathname.startsWith(`${alias.prefix}/`)) return alias.href;
+  }
+  let best: string | null = null;
+  for (const href of NAV_HREFS) {
+    const hit = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    if (hit && (!best || href.length > best.length)) best = href;
+  }
+  return best;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const { profile, balance, isStaff, signOut } = useAuth();
@@ -151,7 +184,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [logoBroken, setLogoBroken] = useState(false);
   const [contacts, setContacts] = useState<{ key: string; label: string; url: string }[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Collapsed on every load, like the international sites the owner compared against — the rail
+  // only expands when the player presses the panel button. Not persisted on purpose: reloading
+  // the site always shows the rail, never an open drawer.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
   const prevPath = useRef(pathname);
   const openRef = useRef(open);
@@ -222,11 +258,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
-  // The demo-slot lobby lives under /games, so the casino-lobby row must not light up on it.
-  const demoSlotsActive = pathname.startsWith("/games/demo-slots");
-  const lobbyActive = isActive("/games") && !demoSlotsActive;
-  const itemActive = (href: string) => (href === "/games" ? lobbyActive : isActive(href));
+  const isActive = (href: string) => resolveNavActive(pathname) === href;
+  const itemActive = isActive;
 
   return (
     <div className="flex min-h-[100vh] min-h-[100dvh] flex-col bg-[#0e1116]">
@@ -282,7 +315,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         key={item.href}
                         href={item.href}
                         collapsed={sidebarCollapsed}
-                        active={isActive(item.href) || (item.href === "/games" && lobbyActive) || (item.href === "/games/demo-slots" && demoSlotsActive)}
+                        active={itemActive(item.href)}
                         icon={<Icon className={`h-4 w-4 ${NAV_ITEM_TONE[item.href] ?? ""}`} />}
                         label={item.label(lang === "th", t)}
                         labelClass={item.labelClass}
@@ -659,7 +692,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {[
           { id: "menu", label: lang === "th" ? "เมนู" : "Menu", icon: Menu, action: () => { if (!open) setDrawerScrollY(window.scrollY); setOpen(true); }, active: open },
           { id: "packs", label: lang === "th" ? "ซอง" : "Packs", icon: Layers, href: "/packs" },
-          { id: "casino", label: lang === "th" ? "คาสิโน" : "Casino", icon: Dices, href: "/games", active: lobbyActive },
+          { id: "casino", label: lang === "th" ? "คาสิโน" : "Casino", icon: Dices, href: "/games" },
           { id: "slots", label: lang === "th" ? "สล็อต" : "Slots", icon: Sparkles, href: "/games/demo-slots" },
           { id: "lottery", label: lang === "th" ? "หวย" : "Lottery", icon: Ticket, href: "/lottery" },
           { id: "live", label: lang === "th" ? "ไลฟ์" : "Live", icon: Zap, href: "/live" },

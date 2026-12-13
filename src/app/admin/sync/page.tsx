@@ -1,7 +1,7 @@
 "use client";
 import { useDeferredEffect } from "@/lib/use-deferred-effect";
 import { useCallback, useState } from "react";
-import { CheckCircle2, Database, DownloadCloud, Layers, Loader2, RefreshCw, ShieldCheck, TriangleAlert, Wand2 } from "lucide-react";
+import { CheckCircle2, Database, DownloadCloud, Layers, Loader2, RefreshCw, ShieldCheck, TriangleAlert, Wallet, Wand2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
@@ -15,6 +15,22 @@ const QUEUE_LIMIT = 25;
 
 type EconomyCheck = { key: string; label_th: string; label_en: string; value: number; ok: boolean };
 type EconomyReport = { checked_at: string; checks: EconomyCheck[]; all_ok: boolean };
+type PayClaim = { id: string; status: string | null; amount: number | null; created_at: string | null; completed_at: string | null; error_code: string | null };
+type PayStatus = {
+  ok: boolean;
+  ready: boolean;
+  config: {
+    endpoint: string;
+    baseUrlSet: boolean;
+    endpointValid: boolean;
+    apiKeySet: boolean;
+    fingerprintSecretSet: boolean;
+    receiverPhone: string;
+    settingsReady: boolean;
+  };
+  claims: { tableReady: boolean; total: number; recent: PayClaim[] };
+  checkedAt: string;
+};
 
 function statusTone(status: string) {
   if (status === "done") return "border-emerald-400/30 bg-emerald-500/10 text-emerald-300";
@@ -32,6 +48,8 @@ export default function AdminSync() {
   const [loading, setLoading] = useState(true);
   const [report, setReport] = useState<EconomyReport | null>(null);
   const [checking, setChecking] = useState(false);
+  const [pay, setPay] = useState<PayStatus | null>(null);
+  const [payBusy, setPayBusy] = useState(false);
 
   const load = useCallback(async () => {
     const [{ count: series }, { count: sets }, { count: cards }, { count: imaged }, { count: packs }, { count: pool }, { data: queue }] =
@@ -49,7 +67,26 @@ export default function AdminSync() {
     setLoading(false);
   }, []);
 
+  const loadPay = useCallback(async () => {
+    setPayBusy(true);
+    const { data: session } = await supabase.auth.getSession();
+    const token = session.session?.access_token ?? "";
+    try {
+      const res = await fetch("/api/admin/angpao-status", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        cache: "no-store",
+      });
+      const body = (await res.json()) as PayStatus;
+      setPay(body);
+    } catch {
+      setPay(null);
+    } finally {
+      setPayBusy(false);
+    }
+  }, []);
+
   useDeferredEffect(() => load(), [load]);
+  useDeferredEffect(() => void loadPay(), [loadPay]);
 
   /** every pipeline step goes through one staff-guarded RPC (the individual sync
    *  functions are no longer callable by a player account at all) */
@@ -183,6 +220,95 @@ export default function AdminSync() {
           </div>
         </Card>
       </div>
+
+      <Card className="mt-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-1.5 font-display text-sm font-semibold">
+              <Wallet className="h-4 w-4 text-amber-300/80" /> {lang === "th" ? "ระบบเติมเงิน TrueMoney อั่งเปา" : "TrueMoney Ang Pao top-up"}
+            </div>
+            <div className="mt-0.5 text-[11px] text-white/35">
+              {lang === "th"
+                ? "เช็คว่าเซิร์ฟเวอร์ซอง กระเป๋ารับเงิน และตารางเคลมพร้อมจริง ก่อนผู้เล่นจะส่งซองเข้ามา"
+                : "Checks the voucher service, the merchant wallet and the claim table before a player sends a voucher."}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {pay && (
+              <Badge className={pay.ready ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300" : "border-amber-400/30 bg-amber-500/10 text-amber-200"}>
+                {pay.ready ? (lang === "th" ? "พร้อมรับซอง" : "Ready") : lang === "th" ? "ยังไม่พร้อม" : "Not ready"}
+              </Badge>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => void loadPay()} loading={payBusy}>
+              <RefreshCw className="h-4 w-4" /> {lang === "th" ? "ตรวจใหม่" : "Re-check"}
+            </Button>
+          </div>
+        </div>
+
+        {!pay ? (
+          <p className="mt-3 text-[12px] text-white/30">
+            {lang === "th" ? "ยังโหลดสถานะไม่ได้ — กด \"ตรวจใหม่\" อีกครั้ง" : "Status not loaded yet — press re-check."}
+          </p>
+        ) : !pay.ok ? (
+          <p className="mt-3 text-[12px] text-amber-200/80">
+            {lang === "th"
+              ? "อ่านสถานะไม่ได้ (ต้องเป็นแอดมินหรือสตาฟ และเซิร์ฟเวอร์ต้องมี Supabase key)"
+              : "Could not read the status (admin/staff only, and the server needs the Supabase key)."}
+          </p>
+        ) : (
+          <>
+            <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+              {[
+                { ok: pay.config.baseUrlSet && pay.config.endpointValid, th: "ที่อยู่เซิร์ฟเวอร์ซอง", en: "Voucher service URL", v: pay.config.endpoint || (lang === "th" ? "ยังไม่ตั้ง" : "not set") },
+                { ok: pay.config.apiKeySet, th: "API key ของเซิร์ฟเวอร์ซอง", en: "Service API key", v: pay.config.apiKeySet ? (lang === "th" ? "ตั้งแล้ว" : "set") : lang === "th" ? "ยังไม่ตั้ง" : "not set" },
+                { ok: pay.config.settingsReady, th: "เบอร์กระเป๋ารับเงิน", en: "Merchant wallet", v: pay.config.receiverPhone || (lang === "th" ? "ยังไม่ตั้ง" : "not set") },
+                { ok: pay.claims.tableReady, th: "ตารางเคลมซอง", en: "Claim table", v: `${fmt(pay.claims.total)} ${lang === "th" ? "รายการ" : "claims"}` },
+                { ok: pay.config.fingerprintSecretSet, th: "กุญแจเข้ารหัสซอง (กันเดารหัส)", en: "Voucher fingerprint secret", v: pay.config.fingerprintSecretSet ? (lang === "th" ? "ตั้งแล้ว" : "set") : lang === "th" ? "ยังไม่ตั้ง — ใช้ค่าเริ่มต้น" : "not set — falls back" },
+              ].map((row) => (
+                <div key={row.en} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${row.ok ? "border-white/6 bg-black/20" : "border-amber-400/30 bg-amber-500/10"}`}>
+                  {row.ok ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400/80" /> : <TriangleAlert className="h-4 w-4 shrink-0 text-amber-300/80" />}
+                  <span className="min-w-0 flex-1 truncate text-[12px] text-white/65">{lang === "th" ? row.th : row.en}</span>
+                  <span className="shrink-0 truncate font-mono text-[11px] text-white/45">{row.v}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 rounded-lg border border-white/6 bg-black/20 p-3">
+              <div className="text-[11px] font-semibold text-white/55">
+                {lang === "th" ? "ซองล่าสุด" : "Latest vouchers"}
+              </div>
+              {pay.claims.recent.length === 0 ? (
+                <p className="mt-1 text-[11px] text-white/30">
+                  {lang === "th" ? "ยังไม่เคยมีคนส่งซองเข้ามา — ถ้าลูกค้าส่งแล้วยังไม่เห็น แปลว่าปลายทางไม่ถึงเซิร์ฟเวอร์" : "No voucher has been submitted yet — if a player says they sent one, it never reached the server."}
+                </p>
+              ) : (
+                <div className="mt-1.5 space-y-1">
+                  {pay.claims.recent.slice(0, 5).map((claim) => (
+                    <div key={claim.id} className="flex items-center gap-2 text-[11px]">
+                      <span className="w-20 shrink-0 font-mono text-white/35">
+                        {claim.created_at ? new Date(claim.created_at).toLocaleString(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}
+                      </span>
+                      <span className={`shrink-0 rounded px-1.5 py-0.5 font-bold ${claim.status === "credited" ? "bg-emerald-500/15 text-emerald-300" : claim.status === "failed" ? "bg-red-500/15 text-red-300" : "bg-amber-500/15 text-amber-200"}`}>
+                        {claim.status ?? "unknown"}
+                      </span>
+                      <span className="font-mono text-white/55">{claim.amount === null ? "—" : `฿${fmt(claim.amount)}`}</span>
+                      {claim.error_code && <span className="truncate text-white/30">{claim.error_code}</span>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <p className="mt-2 text-[10px] leading-4 text-white/25">
+              {lang === "th"
+                ? "ตัวเลขนี้มาจากตัวแปรสภาพแวดล้อมของเซิร์ฟเวอร์โดยตรง จึงเป็นตัวชี้วัดจริงว่าซองที่ผู้เล่นส่งเข้ามาจะถูกเคลมได้หรือไม่"
+                : "These come straight from the server environment, so they are the real answer to whether a submitted voucher can be redeemed."}
+              {" "}
+              {new Date(pay.checkedAt).toLocaleTimeString(lang === "th" ? "th-TH" : "en-GB")}
+            </p>
+          </>
+        )}
+      </Card>
 
       <Card className="mt-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

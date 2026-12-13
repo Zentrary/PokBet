@@ -115,10 +115,14 @@ export default function AdminShipping() {
 
   return (
     <div>
-      <Card className="mb-5 p-4"><SettingsForm defaults={shippingDefaults} fields={shippingFields} /></Card>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="font-display text-2xl font-extrabold">{t("admin.shipping")}</h1>
+          <p className="mt-1 text-[12px] leading-5 text-white/40">
+            {lang === "th"
+              ? "คิวคำขอจัดส่งจากการ์ดในคลัง — เรียงจากใหม่ไปเก่า เปลี่ยนสถานะและใส่เลขพัสดุได้จากปุ่มท้ายรายการ"
+              : "Shipping requests for vault cards, newest first. Change the status and add a tracking number from the row."}
+          </p>
         </div>
         <div className="flex gap-2">
           <Select className="h-9 w-40 text-xs" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -132,6 +136,16 @@ export default function AdminShipping() {
           <Button size="sm" variant="ghost" onClick={() => void load()}><RefreshCw className="h-4 w-4" /></Button>
         </div>
       </div>
+
+      {/* CHANGED: the on/off switch used to sit above the page title, so the first thing on the
+          screen was a toggle with no context. It now lives under the heading as a labelled card. */}
+      <Card className="mt-3 p-4">
+        <div className="mb-2 flex items-center gap-1.5 font-display text-sm font-semibold">
+          <Truck className="h-4 w-4 text-emerald-300/80" />
+          {lang === "th" ? "การรับคำขอจัดส่ง" : "Shipping requests"}
+        </div>
+        <SettingsForm defaults={shippingDefaults} fields={shippingFields} />
+      </Card>
 
       {rows === null ? (
         <div className="mt-4 space-y-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
