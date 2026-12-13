@@ -35,6 +35,7 @@ type CardRow = {
   price_source: string | null;
   buyback_points: number | null;
   is_chase: boolean | null;
+  in_pool?: boolean | null;
 };
 
 const CARDS_PER_PAGE = 60;
@@ -290,6 +291,7 @@ export function CollectionBookView() {
                     owned={owned.get(c.species) ?? 0}
                     price={liveValue(c.price_source, c.market_price_thb) || null}
                     lang={lang}
+                    outsidePool={c.in_pool === false}
                     onOpen={() => setDetail(c)}
                   />
                 ))}
@@ -562,7 +564,9 @@ function CardSheet({ card, owned, lang, userId, onClose }: { card: CardRow | nul
             <div className="mt-2 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-[12px] text-white/55">
               {owned > 0
                 ? th ? `คุณมีการ์ดนี้ ${owned} ใบ` : `You own ${owned} cop${owned === 1 ? "y" : "ies"}.`
-                : th ? "ยังไม่เคยได้การ์ดใบนี้ — อยู่ในพูลของชุดนี้" : "Not in your notebook yet — it is in this set's packs."}
+                : card.in_pool === false
+                  ? th ? "ยังไม่เคยได้การ์ดใบนี้ — ใบนี้ไม่ได้อยู่ในซองของชุดนี้" : "Not in your notebook yet — this card is not in the set's packs."
+                  : th ? "ยังไม่เคยได้การ์ดใบนี้ — อยู่ในพูลของชุดนี้" : "Not in your notebook yet — it is in this set's packs."}
             </div>
             {market > 0 && (
               <p className="mt-2 text-[10px] leading-relaxed text-white/25">
@@ -576,7 +580,7 @@ function CardSheet({ card, owned, lang, userId, onClose }: { card: CardRow | nul
   );
 }
 
-function Tile({ name, sub, image, owned, price, lang, onOpen }: { name: string; sub?: string; image: string | null; owned: number; price?: number | null; lang: string; onOpen?: () => void }) {
+function Tile({ name, sub, image, owned, price, lang, outsidePool, onOpen }: { name: string; sub?: string; image: string | null; owned: number; price?: number | null; lang: string; outsidePool?: boolean; onOpen?: () => void }) {
   const th = lang === "th";
   return (
     <button
@@ -603,6 +607,10 @@ function Tile({ name, sub, image, owned, price, lang, onOpen }: { name: string; 
         {owned > 0 ? (
           <span className="flex shrink-0 items-center gap-0.5 rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">
             <Check className="h-2.5 w-2.5" />×{owned}
+          </span>
+        ) : outsidePool ? (
+          <span className="shrink-0 text-[10px] text-white/25" title={th ? "ไม่ได้อยู่ในพูลของซองที่ขายอยู่" : "not in any live pack pool"}>
+            {th ? "นอกพูล" : "not in packs"}
           </span>
         ) : (
           <span className="shrink-0 text-[10px] text-white/25">{th ? "ยังไม่เคยได้" : "not yet"}</span>
