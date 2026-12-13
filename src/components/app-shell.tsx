@@ -184,7 +184,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [logoBroken, setLogoBroken] = useState(false);
   const [contacts, setContacts] = useState<{ key: string; label: string; url: string }[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Collapsed on every load, like the international sites the owner compared against — the rail
+  // only expands when the player presses the panel button. Not persisted on purpose: reloading
+  // the site always shows the rail, never an open drawer.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
   const prevPath = useRef(pathname);
   const openRef = useRef(open);
