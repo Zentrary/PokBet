@@ -554,7 +554,7 @@ function CardSheet({ card, owned, lang, userId, onClose }: { card: CardRow | nul
                 <div className="text-[10px] text-white/30">
                   {locked
                     ? locked.status === "in_vault"
-                      ? th ? "ล็อกไว้ตอนได้การ์ด" : "locked at pull"
+                      ? th ? "ขั้นต่ำล็อกไว้ตอนได้การ์ด" : "floor set at pull"
                       : th ? "ขายคืนไปแล้ว" : "already sold"
                     : th ? "ยังไม่มีในคลัง" : "not in vault"}
                 </div>
@@ -570,7 +570,7 @@ function CardSheet({ card, owned, lang, userId, onClose }: { card: CardRow | nul
             </div>
             {market > 0 && (
               <p className="mt-2 text-[10px] leading-relaxed text-white/25">
-                {th ? "ราคาตลาดอัปเดตจาก tcgdex ทุกคืน · พอยต์ขายคืนล็อกไว้ตอนที่คุณได้การ์ด ไม่ขึ้นลงตามราคาวันนี้" : "Market price refreshes nightly from tcgdex · buyback points are locked at pull time and do not follow today's price."}
+                {th ? "ราคาตลาดอัปเดตจาก tcgdex ทุกคืน · พอยต์ขายคืนมีขั้นต่ำล็อกไว้ตอนได้การ์ด ถ้าราคาตลาดขึ้นจะได้ตามราคาใหม่ ไม่ลดต่ำกว่าขั้นต่ำ" : "Market price refreshes nightly from tcgdex · buyback has a floor set at pull time; if the market rises you get the higher amount, never less than the floor."}
               </p>
             )}
           </div>
