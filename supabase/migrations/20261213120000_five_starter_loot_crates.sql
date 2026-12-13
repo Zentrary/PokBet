@@ -39,8 +39,8 @@ insert into public.tcg_loot_items (box_id,name,image_url,rarity,weight,value_poi
 ('coin-jar-vault','เหรียญเงินหนึ่งบาท ร.9','/coins/coin-12.webp','epic',14,150,12),
 ('coin-jar-vault','เหรียญทองคำ 0.5 กรัม','/coins/coin-13.webp','epic',9,260,13),
 ('coin-jar-vault','เหรียญนักษัตรครบชุด','/coins/coin-14.webp','epic',6,320,14),
-('coin-jar-vault','เหรียญทองคำหนึ่งบาทจำลอง','/coins/coin-01.webp','legendary',3,450,15),
-('coin-jar-vault','เหรียญสะสมชุดใหญ่','/coins/coin-02.webp','legendary',1,500,16),
+('coin-jar-vault','เหรียญทองคำหนึ่งบาทจำลอง','/coins/coin-15.webp','legendary',3,450,15),
+('coin-jar-vault','เหรียญสะสมชุดใหญ่','/coins/coin-16.webp','legendary',1,500,16),
 ('desk-toy-vault','หุ่นยนต์จิ๋ว','/arttoys/arttoy-07.webp','common',180,10,1),
 ('desk-toy-vault','ลูกบิดกันเครียด','/arttoys/arttoy-08.webp','common',180,12,2),
 ('desk-toy-vault','ปากกาด้ามไม้','/arttoys/arttoy-09.webp','common',180,12,3),
@@ -55,9 +55,9 @@ insert into public.tcg_loot_items (box_id,name,image_url,rarity,weight,value_poi
 ('desk-toy-vault','โคมไฟตั้งโต๊ะ USB','/arttoys/arttoy-04.webp','rare',123,95,12),
 ('desk-toy-vault','อาร์ตทอยรุ่นจำกัด','/arttoys/arttoy-05.webp','epic',49,180,13),
 ('desk-toy-vault','โมเดลสะสมกล่องซีล','/arttoys/arttoy-06.webp','epic',38,240,14),
-('desk-toy-vault','อาร์ตทอยซีเคร็ต','/arttoys/arttoy-07.webp','epic',27,300,15),
-('desk-toy-vault','หุ่นคอลเลกชันขนาดใหญ่','/arttoys/arttoy-08.webp','legendary',11,420,16),
-('desk-toy-vault','โมเดลทองเหลืองสั่งทำ','/arttoys/arttoy-09.webp','legendary',5,480,17),
+('desk-toy-vault','อาร์ตทอยซีเคร็ต','/arttoys/arttoy-15.webp','epic',27,300,15),
+('desk-toy-vault','หุ่นคอลเลกชันขนาดใหญ่','/arttoys/arttoy-16.webp','legendary',11,420,16),
+('desk-toy-vault','โมเดลทองเหลืองสั่งทำ','/arttoys/arttoy-17.webp','legendary',5,480,17),
 ('retro-console-vault','ตลับเกมแปดบิต','/consoles/console-01.webp','common',120,30,1),
 ('retro-console-vault','จอยเกมมีสาย','/consoles/console-02.webp','common',120,35,2),
 ('retro-console-vault','แผ่นเกมยุคแรก','/consoles/console-03.webp','common',120,40,3),
@@ -70,10 +70,10 @@ insert into public.tcg_loot_items (box_id,name,image_url,rarity,weight,value_poi
 ('retro-console-vault','เครื่องเล่นมินิรีโทร','/consoles/console-10.webp','rare',119,170,10),
 ('retro-console-vault','คอนโซลต่อทีวีแปดบิต','/consoles/console-11.webp','rare',107,200,11),
 ('retro-console-vault','ชุดเครื่องเกมพร้อมตลับ','/consoles/console-12.webp','rare',95,240,12),
-('retro-console-vault','เครื่องเกมพกพารุ่นพิเศษ','/consoles/console-01.webp','epic',43,330,13),
-('retro-console-vault','คอนโซลรุ่นจำกัด','/consoles/console-02.webp','epic',33,400,14),
-('retro-console-vault','เครื่องเกมสะสมกล่องครบ','/consoles/console-03.webp','legendary',9,500,15),
-('retro-console-vault','คอนโซลซีลกล่อง','/consoles/console-04.webp','legendary',5,500,16),
+('retro-console-vault','เครื่องเกมพกพารุ่นพิเศษ','/consoles/console-13.webp','epic',43,330,13),
+('retro-console-vault','คอนโซลรุ่นจำกัด','/consoles/console-14.webp','epic',33,400,14),
+('retro-console-vault','เครื่องเกมสะสมกล่องครบ','/consoles/console-15.webp','legendary',9,500,15),
+('retro-console-vault','คอนโซลซีลกล่อง','/consoles/console-16.webp','legendary',5,500,16),
 ('daily-carry-vault','กระเป๋าผ้าใบเล็ก','/bags/bag-08.webp','common',90,40,1),
 ('daily-carry-vault','ซองใส่บัตรหนัง','/bags/bag-09.webp','common',90,45,2),
 ('daily-carry-vault','นาฬิกาสายยาง','/watches/watch-04.webp','common',90,50,3),
@@ -93,3 +93,10 @@ insert into public.tcg_loot_items (box_id,name,image_url,rarity,weight,value_poi
 ('daily-carry-vault','กระเป๋าดีไซเนอร์','/bags/bag-17.webp','legendary',82,500,17),
 ('daily-carry-vault','นาฬิกาสวิส','/watches/watch-07.webp','legendary',41,500,18)
 ) as v(slug,n,i,r,w,val,o) join public.tcg_loot_boxes b on b.slug=v.slug;
+
+-- Cheapest crate first, so a player with pocket change lands on the 10-point crate.
+with ranked as (
+  select id, row_number() over (order by price_points asc, sort_order asc) as rn
+  from public.tcg_loot_boxes where is_active
+)
+update public.tcg_loot_boxes b set sort_order = r.rn - 1, updated_at = now() from ranked r where b.id = r.id;
