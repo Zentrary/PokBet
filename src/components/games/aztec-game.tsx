@@ -20,6 +20,7 @@ import {
   blockArt,
   idleBoard,
   stepWays,
+  wildArt,
   winSet,
   type Board,
   type Info,
@@ -439,15 +440,18 @@ export function AztecGame() {
                       const meta = SYM[cell.c] ?? SYM.a;
                       const isWin = wins.has(`${r + 1}.${i}`);
                       const stage = cell.f ? WILD_STAGE[cell.f] : null;
-                      const src = stage ?? (isWin ? meta.lit : meta.img);
+                      const wild = cell.c === "wild";
+                      const src = stage ?? (wild ? wildArt(cell.s) : isWin ? meta.lit : meta.img);
                       return (
                         <div
                           key={`${r}-${i}`}
                           className={cn("azt-cell", isWin && "azt-cell-win", rolling && "azt-cell-roll")}
-                          style={{
-                            flexGrow: cell.s,
-                            animationDelay: `${r * 70}ms`,
-                          }}
+                          style={
+                            {
+                              "--s": cell.s,
+                              animationDelay: `${r * 70}ms`,
+                            } as CSSProperties
+                          }
                         >
                           <span
                             className="azt-cell-bg"
@@ -464,7 +468,11 @@ export function AztecGame() {
                             src={src}
                             alt={th ? meta.th : meta.en}
                             draggable={false}
-                            className={cn(cell.c === "wild" && "azt-sym-wild", cell.c === "scatter" && "azt-sym-scatter")}
+                            className={cn(
+                              wild && "azt-sym-wild",
+                              wild && cell.s > 1 && "azt-sym-wild-tall",
+                              cell.c === "scatter" && "azt-sym-scatter",
+                            )}
                           />
                           {cell.f && (
                             <>

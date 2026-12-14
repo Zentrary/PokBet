@@ -163,6 +163,9 @@
 .azt-plate {
   position: relative;
   flex: 0 1 auto;
+  /* The board is shorter than it used to be, so the slack in the cabinet is taken above and below
+     the plate instead of pooling under the controls. */
+  margin-block: auto;
   padding: 6px;
   border-radius: 14px;
   background:
@@ -183,19 +186,26 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
-  aspect-ratio: 1 / 1.04;
+  /* PG's own cell art is 210 × 140 — six of them across and six down is a 1.5:1 board. Measured
+     off the live table (800 × 1422 capture, grid 788 × 517 = 1.52) before changing this from the
+     old 1:1.04, which made every cell a near-square instead of a wide stone. */
+  aspect-ratio: 1.5 / 1;
 }
 
+/* One row of the grid is one *span*, not one symbol: a two-row wild covers two. Six spans always
+   fill the plate, so reels 1 and 6 — five symbols, no top row — leave their empty row at the top
+   the way the original does, instead of stretching those five symbols 20 % taller than the rest. */
 .azt-reel {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 4px;
   min-height: 0;
 }
 
 .azt-cell {
   position: relative;
-  flex: 1 1 0;
+  flex: 0 0 calc((100% - 20px) * var(--s, 1) / 6);
   min-height: 0;
   border-radius: 6px;
   overflow: hidden;
@@ -260,6 +270,38 @@
 .azt-sym-wild > img:first-of-type,
 .azt-cell > img.azt-sym-wild {
   object-fit: contain;
+}
+
+/* A two-row wild uses PG's own two-row totem (`s_wild_b`, 210 × 280) instead of stretching the
+   square one. It sits on the bottom of its stack, the way the totem stands on the row below, and
+   rises into place on landing — the grow is the pack's two heights played against each other. */
+.azt-cell > img.azt-sym-wild-tall {
+  inset: 3% 3% 0;
+  height: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: 50% 100%;
+  animation: azt-wild-grow 260ms cubic-bezier(0.22, 0.9, 0.28, 1.06) both;
+}
+
+@keyframes azt-wild-grow {
+  from {
+    transform: scaleY(0.55) translateY(4%);
+    opacity: 0.3;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .azt-cell > img.azt-sym-wild-tall {
+    animation: none;
+  }
 }
 
 .azt-frame {

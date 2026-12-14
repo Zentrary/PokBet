@@ -5,10 +5,12 @@ import {
   BET_STEPS,
   FRAME,
   SYM,
+  WILD_ART,
   WILD_STAGE,
   blockArt,
   idleBoard,
   stepWays,
+  wildArt,
   winSet,
   type Step,
 } from "@/components/games/aztec/aztec-engine";
@@ -34,6 +36,22 @@ describe("aztec art contract", () => {
   it("points the wild stages and frames at real files", () => {
     const art = [...Object.values(WILD_STAGE), ...Object.values(FRAME)];
     expect(art.filter((src) => !onDisk(src))).toEqual([]);
+  });
+
+  it("gives the wild its own art for every standing height", () => {
+    // PG ships `s_wild_a/b/c/d` at 210 × 210 / 280 / 350 / 455 — one file per number of rows the
+    // totem covers. A two-row wild must not be the square tile stretched, so the span picks the file.
+    expect(WILD_ART.filter((src) => !onDisk(src))).toEqual([]);
+    expect(new Set(WILD_ART).size).toBe(WILD_ART.length);
+    expect(wildArt(1)).toBe(WILD_ART[0]);
+    expect(wildArt(2)).toBe(WILD_ART[1]);
+  });
+
+  it("clamps a bad span instead of naming a file that is not there", () => {
+    expect(wildArt(0)).toBe(WILD_ART[0]);
+    expect(wildArt(-3)).toBe(WILD_ART[0]);
+    expect(wildArt(9)).toBe(WILD_ART[WILD_ART.length - 1]);
+    expect(wildArt(Number.NaN)).toBe(WILD_ART[0]);
   });
 
   it("ships a carved block for every row span the board can ask for", () => {

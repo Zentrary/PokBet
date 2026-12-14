@@ -64,6 +64,20 @@ export const SYM: Record<string, SymArt> = {
   scatter: { img: A("s-scatter"), lit: A("s-scatter-win"), th: "สแคทเทอร์", en: "Scatter", tall: true },
 };
 
+/**
+ * The totem ships at four heights in PG's own pack — `s_wild_a/b/c/d`, 210 × 210 / 280 / 350 / 455 —
+ * because a wild can stand two rows tall and the real game swaps in the art for that height instead
+ * of stretching a square one. `height_max` for wild is 2 today, so only the first two are reachable;
+ * the 3- and 4-row frames are sliced from the same dump so a taller setting would already have art.
+ */
+export const WILD_ART = [A("s-wild"), A("s-wild-2"), A("s-wild-3"), A("s-wild-4")];
+
+/** Wild art for a 1–4 row span. Clamped, so a bad board cannot produce a broken src. */
+export function wildArt(span: number): string {
+  const n = Math.min(WILD_ART.length, Math.max(1, Math.round(span || 1)));
+  return WILD_ART[n - 1];
+}
+
 /** Wilds-on-the-Way stages: silver frame → gold frame → full wild. */
 export const WILD_STAGE: Record<"silver" | "gold", string> = {
   silver: A("s-wild-silver"),
