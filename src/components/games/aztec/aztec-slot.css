@@ -1,18 +1,24 @@
-/* Treasures of Aztec — the cabinet (rebuilt 2026-12-14).
+/* Treasures of Aztec — cabinet styles.
  *
- * Scoped to `.azt-` so nothing leaks into the other boards. The reference is PG Soft's own
- * cabinet: a carved stone frame with gold trim, a gold "ways" banner on top and a gold win banner
- * underneath, then the bet bar and the round spin button. Everything is plain DOM so a phone
- * without WebGL still plays.
+ * Everything here follows the real machine's portrait layout: the temple background fills the
+ * screen, the six reels sit on carved stone blocks over a dark plaque, and the controls live in a
+ * single gold bar under the board. Colours are sampled from the operator's PG Soft art pack.
  */
 
 .azt-stage {
-  position: relative;
-  width: 100%;
+  --azt-gold: #f4c96b;
+  --azt-gold-deep: #a9711f;
+  --azt-stone: #2b1a12;
+  --azt-stone-dark: #150c07;
+  --azt-jade: #2fbfa0;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
   overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: #0b0805;
+  background: #0c0704;
+  color: #fff7e8;
+  font-family: inherit;
   isolation: isolate;
 }
 
@@ -22,8 +28,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 42%;
-  opacity: 0.9;
+  object-position: 50% 34%;
   z-index: 0;
 }
 
@@ -32,8 +37,9 @@
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(120% 80% at 50% 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.7) 100%);
+    radial-gradient(120% 70% at 50% 12%, rgba(0, 0, 0, 0) 30%, rgba(6, 3, 1, 0.72) 100%),
+    linear-gradient(180deg, rgba(6, 3, 1, 0.55) 0%, rgba(6, 3, 1, 0.08) 26%, rgba(6, 3, 1, 0.5) 68%, rgba(6, 3, 1, 0.92) 100%);
+  pointer-events: none;
 }
 
 .azt-cabinet {
@@ -41,494 +47,637 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 10px 14px;
+  width: min(100%, 520px);
+  height: 100%;
+  padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  gap: 6px;
 }
 
-/* ── top bar ─────────────────────────────────────────────────────────────── */
+/* ---------------------------------------------------------------- header */
+
 .azt-topbar {
   display: flex;
-  width: 100%;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  flex: 0 0 auto;
 }
 
 .azt-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(10, 12, 14, 0.6);
-  padding: 5px 9px;
-  font-size: 11px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.72);
-  transition: color 0.15s ease, background 0.15s ease;
-}
-
-.azt-back:hover {
-  background: rgba(24, 28, 33, 0.85);
-  color: #fff;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  color: #ffe9be;
+  background: linear-gradient(180deg, rgba(72, 44, 20, 0.9), rgba(30, 17, 8, 0.9));
+  border: 1px solid rgba(244, 201, 107, 0.5);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 .azt-logo {
-  height: clamp(30px, 6vw, 46px);
-  width: auto;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
-  user-select: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 54px;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
 }
 
 .azt-rtp {
-  border-radius: 10px;
-  border: 1px solid rgba(255, 205, 110, 0.35);
-  background: rgba(60, 38, 8, 0.55);
-  padding: 4px 7px;
+  flex: 0 0 auto;
   font-size: 10px;
   font-weight: 800;
-  color: #ffd98a;
-  white-space: nowrap;
+  letter-spacing: 0.02em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #2a1607;
+  background: linear-gradient(180deg, #fbe1a1, #dfa949);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 .azt-rtp-off {
-  border-color: rgba(255, 120, 120, 0.35);
-  background: rgba(70, 12, 12, 0.55);
-  color: #ffb3b3;
+  color: #ffd8d8;
+  background: linear-gradient(180deg, #7a2626, #4a1414);
 }
 
-/* ── ways banner ─────────────────────────────────────────────────────────── */
+/* ---------------------------------------------------------------- ways counter */
+
 .azt-ways {
+  flex: 0 0 auto;
   display: flex;
-  min-width: 42%;
   align-items: baseline;
   justify-content: center;
   gap: 6px;
-  border-radius: 12px;
-  border: 2px solid #b9863a;
-  background: linear-gradient(180deg, #4c3416 0%, #2a1c0a 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 222, 150, 0.4), 0 4px 14px rgba(0, 0, 0, 0.5);
-  padding: 3px 16px;
+  padding: 2px 0 0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 
 .azt-ways-num {
-  font-family: var(--font-display, inherit);
-  font-size: clamp(15px, 3.4vw, 20px);
+  font-size: 20px;
   font-weight: 900;
+  letter-spacing: 0.01em;
   color: #ffe6ad;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
-  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .azt-ways-label {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  color: rgba(255, 226, 170, 0.75);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(255, 230, 173, 0.7);
 }
 
-/* ── board ───────────────────────────────────────────────────────────────── */
+/* ---------------------------------------------------------------- reels */
+
+.azt-plate {
+  position: relative;
+  flex: 0 1 auto;
+  padding: 6px;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(46, 27, 15, 0.96), rgba(18, 10, 5, 0.98));
+  border: 1px solid rgba(244, 201, 107, 0.42);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 10px 26px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 226, 160, 0.18);
+}
+
+.azt-plate-rolling {
+  border-color: rgba(255, 226, 160, 0.8);
+}
+
 .azt-board {
   position: relative;
-  display: flex;
-  width: min(100%, 520px);
-  gap: 3px;
-  border-radius: 14px;
-  border: 3px solid #6d4a1f;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.35)),
-    #1d3a34;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 205, 120, 0.22),
-    0 10px 30px rgba(0, 0, 0, 0.6);
-  padding: 5px;
-  aspect-ratio: 6 / 5.35;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  aspect-ratio: 1 / 1.04;
 }
 
 .azt-reel {
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
-  gap: 3px;
-  min-width: 0;
+  gap: 4px;
+  min-height: 0;
 }
 
 .azt-cell {
   position: relative;
-  display: flex;
   flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 8px;
-  background:
-    radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.28) 70%),
-    #2a5249;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 6px rgba(0, 0, 0, 0.45);
   min-height: 0;
-}
-
-.azt-cell img {
-  width: 82%;
-  height: 82%;
-  object-fit: contain;
-  pointer-events: none;
-  user-select: none;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
-}
-
-.azt-cell-tall img {
-  width: 86%;
-  height: 90%;
-}
-
-.azt-frame-silver::after,
-.azt-frame-gold::after {
-  content: "";
-  position: absolute;
-  inset: 4%;
   border-radius: 6px;
-  pointer-events: none;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.55);
 }
 
-.azt-frame-silver::after {
-  border: 2px solid rgba(220, 232, 240, 0.85);
-  box-shadow: inset 0 0 10px rgba(220, 232, 240, 0.35), 0 0 8px rgba(200, 220, 235, 0.4);
-}
-
-.azt-frame-gold::after {
-  border: 2px solid rgba(255, 206, 110, 0.95);
-  box-shadow: inset 0 0 12px rgba(255, 200, 90, 0.45), 0 0 10px rgba(255, 190, 70, 0.55);
+.azt-cell > img:first-of-type {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+  transform: scale(1);
+  transition: transform 140ms ease-out, filter 140ms ease-out;
 }
 
 .azt-cell-win {
-  animation: azt-pop 0.45s ease-out;
   box-shadow:
-    inset 0 0 0 2px rgba(255, 224, 140, 0.9),
-    inset 0 0 18px rgba(255, 208, 96, 0.55),
-    0 0 16px rgba(255, 196, 64, 0.55);
+    inset 0 0 0 2px rgba(255, 224, 150, 0.9),
+    inset 0 0 14px rgba(255, 196, 84, 0.55);
 }
 
-@keyframes azt-pop {
-  0% { transform: scale(0.86); }
-  60% { transform: scale(1.04); }
-  100% { transform: scale(1); }
+.azt-cell-win > img:first-of-type {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 6px rgba(255, 206, 108, 0.85));
+}
+
+.azt-cell-roll > img:first-of-type {
+  animation: azt-roll 260ms ease-out both;
+}
+
+@keyframes azt-roll {
+  from {
+    transform: translateY(-38%) scale(0.94);
+    opacity: 0.25;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.azt-sym-wild > img:first-of-type,
+.azt-cell > img.azt-sym-wild {
+  object-fit: contain;
+}
+
+.azt-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(255, 226, 160, 0.55));
 }
 
 .azt-flash {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: radial-gradient(60% 50% at 50% 50%, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 70%);
-  font-family: var(--font-display, inherit);
-  font-size: clamp(22px, 6vw, 40px);
+  top: 6%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 16px;
   font-weight: 900;
-  color: #ffe9b0;
-  text-shadow: 0 3px 0 #6a3d0a, 0 0 22px rgba(255, 190, 60, 0.8);
-  animation: azt-float 1.4s ease-out forwards;
+  color: #fff6da;
+  background: linear-gradient(180deg, rgba(120, 66, 18, 0.92), rgba(60, 29, 6, 0.92));
+  border: 1px solid rgba(255, 226, 160, 0.75);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  animation: azt-pop 220ms ease-out both;
   pointer-events: none;
 }
 
-@keyframes azt-float {
-  0% { opacity: 0; transform: translateY(10px) scale(0.9); }
-  18% { opacity: 1; transform: translateY(0) scale(1); }
-  75% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-14px); }
+@keyframes azt-pop {
+  from {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
-/* ── win banner + multiplier ─────────────────────────────────────────────── */
-.azt-cascade-bar {
-  width: min(100%, 520px);
-  border-radius: 10px;
-  border: 2px solid #2f6f86;
-  background: linear-gradient(180deg, #123b4d 0%, #0a2530 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.45);
-  padding: 4px 10px;
-  text-align: center;
-  font-size: clamp(11px, 2.6vw, 13px);
-  font-weight: 800;
-  color: #b6ecff;
-  letter-spacing: 0.2px;
-}
+/* ---------------------------------------------------------------- ribbon */
 
-.azt-cascade-bar-on {
-  border-color: #d8a53f;
-  background: linear-gradient(180deg, #6b4a15 0%, #3a2609 100%);
-  color: #ffe6ad;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
-}
-
-.azt-mult-wrap {
+.azt-ribbon {
+  flex: 0 0 auto;
   display: flex;
-  width: min(100%, 520px);
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(52, 31, 16, 0.9), rgba(24, 13, 6, 0.92));
+  border: 1px solid rgba(244, 201, 107, 0.3);
 }
 
 .azt-mult {
-  min-width: 74px;
-  border-radius: 10px;
-  border: 2px solid #8c6a2c;
-  background: linear-gradient(180deg, #3e2c10 0%, #1d1407 100%);
-  padding: 2px 14px;
-  text-align: center;
-  font-family: var(--font-display, inherit);
-  font-size: clamp(18px, 4.4vw, 26px);
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 14px;
   font-weight: 900;
-  color: #ffe0a0;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
-  transition: transform 0.2s ease;
+  color: #3a2008;
+  background: linear-gradient(180deg, #ffe9b6, #dda54a);
+  font-variant-numeric: tabular-nums;
 }
 
 .azt-mult-hot {
-  border-color: #ffd26a;
-  color: #fff3cd;
-  box-shadow: 0 0 16px rgba(255, 190, 60, 0.55);
-  transform: scale(1.06);
+  color: #3d0f00;
+  background: linear-gradient(180deg, #ffe08a, #f0771d);
+  box-shadow: 0 0 12px rgba(240, 119, 29, 0.65);
+}
+
+.azt-win {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(255, 232, 180, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.azt-win-on {
+  color: #fff2cf;
+  text-shadow: 0 0 10px rgba(255, 196, 84, 0.7);
 }
 
 .azt-fs {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(120, 230, 200, 0.4);
-  background: rgba(10, 60, 52, 0.6);
-  padding: 3px 10px;
   font-size: 11px;
   font-weight: 800;
-  color: #9df6db;
+  color: #2a1607;
+  background: linear-gradient(180deg, #b7f3e2, #4fd3b3);
 }
 
-/* ── bet bar + controls ──────────────────────────────────────────────────── */
-.azt-betbar {
+.azt-fs-off {
+  background: transparent;
+  color: rgba(255, 232, 180, 0.55);
+}
+
+/* ---------------------------------------------------------------- hud + controls */
+
+.azt-hud {
+  flex: 0 0 auto;
   display: grid;
-  width: min(100%, 520px);
-  grid-template-columns: 1.35fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 201, 107, 0.32);
+  background: rgba(244, 201, 107, 0.32);
 }
 
-.azt-balance,
-.azt-bet {
+.azt-hud-cell {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(8, 12, 14, 0.65);
-  padding: 5px 12px;
+  gap: 1px;
+  padding: 5px 4px;
+  background: linear-gradient(180deg, rgba(44, 26, 14, 0.96), rgba(20, 11, 6, 0.98));
 }
 
-.azt-balance-label {
-  font-size: 10px;
+.azt-hud-label {
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.3px;
-  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: rgba(255, 230, 173, 0.6);
 }
 
-.azt-balance-num {
-  font-size: 13px;
+.azt-hud-num {
+  font-size: 14px;
   font-weight: 900;
-  color: #ffe9b0;
+  color: #ffe6ad;
   font-variant-numeric: tabular-nums;
 }
 
 .azt-controls {
+  flex: 0 0 auto;
   display: flex;
-  width: min(100%, 520px);
   align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 2vw, 14px);
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
 }
 
 .azt-round {
+  position: relative;
   display: grid;
   place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: radial-gradient(120% 120% at 50% 0%, #2b3238 0%, #12171b 100%);
-  color: rgba(255, 255, 255, 0.8);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.5);
-  transition: transform 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
-}
-
-.azt-round:active { transform: scale(0.94); }
-.azt-round:disabled { opacity: 0.4; }
-
-.azt-small {
-  position: relative;
-  width: clamp(34px, 8.5vw, 42px);
-  height: clamp(34px, 8.5vw, 42px);
   font-size: 18px;
   font-weight: 900;
+  color: #ffe9be;
+  background: linear-gradient(180deg, rgba(78, 47, 22, 0.95), rgba(30, 17, 8, 0.95));
+  border: 1px solid rgba(244, 201, 107, 0.55);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 226, 160, 0.2);
+  transition: transform 90ms ease-out, filter 120ms ease-out;
+}
+
+.azt-round:active {
+  transform: scale(0.94);
+}
+
+.azt-round:disabled {
+  opacity: 0.45;
 }
 
 .azt-on {
-  border-color: rgba(120, 230, 160, 0.6);
-  color: #9df6c4;
-  box-shadow: 0 0 14px rgba(80, 220, 140, 0.4);
+  background: linear-gradient(180deg, #f7d489, #d79a32);
+  color: #3a2008;
 }
 
 .azt-auto-count {
   position: absolute;
-  bottom: -2px;
-  right: -2px;
-  min-width: 15px;
+  top: -3px;
+  right: -3px;
+  min-width: 16px;
+  height: 16px;
   border-radius: 999px;
-  background: #33ff88;
-  padding: 0 3px;
   font-size: 9px;
   font-weight: 900;
-  color: #05130c;
+  line-height: 16px;
+  text-align: center;
+  color: #2a1607;
+  background: #ffe6ad;
 }
 
 .azt-spin {
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(62px, 15vw, 78px);
-  height: clamp(62px, 15vw, 78px);
+  width: 78px;
+  height: 78px;
   border-radius: 999px;
-  border: 2px solid #ffce6a;
-  background: radial-gradient(circle at 50% 30%, #ff9a3c 0%, #c1361b 55%, #7d1c0d 100%);
+  background:
+    radial-gradient(circle at 50% 30%, #ffeab5 0%, #f2c25f 34%, #b57a1c 68%, #6d4210 100%);
+  border: 2px solid rgba(255, 236, 184, 0.85);
   box-shadow:
-    inset 0 2px 6px rgba(255, 220, 150, 0.5),
-    0 6px 18px rgba(0, 0, 0, 0.6),
-    0 0 22px rgba(255, 120, 40, 0.45);
-  transition: transform 0.12s ease, filter 0.2s ease;
+    0 6px 20px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(244, 201, 107, 0.35),
+    inset 0 2px 6px rgba(255, 250, 220, 0.7);
+  transition: transform 100ms ease-out, filter 140ms ease-out;
 }
 
-.azt-spin:active { transform: scale(0.95); }
-.azt-spin-off { filter: grayscale(0.55) brightness(0.75); }
+.azt-spin:active {
+  transform: scale(0.95);
+}
+
+.azt-spin-off {
+  filter: grayscale(0.5) brightness(0.7);
+}
 
 .azt-spin-ring {
   position: absolute;
-  inset: 6px;
+  inset: 7px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 235, 190, 0.45);
+  border: 2px dashed rgba(90, 52, 12, 0.55);
 }
 
 .azt-spin-core {
-  width: 60%;
-  height: 60%;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
-  background: radial-gradient(circle at 40% 30%, #ffd9a0 0%, #f08a1e 45%, #b83d0c 100%);
-  box-shadow: inset 0 -3px 8px rgba(120, 30, 0, 0.6);
+  background: conic-gradient(from 0deg, #5e3a10 0deg 40deg, #8a5a1c 40deg 80deg, #5e3a10 80deg 120deg, #8a5a1c 120deg 160deg, #5e3a10 160deg 200deg, #8a5a1c 200deg 240deg, #5e3a10 240deg 280deg, #8a5a1c 280deg 320deg, #5e3a10 320deg 360deg);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.6);
 }
 
 .azt-spin-busy {
-  width: 58%;
-  height: 58%;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
-  border: 3px solid rgba(255, 230, 180, 0.35);
-  border-top-color: #ffe6b0;
-  animation: azt-spin 0.8s linear infinite;
+  border: 4px solid rgba(94, 58, 16, 0.35);
+  border-top-color: #5e3a10;
+  animation: azt-spin 620ms linear infinite;
 }
 
 @keyframes azt-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* ── footer: feature buy ─────────────────────────────────────────────────── */
+/* ---------------------------------------------------------------- footer */
+
 .azt-footer {
+  flex: 0 0 auto;
   display: flex;
-  width: min(100%, 520px);
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 3px;
+  padding-top: 2px;
 }
 
 .azt-buy {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 200, 90, 0.45);
-  background: rgba(60, 36, 6, 0.7);
-  padding: 5px 10px;
-  font-size: 11px;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: 800;
-  color: #ffd98a;
-  white-space: nowrap;
+  color: #2a1607;
+  background: linear-gradient(180deg, #ffe6ad, #dda54a);
+  border: 1px solid rgba(255, 240, 200, 0.8);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
 }
 
-.azt-buy:disabled { opacity: 0.45; }
+.azt-buy:disabled {
+  opacity: 0.5;
+}
 
 .azt-hint {
   font-size: 10px;
-  line-height: 1.35;
-  color: rgba(255, 255, 255, 0.42);
-  text-align: right;
+  text-align: center;
+  color: rgba(255, 232, 180, 0.6);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
+
+/* ---------------------------------------------------------------- buy sheet */
 
 .azt-buy-sheet {
-  width: min(100%, 520px);
-  border-radius: 12px;
-  border: 1px solid rgba(255, 200, 90, 0.4);
-  background: rgba(12, 10, 6, 0.92);
-  padding: 10px 12px;
+  position: absolute;
+  inset: auto 12px 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(58, 34, 16, 0.98), rgba(22, 12, 6, 0.99));
+  border: 1px solid rgba(244, 201, 107, 0.6);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
 }
 
-.azt-buy-title { font-size: 13px; font-weight: 900; color: #ffe6ad; }
-.azt-buy-copy { margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.azt-buy-art {
+  width: 124px;
+  height: 124px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.azt-buy-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffe6ad;
+}
+
+.azt-buy-copy {
+  font-size: 11px;
+  text-align: center;
+  color: rgba(255, 232, 180, 0.75);
+}
 
 .azt-buy-row {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  width: 100%;
+  padding-top: 2px;
 }
 
 .azt-buy-cancel,
 .azt-buy-ok {
-  flex: 1;
-  border-radius: 9px;
-  padding: 7px 10px;
-  font-size: 11px;
+  flex: 1 1 0;
+  padding: 9px 0;
+  border-radius: 10px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .azt-buy-cancel {
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.7);
+  color: #ffe6ad;
+  background: rgba(255, 230, 173, 0.12);
+  border: 1px solid rgba(244, 201, 107, 0.35);
 }
 
 .azt-buy-ok {
-  border: 1px solid rgba(255, 210, 120, 0.5);
-  background: linear-gradient(180deg, #f0a63a 0%, #b96a12 100%);
-  color: #201003;
+  color: #2a1607;
+  background: linear-gradient(180deg, #ffe6ad, #dda54a);
 }
 
+/* ---------------------------------------------------------------- splash */
+
+.azt-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #0a0503;
+  animation: azt-fade-in 220ms ease-out both;
+}
+
+.azt-splash-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.92;
+}
+
+.azt-splash-logo {
+  position: relative;
+  width: min(78vw, 380px);
+  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.75));
+}
+
+.azt-splash-cta {
+  position: absolute;
+  bottom: 12%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #2a1607;
+  background: linear-gradient(180deg, #ffe6ad, #dda54a);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  animation: azt-breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes azt-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes azt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- error */
+
 .azt-error {
-  width: min(100%, 420px);
-  padding: 16px;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.8);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
 }
 
 .azt-retry {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 8px;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  padding: 6px 12px;
-  font-size: 11px;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: 800;
-  color: #fff;
+  color: #2a1607;
+  background: linear-gradient(180deg, #ffe6ad, #dda54a);
 }
 
-/* Phones: the cabinet keeps its proportions and the board stays square-ish. */
-@media (max-width: 480px) {
-  .azt-cabinet { gap: 6px; padding: 8px 8px 12px; }
-  .azt-board { aspect-ratio: 6 / 5.6; gap: 2px; padding: 4px; }
-  .azt-reel { gap: 2px; }
-  .azt-ways { min-width: 55%; }
-  .azt-footer { flex-direction: column; align-items: stretch; gap: 6px; }
-  .azt-hint { text-align: center; }
+@media (max-height: 700px) {
+  .azt-logo {
+    height: 42px;
+  }
+  .azt-spin {
+    width: 66px;
+    height: 66px;
+  }
+  .azt-round {
+    width: 38px;
+    height: 38px;
+  }
+  .azt-ways-num {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 900px) {
+  .azt-stage {
+    align-items: center;
+  }
+  .azt-cabinet {
+    height: min(100%, 900px);
+    padding: 12px;
+  }
 }
