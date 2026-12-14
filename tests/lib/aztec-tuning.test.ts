@@ -56,3 +56,30 @@ describe("aztec shipped tuning agrees with itself", () => {
     expect(play.indexOf('className="azt-controls"')).toBeGreaterThan(play.indexOf('className="azt-hud"'));
   });
 });
+
+/**
+ * The wild/scatter `win` clip lives in a Spine skeleton in the capture (`s_wild_b_atlas_symbols`):
+ * three staggered shines, a starburst, a zoom flash. The texture is not in the capture, so the FX
+ * are CSS — but their keyframe percentages are the clip's own seconds, and these tests keep the two
+ * from drifting apart.
+ */
+describe("aztec win FX follow the Spine clip's timing", () => {
+  const css = read("src/components/games/aztec/aztec-slot.css");
+
+  it("staggers the three shines by the clip's 0 / 67 / 167 ms", () => {
+    const game = read("src/components/games/aztec-game.tsx");
+    for (const delay of ['"0ms"', '"67ms"', '"167ms"']) expect(game).toContain(delay);
+    expect(css).toContain("@keyframes azt-fx-sweep");
+  });
+
+  it("runs the whole clip for 900 ms with the burst peaking at 37 % alpha", () => {
+    expect(css).toMatch(/\.azt-fx-shine \{[^}]*animation: azt-fx-sweep 900ms/);
+    const burst = css.slice(css.indexOf("@keyframes azt-fx-burst"), css.indexOf("@keyframes azt-fx-zoom"));
+    expect(burst).toContain("opacity: 0.37;");
+  });
+
+  it("turns the FX off for a player who asked for less motion", () => {
+    const reduced = css.slice(css.indexOf("prefers-reduced-motion: reduce"));
+    expect(reduced).toContain(".azt-fx-shine");
+  });
+});

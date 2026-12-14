@@ -265,6 +265,114 @@
   animation: azt-roll 260ms ease-out both;
 }
 
+/* ── win FX on the two symbols PG animates ──────────────────────────────────────────────────────
+   `s_wild_b_atlas_symbols` (the wild/scatter Spine in the capture) defines one clip called `win`:
+   shine_01 fades in at 0.000-0.167 s, shine_02 at 0.067-0.300 s, shine_03 at 0.167-0.433 s, a
+   starburst runs 0.233-0.867 s at 37 % alpha, and a zoom flash peaks at 0.200 s. Those numbers are
+   read from the skeleton JSON, not guessed — what is missing is the `symbols.png` texture they
+   draw, so the light is a gradient that moves the same way. */
+.azt-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.azt-fx-shine {
+  position: absolute;
+  inset: -20% -40%;
+  background: linear-gradient(
+    102deg,
+    transparent 38%,
+    rgba(255, 244, 214, 0.15) 44%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(255, 244, 214, 0.15) 56%,
+    transparent 62%
+  );
+  opacity: 0;
+  animation: azt-fx-sweep 900ms cubic-bezier(0.25, 0, 0.637, 1) both;
+}
+
+.azt-fx-burst {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 246, 214, 0.95) 0%,
+    rgba(255, 205, 94, 0.55) 38%,
+    transparent 68%
+  );
+  animation: azt-fx-burst 900ms linear both;
+}
+
+.azt-fx-zoom {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.85), transparent 62%);
+  animation: azt-fx-zoom 900ms cubic-bezier(0.25, 0, 0.637, 1) both;
+}
+
+@keyframes azt-fx-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-85%);
+  }
+  18% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: translateX(85%);
+  }
+}
+
+@keyframes azt-fx-burst {
+  0%,
+  25.9% {
+    opacity: 0;
+  }
+  44% {
+    opacity: 0.37;
+  }
+  66% {
+    opacity: 0.37;
+  }
+  96.3%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes azt-fx-zoom {
+  0%,
+  7.4% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.85;
+  }
+  96.3%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .azt-fx-shine,
+  .azt-fx-burst,
+  .azt-fx-zoom {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 @keyframes azt-roll {
   from {
     transform: translateY(-38%) scale(0.94);

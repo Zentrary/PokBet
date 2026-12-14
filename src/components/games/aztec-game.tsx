@@ -481,6 +481,19 @@ export function AztecGame() {
                                 <img className="azt-frame" src={FRAME[cell.f]} alt="" aria-hidden />
                               </>
                             )}
+                            {isWin && (wild || cell.c === "scatter") && (
+                              /* The wild and the scatter are the two symbols PG animates on a win: a
+                                 Spine `win` clip of three staggered shines, a starburst and a zoom
+                                 flash (see docs/aztec-fidelity-check.md, C3). The clip's own timing is
+                                 reproduced here; the shine art it uses is not in the capture. */
+                              <span className="azt-fx" aria-hidden>
+                                <span className="azt-fx-shine" style={{ animationDelay: "0ms" }} />
+                                <span className="azt-fx-shine" style={{ animationDelay: "67ms" }} />
+                                <span className="azt-fx-shine" style={{ animationDelay: "167ms" }} />
+                                <span className="azt-fx-burst" />
+                                <span className="azt-fx-zoom" />
+                              </span>
+                            )}
                           </div>
                         );
                       })}
