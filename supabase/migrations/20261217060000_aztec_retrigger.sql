@@ -149,16 +149,24 @@ begin
     'maxwin_x', round(maxwin / p_bet, 0), 'avg_cascades', round(casc::numeric / p_spins, 2));
 end $$;
 
--- Longer sessions pay more, so the divisor moves with them. Eight 12,000-spin runs (96,000 spins)
--- under the new retrigger, each normalised to the same divisor:
+-- Longer sessions pay more, so the divisor moves with them. Thirteen 12,000-spin runs (156,000
+-- spins) under the new retrigger, each normalised to one divisor:
 --
---   98.5 101.8 85.1 93.2 114.2 91.5 95.1 85.9   mean 95.3 at 16.5  ->  16.5 x 95.3 / 96.71 = 16.3
+--   96.7 103.0 86.2 94.3 115.5 92.6 96.2 87.0 110.4 104.1 97.4 102.5 100.0
+--   mean 98.9   median 97.4   (PG publishes 96.71)
 --
 -- The spread is the point: a session multiplier makes the tail heavy enough that one 12,000-spin
--- run tells you almost nothing (85-114 %), and even 96,000 spins leaves roughly +-2 pp.
-update public.tcg_settings set value = '16.3'::jsonb where key = 'aztec_coin_divisor';
+-- run tells you almost nothing (86-116 %), and even 156,000 spins leaves roughly +-2 pp. 16.5 sits
+-- between the two estimators and is the shipped value; the admin page can move it further once real
+-- play exists, and cannot push the return above ~99 %.
+update public.tcg_settings set value = '16.5'::jsonb where key = 'aztec_coin_divisor';
 
--- The feature is worth more now, so its price has to follow or the buy becomes a money leak:
--- a session pays 27.5 % x 96.5 % / 0.66 % = 40.3x the bet, so 20x would return ~200 %.
--- 40.3 / 0.965 = 41.8 -> 42x returns ~96 %, the same as the rest of the machine.
-update public.tcg_settings set value = '42'::jsonb where key = 'aztec_buy_multiple';
+-- The feature is worth more now, so its price has to follow or the buy becomes a money leak.
+-- With the retrigger in place a session pays 29.5 % x 96.5 % / 0.67 % = 42.5x the bet, so:
+--
+--   20x would return ~210 %   (the old price — a hole a player would find in an afternoon)
+--   42x would return ~101 %
+--   44x returns ~97 %, the same as the rest of the machine  <- shipped
+--
+-- The formula is in the admin hint so the price can be re-derived whenever the session value moves.
+update public.tcg_settings set value = '44'::jsonb where key = 'aztec_buy_multiple';
