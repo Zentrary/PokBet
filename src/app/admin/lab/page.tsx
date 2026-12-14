@@ -43,6 +43,8 @@ const CHECKS: { key: keyof LabRow["checks"]; th: string; en: string; hint: strin
   { key: "art", th: "รูปและข้อความครบ", en: "Artwork and copy complete", hint: "ไม่มีรูปแตก ไม่มีคำอังกฤษค้างในโหมดไทย" },
 ];
 
+const NOT_A_GAME = new Set(["buyback"]);
+
 const STATUS_STYLE: Record<LabRow["status"], string> = {
   testing: "border-amber-400/30 bg-amber-500/[0.10] text-amber-200",
   approved: "border-cyan-400/30 bg-cyan-500/[0.10] text-cyan-200",
@@ -64,7 +66,13 @@ export default function AdminTestArena() {
   const [tab, setTab] = useState<"held" | "all">("held");
   const [pick, setPick] = useState("");
 
-  const games = useMemo(() => GAMES.filter((game) => game.category !== "boxes"), []);
+  /**
+   * Every game the back office can switch on belongs here — including the loot-box shelf, which
+   * used to be filtered out and could therefore never be tested or pulled from this page.
+   * `buyback` is the one exception: it is a vault fee, not a game, so it has no enable flag to
+   * flip and a "pull" button on it would silently change what a card sells back for.
+   */
+  const games = useMemo(() => GAMES.filter((game) => !NOT_A_GAME.has(game.id)), []);
   const enabledKeys = useMemo(
     () => games.map((game) => game.keys.find((key) => key.endsWith("_enabled"))).filter(Boolean) as string[],
     [games],
@@ -179,7 +187,10 @@ export default function AdminTestArena() {
 
   const arena = decorated.filter((item) => item.registered || !item.live);
   const held = arena.filter((item) => !item.live);
-  const shown = tab === "held" ? held : arena;
+  // With nothing held back, the "held" tab is empty — fall through to the full arena so the page
+  // never greets the owner with a blank screen.
+  const effectiveTab = tab === "held" && held.length > 0 ? "held" : "all";
+  const shown = effectiveTab === "held" ? held : arena;
   const readyCount = held.filter((item) => allChecked(item.row)).length;
   /** Published games that are not in the queue yet — the only way a game enters the arena. */
   const addable = decorated.filter((item) => item.live && !item.registered).sort((a, b) => a.game.id.localeCompare(b.game.id));
@@ -215,7 +226,7 @@ export default function AdminTestArena() {
               onClick={() => setTab(chip.id)}
               className={cn(
                 "rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition",
-                tab === chip.id
+                effectiveTab === chip.id
                   ? "border-[#33ff88]/30 bg-[#33ff88]/[0.12] text-[#8dffb8]"
                   : "border-white/[0.08] bg-white/[0.03] text-white/55 hover:bg-white/[0.06]",
               )}
@@ -279,6 +290,19 @@ export default function AdminTestArena() {
         </div>
       ) : (
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
+          {shown.length === 0 && (
+            <Card className="col-span-full p-6 text-center">
+              <Beaker className="mx-auto h-6 w-6 text-white/25" />
+              <p className="mt-2 text-sm font-bold text-white/70">
+                {th ? "ยังไม่มีเกมในสนาม" : "Nothing in the arena"}
+              </p>
+              <p className="mx-auto mt-1 max-w-md text-[11px] leading-5 text-white/40">
+                {th
+                  ? "เกมที่เผยแพร่แล้วจะไม่อยู่ที่นี่ตามปกติ — เลือกเกมด้านบนเพื่อเพิ่มเข้าคิวทดสอบ หรือเปิด/ปิดเกมที่หน้า “จัดการเกม”"
+                  : "Games that are already published stay out of this queue. Add one above to test it, or switch it on the games page."}
+              </p>
+            </Card>
+          )}
           {shown.map(({ game, enabledKey, row, cover, live: isLive }) => {
             const Icon = game.icon;
             const checked = CHECKS.every((check) => row.checks[check.key] === true);
