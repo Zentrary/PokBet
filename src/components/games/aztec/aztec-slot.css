@@ -1,8 +1,9 @@
-/* Treasures of Aztec — the board.
+/* Treasures of Aztec — the cabinet (rebuilt 2026-12-14).
  *
- * Scoped to `.azt-` so nothing here can leak into the other 40 game boards. The cabinet is a
- * fixed-proportion frame around a 5×3 reel grid; the reels themselves are plain DOM, so a phone
- * with WebGL disabled still plays.
+ * Scoped to `.azt-` so nothing leaks into the other boards. The reference is PG Soft's own
+ * cabinet: a carved stone frame with gold trim, a gold "ways" banner on top and a gold win banner
+ * underneath, then the bet bar and the round spin button. Everything is plain DOM so a phone
+ * without WebGL still plays.
  */
 
 .azt-stage {
@@ -32,7 +33,7 @@
   z-index: 1;
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.65) 100%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.7) 100%);
 }
 
 .azt-cabinet {
@@ -41,362 +42,493 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 12px 12px 16px;
+  gap: 8px;
+  padding: 10px 10px 14px;
+}
+
+/* ── top bar ─────────────────────────────────────────────────────────────── */
+.azt-topbar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.azt-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 12, 14, 0.6);
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.azt-back:hover {
+  background: rgba(24, 28, 33, 0.85);
+  color: #fff;
 }
 
 .azt-logo {
-  height: clamp(44px, 9vw, 74px);
+  height: clamp(30px, 6vw, 46px);
   width: auto;
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.75));
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
   user-select: none;
 }
 
-/* ── reel window ─────────────────────────────────────────────────────────── */
-.azt-window {
+.azt-rtp {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 205, 110, 0.35);
+  background: rgba(60, 38, 8, 0.55);
+  padding: 4px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffd98a;
+  white-space: nowrap;
+}
+
+.azt-rtp-off {
+  border-color: rgba(255, 120, 120, 0.35);
+  background: rgba(70, 12, 12, 0.55);
+  color: #ffb3b3;
+}
+
+/* ── ways banner ─────────────────────────────────────────────────────────── */
+.azt-ways {
+  display: flex;
+  min-width: 42%;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 2px solid #b9863a;
+  background: linear-gradient(180deg, #4c3416 0%, #2a1c0a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 222, 150, 0.4), 0 4px 14px rgba(0, 0, 0, 0.5);
+  padding: 3px 16px;
+}
+
+.azt-ways-num {
+  font-family: var(--font-display, inherit);
+  font-size: clamp(15px, 3.4vw, 20px);
+  font-weight: 900;
+  color: #ffe6ad;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+  letter-spacing: 0.5px;
+}
+
+.azt-ways-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 226, 170, 0.75);
+}
+
+/* ── board ───────────────────────────────────────────────────────────────── */
+.azt-board {
   position: relative;
-  width: min(100%, 460px);
-  padding: 7px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #23180f 0%, #120c08 60%, #0a0705 100%);
-  border: 1px solid rgba(214, 168, 74, 0.45);
+  display: flex;
+  width: min(100%, 520px);
+  gap: 3px;
+  border-radius: 14px;
+  border: 3px solid #6d4a1f;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.35)),
+    #1d3a34;
   box-shadow:
-    inset 0 0 28px rgba(0, 0, 0, 0.85),
-    0 18px 40px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(0, 0, 0, 0.65);
+    inset 0 0 0 2px rgba(255, 205, 120, 0.22),
+    0 10px 30px rgba(0, 0, 0, 0.6);
+  padding: 5px;
+  aspect-ratio: 6 / 5.35;
 }
 
-.azt-window::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: 13px;
-  border: 1px solid rgba(255, 214, 130, 0.12);
-  pointer-events: none;
-}
-
-.azt-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.azt-col {
-  display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 5px;
+.azt-reel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .azt-cell {
   position: relative;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 10px;
-  background: radial-gradient(80% 80% at 50% 20%, rgba(255, 236, 190, 0.07), rgba(255, 255, 255, 0.02));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-}
-
-.azt-cell img.azt-sym {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 2px;
-  will-change: transform, filter;
-}
-
-.azt-cell.is-spinning img.azt-sym {
-  filter: blur(2.6px) saturate(0.75);
-  animation: azt-roll 130ms linear infinite alternate;
-}
-
-@keyframes azt-roll {
-  from {
-    transform: translateY(-6%) scale(1.02);
-  }
-  to {
-    transform: translateY(6%) scale(1.02);
-  }
-}
-
-.azt-cell.is-landed img.azt-sym {
-  animation: azt-land 220ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
-}
-
-@keyframes azt-land {
-  from {
-    transform: translateY(-14%) scale(0.94);
-    opacity: 0.4;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-}
-
-/* win frames ride on top of the symbol, exactly like the supplied tile art */
-.azt-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.azt-cell.is-win-gold {
-  animation: azt-pulse-gold 1100ms ease-in-out infinite;
-}
-
-.azt-cell.is-win-silver {
-  animation: azt-pulse-silver 1100ms ease-in-out infinite;
-}
-
-@keyframes azt-pulse-gold {
-  0%, 100% {
-    box-shadow: inset 0 0 0 2px rgba(245, 196, 90, 0.9), 0 0 12px rgba(245, 196, 90, 0.35);
-  }
-  50% {
-    box-shadow: inset 0 0 0 2px rgba(255, 226, 150, 1), 0 0 22px rgba(245, 196, 90, 0.7);
-  }
-}
-
-@keyframes azt-pulse-silver {
-  0%, 100% {
-    box-shadow: inset 0 0 0 2px rgba(214, 222, 236, 0.75), 0 0 10px rgba(214, 222, 236, 0.25);
-  }
-  50% {
-    box-shadow: inset 0 0 0 2px rgba(240, 246, 255, 0.95), 0 0 18px rgba(214, 222, 236, 0.5);
-  }
-}
-
-/* ── overlays ────────────────────────────────────────────────────────────── */
-.azt-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 5;
   display: flex;
+  flex: 1 1 0;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #2a1a05;
-  background: linear-gradient(180deg, #ffe6a8, #e3ae43);
-  box-shadow: 0 4px 14px rgba(227, 174, 67, 0.35);
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.28) 70%),
+    #2a5249;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 6px rgba(0, 0, 0, 0.45);
+  min-height: 0;
 }
 
-.azt-mult {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 5;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  color: #ffe9bd;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 214, 130, 0.35);
+.azt-cell img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
 }
 
-.azt-winline {
+.azt-cell-tall img {
+  width: 86%;
+  height: 90%;
+}
+
+.azt-frame-silver::after,
+.azt-frame-gold::after {
+  content: "";
   position: absolute;
-  left: 50%;
-  bottom: 8px;
-  z-index: 6;
-  transform: translateX(-50%);
-  padding: 5px 16px;
-  border-radius: 999px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 15px;
-  font-weight: 900;
-  color: #2a1a05;
-  background: linear-gradient(180deg, #ffe9b5, #dfa93c);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-  animation: azt-pop 420ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
-  white-space: nowrap;
+  inset: 4%;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.azt-frame-silver::after {
+  border: 2px solid rgba(220, 232, 240, 0.85);
+  box-shadow: inset 0 0 10px rgba(220, 232, 240, 0.35), 0 0 8px rgba(200, 220, 235, 0.4);
+}
+
+.azt-frame-gold::after {
+  border: 2px solid rgba(255, 206, 110, 0.95);
+  box-shadow: inset 0 0 12px rgba(255, 200, 90, 0.45), 0 0 10px rgba(255, 190, 70, 0.55);
+}
+
+.azt-cell-win {
+  animation: azt-pop 0.45s ease-out;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 224, 140, 0.9),
+    inset 0 0 18px rgba(255, 208, 96, 0.55),
+    0 0 16px rgba(255, 196, 64, 0.55);
 }
 
 @keyframes azt-pop {
-  from {
-    transform: translateX(-50%) scale(0.7);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(-50%) scale(1);
-    opacity: 1;
-  }
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
 }
 
-.azt-free {
+.azt-flash {
   position: absolute;
   inset: 0;
-  z-index: 4;
   display: grid;
   place-items: center;
-  pointer-events: none;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 206, 112, 0.14), transparent 70%);
-}
-
-.azt-free span {
-  font-size: clamp(18px, 4vw, 28px);
+  border-radius: 12px;
+  background: radial-gradient(60% 50% at 50% 50%, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 70%);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(22px, 6vw, 40px);
   font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #ffe6ab;
-  text-shadow: 0 0 24px rgba(255, 196, 84, 0.65), 0 4px 10px rgba(0, 0, 0, 0.8);
-  animation: azt-free-in 700ms ease-out both;
+  color: #ffe9b0;
+  text-shadow: 0 3px 0 #6a3d0a, 0 0 22px rgba(255, 190, 60, 0.8);
+  animation: azt-float 1.4s ease-out forwards;
+  pointer-events: none;
 }
 
-@keyframes azt-free-in {
-  from {
-    transform: scale(0.75);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
+@keyframes azt-float {
+  0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+  18% { opacity: 1; transform: translateY(0) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-14px); }
 }
 
-/* ── controls ────────────────────────────────────────────────────────────── */
+/* ── win banner + multiplier ─────────────────────────────────────────────── */
+.azt-cascade-bar {
+  width: min(100%, 520px);
+  border-radius: 10px;
+  border: 2px solid #2f6f86;
+  background: linear-gradient(180deg, #123b4d 0%, #0a2530 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.45);
+  padding: 4px 10px;
+  text-align: center;
+  font-size: clamp(11px, 2.6vw, 13px);
+  font-weight: 800;
+  color: #b6ecff;
+  letter-spacing: 0.2px;
+}
+
+.azt-cascade-bar-on {
+  border-color: #d8a53f;
+  background: linear-gradient(180deg, #6b4a15 0%, #3a2609 100%);
+  color: #ffe6ad;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.azt-mult-wrap {
+  display: flex;
+  width: min(100%, 520px);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.azt-mult {
+  min-width: 74px;
+  border-radius: 10px;
+  border: 2px solid #8c6a2c;
+  background: linear-gradient(180deg, #3e2c10 0%, #1d1407 100%);
+  padding: 2px 14px;
+  text-align: center;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(18px, 4.4vw, 26px);
+  font-weight: 900;
+  color: #ffe0a0;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease;
+}
+
+.azt-mult-hot {
+  border-color: #ffd26a;
+  color: #fff3cd;
+  box-shadow: 0 0 16px rgba(255, 190, 60, 0.55);
+  transform: scale(1.06);
+}
+
+.azt-fs {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 230, 200, 0.4);
+  background: rgba(10, 60, 52, 0.6);
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #9df6db;
+}
+
+/* ── bet bar + controls ──────────────────────────────────────────────────── */
+.azt-betbar {
+  display: grid;
+  width: min(100%, 520px);
+  grid-template-columns: 1.35fr 1fr;
+  gap: 6px;
+}
+
+.azt-balance,
+.azt-bet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 12, 14, 0.65);
+  padding: 5px 12px;
+}
+
+.azt-balance-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+}
+
+.azt-balance-num {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffe9b0;
+  font-variant-numeric: tabular-nums;
+}
+
+.azt-controls {
+  display: flex;
+  width: min(100%, 520px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 2vw, 14px);
+}
+
+.azt-round {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: radial-gradient(120% 120% at 50% 0%, #2b3238 0%, #12171b 100%);
+  color: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.azt-round:active { transform: scale(0.94); }
+.azt-round:disabled { opacity: 0.4; }
+
+.azt-small {
+  position: relative;
+  width: clamp(34px, 8.5vw, 42px);
+  height: clamp(34px, 8.5vw, 42px);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.azt-on {
+  border-color: rgba(120, 230, 160, 0.6);
+  color: #9df6c4;
+  box-shadow: 0 0 14px rgba(80, 220, 140, 0.4);
+}
+
+.azt-auto-count {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  min-width: 15px;
+  border-radius: 999px;
+  background: #33ff88;
+  padding: 0 3px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #05130c;
+}
+
 .azt-spin {
   position: relative;
-  width: 100%;
-  padding: 14px 18px;
-  border-radius: 14px;
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #2b1a04;
-  background: linear-gradient(180deg, #ffe7ac 0%, #e9b845 45%, #c98f21 100%);
-  box-shadow: 0 10px 26px rgba(201, 143, 33, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  transition: transform 120ms ease, filter 120ms ease;
-}
-
-.azt-spin:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-
-.azt-spin:active:not(:disabled) {
-  transform: translateY(1px) scale(0.995);
-}
-
-.azt-spin:disabled {
-  filter: grayscale(0.55) brightness(0.75);
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-.azt-spin--free {
-  color: #08210d;
-  background: linear-gradient(180deg, #c9ffd4 0%, #5fe08a 45%, #2ea85c 100%);
-  box-shadow: 0 10px 26px rgba(46, 168, 92, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-
-.azt-coins {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.28);
+  place-items: center;
+  width: clamp(62px, 15vw, 78px);
+  height: clamp(62px, 15vw, 78px);
+  border-radius: 999px;
+  border: 2px solid #ffce6a;
+  background: radial-gradient(circle at 50% 30%, #ff9a3c 0%, #c1361b 55%, #7d1c0d 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(255, 220, 150, 0.5),
+    0 6px 18px rgba(0, 0, 0, 0.6),
+    0 0 22px rgba(255, 120, 40, 0.45);
+  transition: transform 0.12s ease, filter 0.2s ease;
 }
 
-.azt-coin {
-  padding: 6px 0;
-  border-radius: 9px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.45);
-  transition: background 120ms ease, color 120ms ease;
+.azt-spin:active { transform: scale(0.95); }
+.azt-spin-off { filter: grayscale(0.55) brightness(0.75); }
+
+.azt-spin-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 235, 190, 0.45);
 }
 
-.azt-coin[data-on="true"] {
-  color: #ffe9b8;
-  background: rgba(245, 196, 90, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(245, 196, 90, 0.4);
+.azt-spin-core {
+  width: 60%;
+  height: 60%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 30%, #ffd9a0 0%, #f08a1e 45%, #b83d0c 100%);
+  box-shadow: inset 0 -3px 8px rgba(120, 30, 0, 0.6);
 }
 
-.azt-coin:disabled {
-  opacity: 0.45;
+.azt-spin-busy {
+  width: 58%;
+  height: 58%;
+  border-radius: 999px;
+  border: 3px solid rgba(255, 230, 180, 0.35);
+  border-top-color: #ffe6b0;
+  animation: azt-spin 0.8s linear infinite;
+}
+
+@keyframes azt-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── footer: feature buy ─────────────────────────────────────────────────── */
+.azt-footer {
+  display: flex;
+  width: min(100%, 520px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .azt-buy {
-  width: 100%;
-  padding: 10px 14px;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #ffe4bd;
-  border: 1px solid rgba(245, 196, 90, 0.45);
-  background: linear-gradient(180deg, rgba(245, 196, 90, 0.2), rgba(245, 196, 90, 0.07));
-}
-
-.azt-buy:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.azt-pay {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-.azt-pay th {
-  padding: 4px 2px;
-  text-align: right;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.35);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.azt-pay td {
-  padding: 3px 2px;
-  text-align: right;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.azt-pay td:first-child {
-  text-align: left;
-}
-
-.azt-pay img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  vertical-align: middle;
-}
-
-.azt-pay tr + tr td {
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.azt-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 200, 90, 0.45);
+  background: rgba(60, 36, 6, 0.7);
+  padding: 5px 10px;
   font-size: 11px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.4);
+  font-weight: 800;
+  color: #ffd98a;
+  white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .azt-cell.is-spinning img.azt-sym,
-  .azt-cell.is-landed img.azt-sym,
-  .azt-cell.is-win-gold,
-  .azt-cell.is-win-silver,
-  .azt-winline,
-  .azt-free span {
-    animation: none !important;
-  }
+.azt-buy:disabled { opacity: 0.45; }
+
+.azt-hint {
+  font-size: 10px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.42);
+  text-align: right;
+}
+
+.azt-buy-sheet {
+  width: min(100%, 520px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 200, 90, 0.4);
+  background: rgba(12, 10, 6, 0.92);
+  padding: 10px 12px;
+}
+
+.azt-buy-title { font-size: 13px; font-weight: 900; color: #ffe6ad; }
+.azt-buy-copy { margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+
+.azt-buy-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.azt-buy-cancel,
+.azt-buy-ok {
+  flex: 1;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.azt-buy-cancel {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.azt-buy-ok {
+  border: 1px solid rgba(255, 210, 120, 0.5);
+  background: linear-gradient(180deg, #f0a63a 0%, #b96a12 100%);
+  color: #201003;
+}
+
+.azt-error {
+  width: min(100%, 420px);
+  padding: 16px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.azt-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+}
+
+/* Phones: the cabinet keeps its proportions and the board stays square-ish. */
+@media (max-width: 480px) {
+  .azt-cabinet { gap: 6px; padding: 8px 8px 12px; }
+  .azt-board { aspect-ratio: 6 / 5.6; gap: 2px; padding: 4px; }
+  .azt-reel { gap: 2px; }
+  .azt-ways { min-width: 55%; }
+  .azt-footer { flex-direction: column; align-items: stretch; gap: 6px; }
+  .azt-hint { text-align: center; }
 }
