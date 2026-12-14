@@ -867,3 +867,77 @@
     0 4px 20px rgba(0, 0, 0, 0.75),
     0 0 34px rgba(255, 160, 60, 0.7);
 }
+
+/* ── free-spin announcement ───────────────────────────────────────────────────────────────────
+   The feature always announces itself before the first paid-free spin: the scatter symbol, the
+   number of spins, and the rule that makes the round worth having (the multiplier never resets). */
+.azt-fsintro {
+  position: absolute;
+  inset: 0;
+  z-index: 32;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 22px;
+  border: 0;
+  overflow: hidden;
+  color: #fff3d2;
+  cursor: pointer;
+  background: radial-gradient(64% 48% at 50% 46%, rgba(64, 96, 132, 0.95), rgba(8, 6, 10, 0.93) 78%);
+  animation: azt-fade-in 200ms ease-out both;
+}
+
+.azt-fsintro-glow {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(120, 200, 255, 0.22), transparent 70%);
+  animation: azt-breathe 3.6s ease-in-out infinite;
+}
+
+.azt-fsintro-sym {
+  position: relative;
+  width: min(46vw, 190px);
+  height: auto;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 18px rgba(255, 210, 110, 0.45));
+  animation: azt-pop 320ms ease-out both;
+}
+
+.azt-fsintro-kicker {
+  position: relative;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.azt-fsintro-num {
+  position: relative;
+  font-size: clamp(48px, 18vw, 88px);
+  font-weight: 900;
+  line-height: 0.94;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.75),
+    0 0 30px rgba(140, 210, 255, 0.5);
+}
+
+.azt-fsintro-note {
+  position: relative;
+  max-width: 30ch;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.78;
+}
+
+.azt-fsintro-tap {
+  position: relative;
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}

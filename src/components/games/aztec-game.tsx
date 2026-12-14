@@ -157,6 +157,8 @@ export function AztecGame() {
   const [flash, setFlash] = useState<string | null>(null);
   /** the four-band win celebration from the original (medium/big/mega/super), three of which take the screen */
   const [celebrate, setCelebrate] = useState<{ amount: number; mult: number; tier: 1 | 2 | 3 } | null>(null);
+  /** the free-spin announcement: shown when the feature lands, when it retriggers, and after a buy */
+  const [fsIntro, setFsIntro] = useState<{ spins: number; total: number } | null>(null);
   const [splash, setSplash] = useState(true);
   const [rolling, setRolling] = useState(false);
   const timers = useRef<number[]>([]);
@@ -327,10 +329,18 @@ export function AztecGame() {
     }
     if (play.free_spins_won > 0) {
       sfx.aztecHorn();
+      setFsIntro({ spins: play.free_spins_won, total: nextFree });
       push(th ? `ได้ฟรีสปิน ${play.free_spins_won} รอบ!` : `${play.free_spins_won} free spins!`, "success");
     }
     setBusy(false);
   }, [balance, bet, busy, demo, demoWallet, freeLeft, idem, inFree, info, paint, profile, push, setWallet, th]);
+
+  // The announcement closes itself so it never strands an auto-spin run.
+  useEffect(() => {
+    if (!fsIntro) return;
+    const id = window.setTimeout(() => setFsIntro(null), 2600);
+    return () => window.clearTimeout(id);
+  }, [fsIntro]);
 
   // Auto spin: one spin per tick, stops on its own when the count runs out or the player stops it.
   useEffect(() => {
@@ -361,6 +371,7 @@ export function AztecGame() {
     setWallet(reply.balance);
     setBuyOpen(false);
     sfx.aztecHorn();
+    setFsIntro({ spins: reply.free_spins_left, total: reply.free_spins_left });
     push(th ? `ซื้อฟีเจอร์แล้ว −${fmt(reply.cost)} แต้ม` : `Feature bought −${fmt(reply.cost)}`, "success");
   }, [bet, demo, idem, info, profile, push, setWallet, th]);
 
@@ -377,6 +388,7 @@ export function AztecGame() {
   const ways = stepWays(step);
   const mult = step?.mult ?? (inFree ? 2 + fsMultUi : 1);
   const dismissCelebrate = useCallback(() => setCelebrate(null), []);
+  const dismissFsIntro = useCallback(() => setFsIntro(null), []);
   const biggest = step?.wins[0]?.sym;
   const canSpin =
     Boolean(info) && !busy && (inFree || (bet >= betMin && bet <= betMax)) && (published || Boolean(isAdmin));
@@ -652,6 +664,24 @@ export function AztecGame() {
 
       {celebrate && (
         <Celebration amount={celebrate.amount} mult={celebrate.mult} tier={celebrate.tier} th={th} onDone={dismissCelebrate} />
+      )}
+
+      {fsIntro && !splash && (
+        <button type="button" className="azt-fsintro" onClick={dismissFsIntro}>
+          <span className="azt-fsintro-glow" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="azt-fsintro-sym" src="/games/aztec/s-scatter.webp" alt="" aria-hidden />
+          <span className="azt-fsintro-kicker">{th ? "ฟรีสปิน" : "FREE SPINS"}</span>
+          <strong className="azt-fsintro-num">{fsIntro.spins}</strong>
+          <span className="azt-fsintro-note">
+            {th ? "ตัวคูณ +2 ทุกครั้งที่ชนะ และไม่รีเซ็ตจนจบรอบ" : "+2 multiplier per win, kept for the whole feature"}
+          </span>
+          <span className="azt-fsintro-tap">
+            {fsIntro.total > fsIntro.spins
+              ? th ? `เหลือทั้งหมด ${fsIntro.total} รอบ · แตะเพื่อเริ่ม` : `${fsIntro.total} spins in total · tap to start`
+              : th ? "แตะเพื่อเริ่ม" : "tap to start"}
+          </span>
+        </button>
       )}
 
       {splash && (
