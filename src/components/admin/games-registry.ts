@@ -1328,6 +1328,11 @@ export const GAMES: GameEntry[] = [
     enabledLabel: ["เกมสล็อตแอซเทค", "Treasures of Aztec game"],
     numbers: [
       { key: "aztec_max_stake", label: ["เดิมพันสูงสุดต่อรอบ (พอยต์)", "Max stake per spin (points)"], min: 1, max: 100000, step: 1, default: 2500, hint: ["เหรียญ 1–50 × 10 ไลน์ · เพดานนี้กันเดิมพันเกินฐานะ", "Coins 1–50 × 10 lines · caps one spin"] },
+      // The two knobs that actually set the payout. They were SQL-only until now: the RPCs read
+      // them straight out of tcg_settings, so an operator could not move the RTP without a query.
+      { key: "aztec_coin_divisor", label: ["ตัวหารเหรียญ (คุม RTP)", "Coin divisor (sets RTP)"], min: 15.2, max: 22, step: 0.1, default: 15.5, hint: ["15.5 → RTP ~96.9% (วัดจาก 120,000 สปิน) · ค่าต่ำลง = จ่ายมากขึ้น (ต่ำสุด 15.2 ยังคุม RTP ใต้ 99%)", "15.5 → ~96.9% RTP over 120,000 spins · lower pays more (15.2 floor keeps RTP under 99%)"] },
+      { key: "aztec_buy_multiple", label: ["ราคาซื้อฟีเจอร์ (× เดิมพัน)", "Feature buy price (× bet)"], min: 10, max: 100, step: 1, default: 20, hint: ["20× คืนผู้เล่น ~96% · 80× แบบ PG คืนแค่ ~24% เพราะฟีเจอร์จ่าย ~39×", "20× returns ~96% · PG's 80× would return only ~24% at 39× per feature"] },
+      { key: "aztec_p2tall", label: ["โอกาสสัญลักษณ์สูง 2 แถว", "Chance of a 2-row symbol"], min: 0.1, max: 0.9, step: 0.01, default: 0.35, hint: ["ยิ่งสูง ยิ่งมี ways มากขึ้น และชนะถี่ขึ้น", "Higher means more ways per spin, and more frequent wins"] },
     ],
   }),
   casinoEntry({

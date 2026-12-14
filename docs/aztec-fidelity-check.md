@@ -98,7 +98,7 @@
 | # | หัวข้อ | ค่า | หลักฐาน |
 |---|---|---|---|
 | D1 | เกมเปิดให้ผู้เล่นทั่วไปหรือยัง | **ยังไม่เปิด** (`aztec_enabled = false`) | `select * from tcg_settings where key='aztec_enabled'` |
-| D2 | ตัวหารเหรียญ (ตัวคุม RTP) | **15.5** | `select value from tcg_settings where key='aztec_coin_divisor'` |
+| D2 | ตัวหารเหรียญ (ตัวคุม RTP) | **15.5** — และตอนนี้ปรับได้จากหน้าแอดมินแล้ว (เดิมแก้ได้ทาง SQL เท่านั้น) | `select value from tcg_settings where key='aztec_coin_divisor'` · ช่อง `aztec_coin_divisor` ใน `games-registry.ts` (ช่วง 15.2–22) |
 | D3 | โค้ดขึ้น production แล้วหรือยัง | ยัง — branch `arena/22ba2c0e-pokbet`, PR #230 | `git log -1` |
 
 ---
