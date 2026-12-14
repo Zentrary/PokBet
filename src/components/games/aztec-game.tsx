@@ -9,7 +9,6 @@ import { useAuth, useToast } from "@/components/providers";
 import { Card } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
-import { sfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { cn, fmt } from "@/lib/utils";
 import {
@@ -28,7 +27,7 @@ import {
   type SpinReply,
   type Step,
 } from "./aztec/aztec-engine";
-import { enterGame, playBigWin, playClick, playMusic, stopMusic } from "./aztec/aztec-audio";
+import { enterGame, playBigWin, playClick, playMusic, playSfx, stopMusic } from "./aztec/aztec-audio";
 import "./aztec/aztec-slot.css";
 
 /**
@@ -231,14 +230,14 @@ export function AztecGame() {
         setBoard(current.board);
         setStep(current);
         // the reels land left to right (each column is delayed 70 ms) — match that with the thuds
-        for (let i = 0; i < 6; i++) sfx.reelStop(i, ((turbo ? 25 : 70) * i) / 1000);
+        for (let i = 0; i < 6; i++) playSfx("stop", (turbo ? 25 : 70) * i);
         if (current.win > 0) {
           flashWin(current.win);
-          sfx.goldChime();
+          playSfx("coin");
         }
         await wait(current.wins.length > 0 ? NORMAL_MS : 300);
         if (current.win > 0) setSpinWin((prev) => prev + current.win);
-        if (play.steps.length > 1) sfx.stoneDrop();
+        if (play.steps.length > 1) playSfx("drop");
       }
     },
     [wait, flashWin, turbo],
@@ -261,7 +260,7 @@ export function AztecGame() {
     setRolling(true);
     playClick("spin");
     // spin whoosh: the temple drum + stone slide that the reels ride on
-    sfx.templeSpin();
+    playSfx("spin");
 
     const key = idem.take();
     let play: Play | null = null;
@@ -329,7 +328,7 @@ export function AztecGame() {
       }
     }
     if (play.free_spins_won > 0) {
-      sfx.aztecHorn();
+      playSfx("feature");
       setFsIntro({ spins: play.free_spins_won, total: nextFree });
       push(th ? `ได้ฟรีสปิน ${play.free_spins_won} รอบ!` : `${play.free_spins_won} free spins!`, "success");
     }
@@ -371,7 +370,7 @@ export function AztecGame() {
     setFreeLeft(reply.free_spins_left);
     setWallet(reply.balance);
     setBuyOpen(false);
-    sfx.aztecHorn();
+    playSfx("feature");
     setFsIntro({ spins: reply.free_spins_left, total: reply.free_spins_left });
     push(th ? `ซื้อฟีเจอร์แล้ว −${fmt(reply.cost)} แต้ม` : `Feature bought −${fmt(reply.cost)}`, "success");
   }, [bet, demo, idem, info, profile, push, setWallet, th]);

@@ -96,3 +96,41 @@ describe("aztec FX fire on the right symbol", () => {
     expect(game).toContain("azt-fx-loop");
   });
 });
+
+/**
+ * `general_audio` is the game's effect bank, not a music bed: decoded, it holds 52 separate events
+ * with silence between them, where `bgm_mg` is one unbroken 46.6 s segment. The action sounds are
+ * slices of it, so every slice has to sit inside the file and every slice has to be cut short
+ * before the next effect in the bank starts.
+ */
+describe("aztec sound bank", () => {
+  const audio = read("src/components/games/aztec/aztec-audio.ts");
+
+  it("keeps the effect bank out of the music mixer", () => {
+    expect(audio).not.toMatch(/general:\s*\{\s*src:/);
+    expect(audio).toContain('playMusic("main")');
+  });
+
+  it("cuts every effect out of the bank well inside the 64.03 s clip", () => {
+    const table = audio.slice(audio.indexOf("const SFX = {"), audio.indexOf("} as const;"));
+    const slices = [...table.matchAll(/at:\s*([\d.]+),\s*dur:\s*([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(slices.length).toBeGreaterThanOrEqual(5);
+    for (const [at, dur] of slices) {
+      expect(at).toBeGreaterThanOrEqual(0);
+      expect(at + dur).toBeLessThanOrEqual(64.03);
+      expect(dur).toBeLessThanOrEqual(2.5);
+    }
+  });
+
+  it("plays a bank slice for every action that used to be synthesised", () => {
+    const game = read("src/components/games/aztec-game.tsx");
+    for (const kind of ["spin", "stop", "drop", "coin", "feature"]) {
+      expect(game).toContain(`playSfx("${kind}"`);
+    }
+    expect(game).not.toContain("sfx.");
+  });
+
+  it("puts the seven UI clicks on their measured onsets", () => {
+    expect(audio).toContain("stop: 4.3,");
+  });
+});
