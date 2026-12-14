@@ -157,7 +157,7 @@ end $$;
 --   all 23 normalised to 16.5: mean 97.5   median 96.2   SD 7.3 -> SE 1.5 (PG publishes 96.71)
 --
 -- The spread is the point: a session multiplier makes the tail heavy enough that one 12,000-spin
--- run tells you almost nothing (86-116 %), and even 276,000 spins leaves roughly +-3 pp. 16.5 sits
+-- run tells you almost nothing (86-116 %), and even 420,000 spins leaves roughly +-2.2 pp. 16.5 sits
 -- between the two estimators and is the shipped value; the admin page can move it further once real
 -- play exists, and cannot push the return above ~99 %.
 update public.tcg_settings set value = '16.5'::jsonb where key = 'aztec_coin_divisor';

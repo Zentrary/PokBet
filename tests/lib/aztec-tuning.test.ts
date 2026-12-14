@@ -22,7 +22,7 @@ describe("aztec shipped tuning agrees with itself", () => {
     const aztec = guide.slice(guide.indexOf('id: "aztec"'));
     expect(aztec.slice(0, 4000)).toContain("44 เท่า");
     expect(aztec.slice(0, 4000)).toContain("44x the stake");
-    expect(aztec.slice(0, 4000)).toContain("276,000");
+    expect(aztec.slice(0, 4000)).toContain("420,000");
   });
 
   it("the doc's buy row and its RTP row quote the same pair", () => {
@@ -30,7 +30,7 @@ describe("aztec shipped tuning agrees with itself", () => {
     const row = (id: string) => doc.split("\n").find((line) => line.startsWith(`| ${id} |`)) ?? "";
     expect(row("A8")).toContain("44×");
     expect(row("A8")).not.toContain("42×");
-    expect(row("A9")).toContain("276,000");
+    expect(row("A9")).toContain("420,000");
     expect(row("A9")).toContain("16.5");
   });
 

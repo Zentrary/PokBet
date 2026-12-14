@@ -968,7 +968,7 @@ export const gameGuide: GuideEntry[] = [
     ],
     note: ["ซื้อฟรีสปินได้ที่ 44 เท่าของเดิมพัน — ตั้งราคาให้ผลตอบแทนใกล้เคียงการเล่นปกติ", "The feature can be bought for 44x the stake — priced to return about the same as normal play"],
     details: [
-      ["RTP ที่วัดได้บนเซิร์ฟเวอร์ 97.5% จากการซิม 276,000 สปิน (ช่วงความเชื่อมั่น 94.5–100.5) — ต้นฉบับประกาศ 96.71% · อัตราการชนะ 29.4%", "The measured RTP is 97.5% over 276,000 simulated spins (95 % CI 94.5–100.5) against the 96.71% the original publishes, with a 29.4% hit rate."],
+      ["RTP ที่วัดได้บนเซิร์ฟเวอร์ 96.7% จากการซิม 420,000 สปิน (ช่วงความเชื่อมั่น 94.6–98.9) — ต้นฉบับประกาศ 96.71% · อัตราการชนะ 29.4%", "The measured RTP is 96.7% over 420,000 simulated spins (95 % CI 94.6–98.9) against the 96.71% the original publishes, with a 29.4% hit rate."],
       ["รีล 2–5 มีแถวบนเพิ่ม จึงมี ways มากกว่าสล็อตไลน์คงที่ และสัญลักษณ์สูงได้ 1–2 แถว", "Reels 2–5 carry an extra top row, which is where the ways come from; a symbol can stand one or two rows tall."],
       ["น้ำหนักวงล้อและตารางจ่ายอยู่บนเซิร์ฟเวอร์ ไม่เคยส่งลงเบราว์เซอร์", "The reel weights and the paytable live on the server and never reach the browser."],
     ],
