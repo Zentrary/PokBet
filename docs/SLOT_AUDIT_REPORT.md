@@ -157,14 +157,6 @@ buyCost  = Math.round(normalizeBet(bet) * 100);        // 1 → 100
 | อาร์ต | procedural (ไม่พึ่งไฟล์ภายนอก) — จึงไม่มีปัญหา asset หาย |
 | ตัวเลขบนจอ | bet 1,000 / network 5,000 / fixed 5,000 / balance 10,000 / 20 paylines — ครบตามภาพ |
 
-### Treasures of Aztec — `/games/aztec` ✅
-
-| หัวข้อ | ผล |
-| --- | --- |
-| หน้าโหลด | 200, 54 KB |
-| อาร์ต | ตรวจครบ **18/18** เท็กซ์เจอร์ที่ `renderer.ts` โหลด ทั้งหมดมีใน `public/games/aztec/media/` (gold, mask, bird, serpent, jade, flower, A, K, Q, J, 10, wild, scatter, block1-4, frame) |
-| หมายเหตุ | มี texture เกินในโฟลเดอร์ (background, chassis, header, controls…) = ไม่เป็นปัญหา |
-
 ### Candy Wonderland — `/games/candy-wonder` ✅ (หลังแก้)
 
 | หัวข้อ | ผล |

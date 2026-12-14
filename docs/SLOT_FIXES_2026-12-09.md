@@ -27,16 +27,6 @@
 
 ## ตารางรายละเอียดรายเกม · Per-game detail
 
-### 🎰 Aztec (`/games/aztec`) — Aztec / สมบัติแห่งแอซเทก
-
-| ปัญหา · Problem | สาเหตุที่พบ · Root cause | สิ่งที่แก้ · Fix |
-|---|---|---|
-| ตัวเลขยอดเงินไม่ตรงกลางวงรี · Balance not centred in its oval | CSS ใช้ `justify-content: space-between` ทำให้ไอคอนชิดซ้าย ตัวเลขชิดขวา · `space-between` pinned icon left, number right | ตัวเลขอยู่กลาง ไอคอนเป็นของประดับขอบแบบ absolute · Value owns the centre, icons are absolute edge ornaments |
-| ป้าย DEMO/WALLET ชิดขอบ · DEMO/WALLET caption hugged the edge | สืบทอดมาจากกฎเดียวกัน · Inherited the same rule | จัดกลางด้วยกฎเฉพาะ · Centred with its own rule |
-| ชื่อเกมไม่แปลภาษา · Name never translated | ไม่มีชื่อไทยในแผนที่ i18n ของไทล์ · No Thai entry in the tile i18n map | `สมบัติแห่งแอซเทก` (TH) / `Treasures of Aztec` (EN) ทุกจุด · everywhere |
-| อยู่หมวด "เกมคะแนน" · Under "Point games" | `category: "points"` ใน `src/lib/games.ts` | เปลี่ยนเป็น `"slots"` · Changed to `"slots"` |
-| เล่นด้วยบัญชีจริงไม่ได้ปิด · Real play could not be closed | ไม่มีสวิตช์ส่วนกลาง · No global switch existed | ตรวจสวิตช์ใน `generate()` ของ API · API checks the switch |
-
 ### 🎰 Solara (`/games/solara`) — Solara / วิหารสุริยัน
 
 | ปัญหา · Problem | สาเหตุที่พบ · Root cause | สิ่งที่แก้ · Fix |

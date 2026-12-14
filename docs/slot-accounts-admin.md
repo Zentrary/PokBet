@@ -11,14 +11,13 @@
 - Existing pending paid requests skip a fresh account choice and recover the same idempotency key, including legacy requests carrying `legal: true`. New requests contain only bet, revision and key. The API accepts an omitted legacy legal field, but rejects explicit false and arbitrary outcome/seed/payout fields. A changed config rejects without charging and reopens the entry choice instead of a new consent checkbox.
 - Missing-schema/config errors now expose a useful error code to the admin and provide a reload button, not an unresolvable generic message. No privileged schema installation is exposed to the browser.
 
-## Both slots' settings
+## Slot settings
 
-- `/admin/games/aztec`: whole-point maximum stake (up to 180), base-paytable scale 50–100%, normalized Scatter weight 0.5–3 and gold-frame probability 0.01–0.08.
 - `/admin/games/solara`: whole-point maximum stake (10–500), base-paytable scale 50–100%, normalized Scatter weight 0.5–3 and Wild weight 0.5–3. Legal wallet stakes are 10/20/50/100/200/500.
 - Lower paytable scale reduces paid award multipliers; lower Scatter weight reduces the weight of bonus symbols, while lower gold probability / Wild weight reduces those features. These are **global** settings, not per-user adjustments, and they are **not certified RTP percentages**. Distribution, caps and integer rounding affect actual long-run return. Never infer a target RTP from the scale knob.
 - Settings save atomically through admin-only RPC checks, with a revision guard and before/after/actor audit rows. Server settlement snapshots the revision/config and returns the stored result on replay, even after a kill switch or odds change. No already-started round is repriced.
 - When available, public slot configuration also drives demo math/paytables (including free bonus previews), so settings can be reviewed without enabling paid play. Without valid config, demo safely uses its original default math; paid play fails closed.
-- Solara now has a server CSPRNG route and service-only atomic SQL settlement, matching the Aztec accounting pattern. Debit, payout ledger and completed outcome commit together. Its browser save remains demo-only; free refills/preview never call the paid API. Whole-point payouts floor once per session. Awarded free spins are included in the single stake and final payout.
+- Solara now has a server CSPRNG route and service-only atomic SQL settlement, matching the older slot's accounting pattern. Debit, payout ledger and completed outcome commit together. Its browser save remains demo-only; free refills/preview never call the paid API. Whole-point payouts floor once per session. Awarded free spins are included in the single stake and final payout.
 
 ## Database work performed
 
