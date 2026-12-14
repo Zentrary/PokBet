@@ -147,6 +147,7 @@
 | F1 | สปินเสียเงินผ่าน `tcg_aztec_spin_v2` | ตั้ง `request.jwt.claims` เป็นยูสที่มีกระเป๋า, เปิดแฟล็กชั่วคราว, เรียก `spin_v2(100, 'smoketest-base-0001')` | คืนครบ `steps/board/total/balance/fs_mult/cascades/scatters/free_spins_won/free_spins_left`; รอบนั้น `total 0, mult_end 0` | ✅ |
 | F2 | ตัวคูณสะสมข้ามสปินในเซสชัน (ของจริง ไม่ใช่ซิม) | seed `free_spins_left 10, fs_mult 0` แล้วเรียก `spin_v2` สองครั้ง | สปินแรกไม่ชนะ → `fs_mult 0`, `free_spins_left 8`; สปินที่สองชนะ 1 ครั้ง → คืน `fs_mult 2` และ **แถวใน `tcg_aztec_state.fs_mult` = 2** | ✅ |
 | F3 | ประตูกันก่อนเปิดเกม | เรียกตอน `aztec_enabled = false` | `tcg_aztec_guard()` โยน `GAME_DISABLED` (42501) ให้ผู้เล่นทั่วไป — เกมจะไม่โผล่ให้เล่นจนกว่าจะเปิดแฟล็ก | ✅ |
+| F4 | ซื้อฟีเจอร์ที่ราคาใหม่ | rollback: `tcg_aztec_buy_v2(100, …)` หลังตั้ง `aztec_buy_multiple = 42` | `cost 4200` สำหรับเดิมพัน 100 (42×), ได้ 10 รอบ, `fs_mult` เริ่มที่ 0 และแถว state มี `free_spins_left = 10` | ✅ |
 
 สิ่งที่ยังไม่ได้ทดสอบ: การจ่ายเงินจริงเข้าหน้ากระเป๋าแบบไม่ rollback และ big-win overlay ในเครื่องจริง
 (ต้องมีผู้เล่นจริงหนึ่งคนกดเล่น) — เหตุผลที่ยังไม่เปิดแฟล็กเอง
