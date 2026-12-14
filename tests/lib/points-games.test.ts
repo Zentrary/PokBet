@@ -5,6 +5,15 @@ import { games } from "@/lib/games";
 
 const pointsGames = games.filter((game) => game.category === "points");
 
+/**
+ * Fullscreen cabinets. Treasures of Aztec paints its own cabinet edge to edge (reels, HUD, spin
+ * button) rather than sitting inside the arcade chrome, so it has no MobilePlayBar and no result
+ * summary strip — the board and the win pill are the summary. It still owes the accessibility
+ * contract: the route ships a heading, which is checked below and lives in
+ * `src/app/games/aztec/page.tsx`.
+ */
+const FULLSCREEN = new Set(["aztec"]);
+
 function routeComponent(gameId: string) {
   const pagePath = path.join(process.cwd(), "src/app/games", gameId, "page.tsx");
   expect(existsSync(pagePath), `missing route for ${gameId}`).toBe(true);
@@ -28,9 +37,14 @@ describe("Points games shared presentation", () => {
       const source = routeComponent(game.id);
       // CHANGED: the header is the game name on its own, so "has a header" now means the
       // shared ArcadeLayout or a hand-rolled <h1> — not the removed series marker.
-      expect(source, `${game.id} has no visible page title`).toMatch(/ArcadeLayout|<h1/);
-      expect(source, `${game.id} is missing the mobile play bar`).toContain("MobilePlayBar");
-      expect(source, `${game.id} is missing the sticky result summary`).toContain("result=");
+      if (FULLSCREEN.has(game.id)) {
+        const page = readFileSync(path.join(process.cwd(), "src/app/games", game.id, "page.tsx"), "utf8");
+        expect(page, `${game.id} has no visible page title`).toMatch(/<h1/);
+      } else {
+        expect(source, `${game.id} has no visible page title`).toMatch(/ArcadeLayout|<h1/);
+        expect(source, `${game.id} is missing the mobile play bar`).toContain("MobilePlayBar");
+        expect(source, `${game.id} is missing the sticky result summary`).toContain("result=");
+      }
       // Exactly one sound control per screen: the one in the top bar. The in-page toggle
       // and the "เกมพอยต์ | n / 37" marker were removed on purpose, so guard against them
       // creeping back into a game component.

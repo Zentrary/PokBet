@@ -1,632 +1,650 @@
 {
-  "upgrade": [
+  "aztec": [
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 630
-    }
-  ],
-  "tradeup": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    }
-  ],
-  "casebreak": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 785,
-      "height": 610
-    }
-  ],
-  "crash": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 785,
-      "height": 610
-    }
-  ],
-  "mines": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    }
-  ],
-  "plinko": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 814
-    }
-  ],
-  "limbo": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 658
-    }
-  ],
-  "dice": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 668
-    }
-  ],
-  "wheel": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 677
-    }
-  ],
-  "roulette": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 1711
-    }
-  ],
-  "sicbo": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 771
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 771
-    }
-  ],
-  "updown": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 771
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 771
-    }
-  ],
-  "pokdeng": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 632
-    }
-  ],
-  "videopoker": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 632
-    }
-  ],
-  "bingo": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 758
-    }
-  ],
-  "fishing": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 690
-    }
-  ],
-  "keno": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 671
-    }
-  ],
-  "hilo": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 572
-    }
-  ],
-  "tower": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 773
-    }
-  ],
-  "blackjack": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 602
-    }
-  ],
-  "coinflip": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 646
-    }
-  ],
-  "chicken": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 670
+      "height": 600,
+      "width": 622
     }
   ],
   "baccarat": [
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 784,
-      "height": 688
-    }
-  ],
-  "fantan": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 678
-    }
-  ],
-  "horseracing": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 678
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 784,
-      "height": 678
-    }
-  ],
-  "lootbox": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 785,
-      "height": 610
-    }
-  ],
-  "lottery": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 609,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    }
-  ],
-  "drill": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 824,
-      "height": 620
-    }
-  ],
-  "moles": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    }
-  ],
-  "dragontower": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    }
-  ],
-  "snakes": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 824,
-      "height": 746
-    }
-  ],
-  "slide": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 824,
-      "height": 657
-    }
-  ],
-  "darts": [
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 560,
-      "height": 300
-    },
-    {
-      "width": 824,
-      "height": 656
+      "height": 688,
+      "width": 784
     }
   ],
   "bars": [
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
+    }
+  ],
+  "bingo": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 758,
+      "width": 784
+    }
+  ],
+  "blackjack": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 602,
+      "width": 784
+    }
+  ],
+  "casebreak": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 610,
+      "width": 785
+    }
+  ],
+  "chicken": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 670,
+      "width": 784
+    }
+  ],
+  "coinflip": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 646,
+      "width": 784
+    }
+  ],
+  "crash": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 610,
+      "width": 785
+    }
+  ],
+  "darts": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 656,
+      "width": 824
+    }
+  ],
+  "dice": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 668,
+      "width": 784
+    }
+  ],
+  "dragontower": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    }
+  ],
+  "drill": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 620,
+      "width": 824
+    }
+  ],
+  "fantan": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 678,
+      "width": 784
+    }
+  ],
+  "fishing": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 690,
+      "width": 784
+    }
+  ],
+  "hilo": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 572,
+      "width": 784
+    }
+  ],
+  "horseracing": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 678,
+      "width": 784
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 678,
+      "width": 784
+    }
+  ],
+  "keno": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 671,
+      "width": 784
+    }
+  ],
+  "limbo": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 658,
+      "width": 784
+    }
+  ],
+  "lootbox": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 610,
+      "width": 785
+    }
+  ],
+  "lottery": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 609
+    },
+    {
+      "height": 300,
+      "width": 560
+    }
+  ],
+  "mines": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    }
+  ],
+  "moles": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
     }
   ],
   "packs": [
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 824,
-      "height": 489
+      "height": 489,
+      "width": 824
+    }
+  ],
+  "plinko": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 814,
+      "width": 784
+    }
+  ],
+  "pokdeng": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 632,
+      "width": 784
+    }
+  ],
+  "roulette": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 1711,
+      "width": 784
     }
   ],
   "rps": [
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 824,
-      "height": 490
+      "height": 490,
+      "width": 824
+    }
+  ],
+  "sicbo": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 771,
+      "width": 784
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 771,
+      "width": 784
+    }
+  ],
+  "slide": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 657,
+      "width": 824
+    }
+  ],
+  "snakes": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 746,
+      "width": 824
     }
   ],
   "tome": [
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 560,
-      "height": 300
+      "height": 300,
+      "width": 560
     },
     {
-      "width": 824,
-      "height": 550
+      "height": 550,
+      "width": 824
+    }
+  ],
+  "tower": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 773,
+      "width": 784
+    }
+  ],
+  "tradeup": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    }
+  ],
+  "updown": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 771,
+      "width": 784
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 771,
+      "width": 784
+    }
+  ],
+  "upgrade": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 630,
+      "width": 560
+    }
+  ],
+  "videopoker": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 632,
+      "width": 784
+    }
+  ],
+  "wheel": [
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 300,
+      "width": 560
+    },
+    {
+      "height": 677,
+      "width": 784
     }
   ]
 }
