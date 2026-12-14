@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   ArrowLeft,
   BarChart3,
   Beaker,
@@ -44,6 +45,8 @@ const items = [
   { href: "/admin/games", icon: Gamepad2, key: "admin.games" },
   { href: "/admin/audit", icon: ShieldCheck, key: "admin.audit" },
   { href: "/admin/lab", icon: Beaker, key: "admin.lab" },
+  // The system-status page lived in the public footer; it belongs behind the backoffice.
+  { href: "/status", icon: Activity, key: "admin.status" },
   { href: "/admin/lootbox", icon: Boxes, key: "nav.lootbox" },
 ] as const;
 

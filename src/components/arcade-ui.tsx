@@ -186,11 +186,16 @@ export function ArcadeLayout({
             <div className={cn("w-full", compactLayout ? "originals-stage" : fillStage ? "flex flex-1" : stickyStage ? "lg:sticky lg:top-20" : "m-auto")}>{stage}</div>
           </div>
         </Card>
+        {/* CHANGED (item 12): the "recent rounds" strip now lives in the right-hand column on
+            desktop, under the bet panel, instead of below the board. Below `lg` the wrapper is
+            `display:contents`, so the panel and the history fall back to plain grid items and the
+            history still appears right under the stage — no duplicated DOM, no double fetches. */}
+        <div className="contents lg:sticky lg:top-20 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:self-start">
         <div
           id="game-panel"
           data-game-controls
           className={cn(
-            "flex min-h-0 min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start",
+            "flex min-h-0 min-w-0 flex-col gap-4",
             sheetPanel && [
               "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[64px] max-lg:z-[45]",
               "max-lg:max-h-[78dvh] max-lg:overflow-y-auto max-lg:overscroll-contain",
@@ -219,6 +224,8 @@ export function ArcadeLayout({
           )}
           {panel}
         </div>
+          {below && <div className="mt-4 min-w-0 lg:mt-0">{below}</div>}
+        </div>
       </div>
 
       {/* One tap from the board to every setting. Hidden once the sheet is open. */}
@@ -243,7 +250,6 @@ export function ArcadeLayout({
           className="fixed inset-0 z-[44] bg-black/55 backdrop-blur-[2px] lg:hidden"
         />
       )}
-      {below && <div className="mt-4">{below}</div>}
       {mobileBar}
       {mobileBar && <div aria-hidden className="mobile-play-bar-spacer h-[calc(10rem+env(safe-area-inset-bottom))] max-[360px]:h-[calc(11rem+env(safe-area-inset-bottom))]" />}
     </div>

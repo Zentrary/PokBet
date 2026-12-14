@@ -38,7 +38,7 @@ const TITLES: Record<string, [th: string, en: string]> = {
   packs: ["ซองการ์ด", "Card Packs"],
   rps: ["เป่ายิ้งฉุบ", "RPS Chain"],
   tome: ["คัมภีร์สมุนไพร", "Herbal Tome"],
-  fantan: ["ฟานถัน", "Fan Tan"],
+  fantan: ["กำถั่ว", "Fan Tan"],
   horseracing: ["แข่งม้า", "Horse race"],
   fpc: ["น้ำเต้า ปู ปลา", "Fish–Prawn–Crab"],
   hilothai: ["ไฮโลไทย", "Thai Hi-Lo"],
