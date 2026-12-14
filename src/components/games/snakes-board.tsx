@@ -219,6 +219,7 @@ export function Board({
         {/* the token */}
         <div
           aria-hidden
+          data-snakes-token
           className="pointer-events-none absolute z-10 transition-[left,top] duration-[420ms] ease-out"
           style={{
             left: `${tokenPoint.x}%`,

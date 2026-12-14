@@ -10,6 +10,7 @@ export default defineConfig({
       "tests/security/**/*.test.ts",
       "tests/demo-slots/**/*.test.tsx",
       "tests/topup/**/*.test.ts",
+      "tests/ui/**/*.test.tsx",
     ],
     environment: "node",
     maxWorkers: 1,
