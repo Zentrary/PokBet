@@ -33,6 +33,7 @@ const items = [
   { href: "/admin/topups", icon: Receipt, key: "admin.topups" },
   { href: "/admin/withdrawals", icon: Banknote, key: "admin.withdrawals" },
   { href: "/admin/packs", icon: Package, key: "admin.packs" },
+  { href: "/admin/prices", icon: CreditCard, key: "admin.prices" },
   { href: "/admin/cards", icon: CreditCard, key: "admin.cards" },
   { href: "/admin/rates", icon: Gauge, key: "admin.rates" },
   { href: "/admin/codes", icon: Ticket, key: "admin.codes" },

@@ -8,13 +8,22 @@
  *
  * The tag written by `tcg_price_sync_apply` is `tcgdex market YYYY-MM-DD`; the same sync
  * writes `tcgdex unavailable YYYY-MM-DD` when the source has no price at all.
+ *
+ * Two other tags are just as real: `referee YYYY-MM-DD` (the second source agreed on a number and
+ * we adopted it) and `manual YYYY-MM-DD` (a human set it). All three mirror the SQL helper
+ * `tcg_price_is_live()`; if one side learns a new tag, the other has to learn it too.
  */
 
 export const LIVE_PRICE_SOURCE = "tcgdex market";
+export const REFEREE_PRICE_SOURCE = "referee";
+export const MANUAL_PRICE_SOURCE = "manual";
 
-/** True only for a price the sync read from the market. */
+const LIVE_PREFIXES = [LIVE_PRICE_SOURCE, REFEREE_PRICE_SOURCE, MANUAL_PRICE_SOURCE];
+
+/** True for a price a source or a human actually stands behind. */
 export function isLivePrice(source: string | null | undefined): boolean {
-  return typeof source === "string" && source.startsWith(LIVE_PRICE_SOURCE);
+  if (typeof source !== "string") return false;
+  return LIVE_PREFIXES.some((prefix) => source.startsWith(prefix));
 }
 
 /** True when the source answered but has no market price for the card. */

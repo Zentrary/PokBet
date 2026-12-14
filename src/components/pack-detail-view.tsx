@@ -68,6 +68,10 @@ export default function PackDetailView({ slug }: { slug: string }) {
   const poolFocus = useRef<HTMLButtonElement | null>(null);
   const [poolQ, setPoolQ] = useState("");
   const [notFound, setNotFound] = useState(false);
+  // Market value of what is actually inside the pack, straight from the server's own EV table.
+  const [packValue, setPackValue] = useState<{ market_ev: number | null; price_points: number | null } | null>(null);
+  // A set the source could not fully publish: say so instead of leaving it looking broken.
+  const [catalogue, setCatalogue] = useState<{ status: string; have: number; expected: number } | null>(null);
 
   // Real purchases are confirmed here and validated again by the server.
 
@@ -91,6 +95,35 @@ export default function PackDetailView({ slug }: { slug: string }) {
       if (active) setChase((cards as PoolCard[]) ?? []);
     };
     void load();
+    return () => { active = false; };
+  }, [slug]);
+
+  const setKey = pack?.set_id;
+  useEffect(() => {
+    if (!setKey) return;
+    let active = true;
+    void supabase
+      .from("tcg_sets")
+      .select("catalogue_status,catalogue_cards,total")
+      .eq("id", setKey)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!active || !data) return;
+        const row = data as { catalogue_status: string | null; catalogue_cards: number | null; total: number | null };
+        if (row.catalogue_status && row.catalogue_status !== "complete") {
+          setCatalogue({ status: row.catalogue_status, have: row.catalogue_cards ?? 0, expected: row.total ?? 0 });
+        }
+      });
+    return () => { active = false; };
+  }, [setKey]);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.rpc("tcg_pack_public_value", { p_slug: slug }).then(({ data }) => {
+      if (!active || !data) return;
+      const row = data as { market_ev: number | string | null; price_points: number | null };
+      setPackValue({ market_ev: row.market_ev === null ? null : Number(row.market_ev), price_points: row.price_points });
+    });
     return () => { active = false; };
   }, [slug]);
 
@@ -333,6 +366,21 @@ export default function PackDetailView({ slug }: { slug: string }) {
               <div className="text-xs text-white/40">
                 {lang === "th" ? "คงเหลือในกระเป๋า" : "Your balance"}: <span className="font-semibold text-white/80">{fmt(balance)}</span>
               </div>
+              {packValue?.market_ev != null && packValue.market_ev > 0 && (
+                <div className="w-full text-[11px] leading-relaxed text-white/40">
+                  {lang === "th"
+                    ? `มูลค่าตลาดรวมของการ์ดในซอง (ตามราคาตลาดวันนี้) ≈ ฿${fmt(Math.round(packValue.market_ev))}`
+                    : `Cards inside are worth about ฿${fmt(Math.round(packValue.market_ev))} at today's market price`}
+                </div>
+              )}
+            </div>
+          )}
+
+          {catalogue && (
+            <div className="mt-4 rounded-xl border border-amber-300/25 bg-amber-300/[0.07] px-3 py-2 text-[11px] leading-relaxed text-amber-100/80">
+              {lang === "th"
+                ? `ชุดนี้ยังมีข้อมูลการ์ดไม่ครบ (${fmt(catalogue.have)}/${fmt(catalogue.expected)} ใบ) — ซองนี้ใช้เฉพาะการ์ดที่มีข้อมูลและราคาจริงแล้ว`
+                : `This set is incomplete in the catalogue (${fmt(catalogue.have)}/${fmt(catalogue.expected)} cards). This pack only uses cards with real data and prices.`}
             </div>
           )}
 

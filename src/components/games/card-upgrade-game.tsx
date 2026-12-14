@@ -441,7 +441,13 @@ export function CardUpgradeGame() {
       const [configResult, tierResult, setResult] = await Promise.all([
         supabase.rpc("tcg_upgrade_public_config"),
         supabase.from("tcg_rarity_tiers").select("code,name_th,name_en,color").order("sort_order", { ascending: true }),
-        supabase.from("tcg_sets").select("id,name,series_id").order("name", { ascending: true }),
+        // A set the price source never published cards for would be an empty picker: the
+        // catalogue keeps that state per set, so leave those out of the chooser.
+        supabase
+          .from("tcg_sets")
+          .select("id,name,series_id")
+          .or("catalogue_status.is.null,catalogue_status.neq.unavailable")
+          .order("name", { ascending: true }),
       ]);
       if (!mounted) return;
 
