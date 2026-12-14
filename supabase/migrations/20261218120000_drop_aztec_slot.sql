@@ -3,9 +3,8 @@
 -- those migrations still carry. Everything is guarded, so a database created from scratch runs it
 -- as a no-op.
 --
--- Deliberately untouched:
---   * the older aztec-gold cabinet (`tcg_aztec_config`, `tcg_aztec_settle`, `tcg_aztec_gold_*`,
---     `tcg_slot_sessions`) — a different game, left exactly as it was;
+-- Deliberately untouched here:
+--   * the older aztec-gold cabinet — a different game, torn down by 20261218190000_drop_aztec_gold;
 --   * the rows in `tcg_game_rounds` and the points ledger that record spins players really made
 --     — that is accounting history, not game furniture. The game-round check constraint keeps
 --     allowing `game = 'aztec'` so those rows stay valid.
