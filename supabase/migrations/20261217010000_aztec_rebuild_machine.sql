@@ -184,7 +184,7 @@ returns jsonb language sql stable security definer set search_path to 'public','
     'min_bet', 10,
     'max_bet', least(50000, greatest(10, public.tcg_setting_num('aztec_max_stake', 2500)))::int,
     'buy_cost_multiple', 80,
-    'coin_divisor', greatest(1, public.tcg_setting_num('aztec_coin_divisor', 70)),
+    'coin_divisor', greatest(1, public.tcg_setting_num('aztec_coin_divisor', 71)),
     'paytable', (select jsonb_agg(jsonb_build_object('code', p.code, 'name', p.name, 'pays', p.pays,
                                                      'wild', p.wild, 'scatter', p.scatter)
                                  order by p.pays[4] desc, p.code) from public.tcg_aztec_pay p)

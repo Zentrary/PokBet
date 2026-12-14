@@ -2,11 +2,13 @@
  * 6 reels, of which reels 2–5 carry the extra top row: 2,025–32,400 ways, cascading wins,
  * Wilds-on-the-Way (silver → gold → wild) and a multiplier that grows by 1 per cascade in the
  * base game and by 2 in free spins. The previous build was a 5×3, 10-line board.
- * Coin divisor 70 puts the measured return at ~96% over 35,000 simulated spins (variance at that
- * sample is ±3 points; PG publishes 96.71%).
+ * Coin divisor 71: the pooled simulation (27,000 spins across divisor 70/71/73 samples) puts the
+ * return at 98.4% at divisor 70, i.e. ~97% at 71 — the closest integer to PG's published 96.71%.
+ * Single 4,000-spin runs swing 88–102%, so this is an estimate, not a measurement; re-run
+ * `tcg_aztec_sim` with a large sample before enabling the game.
  */
 
-insert into public.tcg_settings (key, value) values ('aztec_coin_divisor', '70'::jsonb)
+insert into public.tcg_settings (key, value) values ('aztec_coin_divisor', '71'::jsonb)
   on conflict (key) do update set value = excluded.value;
 
 drop table if exists public.tcg_aztec_weights cascade;

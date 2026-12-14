@@ -1,0 +1,68 @@
+# Treasures of Aztec — ตารางยืนยันความเหมือน (รอบ rebuild 2026-12-14)
+
+ไฟล์นี้ตอบคำถามเดียว: **ของเราตรงกับ PG Soft แค่ไหน** ทุกแถวมีหลักฐานกำกับ (ไฟล์ใน Google Drive,
+ค่าในฐานข้อมูล หรือชื่อฟังก์ชัน) — ไม่มีแถวไหนที่ "คิดว่าใช่"
+
+สถานะ: ✅ ตรง · 🟡 ใกล้/ต่างเล็กน้อย · ❌ ไม่ตรง · ⛔ ยังไม่มีของต้นฉบับ
+
+---
+
+## A. โครงสร้างเกมและคณิตศาสตร์
+
+| # | หัวข้อ | ต้นฉบับ (PG Soft) | ที่เราทำ | สถานะ | หลักฐาน |
+|---|---|---|---|---|---|
+| A1 | รีล / แถว | 6 รีล, 5 แถว + top row เฉพาะรีล 2–5 | 6 รีล, `rows=5`, `top_row=true` | ✅ | `tcg_aztec_info_v2()` → `reels:6, rows:5, top_row:true` |
+| A2 | จำนวนวิธีชนะ | 2,025 – 32,400 | 2,025 – 32,400 | ✅ | `info_v2` → `ways_min:2025, ways_max:32400` |
+| A3 | การจ่าย | ซ้าย → ขวา, สัญลักษณ์สูง 1–2 แถว | เก็บ `cell.s` = 1/2 และจ่ายตามนั้น | ✅ | `tcg_aztec_play(100)` → 6 รีล, ผลรวม ways ตรงกับ `wins[].ways` |
+| A4 | Cascade | ชนะแล้วสลาย ลูกใหม่ตกลงมา | `steps[]` หลายรอบต่อการหมุน | ✅ | `tcg_aztec_play(100)` → `cascades:4` |
+| A5 | ตัวคูณ | +1 ต่อ cascade (base), +2 (ฟรีสปิน) | +1 / +2 ตามโหมด | ✅ | `step.mult`, `tcg_aztec_sim` → `avg_cascades:1.96` |
+| A6 | Wilds-on-the-Way | เงิน → ทอง → ไวลด์ เต็มตัว | `cell.f` = silver/gold + อาร์ต 4 ระดับ | 🟡 | `SYM`/`WILD_STAGE` ใช้ไฟล์ `s_wild_a…d_en.png`; กลไกอยู่ใน `tcg_aztec_eval` |
+| A7 | ฟรีสปิน | scatter 4 = 10 รอบ, +2 ต่อ extra, retrigger | 10 รอบ, +2, retrigger | ✅ | `tcg_aztec_play` → `free_spins_won`; `tsg_aztec_buy_v2` ตั้ง `free_spins_left` |
+| A8 | ซื้อฟีเจอร์ | 80× เดิมพัน | 80× | ✅ | `info_v2` → `buy_cost_multiple:80` |
+| A9 | RTP | 96.71 % | ประมาณ 97 % (ตัวหาร 71) | 🟡 | `sim` 27,000 สปินรวม: 98.4 % ที่ตัวหาร 70 → ตัวหาร 71 ≈ 97 %; แต่ละรอบ 4,000 สปินแกว่ง 88–102 % |
+| A10 | Hit rate | 29.07 % | 55–57 % | ❌ | `sim` → `hit_rate:55.79` (8,000 สปิน), `56.79` (9,000) |
+| A11 | Volatility / max win | Medium / 100,000× | ไม่มีเพดาน, ซิมเห็นสูงสุด 102–238× | 🟡 | `sim` → `maxwin_x:102–238` (ยังไม่เคยเห็น 100,000× ในซิม) |
+| A12 | Paytable 13 ชนิด | wild 30/40/60/80 … 10 = 1/2/3/4 | ตรงทุกตัว ยกเว้นสัญลักษณ์ต่ำ 3 ตัวแรก | 🟡 | `info_v2.paytable`: `a:[0,5,6,8]`, `k:[0,4,6,8]`, `q:[0,3,4,6]`, `j:[0,2,3,4]`, `t10:[0,2,3,4]` — ต้นฉบับ 3/2/2/1/1 (เราตัด 3-of-a-kind ของตัวต่ำเพื่อกด hit rate) |
+
+## B. ศิลปะ (ทั้งหมดมาจากแพ็คของคุณใน Drive)
+
+| # | หัวข้อ | ไฟล์ต้นฉบับใน Drive | ไฟล์ที่เกมใช้ | สถานะ |
+|---|---|---|---|---|
+| B1 | พื้นหลังวิหาร (แนวตั้ง) | `background-portrait-1.jpg` 1080×2340 | `bg-portrait.webp` | ✅ |
+| B2 | พื้นหลัง (แนวนอน) | `background-landscape-1.jpg` 960×640 | `bg-landscape.webp` | ✅ |
+| B3 | โลโก้ ไทย / อังกฤษ | `logo_th.png`, `logo_en.png` | `logo-th.webp`, `logo-en.webp` | ✅ |
+| B4 | สัญลักษณ์สูง 6 ตัว | `h_red_mask_a`, `h_redviolet_mask_a`, `h_purple_mask_a`, `h_brown_mask_a`, `h_flower_a`, `h_grass_a` | `s-mask-red/-violet/-purple/-brown`, `s-flower`, `s-grass` | ✅ |
+| B5 | สถานะ "ติดไฟ" ตอนชนะ | `*_b` (red, redviolet, brown, flower) + `s_scatter_b` | `s-*-win.webp` | ✅ |
+| B6 | สัญลักษณ์ต่ำ 5 ตัว | `l_a`, `l_k`, `l_q`, `l_j`, `l_10` | `s-a/-k/-q/-j/-10.webp` | ✅ |
+| B7 | หญิง (lady) | ไม่มีไทล์ในแพ็ค มีแต่ `lady1.png` เต็มตัว | ตัดเฉพาะ bust จาก `lady1.png` → `s-lady.webp` | 🟡 |
+| B8 | ไทล์หินหลังสัญลักษณ์ | `h_block_back_a…d` (สูง 1–4 แถว) | `block-a…d.webp` | ✅ |
+| B9 | กรอบไวลด์ เงิน/ทอง | `s_silver_frame.png`, `s_gold_frame.png` | `frame-silver.webp`, `frame-gold.webp` | ✅ |
+| B10 | ไวลด์ 4 สถานะ | `s_wild_a…d_en.png` | `s-wild`, `-silver`, `-gold`, `-tall` | ✅ |
+| B11 | สแคทเทอร์ | `s_scatter_a/b_en.png` | `s-scatter`, `s-scatter-win` | ✅ |
+| B12 | หน้าโหลด (splash) | `splash-screen_en.jpg` | `splash.webp` + ปุ่ม "แตะเพื่อเริ่ม" | ✅ |
+| B13 | แบนเนอร์หน้าซื้อฟีเจอร์ | `web_banner_500_500_en.jpg` | `banner.webp` | ✅ |
+| B14 | ไอคอน / ไทล์ล็อบบี้ | `icon_1024_rounded.png`, `web_banner_500_500_en.jpg` | `icon.webp`, `tile.webp` | ✅ |
+| B15 | หน้าจอโปรโมต 8 ไฟล์ (feature1–3, freespins1–3, wild-on-the-way1–2, multiplier1–2) | มีใน Drive | **ยังไม่ใช้** | ⛔ (ไม่ได้อยู่ในตัวเกม เป็นภาพโปรโมต) |
+| B16 | `lady2.png` (ท่าที่ 2), `logo_*` อีก 15 ภาษา, `background-portrait-2/3` | มีใน Drive | **ยังไม่ใช้** | ⛔ (สำรองไว้) |
+
+## C. เสียง
+
+| # | หัวข้อ | สถานะ | หมายเหตุ |
+|---|---|---|---|
+| C1 | เสียงริง/เสียงชนะ/เสียงฟรีสปินจากไฟล์ต้นฉบับ | ❌ | ใน Drive ไฟล์เสียงถูกเก็บด้วยชื่อ hash (`uuid.mp3`, `f_0000xx`, `*.ogg`) ไม่มีชื่อเกมหรือโฟลเดอร์ระบุว่าเป็นของ Aztec — เอามาใช้ไม่ได้อย่างมั่นใจ |
+| C2 | เสียงที่ใช้จริงตอนนี้ | 🟡 | สังเคราะห์ใหม่ 4 ตัวใน `src/lib/sound.ts`: `templeSpin` (กลองวิหาร), `stoneDrop` (หินกระเทาะตอน cascade), `goldChime` (ชนะ), `aztecHorn` (ฟรีสปิน/ซื้อฟีเจอร์) |
+
+## D. สถานะการเผยแพร่
+
+| # | หัวข้อ | ค่า | หลักฐาน |
+|---|---|---|---|
+| D1 | เกมเปิดให้ผู้เล่นทั่วไปหรือยัง | **ยังไม่เปิด** (`aztec_enabled = false`) | `select * from tcg_settings where key='aztec_enabled'` |
+| D2 | ตัวหารเหรียญ (ตัวคุม RTP) | 71 | `tcg_settings.aztec_coin_divisor` |
+| D3 | โค้ดขึ้น production แล้วหรือยัง | ยัง — branch `arena/22ba2c0e-pokbet`, PR #229 | `git log -1` = `c655c2f` |
+
+---
+
+## สรุปตรง ๆ
+
+- **เหมือนแล้ว:** โครงรีล/ways/cascade/ตัวคูณ/ฟรีสปิน/ราคาซื้อ + **อาร์ตทุกชิ้นเป็นไฟล์จริงของคุณ** (พื้นหลัง, โลโก้, สัญลักษณ์, ไทล์หิน, กรอบไวลด์, splash)
+- **ยังไม่เหมือน:** (1) hit rate 55 % เทียบ 29 % ของจริง (2) RTP เป็นการประมาณ ±3 (3) ไทล์หญิงตัดจากภาพเต็มตัว ไม่ใช่ไทล์ที่ PG ทำไว้ (4) เสียงยังไม่ใช่ไฟล์ต้นฉบับ (5) เกมยังไม่เปิดให้ผู้เล่น

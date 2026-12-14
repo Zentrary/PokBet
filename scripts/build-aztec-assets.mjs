@@ -107,5 +107,7 @@ log("banner", await photo("treasure-of-aztec_web_banner_500_500_en.jpg", "banner
 log("logo-en", await art("treasures-of-aztec_logo_en.png", "logo-en.webp", 720, 90));
 log("logo-th", await art("treasures-of-aztec_logo_th.png", "logo-th.webp", 720, 90));
 log("icon", await art("treasures-of-aztec_icon_1024_rounded.png", "icon.webp", 512, 88));
+// Lobby tile: the pack ships exactly the 500×500 web banner the lobby tiles use.
+log("tile", await photo("treasure-of-aztec_web_banner_500_500_en.jpg", "tile.webp", 500, 82));
 
 console.log(jobs.join("\n"));
