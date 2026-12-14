@@ -966,9 +966,9 @@ export const gameGuide: GuideEntry[] = [
       ["สัญลักษณ์ที่ชนะสลายและลูกใหม่ตกลงมา ตัวคูณเพิ่มขึ้นทุกครั้ง", "Winning symbols break and new ones drop in; the multiplier steps up each time"],
       ["scatter 4 ตัวเปิดฟรีสปิน 10 รอบ (+2 ต่อตัวที่เกิน) และตัวคูณ +2 ต่อการชนะโดยไม่รีเซ็ต", "Four scatters open ten free spins (+2 per extra scatter) with a multiplier that climbs by two per win and never resets"],
     ],
-    note: ["ซื้อฟรีสปินได้ที่ 42 เท่าของเดิมพัน — ตั้งให้ผลตอบแทนใกล้เคียงการเล่นปกติ", "The feature can be bought for 42x the stake — priced to return the same as normal play"],
+    note: ["ซื้อฟรีสปินได้ที่ 44 เท่าของเดิมพัน — ตั้งราคาให้ผลตอบแทนใกล้เคียงการเล่นปกติ", "The feature can be bought for 44x the stake — priced to return about the same as normal play"],
     details: [
-      ["RTP ที่วัดได้บนเซิร์ฟเวอร์ 96.5% จากการซิม 96,000 สปิน (ต้นฉบับประกาศ 96.71%) อัตราการชนะ 29.3%", "The measured RTP is 96.5% over 96,000 simulated spins (the original publishes 96.71%), with a 29.3% hit rate."],
+      ["RTP ที่วัดได้บนเซิร์ฟเวอร์ 97.4% (มัธยฐาน) จากการซิม 156,000 สปิน — ต้นฉบับประกาศ 96.71% · อัตราการชนะ 29.3%", "The measured RTP is 97.4% (median) over 156,000 simulated spins against the 96.71% the original publishes, with a 29.3% hit rate."],
       ["รีล 2–5 มีแถวบนเพิ่ม จึงมี ways มากกว่าสล็อตไลน์คงที่ และสัญลักษณ์สูงได้ 1–2 แถว", "Reels 2–5 carry an extra top row, which is where the ways come from; a symbol can stand one or two rows tall."],
       ["น้ำหนักวงล้อและตารางจ่ายอยู่บนเซิร์ฟเวอร์ ไม่เคยส่งลงเบราว์เซอร์", "The reel weights and the paytable live on the server and never reach the browser."],
     ],
