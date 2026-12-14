@@ -9,7 +9,7 @@ const pointGames = games.filter((game) => game.category === "points");
 describe("Points game scene art", () => {
   it("gives every Points route its own ranked scene and a real cover asset", () => {
     expect(Object.keys(POINT_GAME_SCENES)).toEqual(pointGames.map((game) => game.id));
-    expect(pointGames).toHaveLength(38);
+    expect(pointGames).toHaveLength(37);
 
     for (const [index, game] of pointGames.entries()) {
       const scene = getPointGameScene(game.id);

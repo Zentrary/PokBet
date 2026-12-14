@@ -204,7 +204,7 @@ class TournamentManager {
         description: "Spin to win! Highest net profit across all slot games.",
         format: "leaderboard",
         status: "registering",
-        gameIds: ["aztec-gold", "aztec", "solara", "ayutthaya", "mahjong", "naga-fortune", "candy-wonder"],
+        gameIds: ["aztec-gold", "solara", "ayutthaya", "mahjong", "naga-fortune", "candy-wonder"],
         metric: "profit",
         entryFee: 500,
         currency: "points",

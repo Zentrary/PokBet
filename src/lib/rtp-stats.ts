@@ -269,7 +269,6 @@ class RTPStatsEngine {
       shell: "Shell Game",
       penalty: "Penalty Shootout",
       "aztec-gold": "Aztec Gold",
-      aztec: "Aztec",
       solara: "Solara",
       ayutthaya: "Ayutthaya Gold",
       mahjong: "Mahjong",
@@ -281,7 +280,7 @@ class RTPStatsEngine {
   }
 
   private getGameCategory(gameId: string): GameStats["category"] {
-    const slots = ["aztec-gold", "aztec", "solara", "ayutthaya", "mahjong", "naga-fortune", "candy-wonder", "pgsoft"];
+    const slots = ["aztec-gold", "solara", "ayutthaya", "mahjong", "naga-fortune", "candy-wonder", "pgsoft"];
     const cards = ["upgrade", "tradeup", "casebreak"];
     const tables = ["roulette", "blackjack", "baccarat", "videopoker", "sicbo", "craps", "pokdeng", "fantan"];
 
@@ -457,7 +456,7 @@ const KNOWN_GAME_IDS = [
   "updown", "fantan", "horseracing", "drill", "moles",
   "dragontower", "snakes", "slide", "darts", "bars",
   "rps", "tome", "fpc", "hilothai", "shell", "penalty",
-  "aztec-gold", "aztec", "solara", "ayutthaya", "mahjong",
+  "aztec-gold", "solara", "ayutthaya", "mahjong",
   "naga-fortune", "candy-wonder", "pgsoft",
 ];
 

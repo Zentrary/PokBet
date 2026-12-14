@@ -51,7 +51,6 @@ const SCENE_ACCENTS: Record<string, string> = {
   shell: "#bc9aff",
   craps: "#69d3a6",
   penalty: "#e97d9b",
-  aztec: "#e0b666",
 };
 
 const SCENE_ART: Partial<Record<string, string>> = {
@@ -60,7 +59,6 @@ const SCENE_ART: Partial<Record<string, string>> = {
   plinko: "/games/scenes/points-plinko.jpg",
   dice: "/games/scenes/points-dice.jpg",
   coinflip: "/games/scenes/points-coinflip.jpg",
-  aztec: "/games/aztec/bg-portrait.webp",
 };
 
 /** Art that is visible in a play scene and should be warm in the cache at entry. */
@@ -78,7 +76,6 @@ const EXTRA_SCENE_ASSETS: Partial<Record<string, readonly string[]>> = {
     "/games/fish/whale.webp",
   ],
   horseracing: ["/games/horse-racer.webp"],
-  aztec: ["/games/aztec/s-wild.webp", "/games/aztec/s-scatter.webp", "/games/aztec/s-lady.webp"],
 };
 
 function colorToRgb(hex: string) {

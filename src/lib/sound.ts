@@ -504,18 +504,6 @@ export const sfx = {
     else sfx.lose(delay);
   },
 
-  /* ---------------- aztec temple ---------------- */
-
-  /** Reels let go: a low temple drum roll under a stone slide. */
-  templeSpin() {
-    for (let i = 0; i < 4; i++) {
-      knock(0.1 - i * 0.012, i * 0.07, 0.72 + (i % 2) * 0.05);
-      noise(0.04, 0.03, i * 0.07, { type: "lowpass", f0: 900 });
-    }
-    noise(0.42, 0.045, 0.04, { type: "bandpass", f0: 1750, f1: 520, q: 0.9 });
-    tone(98, 0.34, "sine", 0.05, 0.02, 74);
-  },
-
   /**
    * One reel locking, `i` = which column (0 = leftmost) and `delay` = when it lands.
    * The pitch walks down as the row lands left to right, so six stops read as one
@@ -528,29 +516,6 @@ export const sfx = {
     noise(0.026, 0.028, delay, { type: "lowpass", f0: 1500 });
   },
 
-  /** A cascade: the paid stones crack out of the wall and new ones drop in. */
-  stoneDrop() {
-    noise(0.16, 0.09, 0, { type: "bandpass", f0: 1300, f1: 420, q: 1.1 });
-    knock(0.13, 0.02, 0.8);
-    tone(132, 0.18, "triangle", 0.05, 0.03, 88);
-    noise(0.05, 0.04, 0.16, { type: "highpass", f0: 2400 });
-  },
-
-  /** Gold shimmer while a cascade pays — stone chimes, not arcade coins. */
-  goldChime() {
-    arp([1046.5, 1318.5, 1568, 2093], 0.045, 0.26, "sine", 0.055, 0);
-    tone(523.25, 0.3, "triangle", 0.03, 0, 659.25);
-    noise(0.22, 0.02, 0.02, { type: "highpass", f0: 5200 });
-  },
-
-  /** Free spins won / feature bought: conch horn over a drum hit. */
-  aztecHorn() {
-    knock(0.16, 0, 0.68);
-    tone(196, 0.5, "sawtooth", 0.045, 0.04, 294);
-    tone(294, 0.42, "triangle", 0.05, 0.1, 392);
-    arp([392, 523.25, 659.25, 783.99], 0.07, 0.4, "sine", 0.05, 0.16);
-    noise(0.3, 0.02, 0.18, { type: "highpass", f0: 5000 });
-  },
 };
 
 

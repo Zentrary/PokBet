@@ -5,8 +5,9 @@ import { gameGuideVisuals } from "../../src/lib/game-guide-visuals";
 import sizes from "../../src/lib/game-guide-image-sizes.json";
 
 test("every guide has bilingual detailed instructions and actual annotated image assets", () => {
-  // 2026-12-11: the three in-house slot guides (aztec / solara / ayutthaya) left with their games.
-  expect(gameGuide).toHaveLength(38);
+  // 2026-12-11: the two in-house slot guides (solara / ayutthaya) left with their games;
+  // 2026-12-18: so did the third (aztec).
+  expect(gameGuide).toHaveLength(37);
   expect(Object.keys(gameGuideVisuals).sort()).toEqual(gameGuide.map(e => e.id).sort());
   for (const entry of gameGuide) {
     const steps = gameGuideVisuals[entry.id];

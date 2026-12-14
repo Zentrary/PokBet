@@ -1317,24 +1317,6 @@ export const GAMES: GameEntry[] = [
       { key: "craps_max_bet", label: ["เดิมพันรวมสูงสุดต่อจุด (พอยต์)", "Max total bet per spot (points)"], min: 1, max: 10000000, step: 1, default: 50000 },
     ],
   }),
-  // Aztec was playable at /games/aztec but never registered here, so it had no admin page and no
-  // way to be turned on: its flag sat at 0 and the lobby hid it. Registered now (2026-12-14) with
-  // the two keys its RPCs actually read — `aztec_enabled` and `aztec_max_stake`.
-  casinoEntry({
-    id: "aztec",
-    label: ["สล็อตแอซเทค", "Treasures of Aztec"],
-    route: "/games/aztec",
-    icon: Gem,
-    enabledLabel: ["เกมสล็อตแอซเทค", "Treasures of Aztec game"],
-    numbers: [
-      { key: "aztec_max_stake", label: ["เดิมพันสูงสุดต่อรอบ (พอยต์)", "Max stake per spin (points)"], min: 1, max: 100000, step: 1, default: 2500, hint: ["เหรียญ 1–50 × 10 ไลน์ · เพดานนี้กันเดิมพันเกินฐานะ", "Coins 1–50 × 10 lines · caps one spin"] },
-      // The two knobs that actually set the payout. They were SQL-only until now: the RPCs read
-      // them straight out of tcg_settings, so an operator could not move the RTP without a query.
-      { key: "aztec_coin_divisor", label: ["ตัวหารเหรียญ (คุม RTP)", "Coin divisor (sets RTP)"], min: 15.2, max: 22, step: 0.1, default: 16.5, hint: ["16.5 → RTP 96.7% (420,000 สปิน: เฉลี่ย 96.72 / มัธยฐาน 95.5 / CI 94.6–98.9 · PG 96.71) · ค่าต่ำลง = จ่ายมากขึ้น (ต่ำสุด 15.2 ยังคุม RTP ใต้ 99%)", "16.5 → 96.7% RTP (420,000 spins: mean 96.72 / median 95.5 / CI 94.6-98.9 · PG publishes 96.71) · lower pays more (15.2 floor keeps RTP under 99%)"] },
-      { key: "aztec_buy_multiple", label: ["ราคาซื้อฟีเจอร์ (× เดิมพัน)", "Feature buy price (× bet)"], min: 10, max: 120, step: 1, default: 44, hint: ["44× คืนผู้เล่น ~97% (ฟีเจอร์จ่าย ~42.5×) · สูตร: ราคา = (ส่วนแบ่งฟีเจอร์ × RTP) ÷ อัตราฟรีสปิน ÷ RTP · ตั้ง 20× จะคืน ~210%", "44× returns ~97% (the feature pays ~42.5×) · price = (feature share × RTP) / free-spin rate / RTP · 20× would return ~210%"] },
-      { key: "aztec_p2tall", label: ["โอกาสสัญลักษณ์สูง 2 แถว", "Chance of a 2-row symbol"], min: 0.1, max: 0.9, step: 0.01, default: 0.35, hint: ["ยิ่งสูง ยิ่งมี ways มากขึ้น และชนะถี่ขึ้น", "Higher means more ways per spin, and more frequent wins"] },
-    ],
-  }),
   casinoEntry({
     id: "penalty",
     label: ["ยิงจุดโทษ", "Penalty Shootout"],

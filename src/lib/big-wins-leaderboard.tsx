@@ -460,7 +460,6 @@ function getGameEmoji(gameId: string): string {
     sicbo: "🎲",
     slots: "🎰",
     "aztec-gold": "🏛️",
-    aztec: "🏛️",
     solara: "☀️",
     ayutthaya: "🏛️",
     mahjong: "🀄",
