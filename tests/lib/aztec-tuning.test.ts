@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -132,5 +132,48 @@ describe("aztec sound bank", () => {
 
   it("puts the seven UI clicks on their measured onsets", () => {
     expect(audio).toContain("stop: 4.3,");
+  });
+});
+
+/**
+ * The block slabs in PG's own pack: `h_block_back_{a,b,c,d}` are the stone cell at 1–4 rows tall,
+ * and `h_block_back_a{4,5,6}` are the same slab painted for a 4-, 5- and 6-of-a-kind win. The
+ * colours we measured off the board before the pack arrived — #963e67, #b23d3d, #d8740d — are
+ * those three paints, which is why 4/5/6 now picks art instead of a CSS filter.
+ */
+describe("aztec win slabs", () => {
+  const engine = read("src/components/games/aztec/aztec-engine.ts");
+
+  it("maps a 4/5/6 match to the painted slab and everything else to the stone", () => {
+    expect(engine).toContain('if (matched >= 6) return A("block-win6")');
+    expect(engine).toContain('if (matched === 5) return A("block-win5")');
+    expect(engine).toContain('if (matched === 4) return A("block-win4")');
+    expect(engine).toContain('["a", "b", "c", "d"][n - 1]');
+  });
+
+  it("takes the match length from the hit, not guessed from the board", () => {
+    expect(engine).toContain("export function winCounts");
+    expect(engine).toContain("counts.set(pos, Math.max(counts.get(pos) ?? 0, hit.n))");
+    expect(read("src/components/games/aztec-game.tsx")).toContain("blockArt(cell.s, n)");
+  });
+
+  it("ships all seven slabs", () => {
+    for (const n of ["a", "b", "c", "d", "win4", "win5", "win6"]) {
+      expect(existsSync(`public/games/aztec/block-${n}.webp`)).toBe(true);
+    }
+  });
+
+  it("ships PG's own tiles at PG's own sizes, not crops", () => {
+    const wh = (file: string) => {
+      const b = readFileSync(`public/games/aztec/${file}`);
+      const i = b.indexOf(Buffer.from("VP8X"));
+      return [1 + b.readUIntLE(i + 12, 3), 1 + b.readUIntLE(i + 15, 3)];
+    };
+    expect(wh("s-wild.webp")).toEqual([210, 210]);
+    expect(wh("s-wild-2.webp")).toEqual([210, 280]);
+    expect(wh("s-wild-3.webp")).toEqual([210, 350]);
+    expect(wh("s-wild-4.webp")).toEqual([210, 455]);
+    expect(wh("s-scatter.webp")).toEqual([210, 210]);
+    expect(wh("s-scatter-2.webp")).toEqual([210, 280]);
   });
 });

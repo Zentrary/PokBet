@@ -20,6 +20,7 @@ import {
   idleBoard,
   stepWays,
   wildArt,
+  winCounts,
   winSet,
   type Board,
   type Info,
@@ -385,6 +386,7 @@ export function AztecGame() {
   useEffect(() => () => stopMusic(), []);
 
   const wins = useMemo(() => winSet(step), [step]);
+  const matched = useMemo(() => winCounts(step), [step]);
   const ways = stepWays(step);
   const mult = step?.mult ?? (inFree ? 2 + fsMultUi : 1);
   const dismissCelebrate = useCallback(() => setCelebrate(null), []);
@@ -439,6 +441,7 @@ export function AztecGame() {
                       {reel.cells.map((cell, i) => {
                         const meta = SYM[cell.c] ?? SYM.a;
                         const isWin = wins.has(`${r + 1}.${i}`);
+                        const n = matched.get(`${r + 1}.${i}`) ?? 0;
                         const stage = cell.f ? WILD_STAGE[cell.f] : null;
                         const wild = cell.c === "wild";
                         const src = stage ?? (wild ? wildArt(cell.s) : isWin ? meta.lit : meta.img);
@@ -458,8 +461,9 @@ export function AztecGame() {
                               aria-hidden
                               style={
                                 {
-                                  backgroundImage: `url(${blockArt(cell.s)})`,
-                                  "--tint": SLAB_TINT[cell.c] ?? "none",
+                                  backgroundImage: `url(${blockArt(cell.s, n)})`,
+                                  // the painted win slabs carry their own colour; tint only the stone
+                                  "--tint": n >= 4 ? "none" : SLAB_TINT[cell.c] ?? "none",
                                 } as CSSProperties
                               }
                             />

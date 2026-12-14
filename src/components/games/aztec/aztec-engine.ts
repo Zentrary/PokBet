@@ -89,10 +89,28 @@ export const FRAME: Record<"silver" | "gold", string> = {
   gold: A("frame-gold"),
 };
 
-/** Block back per grid-row span: the pack ships 1–4 row carved stones so every height is real art. */
-export function blockArt(span: number): string {
+/**
+ * Block back per grid-row span: the pack ships 1–4 row carved stones, so every height is real art.
+ *
+ * The pack also paints the *win* states: `…_a4`, `…_a5`, `…_a6` are the same slab in rose, red and
+ * orange — one colour per match length. Those three are the colours the board was measured as
+ * `#963e67`, `#b23d3d` and `#d8740d` before the pack turned up, which is what they are.
+ */
+export function blockArt(span: number, matched = 0): string {
+  if (matched >= 6) return A("block-win6");
+  if (matched === 5) return A("block-win5");
+  if (matched === 4) return A("block-win4");
   const n = Math.min(4, Math.max(1, Math.round(span)));
   return A(`block-${["a", "b", "c", "d"][n - 1]}`);
+}
+
+/** How many symbols each winning cell's line matched (4–6 selects a painted slab; 3 stays stone). */
+export function winCounts(step: Step | null): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const hit of step?.wins ?? []) {
+    for (const pos of hit.pos) counts.set(pos, Math.max(counts.get(pos) ?? 0, hit.n));
+  }
+  return counts;
 }
 
 export const BET_STEPS = [10, 20, 50, 100, 200, 500, 1000, 2500];
