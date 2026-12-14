@@ -20,12 +20,15 @@ export type Play = {
   scatters: number;
   free_spins_won: number;
   cascades: number;
+  /** Free spins only: the multiplier the next free spin starts from (it grows and stays). */
+  mult_end?: number;
 };
 export type SpinReply = Play & {
   bet: number;
   free: boolean;
   balance?: number;
   free_spins_left?: number;
+  fs_mult?: number;
   replayed?: boolean;
 };
 

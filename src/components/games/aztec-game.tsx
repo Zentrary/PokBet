@@ -103,6 +103,8 @@ export function AztecGame() {
   const [rolling, setRolling] = useState(false);
   const timers = useRef<number[]>([]);
   const stopped = useRef(false);
+  /** multiplier the next free spin starts from — grows with every cascade and does not reset */
+  const fsMult = useRef(0);
 
   const betMax = Number(info?.max_bet ?? 2500);
   const betMin = Number(info?.min_bet ?? 10);
@@ -204,7 +206,12 @@ export function AztecGame() {
     let nextBalance: number | null = null;
 
     if (demo) {
-      const { data, error } = await supabase.rpc("tcg_aztec_play", { p_bet: bet });
+      // free spins carry their multiplier across the session, so the demo round hands in the value
+      // the last spin ended on and takes the new one back (the paid round does this in the database)
+      const { data, error } = await supabase.rpc("tcg_aztec_play", {
+        p_bet: bet,
+        p_mult_start: inFree ? fsMult.current : 0,
+      });
       if (error || !data) {
         push(originalsError(error?.message ?? "network", th), "error");
         setBusy(false);
@@ -216,6 +223,7 @@ export function AztecGame() {
       demoWallet.spend(staked);
       demoWallet.gain(play.total);
       nextFree = Math.max(0, freeLeft - (inFree ? 1 : 0)) + play.free_spins_won;
+      fsMult.current = nextFree > 0 ? (play.mult_end ?? 0) : 0;
     } else {
       const { data, error } = await supabase.rpc("tcg_aztec_spin_v2", { p_bet: bet, p_idem: key });
       if (error || !data) {
