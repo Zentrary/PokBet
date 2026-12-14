@@ -5,7 +5,16 @@
 -- so no price was written and the request queue stopped draining.
 --
 -- Non-JSON bodies are now treated as "the source has no price", which is what they are.
--- Verified live: the cron runs at 01:03 and 01:04 succeeded after this change.
+--
+-- Second defect in the same function: the cleanup step was
+--   delete from tcg_price_requests q using net._http_response h where h.id = q.req_id and (...)
+-- which is an inner join, so a request that never received any response row was never deleted.
+-- Two such orphans (created 2026-12-13 10:07, cards exu-%3F and det1-25) sat in the queue for 15 h
+-- and were re-requested every cycle; that is the stuck_price_queue = 2 key in tcg_economy_check.
+-- Orphans older than 10 minutes are now marked unavailable (so the queue leaves them for 30 days)
+-- and deleted unconditionally.
+--
+-- Verified live: cron runs at 01:03, 01:04, 01:0x succeeded; queue is 0 and stuck_price_queue is 0.
 
 create or replace function public.tcg_price_sync_apply(p_eur_thb numeric default null, p_usd_thb numeric default null)
 returns jsonb
@@ -15,7 +24,7 @@ set search_path to 'public','pg_temp'
 as $$
 declare
   v_eur numeric; v_usd numeric;
-  v_priced int := 0; v_unavailable int := 0; v_cleared int := 0; v_variants int := 0;
+  v_priced int := 0; v_unavailable int := 0; v_cleared int := 0; v_variants int := 0; v_orphans int := 0;
 begin
   v_eur := coalesce(p_eur_thb, public.tcg_fx_thb('EUR', 38.2));
   v_usd := coalesce(p_usd_thb, public.tcg_fx_thb('USD', 34.6));
@@ -92,14 +101,29 @@ begin
     returning c.id
   ) select count(*) into v_unavailable from mark;
 
+  -- requests that never received any response body at all
+  with orphan as (
+    update public.tcg_cards c
+       set price_source = 'tcgdex unavailable ' || to_char(now(), 'YYYY-MM-DD'),
+           updated_at = now()
+      from public.tcg_price_requests q
+     where c.id = q.card_id
+       and q.created_at < now() - interval '10 minutes'
+       and not exists (select 1 from net._http_response h where h.id = q.req_id)
+       and (c.price_source is null or c.price_source not like 'tcgdex market%')
+    returning c.id
+  ) select count(*) into v_orphans from orphan;
+  v_unavailable := v_unavailable + v_orphans;
+
   with done as (
     delete from public.tcg_price_requests q
-    using net._http_response h
-    where h.id = q.req_id and (h.status_code is not null or q.created_at < now() - interval '10 minutes')
+     where q.created_at < now() - interval '10 minutes'
+        or exists (select 1 from net._http_response h
+                    where h.id = q.req_id and h.status_code is not null)
     returning 1
   ) select count(*) into v_cleared from done;
 
   return jsonb_build_object('priced', v_priced, 'unavailable', v_unavailable,
-                            'cleared', v_cleared, 'variants', v_variants,
+                            'cleared', v_cleared, 'variants', v_variants, 'orphans', v_orphans,
                             'eur_thb', v_eur, 'usd_thb', v_usd);
 end; $$;
