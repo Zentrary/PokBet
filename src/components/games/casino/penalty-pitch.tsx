@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 type Ball = { x: number; y: number; scale: number; hidden: boolean };
 
-export type PenaltyPitchProps = {
+type PenaltyPitchProps = {
   th: boolean;
   phase: "idle" | "flying" | "result";
   keeper: PenaltyZone | null;
@@ -45,7 +45,7 @@ export const SPOT: Record<PenaltyZone, { x: number; y: number }> = {
   br: { x: 514, y: 208 },
 };
 
-export const SPOT_LINE = 252; // the goal line
+const SPOT_LINE = 252; // the goal line
 export const PENALTY_SPOT = { x: 355, y: 424 };
 
 /** The keeper's dive, relative to his standing spot on the goal line. */

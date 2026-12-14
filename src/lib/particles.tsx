@@ -10,7 +10,7 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 
 import * as React from "react";
-export interface Particle {
+interface Particle {
   x: number;
   y: number;
   vx: number;
@@ -29,7 +29,7 @@ export interface Particle {
   glowColor?: string;
 }
 
-export interface EmitterConfig {
+interface EmitterConfig {
   x: number;
   y: number;
   count: number;
@@ -47,7 +47,7 @@ export interface EmitterConfig {
   streamDuration?: number; // ms for stream mode
 }
 
-export interface ParticleSystemConfig {
+interface ParticleSystemConfig {
   width: number;
   height: number;
   maxParticles?: number;
@@ -168,7 +168,7 @@ const SHAPE_DRAWERS: Record<Particle["shape"], (ctx: CanvasRenderingContext2D, p
   },
 };
 
-export class ParticleSystem {
+class ParticleSystem {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private particles: Particle[] = [];
@@ -650,7 +650,7 @@ export const particlePresets = {
 };
 
 /** Resolve a preset while supplying safe defaults for its optional arguments. */
-export function resolvePreset(
+function resolvePreset(
   preset: keyof typeof particlePresets,
   x: number,
   y: number,
@@ -674,7 +674,7 @@ export function resolvePreset(
 /**
  * React hook for particle system
  */
-export function useParticleSystem(config: Partial<ParticleSystemConfig> = {}) {
+function useParticleSystem(config: Partial<ParticleSystemConfig> = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const systemRef = useRef<ParticleSystem | null>(null);
   const [particleCount, setParticleCount] = useState(0);
@@ -727,37 +727,13 @@ export function useParticleSystem(config: Partial<ParticleSystemConfig> = {}) {
 /**
  * ParticleCanvas component for easy integration
  */
-export interface ParticleCanvasProps {
+interface ParticleCanvasProps {
   width?: number;
   height?: number;
   className?: string;
   style?: React.CSSProperties;
   onReady?: (system: ParticleSystem) => void;
   children?: React.ReactNode;
-}
-
-export function ParticleCanvas({
-  width = 800,
-  height = 600,
-  className = "",
-  style = {},
-  onReady,
-  children,
-}: ParticleCanvasProps) {
-  const { canvasRef, system } = useParticleSystem({ width, height });
-
-  useEffect(() => {
-    if (system && onReady) {
-      onReady(system);
-    }
-  }, [system, onReady]);
-
-  return (
-    <div style={{ position: "relative", width, height, ...style }} className={className}>
-      <canvas ref={canvasRef} width={width} height={height} style={{ display: "block", width: "100%", height: "100%" }} />
-      {children}
-    </div>
-  );
 }
 
 /**

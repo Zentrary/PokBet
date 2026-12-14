@@ -19,7 +19,7 @@ export function displayFromMultiplier(multiplier: number): number {
 }
 
 /** The exact two-decimal number the player sees, as a value (not a string). */
-export function displayedSteps(display: number): number {
+function displayedSteps(display: number): number {
   return Number(Math.max(0, Number.isFinite(display) ? display : 0).toFixed(2));
 }
 
@@ -31,15 +31,6 @@ export function displayedSteps(display: number): number {
 export function cashOutEstimate(stake: number, multiplier: number): number {
   const s = Math.max(0, Math.floor(Number(stake) || 0));
   return Math.floor(s * (1 + displayedSteps(displayFromMultiplier(multiplier))));
-}
-
-/** Server payout for an exact fine step — mirrors `tcg_crash_cashout` rounding. */
-export function payoutAtStep(stake: number, edgePercent: number, step: number): number {
-  const s = Math.max(0, Math.floor(Number(stake) || 0));
-  const edge = Math.min(50, Math.max(0.005, Number(edgePercent) || 0));
-  const growth = 1 / (1 - edge / 100);
-  const multiplier = Math.round(Math.pow(growth, Math.max(0, step) / 10) * 10000) / 10000;
-  return Math.floor(s * multiplier);
 }
 
 /**

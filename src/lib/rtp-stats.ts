@@ -18,7 +18,7 @@ import { supabase as sharedSupabase } from "@/lib/supabase";
 const ROUNDS_TABLE = "tcg_game_rounds";
 const ROUNDS_COLUMNS = "id,user_id,game,stake_value,payout_value,won,created_at";
 
-export interface GameStats {
+interface GameStats {
   gameId: string;
   gameName: string;
   category: "slots" | "points" | "cards" | "tables" | "arcade";
@@ -52,7 +52,7 @@ export interface GameStats {
   lastUpdated: number;
 }
 
-export interface BigWin {
+interface BigWin {
   id: string;
   gameId: string;
   userId: string;
@@ -64,33 +64,6 @@ export interface BigWin {
   isDemo: boolean;
 }
 
-export interface PlayerStats {
-  userId: string;
-  gameId: string;
-  rounds: number;
-  wagered: number;
-  won: number;
-  net: number;
-  rtp: number;
-  biggestWin: { multiplier: number; payout: number; timestamp: number } | null;
-  biggestLoss: { stake: number; timestamp: number } | null;
-  currentStreak: { type: "win" | "loss"; count: number };
-  longestWinStreak: number;
-  longestLossStreak: number;
-  favoriteGames: { gameId: string; rounds: number }[];
-  lastPlayed: number;
-}
-
-export interface LeaderboardEntry {
-  rank: number;
-  userId: string;
-  username: string;
-  avatar?: string;
-  score: number; // net profit or wagered volume
-  metric: "profit" | "volume" | "biggest_win" | "win_streak";
-  period: "daily" | "weekly" | "monthly" | "all_time";
-  gameId?: string;
-}
 
 class RTPStatsEngine {
   private supabase: SupabaseClient = sharedSupabase;
@@ -464,53 +437,8 @@ const KNOWN_GAME_IDS = [
  * Record a finished round into the live stats cache. Exported for the game framework,
  * which reports every settled round (demo rounds included, flagged so they can be filtered).
  */
-export function recordRound(gameId: string, stake: number, payout: number, isDemo = false): void {
+function recordRound(gameId: string, stake: number, payout: number, isDemo = false): void {
   rtpEngine.recordRound(gameId, stake, payout, isDemo);
 }
 
-/** Ask the engine to (re)read one game's stats from the database. */
-export async function refreshGameStats(gameId: string): Promise<void> {
-  await rtpEngine.refresh(gameId);
-}
 
-/**
- * React hook for live RTP stats
- */
-export function useRTPStats(gameId: string) {
-  // This would be implemented with React's useState/useEffect
-  // For now, returning the engine methods
-  return {
-    subscribe: rtpEngine.subscribe.bind(rtpEngine),
-    getStats: rtpEngine.getStats.bind(rtpEngine),
-    recordRound: rtpEngine.recordRound.bind(rtpEngine),
-    updateSessionStats: rtpEngine.updateSessionStats.bind(rtpEngine),
-  };
-}
-
-/**
- * Format RTP for display
- */
-export function formatRTP(rtp: number): string {
-  return `${(rtp * 100).toFixed(2)}%`;
-}
-
-/**
- * Get RTP color class based on value
- */
-export function getRTPColorClass(rtp: number): string {
-  if (rtp >= 0.97) return "text-emerald-400";
-  if (rtp >= 0.95) return "text-cyan-400";
-  if (rtp >= 0.93) return "text-gold";
-  if (rtp >= 0.90) return "text-amber-400";
-  return "text-red-400";
-}
-
-/**
- * Volatility label from hit frequency and max multiplier
- */
-export function getVolatilityLabel(hitFreq: number, maxMult: number): { label: string; class: string } {
-  if (hitFreq > 0.4 && maxMult < 50) return { label: "Low", class: "text-emerald-400" };
-  if (hitFreq > 0.25 && maxMult < 200) return { label: "Medium", class: "text-gold" };
-  if (hitFreq > 0.15 && maxMult < 1000) return { label: "High", class: "text-amber-400" };
-  return { label: "Extreme", class: "text-red-400" };
-}

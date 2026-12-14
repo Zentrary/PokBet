@@ -14,25 +14,6 @@ export type CrapsBetType = "pass" | "dontpass" | "field" | "any7" | "anycraps" |
 export type CrapsRoll = { a: number; b: number; sum: number; phase: "comeout" | "point" };
 export type CrapsBets = Partial<Record<CrapsBetType, number>>;
 
-export const CRAPS_BETS: {
-  id: CrapsBetType;
-  th: string;
-  en: string;
-  odds: string;
-  singleRoll: boolean;
-  hintTh: string;
-  hintEn: string;
-}[] = [
-  { id: "pass", th: "ผ่าน (Pass)", en: "Pass line", odds: "1:1", singleRoll: false, hintTh: "7 หรือ 11 ออกก่อน = ชนะ", hintEn: "Win on 7 or 11, lose on 2/3/12" },
-  { id: "dontpass", th: "ไม่ผ่าน", en: "Don't pass", odds: "1:1", singleRoll: false, hintTh: "แทงสวนเจ้ามือ · 12 เสมอ", hintEn: "Against the shooter · 12 pushes" },
-  { id: "field", th: "ฟิลด์", en: "Field", odds: "2:1 · 3:1", singleRoll: true, hintTh: "2,3,4,9,10,11,12 ชนะ", hintEn: "2,3,4,9,10,11,12 win" },
-  { id: "any7", th: "เจ็ดใดก็ได้", en: "Any 7", odds: "4:1", singleRoll: true, hintTh: "รวมได้ 7", hintEn: "Total is seven" },
-  { id: "anycraps", th: "แครปส์ใดก็ได้", en: "Any craps", odds: "7:1", singleRoll: true, hintTh: "2, 3 หรือ 12", hintEn: "2, 3 or 12" },
-  { id: "yo", th: "อีเลเว่น", en: "Yo (11)", odds: "15:1", singleRoll: true, hintTh: "รวมได้ 11", hintEn: "Total is eleven" },
-  { id: "aces", th: "ดับเบิลหนึ่ง", en: "Aces (2)", odds: "30:1", singleRoll: true, hintTh: "1-1", hintEn: "Snake eyes" },
-  { id: "twelve", th: "ดับเบิลหก", en: "Twelve (12)", odds: "30:1", singleRoll: true, hintTh: "6-6", hintEn: "Boxcars" },
-];
-
 export const CRAPS_RETURN: Record<CrapsBetType, number> = {
   pass: 2,
   dontpass: 2,
@@ -44,7 +25,7 @@ export const CRAPS_RETURN: Record<CrapsBetType, number> = {
   twelve: 31,
 };
 
-export type SettledCrapsBet = {
+type SettledCrapsBet = {
   id: CrapsBetType;
   stake: number;
   outcome: "win" | "lose" | "push";

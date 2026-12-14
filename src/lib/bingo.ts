@@ -17,8 +17,6 @@
  * server-drawn ball sequence.
  */
 
-export const BINGO_BALL_LIMIT = 40;
-export const BINGO_MAX_CARDS = 4;
 export const BINGO_STAKE_UNIT = 2;
 export type BingoPaytableRow = {
   maxBall: number;
@@ -26,7 +24,7 @@ export type BingoPaytableRow = {
   key: string;
 };
 
-export const BINGO_PAYTABLE: readonly BingoPaytableRow[] = [
+const BINGO_PAYTABLE: readonly BingoPaytableRow[] = [
   { maxBall: 20, multiplier: 17, key: "lightning" },
   { maxBall: 25, multiplier: 5, key: "fast" },
   { maxBall: 30, multiplier: 2, key: "quick" },
@@ -41,7 +39,7 @@ export type BingoCardResult = {
   multiplier: number;
   payout: number;
 };
-export type BingoSettled = {
+type BingoSettled = {
   cards: BingoCardResult[];
   draws: number[];
   stakePerCard: number;
@@ -86,7 +84,7 @@ export function shuffledBalls(rng: () => number = Math.random) {
 }
 
 /** Ball count when the first line completes, or 0 if it does not within `draws`. */
-export function bingoFirstLine(card: BingoCard, draws: number[]) {
+function bingoFirstLine(card: BingoCard, draws: number[]) {
   const position = new Map<number, number>();
   draws.forEach((ball, index) => position.set(ball, index + 1));
   let best = Number.POSITIVE_INFINITY;
@@ -107,7 +105,7 @@ export function bingoFirstLine(card: BingoCard, draws: number[]) {
   return Number.isFinite(best) ? best : 0;
 }
 
-export function bingoMultiplier(lineBall: number, paytable: readonly BingoPaytableRow[] = BINGO_PAYTABLE) {
+function bingoMultiplier(lineBall: number, paytable: readonly BingoPaytableRow[] = BINGO_PAYTABLE) {
   if (lineBall <= 0) return 0;
   const row = paytable.find((entry) => lineBall <= entry.maxBall);
   return row?.multiplier ?? 0;

@@ -14,9 +14,9 @@
  * `tcg_price_is_live()`; if one side learns a new tag, the other has to learn it too.
  */
 
-export const LIVE_PRICE_SOURCE = "tcgdex market";
-export const REFEREE_PRICE_SOURCE = "referee";
-export const MANUAL_PRICE_SOURCE = "manual";
+const LIVE_PRICE_SOURCE = "tcgdex market";
+const REFEREE_PRICE_SOURCE = "referee";
+const MANUAL_PRICE_SOURCE = "manual";
 
 const LIVE_PREFIXES = [LIVE_PRICE_SOURCE, REFEREE_PRICE_SOURCE, MANUAL_PRICE_SOURCE];
 

@@ -56,7 +56,7 @@ export function PlayingCard({
 }
 
 /** Self-contained emerald/gold card back (no network request). */
-export function CardBackDesign() {
+function CardBackDesign() {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[inherit] bg-[#06231d]">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,#145a43_0%,#082d24_48%,#03110e_100%)]" />

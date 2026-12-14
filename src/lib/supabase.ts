@@ -38,7 +38,6 @@ export type Profile = {
   locale: string;
 };
 
-export type Wallet = { user_id: string; balance_points: number };
 
 export type PullCard = {
   vault_item_id: string;

@@ -47,18 +47,13 @@ export const DEFAULT_HILO_PAYOUTS: HiLoThaiPayouts = {
   },
 };
 
-export const DEFAULT_HILOTHAI_STAKE = { minBet: 10, maxBet: 50_000 };
-
-export function betKey(bet: Pick<HiLoThaiBet, "type" | "value">): string {
-  return bet.value === undefined ? bet.type : `${bet.type}:${bet.value}`;
-}
 
 export function parseBetKey(key: string): Pick<HiLoThaiBet, "type" | "value"> {
   const [type, value] = key.split(":");
   return { type: type as HiLoThaiBetType, value: value === undefined ? undefined : Number(value) };
 }
 
-export type SettledHiLoBet = HiLoThaiBet & { multiplier: number; won: boolean; payout: number };
+type SettledHiLoBet = HiLoThaiBet & { multiplier: number; won: boolean; payout: number };
 
 /**
  * `multiplier` is the TOTAL return multiple (stake included), matching the server payload:

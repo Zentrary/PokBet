@@ -24,9 +24,9 @@ export const FPC_SYMBOLS = [
 ] as const;
 
 export type FpcSymbol = (typeof FPC_SYMBOLS)[number]["id"];
-export type FpcBets = Partial<Record<FpcSymbol, number>>;
+type FpcBets = Partial<Record<FpcSymbol, number>>;
 
-export type FpcConfig = {
+type FpcConfig = {
   enabled: boolean;
   minBet: number;
   maxBet: number;
@@ -34,21 +34,11 @@ export type FpcConfig = {
   tripleBonus: number;
 };
 
-export const DEFAULT_FPC_CONFIG: FpcConfig = {
-  enabled: true,
-  minBet: 10,
-  maxBet: 50_000,
-  payPerDie: 1.06,
-  tripleBonus: 2,
-};
-
-export const fpcSymbol = (id: string) => FPC_SYMBOLS.find((s) => s.id === id);
-
 export function fpcStake(bets: FpcBets): number {
   return FPC_SYMBOLS.reduce((sum, s) => sum + Math.max(0, Math.floor(bets[s.id] ?? 0)), 0);
 }
 
-export type FpcSettledRow = {
+type FpcSettledRow = {
   symbol: FpcSymbol;
   stake: number;
   hits: number;
@@ -83,10 +73,3 @@ export function fpcRtp(cfg: Pick<FpcConfig, "payPerDie" | "tripleBonus">): numbe
   return p1 * (1 + cfg.payPerDie) + p2 * (1 + 2 * cfg.payPerDie) + p3 * (1 + 3 * cfg.payPerDie + cfg.tripleBonus);
 }
 
-/** What the dice tray promises, so the client can render the multiplier badge on each plaque. */
-export function fpcPayoutLabel(cfg: Pick<FpcConfig, "payPerDie" | "tripleBonus">) {
-  return {
-    perDie: cfg.payPerDie,
-    triple: cfg.payPerDie * 3 + cfg.tripleBonus,
-  };
-}

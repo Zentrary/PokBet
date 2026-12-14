@@ -4,9 +4,9 @@
  * both sides. Unknown codes fall back to the common grey; admins can invent new
  * tiers freely, they just will not get a bespoke colour until one is added here.
  */
-export type RarityInfo = { label: [string, string]; color: string };
+type RarityInfo = { label: [string, string]; color: string };
 
-export const RARITIES: Record<string, RarityInfo> = {
+const RARITIES: Record<string, RarityInfo> = {
   common: { label: ["ทั่วไป", "Common"], color: "#9aa3b2" },
   rare: { label: ["หายาก", "Rare"], color: "#4cc2ff" },
   epic: { label: ["อีปิก", "Epic"], color: "#b18cff" },

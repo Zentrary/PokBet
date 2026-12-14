@@ -7,7 +7,7 @@ import {
   type AngpaoProviderPayload,
 } from "./truemoney";
 
-export type AngpaoRedeemResult =
+type AngpaoRedeemResult =
   | {
       kind: "success";
       amount: string;

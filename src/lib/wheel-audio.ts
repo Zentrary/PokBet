@@ -8,10 +8,10 @@
  * at the exact end of the animation.
  */
 
-export type Easing = (t: number) => number;
+type Easing = (t: number) => number;
 
 /** CSS cubic-bezier(x1, y1, x2, y2): solve x(t) then return y(t). */
-export function cubicBezier(x1: number, y1: number, x2: number, y2: number): Easing {
+function cubicBezier(x1: number, y1: number, x2: number, y2: number): Easing {
   const axis = (t: number, a: number, b: number) => {
     const mt = 1 - t;
     return 3 * mt * mt * t * a + 3 * mt * t * t * b + t * t * t;

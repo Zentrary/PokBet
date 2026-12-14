@@ -10,7 +10,7 @@ import { CardImage } from "@/components/card-image";
 import { fmt } from "@/lib/utils";
 import { liveValue } from "@/lib/price";
 
-export type Hit = {
+type Hit = {
   id: number;
   created_at: string;
   card_name: string;

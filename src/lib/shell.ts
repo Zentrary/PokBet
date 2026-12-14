@@ -14,21 +14,6 @@
 export const SHELL_CUPS = 3;
 export const SHELL_SWAPS = 12;
 
-export type ShellConfig = {
-  enabled: boolean;
-  minBet: number;
-  maxBet: number;
-  /** total return percent, e.g. 285 = 2.85× */
-  payoutPercent: number;
-};
-
-export const DEFAULT_SHELL_CONFIG: ShellConfig = {
-  enabled: true,
-  minBet: 10,
-  maxBet: 25_000,
-  payoutPercent: 285,
-};
-
 export function shellMultiplier(payoutPercent: number): number {
   return Math.max(1, payoutPercent) / 100;
 }
@@ -41,7 +26,7 @@ export function shellRtp(payoutPercent: number): number {
   return shellMultiplier(payoutPercent) / SHELL_CUPS;
 }
 
-export type ShellSwap = { a: number; b: number };
+type ShellSwap = { a: number; b: number };
 
 /** Deterministic PRNG so the browser can replay the same demo round twice in tests. */
 export function mulberry32(seed: number) {

@@ -1,10 +1,7 @@
 /** Shared, deterministic rules only. Real-money-equivalent outcomes must be generated and
  * settled by the server; these helpers are not authoritative for wallet operations. */
-export const FANTAN_MIN_BEADS = 36;
-export const FANTAN_MAX_BEADS = 99;
-export const FANTAN_MULTIPLIER_TENTHS = 38;
-export const HORSE_COUNT = 6;
-export const HORSE_MULTIPLIER_TENTHS = 57;
+const FANTAN_MIN_BEADS = 36;
+const FANTAN_MAX_BEADS = 99;
 
 /** Fan Tan counts in groups of four; a multiple of four leaves four. */
 export function fanTanOutcome(beads: number): number {

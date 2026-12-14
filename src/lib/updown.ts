@@ -14,17 +14,6 @@ export type SettledUpDownBet = UpDownBet & {
   payout: number;
 };
 
-/**
- * Payouts are expressed in tenths so both the browser and PostgreSQL settle exact integers:
- * down/up return 23/10 of the stake, seven returns 57/10. Stakes use 10-point units.
- * Expected return: down/up 2.3 × 15/36 = 95.83%, seven 5.7 × 6/36 = 95.00%.
- */
-export const UPDOWN_RETURN_TENTHS: Record<UpDownBetType, number> = {
-  down: 23,
-  seven: 57,
-  up: 23,
-};
-
 export const UPDOWN_STAKE_UNIT = 10;
 
 export type UpDownPayouts = {
@@ -33,7 +22,7 @@ export type UpDownPayouts = {
   up: number;
 };
 
-export const DEFAULT_UPDOWN_PAYOUTS: UpDownPayouts = { down: 2.3, seven: 5.7, up: 2.3 };
+const DEFAULT_UPDOWN_PAYOUTS: UpDownPayouts = { down: 2.3, seven: 5.7, up: 2.3 };
 
 export type UpDownOutcome = "down" | "seven" | "up";
 
@@ -47,7 +36,7 @@ export function diceSum(dice: number[]): number {
 }
 
 /** Demo-only settlement; real rounds use the matching PostgreSQL implementation. */
-export function settleUpDownBet(
+function settleUpDownBet(
   bet: UpDownBet,
   dice: number[],
   payouts: UpDownPayouts = DEFAULT_UPDOWN_PAYOUTS,

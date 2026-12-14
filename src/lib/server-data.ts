@@ -5,7 +5,7 @@ import { SERVER_READ_TIMEOUT_MS, timeoutSignal } from "@/lib/fetch-timeout";
 const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-export const PACK_FIELDS =
+const PACK_FIELDS =
   "id,slug,name,name_en,price_points,cards_per_pack,status,cover_mode,cover_url,set_logo,set_symbol,hero_image,hero_name,series_name,release_date,is_featured,sort_order,set_id";
 
 type FetchOpts = { revalidate?: number };
@@ -70,7 +70,7 @@ export async function getCatalogPacks(): Promise<PackRow[] | null> {
   return all.length ? all : null;
 }
 
-export type PublicStats = { packs: number; cards: number; sets: number; series: number; members: number; pulls_today: number };
+type PublicStats = { packs: number; cards: number; sets: number; series: number; members: number; pulls_today: number };
 
 export async function getPublicStats(): Promise<PublicStats | null> {
   const s = await rpc<PublicStats>("tcg_public_stats");
@@ -111,7 +111,7 @@ export async function getRecentHits<T>(limit = 60): Promise<T[] | null> {
 
 // ── loot boxes (Round 70: real metadata + sitemap entries for every live box) ──
 
-export type PublicBox = {
+type PublicBox = {
   id: string;
   slug: string;
   name: string;

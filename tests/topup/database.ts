@@ -136,7 +136,7 @@ export function client(db: PGlite): SupabaseClient {
   } as unknown as SupabaseClient;
 }
 
-export type TopupState = {
+type TopupState = {
   balance: number;
   claims: Array<{
     id: string;
@@ -174,7 +174,7 @@ export async function state(db: PGlite): Promise<TopupState> {
   };
 }
 
-export function storageKey(userId: string, key: string): string {
+function storageKey(userId: string, key: string): string {
   return `${userId}:topup:truemoney:${key.toLowerCase()}`;
 }
 

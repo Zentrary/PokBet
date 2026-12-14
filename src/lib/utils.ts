@@ -10,12 +10,8 @@ export function fmt(n: number | null | undefined) {
   return new Intl.NumberFormat("en-US").format(n);
 }
 
-export function thb(n: number | null | undefined) {
-  if (n === null || n === undefined) return "-";
-  return new Intl.NumberFormat("th-TH", { maximumFractionDigits: 0 }).format(n);
-}
 
-export const TIER_ORDER = ["common", "uncommon", "rare", "ultra", "illustration", "secret"] as const;
+const TIER_ORDER = ["common", "uncommon", "rare", "ultra", "illustration", "secret"] as const;
 
 export function uid() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();

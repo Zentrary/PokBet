@@ -38,20 +38,20 @@ import {
 import type { VerificationResult } from "@/lib/provably-fair";
 
 /** Parameters sent to a game's Supabase RPC function. */
-export type RpcParams = Record<string, unknown>;
+type RpcParams = Record<string, unknown>;
 
 /** Untyped JSON payload returned by a game's Supabase RPC function. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- RPC rows are dynamic JSON keyed per game.
-export type RpcPayload = Record<string, any>;
+type RpcPayload = Record<string, any>;
 
 /** Narrow an unknown catch binding to a displayable message. */
 function errMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-export type GamePhase = "idle" | "loading" | "ready" | "playing" | "winning" | "losing" | "settled" | "error";
+type GamePhase = "idle" | "loading" | "ready" | "playing" | "winning" | "losing" | "settled" | "error";
 
-export interface GameConfig {
+interface GameConfig {
   gameId: string;
   gameName: string;
   category: "slots" | "points" | "cards" | "tables" | "arcade";
@@ -62,7 +62,7 @@ export interface GameConfig {
   features: GameFeature[];
 }
 
-export type GameFeature =
+type GameFeature =
   | "provably-fair"
   | "auto-play"
   | "turbo-mode"
@@ -78,7 +78,7 @@ export type GameFeature =
   | "haptics"
   | "gestures";
 
-export interface GameState<T = unknown> {
+interface GameState<T = unknown> {
   phase: GamePhase;
   stake: number;
   balance: number | null;
@@ -93,7 +93,7 @@ export interface GameState<T = unknown> {
   error: string | null;
 }
 
-export interface GameRound {
+interface GameRound {
   id: string;
   timestamp: number;
   stake: number;
@@ -108,7 +108,7 @@ export interface GameRound {
   nonce?: number;
 }
 
-export interface SessionStats {
+interface SessionStats {
   rounds: number;
   wagered: number;
   won: number;
@@ -121,7 +121,7 @@ export interface SessionStats {
   longestLossStreak: number;
 }
 
-export interface GameSettings {
+interface GameSettings {
   soundEnabled: boolean;
   musicEnabled: boolean;
   turboMode: boolean;
@@ -138,7 +138,7 @@ export interface GameSettings {
   language: "th" | "en";
 }
 
-export interface ProvablyFairState {
+interface ProvablyFairState {
   serverSeedCommitment: string | null;
   serverSeed: string | null;
   clientSeed: string;
@@ -148,7 +148,7 @@ export interface ProvablyFairState {
   verifying: boolean;
 }
 
-export interface UseGameOptions<T = unknown> {
+interface UseGameOptions<T = unknown> {
   gameId: string;
   gameConfig: GameConfig;
   initialStake?: number;
@@ -163,7 +163,7 @@ export interface UseGameOptions<T = unknown> {
   verifyResult?: (result: T, serverSeed: string, clientSeed: string, nonce: number) => boolean;
 }
 
-export interface UseGameReturn<T = unknown> {
+interface UseGameReturn<T = unknown> {
   state: GameState<T>;
   pfState: ProvablyFairState;
   actions: GameActions<T>;
@@ -172,7 +172,7 @@ export interface UseGameReturn<T = unknown> {
   resetSession: () => void;
 }
 
-export interface GameActions<T = unknown> {
+interface GameActions<T = unknown> {
   startRound: (stake?: number) => Promise<void>;
   performAction: (action: RpcParams) => Promise<void>;
   cashOut: () => Promise<void>;
@@ -829,27 +829,6 @@ export function useGame<T = unknown>(options: UseGameOptions<T>): UseGameReturn<
 }
 
 /**
- * Hook for provably fair display component
- */
-export function useProvablyFairDisplay(gameId: string) {
-  const [showModal, setShowModal] = useState(false);
-  const [verification, setVerification] = useState<VerificationResult | null>(null);
-
-  const openVerification = useCallback((serverSeed: string, clientSeed: string, nonce: number, roundHash: string) => {
-    const result = verifyRound(serverSeed, clientSeed, nonce, gameId, roundHash);
-    setVerification(result);
-    setShowModal(true);
-  }, [gameId]);
-
-  const closeVerification = useCallback(() => {
-    setShowModal(false);
-    setVerification(null);
-  }, []);
-
-  return { showModal, verification, openVerification, closeVerification };
-}
-
-/**
  * Animation utilities
  */
 export const animations = {
@@ -959,27 +938,3 @@ export const haptics = {
   },
 };
 
-/**
- * Sound utilities
- */
-export const gameSounds = {
-  play: (sound: "bet" | "win" | "lose" | "spin" | "click" | "cashout" | "bonus" | "jackpot") => {
-    const cues: Record<typeof sound, () => void> = {
-      bet: sfx.bet,
-      win: () => sfx.win(),
-      lose: sfx.lose,
-      spin: sfx.spinStart,
-      click: sfx.click,
-      cashout: sfx.cashout,
-      bonus: () => sfx.reveal("bonus"),
-      jackpot: () => sfx.win(true),
-    };
-    cues[sound]();
-  },
-  setVolume: (_volume: number) => {
-    // Volume control is managed by the sound module.
-  },
-  setEnabled: (enabled: boolean) => {
-    setSoundEnabled(enabled);
-  },
-};

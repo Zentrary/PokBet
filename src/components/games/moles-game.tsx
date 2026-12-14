@@ -76,7 +76,7 @@ const MOLES_TABLE: Record<number, number[]> = {
   6: [1.63, 2.94, 5.88, 13.72, 41.16, 205.8],
 };
 
-export function molesMultiplier(moles: number, hits: number): number {
+function molesMultiplier(moles: number, hits: number): number {
   if (hits <= 0) return 1;
   const row = MOLES_TABLE[moles];
   if (!row) return 0;

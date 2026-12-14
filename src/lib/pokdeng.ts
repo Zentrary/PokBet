@@ -13,9 +13,7 @@
  */
 
 export const POKDENG_STAKE_UNIT = 5;
-export const POKDENG_WIN_NUM = 3; // normal profit = stake * 3 / 5 = 0.6x stake
-export const POKDENG_WIN_DEN = 5;
-export const POKDENG_MULTIPLIERS = {
+const POKDENG_MULTIPLIERS = {
   normal: 1,
   pok: 2,
   pair: 2,
@@ -37,7 +35,7 @@ export type PokDengEconomy = {
   dealerDrawMax: number;
 };
 
-export const DEFAULT_POKDENG_ECONOMY: PokDengEconomy = {
+const DEFAULT_POKDENG_ECONOMY: PokDengEconomy = {
   winProfitPercent: 60,
   multipliers: { ...POKDENG_MULTIPLIERS },
   dealerDrawMax: 4,
@@ -46,7 +44,7 @@ export const DEFAULT_POKDENG_ECONOMY: PokDengEconomy = {
 export const POKDENG_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"] as const;
 export const POKDENG_SUITS = ["♠", "♥", "♦", "♣"] as const;
 
-export type PokDengCards = number[];
+type PokDengCards = number[];
 export type PokDengResult = "win" | "lose" | "push";
 export type PokDengHandKey =
   | "normal"
@@ -59,14 +57,14 @@ export type PokDengHandKey =
   | "straightFlush"
   | "trips";
 
-export type PokDengHand = {
+type PokDengHand = {
   cards: PokDengCards;
   value: number;
   multiplier: number;
   key: PokDengHandKey;
 };
 
-export type PokDengSettled = {
+type PokDengSettled = {
   result: PokDengResult;
   stake: number;
   payout: number;
@@ -75,20 +73,20 @@ export type PokDengSettled = {
   dealer: PokDengHand;
 };
 
-export function pokDengRankIndex(code: number) {
+function pokDengRankIndex(code: number) {
   return ((code % 13) + 13) % 13;
 }
 
-export function pokDengRank(code: number) {
+function pokDengRank(code: number) {
   return pokDengRankIndex(code) + 1;
 }
 
-export function pokDengSuit(code: number) {
+function pokDengSuit(code: number) {
   return Math.floor(code / 13) % 4;
 }
 
 /** Ace = 1, 2..9 = face value, 10/J/Q/K = 0. */
-export function pokDengCardValue(code: number) {
+function pokDengCardValue(code: number) {
   const rank = pokDengRank(code);
   return rank >= 10 ? 0 : rank;
 }

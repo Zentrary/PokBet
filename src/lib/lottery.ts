@@ -17,23 +17,23 @@
  * (no globals, no fetches).
  */
 
-export const BKK = "Asia/Bangkok";
+const BKK = "Asia/Bangkok";
 
 /** defaults — used until the DB config has loaded */
-export const DEFAULT_CLOSE_MINUTES = 30;
-export const MIN_DRAWS_PER_DAY = 1;
-export const MAX_DRAWS_PER_DAY = 24;
-export const DEFAULT_DRAWS_PER_DAY = 4;
-export const DEFAULT_TIER_PRIZES = [6000000, 200000, 80000, 40000, 20000, 2000, 2000];
+const DEFAULT_CLOSE_MINUTES = 30;
+const MIN_DRAWS_PER_DAY = 1;
+const MAX_DRAWS_PER_DAY = 24;
+const DEFAULT_DRAWS_PER_DAY = 4;
+const DEFAULT_TIER_PRIZES = [6000000, 200000, 80000, 40000, 20000, 2000, 2000];
 
 /** admin tier-prize ceiling — must cover the top tier (Thai 6,000,000). */
-export const MAX_TIER_PRIZE = 12000000;
+const MAX_TIER_PRIZE = 12000000;
 
 /** number of digits in a Thai slip */
 export const DIGITS = 6;
 
 /** the seven Thai draw tiers, highest prize first (labels/desc are static) */
-export const PRIZE_TIER_DEFS: {
+const PRIZE_TIER_DEFS: {
   tier: string;
   label: string;
   labelEn: string;
@@ -117,34 +117,14 @@ export function bkkDate(d: Date): string {
   }).format(d);
 }
 
-/** 'HH:MM:SS' clock parts (Bangkok). */
-export function bkkClock(d: Date): { h: number; m: number; s: number } {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: BKK,
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).format(d);
-  const [h, m, s] = parts.split(":").map(Number);
-  return { h, m, s };
-}
-
-export function clampDrawsPerDay(n: unknown, fallback: number = DEFAULT_DRAWS_PER_DAY): number {
+function clampDrawsPerDay(n: unknown, fallback: number = DEFAULT_DRAWS_PER_DAY): number {
   const v = Number(n);
   if (!Number.isFinite(v)) return fallback;
   return Math.min(MAX_DRAWS_PER_DAY, Math.max(MIN_DRAWS_PER_DAY, Math.round(v)));
 }
 
-/** Slot index for a draw key (d{i} → i), or null when the key is malformed. */
-export function roundIndex(key: string): number | null {
-  const m = key.match(/^(\d{4}-\d{2}-\d{2})-d(\d{1,2})$/);
-  if (!m) return null;
-  return Number(m[2]);
-}
-
 /** Draw time for a slot index and Bangkok date — draws are evenly spaced within the day. */
-export function drawSlotTime(date: string, i: number, drawsPerDay: number): Date | null {
+function drawSlotTime(date: string, i: number, drawsPerDay: number): Date | null {
   const n = clampDrawsPerDay(drawsPerDay);
   if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)) return null;
   if (!Number.isInteger(i) || i < 0 || i >= n) return null;
@@ -166,11 +146,6 @@ export function nextDrawKey(d: Date, config: Pick<LotteryConfig, "drawsPerDay"> 
   return `${bkkDate(tomorrow)}-d0`;
 }
 
-/** Draws key for a given moment — kept for compatibility with older callers. */
-export function keyFor(d: Date): string {
-  return nextDrawKey(d);
-}
-
 /** draws time as a UTC Date for a draw key (config-aware). */
 export function drawTimeFor(
   key: string,
@@ -183,35 +158,6 @@ export function drawTimeFor(
   return drawSlotTime(date, i, config.drawsPerDay);
 }
 
-/** The draw keys after `startKey`, walking forward in time (up to `count`). */
-export function upcomingDrawKeys(startKey: string, count: number, config: Pick<LotteryConfig, "drawsPerDay"> = DEFAULT_CONFIG): string[] {
-  const m = startKey.match(/^(\d{4}-\d{2}-\d{2})-d(\d{1,2})$/);
-  if (!m) return [];
-  const n = clampDrawsPerDay(config.drawsPerDay);
-  const keys: string[] = [];
-  const [year, month, day] = m[1].split("-").map(Number);
-  let slot = Number(m[2]);
-  let date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  let cursor = new Date(new Date(`${date}T00:00:00+07:00`).getTime());
-  // advance to the slot right after the current one
-  slot += 1;
-  if (slot >= n) {
-    slot = 0;
-    cursor = new Date(cursor.getTime() + 24 * 3600_000);
-    date = bkkDate(cursor);
-  }
-  while (keys.length < count) {
-    keys.push(`${date}-d${slot}`);
-    slot += 1;
-    if (slot >= n) {
-      slot = 0;
-      cursor = new Date(cursor.getTime() + 24 * 3600_000);
-      date = bkkDate(cursor);
-    }
-  }
-  return keys;
-}
-
 export function drawDateLabel(key: string, lang: "th" | "en", config: Pick<LotteryConfig, "drawsPerDay"> = DEFAULT_CONFIG, drawsAt?: string): string {
   const d = drawsAt ? new Date(drawsAt) : drawTimeFor(key, config);
   if (!d) return key;
@@ -221,25 +167,6 @@ export function drawDateLabel(key: string, lang: "th" | "en", config: Pick<Lotte
     month: "long",
     year: "numeric",
   }).format(d);
-}
-
-
-/**
- * Relative day label for a draw key: วันนี้ / วันพรุ่งนี้ / วันมะรืน (today /
- * tomorrow / day after tomorrow) — anything further out falls back to the
- * full date. `now` anchors the comparison (Bangkok timezone).
- */
-export function relativeDayLabel(key: string, lang: "th" | "en", now: Date): string {
-  const d = drawTimeFor(key);
-  if (!d) return drawDateLabel(key, lang);
-  const dateStr = key.slice(0, 10);
-  const todayBkk = bkkDate(now);
-  if (dateStr === todayBkk) return lang === "th" ? "วันนี้" : "Today";
-  const tomorrow = new Date(new Date(`${todayBkk}T00:00:00+07:00`).getTime() + 24 * 3600_000);
-  if (dateStr === bkkDate(tomorrow)) return lang === "th" ? "วันพรุ่งนี้" : "Tomorrow";
-  const dayAfter = new Date(tomorrow.getTime() + 24 * 3600_000);
-  if (dateStr === bkkDate(dayAfter)) return lang === "th" ? "วันมะรืน" : "Day after tomorrow";
-  return drawDateLabel(key, lang);
 }
 
 export function drawTimeLabel(key: string, lang: "th" | "en", config: Pick<LotteryConfig, "drawsPerDay"> = DEFAULT_CONFIG, drawsAt?: string): string {
@@ -265,25 +192,6 @@ export function windowState(
   if (diff <= 0) return "closed";
   if (diff <= (config.closeMinutes ?? DEFAULT_CLOSE_MINUTES) * 60_000) return "closing";
   return "open";
-}
-
-export type SlipView = {
-  digits: string[];
-  windowState: WindowState;
-  /** seconds remaining until draw (0 once drawn) */
-  secLeft: number;
-  draw: LotteryDraw;
-};
-
-export function viewOf(
-  draw: LotteryDraw,
-  now: Date,
-  config: Pick<LotteryConfig, "closeMinutes"> = DEFAULT_CONFIG,
-): SlipView {
-  const state = windowState(draw, now, config);
-  const t = new Date(draw.draws_at);
-  const secLeft = Math.max(0, Math.floor((t.getTime() - now.getTime()) / 1000));
-  return { digits: [], windowState: state, secLeft, draw };
 }
 
 /** Format remaining seconds as HH:MM:SS (or minutes:seconds). */

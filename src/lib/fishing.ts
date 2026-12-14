@@ -28,8 +28,6 @@ export type FishSpecies = {
   accent: string;
 };
 
-export const FISH_RTP = 0.96;
-export const FISH_MAX_STAKE = 100000;
 export const FISH_SPECIES: FishSpecies[] = [
   { id: "sardine", nameTh: "ปลาซาร์ดีน", nameEn: "Sardine", rarity: "common", multiplier: 2, chanceBp: 4800, weight: 28, size: 58, speed: 92, color: "#9be7ff", accent: "#38bdf8" },
   { id: "clown", nameTh: "ปลาการ์ตูน", nameEn: "Clownfish", rarity: "common", multiplier: 3, chanceBp: 3200, weight: 24, size: 64, speed: 78, color: "#fb923c", accent: "#fff7ed" },
@@ -47,18 +45,7 @@ export function fishName(fish: FishSpecies, th: boolean) {
   return th ? fish.nameTh : fish.nameEn;
 }
 
-export function fishRarityLabel(rarity: FishRarity, th: boolean) {
-  const labels: Record<FishRarity, [string, string]> = {
-    common: ["ธรรมดา", "Common"],
-    uncommon: ["พิเศษ", "Uncommon"],
-    rare: ["หายาก", "Rare"],
-    epic: ["มหากาฬ", "Epic"],
-    legendary: ["ในตำนาน", "Legendary"],
-  };
-  return th ? labels[rarity][0] : labels[rarity][1];
-}
-
-export type FishRoll = {
+type FishRoll = {
   species: FishSpecies;
   roll: number;
   hit: boolean;
@@ -91,8 +78,4 @@ export function pickFishSpecies(rng: () => number = Math.random) {
     if (ticket < 0) return fish;
   }
   return FISH_SPECIES[0];
-}
-
-export function expectedReturn(fish: FishSpecies) {
-  return (fish.multiplier * fish.chanceBp) / 10000;
 }
