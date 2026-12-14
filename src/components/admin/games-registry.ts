@@ -65,10 +65,12 @@ function casinoEntry(args: {
   route: string;
   icon: GameEntry["icon"];
   enabledLabel: [string, string];
+  /** Override when the game reads a flag whose key is not `<id>_enabled` (e.g. fishing → fish_enabled). */
+  enabledKey?: string;
   numbers: CasinoNumberSpec[];
   validateExtra?: (values: Record<string, string>) => { ok: false; message: [string, string] } | { ok: true };
 }): GameEntry {
-  const enabledKey = `${args.id}_enabled`;
+  const enabledKey = args.enabledKey ?? `${args.id}_enabled`;
   const fields: SettingField[] = [
     {
       key: enabledKey,
@@ -890,8 +892,11 @@ export const GAMES: GameEntry[] = [
       return { ok: true };
     },
   }),
+  // The lobby catalogue calls this game `fishing` while its flag key is `fish_enabled`; the id here
+  // has to match the catalogue or the arena's pull button switches a flag nothing reads.
   casinoEntry({
-    id: "fish",
+    id: "fishing",
+    enabledKey: "fish_enabled",
     label: ["ยิงปลา", "Fish Hunter"],
     route: "/games/fishing",
     icon: Fish,
@@ -1310,6 +1315,19 @@ export const GAMES: GameEntry[] = [
     numbers: [
       { key: "craps_min_bet", label: ["เดิมพันขั้นต่ำต่อช่อง (พอยต์)", "Min bet per spot (points)"], min: 1, max: 100000, step: 1, default: 10 },
       { key: "craps_max_bet", label: ["เดิมพันรวมสูงสุดต่อจุด (พอยต์)", "Max total bet per spot (points)"], min: 1, max: 10000000, step: 1, default: 50000 },
+    ],
+  }),
+  // Aztec was playable at /games/aztec but never registered here, so it had no admin page and no
+  // way to be turned on: its flag sat at 0 and the lobby hid it. Registered now (2026-12-14) with
+  // the two keys its RPCs actually read — `aztec_enabled` and `aztec_max_stake`.
+  casinoEntry({
+    id: "aztec",
+    label: ["สล็อตแอซเทค", "Treasures of Aztec"],
+    route: "/games/aztec",
+    icon: Gem,
+    enabledLabel: ["เกมสล็อตแอซเทค", "Treasures of Aztec game"],
+    numbers: [
+      { key: "aztec_max_stake", label: ["เดิมพันสูงสุดต่อรอบ (พอยต์)", "Max stake per spin (points)"], min: 1, max: 100000, step: 1, default: 2500, hint: ["เหรียญ 1–50 × 10 ไลน์ · เพดานนี้กันเดิมพันเกินฐานะ", "Coins 1–50 × 10 lines · caps one spin"] },
     ],
   }),
   casinoEntry({
