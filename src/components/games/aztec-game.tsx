@@ -105,6 +105,8 @@ export function AztecGame() {
   const stopped = useRef(false);
   /** multiplier the next free spin starts from — grows with every cascade and does not reset */
   const fsMult = useRef(0);
+  /** the same value mirrored into state so the × badge can show it before the first step lands */
+  const [fsMultUi, setFsMultUi] = useState(0);
 
   const betMax = Number(info?.max_bet ?? 2500);
   const betMin = Number(info?.min_bet ?? 10);
@@ -224,6 +226,7 @@ export function AztecGame() {
       demoWallet.gain(play.total);
       nextFree = Math.max(0, freeLeft - (inFree ? 1 : 0)) + play.free_spins_won;
       fsMult.current = nextFree > 0 ? (play.mult_end ?? 0) : 0;
+      setFsMultUi(fsMult.current);
     } else {
       const { data, error } = await supabase.rpc("tcg_aztec_spin_v2", { p_bet: bet, p_idem: key });
       if (error || !data) {
@@ -235,6 +238,10 @@ export function AztecGame() {
       const reply = data as SpinReply;
       play = reply;
       nextFree = Number(reply.free_spins_left ?? nextFree);
+      if (typeof reply.fs_mult === "number") {
+        fsMult.current = reply.fs_mult;
+        setFsMultUi(reply.fs_mult);
+      }
       if (typeof reply.balance === "number") nextBalance = reply.balance;
       idem.clear();
     }
@@ -300,7 +307,7 @@ export function AztecGame() {
 
   const wins = useMemo(() => winSet(step), [step]);
   const ways = stepWays(step);
-  const mult = step?.mult ?? (inFree ? 2 : 1);
+  const mult = step?.mult ?? (inFree ? 2 + fsMultUi : 1);
   const biggest = step?.wins[0]?.sym;
   const canSpin =
     Boolean(info) && !busy && (inFree || (bet >= betMin && bet <= betMax)) && (published || Boolean(isAdmin));
