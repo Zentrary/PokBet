@@ -115,7 +115,6 @@ const GAME_THEMES: Record<string, BackgroundTheme> = {
   shell: "azure",
   penalty: "emerald",
   "aztec-gold": "gold",
-  aztec: "gold",
   solara: "gold",
   ayutthaya: "gold",
   mahjong: "emerald",
@@ -366,7 +365,6 @@ export class GameBackground {
         this.renderWheelAtmosphere(ctx, width, height, time, palette, intensity);
         break;
       case "slots":
-      case "aztec":
       case "aztec-gold":
       case "solara":
       case "ayutthaya":

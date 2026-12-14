@@ -180,7 +180,7 @@ export function generateSrcSet(
 export const chunkGroups = {
   // Game chunks - loaded on demand
   games: {
-    slots: ["aztec-gold", "aztec", "solara", "ayutthaya", "mahjong", "naga-fortune", "candy-wonder"],
+    slots: ["aztec-gold", "solara", "ayutthaya", "mahjong", "naga-fortune", "candy-wonder"],
     points: ["crash", "mines", "plinko", "dice", "wheel", "limbo", "roulette", "blackjack", "baccarat"],
     arcade: ["chicken", "tower", "dragontower", "fishing", "penalty"],
     tables: ["craps", "sicbo", "pokdeng", "fantan", "videopoker"],

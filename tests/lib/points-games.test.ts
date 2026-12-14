@@ -6,13 +6,11 @@ import { games } from "@/lib/games";
 const pointsGames = games.filter((game) => game.category === "points");
 
 /**
- * Fullscreen cabinets. Treasures of Aztec paints its own cabinet edge to edge (reels, HUD, spin
- * button) rather than sitting inside the arcade chrome, so it has no MobilePlayBar and no result
- * summary strip — the board and the win pill are the summary. It still owes the accessibility
- * contract: the route ships a heading, which is checked below and lives in
- * `src/app/games/aztec/page.tsx`.
+ * Fullscreen cabinets: games that paint their own cabinet edge to edge (no arcade chrome, no
+ * MobilePlayBar, no result summary strip). Empty since Treasures of Aztec left the line-up — the
+ * branch is kept so a future cabinet can opt out without rewriting the test.
  */
-const FULLSCREEN = new Set(["aztec"]);
+const FULLSCREEN = new Set<string>([]);
 
 function routeComponent(gameId: string) {
   const pagePath = path.join(process.cwd(), "src/app/games", gameId, "page.tsx");

@@ -63,8 +63,6 @@ const COVERS = {
   packs: { image: "/games/packs.jpg", focus: "center 50%" },
   rps: { image: "/games/rps.jpg", focus: "center 50%" },
   tome: { image: "/games/tome.jpg", focus: "center 50%" },
-  // 2026-12-15: our own 5x3 slot.
-  aztec: { image: "/games/aztec/tile.webp", focus: "center 50%" },
 } as const;
 
 export const gameGuide: GuideEntry[] = [
@@ -951,30 +949,6 @@ export const gameGuide: GuideEntry[] = [
     tips: [
       ["ซื้อโบนัสเหมาะกับงบที่รับขาดทุนได้", "Bonus buy suits a budget that can take a loss"],
       ["สล็อตผันผวนสูง — กำหนดงบต่อเซสชัน", "Slots swing hard — set a session budget"],
-    ],
-  },
-  {
-    id: "aztec",
-    title: "Treasures of Aztec",
-    href: "/games/aztec",
-    chapter: "points",
-    cover: COVERS.aztec,
-    summary: ["สล็อต 6 รีล 5 แถว แบบ ways 2,025–32,400 วิธี พร้อม cascade และตัวคูณที่สะสมตลอดฟรีสปิน", "A 6-reel, 5-row ways slot — 2,025 to 32,400 ways, with cascades and a multiplier that carries across the free spins."],
-    steps: [
-      ["เลือกเดิมพันต่อรอบด้วยปุ่ม − / + หรือแตะช่องเดิมพัน", "Set the stake for one spin with − / +, or by tapping the stake field"],
-      ["กดหมุน เซิร์ฟเวอร์จับรีลและจ่ายผลในทรานแซกชันเดียว", "Spin: the server draws the reels and settles in one transaction"],
-      ["สัญลักษณ์ที่ชนะสลายและลูกใหม่ตกลงมา ตัวคูณเพิ่มขึ้นทุกครั้ง", "Winning symbols break and new ones drop in; the multiplier steps up each time"],
-      ["scatter 4 ตัวเปิดฟรีสปิน 10 รอบ (+2 ต่อตัวที่เกิน) และตัวคูณ +2 ต่อการชนะโดยไม่รีเซ็ต", "Four scatters open ten free spins (+2 per extra scatter) with a multiplier that climbs by two per win and never resets"],
-    ],
-    note: ["ซื้อฟรีสปินได้ที่ 44 เท่าของเดิมพัน — ตั้งราคาให้ผลตอบแทนใกล้เคียงการเล่นปกติ", "The feature can be bought for 44x the stake — priced to return about the same as normal play"],
-    details: [
-      ["RTP ที่วัดได้บนเซิร์ฟเวอร์ 96.7% จากการซิม 420,000 สปิน (ช่วงความเชื่อมั่น 94.6–98.9) — ต้นฉบับประกาศ 96.71% · อัตราการชนะ 29.4%", "The measured RTP is 96.7% over 420,000 simulated spins (95 % CI 94.6–98.9) against the 96.71% the original publishes, with a 29.4% hit rate."],
-      ["รีล 2–5 มีแถวบนเพิ่ม จึงมี ways มากกว่าสล็อตไลน์คงที่ และสัญลักษณ์สูงได้ 1–2 แถว", "Reels 2–5 carry an extra top row, which is where the ways come from; a symbol can stand one or two rows tall."],
-      ["น้ำหนักวงล้อและตารางจ่ายอยู่บนเซิร์ฟเวอร์ ไม่เคยส่งลงเบราว์เซอร์", "The reel weights and the paytable live on the server and never reach the browser."],
-    ],
-    tips: [
-      ["สล็อตผันผวนสูง — กำหนดงบต่อเซสชัน", "Slots swing hard — set a session budget"],
-      ["ฟรีสปินเก็บฝั่งเซิร์ฟเวอร์ ปิดแท็บแล้วกลับมาเล่นต่อได้", "Free spins are kept server-side, so closing the tab does not lose them"],
     ],
   },
 ];

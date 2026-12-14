@@ -117,7 +117,4 @@ export const games: GameEntry[] = [
   { id: "shell", href: "/games/shell", image: "/games/shell.jpg", focus: "center 50%", accent: "violet", category: "points" },
   { id: "craps", href: "/games/craps", image: "/games/craps.jpg", focus: "center 50%", accent: "cyan", category: "points" },
   { id: "penalty", href: "/games/penalty", image: "/games/penalty.jpg", focus: "center 50%", accent: "pink", category: "points" },
-  // 2026-12-15: our own 5x3 slot, built from the operator's Aztec art pack. Server-drawn and
-  // server-paid; the free spins live in tcg_aztec_state so they survive a refresh.
-  { id: "aztec", href: "/games/aztec", image: "/games/aztec/tile.webp", focus: "center 50%", accent: "gold", category: "points" },
 ];

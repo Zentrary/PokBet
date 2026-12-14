@@ -57,7 +57,6 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/shell$/, th: "ถ้วยสลับ", en: "Shell Shuffle" },
   { pattern: /^\/games\/craps$/, th: "แครปส์", en: "Craps" },
   { pattern: /^\/games\/penalty$/, th: "ยิงจุดโทษ", en: "Penalty Shootout" },
-  { pattern: /^\/games\/aztec$/, th: "สมบัติแห่งแอซเท็ก", en: "Treasures of Aztec" },
   { pattern: /^\/games\/hilo$/, th: "ไพ่สูง–ต่ำ", en: "Hi-Lo" },
   { pattern: /^\/games\/tower$/, th: "ปีนหอคอยยิม", en: "Gym tower" },
   { pattern: /^\/games\/chicken$/, th: "ไก่ข้ามถนน", en: "Chicken road" },
