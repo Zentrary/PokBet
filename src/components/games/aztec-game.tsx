@@ -484,7 +484,11 @@ export function AztecGame() {
             <div className="azt-ribbon">
               <span className={cn("azt-mult", mult > 1 && "azt-mult-hot")}>×{mult}</span>
               <span className={cn("azt-win", spinWin > 0 && "azt-win-on")}>
-                {spinWin > 0 ? `${th ? "ชนะ" : "WIN"} ${fmt(spinWin)}` : th ? "Treasures of Aztec" : "Treasures of Aztec"}
+                {spinWin > 0
+                  ? `${th ? "ชนะ" : "WIN"} ${fmt(spinWin)}`
+                  : th
+                    ? `รับสูงสุด ${fmt(info?.ways_max ?? 32400)} วิธี`
+                    : `WIN UP TO ${fmt(info?.ways_max ?? 32400)} WAYS!`}
               </span>
               {inFree ? (
                 <span className="azt-fs">
