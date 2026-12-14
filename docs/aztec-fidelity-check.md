@@ -34,7 +34,7 @@
 | B4 | สัญลักษณ์สูง 6 ตัว | `h_red_mask_a`, `h_redviolet_mask_a`, `h_purple_mask_a`, `h_brown_mask_a`, `h_flower_a`, `h_grass_a` | `s-mask-red/-violet/-purple/-brown`, `s-flower`, `s-grass` | ✅ |
 | B5 | สถานะ "ติดไฟ" ตอนชนะ | `*_b` (red, redviolet, brown, flower) + `s_scatter_b` | `s-*-win.webp` | ✅ |
 | B6 | สัญลักษณ์ต่ำ 5 ตัว | `l_a`, `l_k`, `l_q`, `l_j`, `l_10` | `s-a/-k/-q/-j/-10.webp` | ✅ |
-| B7 | หญิง (lady) | **เป็น Spine ไม่ใช่ PNG** — `s_w_body`, `s_w_eye_L/R`, `s_w_arm_R` … | ตัด bust จาก `lady1.png` → `s-lady.webp` | 🟡 |
+| B7 | หญิง (lady) | **เป็น Spine ไม่ใช่ PNG** — `s_w_body`, `s_w_eye_L/R`, `s_w_arm_R` … | ตัด bust จาก `lady1.png` (ครอปใหม่ 512² เอาเศียร+ขนนก+บ่า ไม่ตัดขอบ) → `s-lady.webp` | 🟡 | ครอปใหม่แล้วที่ `tmp/atlas/lady-new.png` (927×700 ต้นฉบับ → 512² พื้นหลังโปร่ง, ink 75,20→437,492) — ยังไม่ใช่ไทล์ที่ PG เรนเดอร์จาก Spine |
 | B8 | ไทล์หินหลังสัญลักษณ์ | `h_block_back_a…d` (สูง 1–4 แถว) **มีครบ 7 สี** (เทา/ชมพู/แดง/ส้ม/น้ำเงิน/เขียว/ม่วง) | `block-a…d.webp` + **ทินต์สีต่อสัญลักษณ์** (`SLAB_TINT`) | 🟡 | กอง dump โหลดมาแค่ตระกูลเทา (`a/a4/a5/a6` = 3 สี) จึงทาสีด้วย CSS filter ตามเฉดของสัญลักษณ์ตัวเอง — ภาพตรวจแล้วใน `tmp/atlas/named-frames.png` ว่า `_4/_5/_6` คือไทล์สีเดียวกันคนละสี |
 | B9 | กรอบไวลด์ เงิน/ทอง | `s_silver_frame.png`, `s_gold_frame.png` | `frame-silver.webp`, `frame-gold.webp` | ✅ |
 | B10 | ไวลด์ 4 สถานะ | `s_wild_a…d_en.png` | `s-wild`, `-silver`, `-gold`, `-tall` | ✅ |
