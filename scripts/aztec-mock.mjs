@@ -45,17 +45,17 @@ const file = (code) =>
  * same degrees the CSS uses.
  */
 const TINT = {
-  "10": { hue: 0, sat: 1, sepia: false },
-  a: { hue: 340, sat: 1.5, sepia: true },
-  j: { hue: 165, sat: 1.5, sepia: true },
-  q: { hue: 235, sat: 1.5, sepia: true },
-  k: { hue: 275, sat: 1.5, sepia: true },
-  "mask-red": { hue: 320, sat: 1.6, sepia: true },
-  "mask-violet": { hue: 260, sat: 1.6, sepia: true },
-  "mask-purple": { hue: 220, sat: 1.6, sepia: true },
-  "mask-brown": { hue: 350, sat: 1.4, sepia: true },
-  flower: { hue: 160, sat: 1.4, sepia: true },
-  grass: { hue: 80, sat: 1.5, sepia: true },
+  "10": { hue: 0, sat: 0.3, sepia: false },
+  a: { hue: 340, sat: 1.9, sepia: true },
+  j: { hue: 165, sat: 1.9, sepia: true },
+  q: { hue: 235, sat: 1.9, sepia: true },
+  k: { hue: 275, sat: 1.9, sepia: true },
+  "mask-red": { hue: 320, sat: 2, sepia: true },
+  "mask-violet": { hue: 260, sat: 2, sepia: true },
+  "mask-purple": { hue: 220, sat: 2, sepia: true },
+  "mask-brown": { hue: 350, sat: 1.8, sepia: true },
+  flower: { hue: 160, sat: 1.8, sepia: true },
+  grass: { hue: 80, sat: 1.9, sepia: true },
 };
 
 const SEPIA = [

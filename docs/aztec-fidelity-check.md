@@ -38,6 +38,7 @@
 | B8 | ไทล์หินหลังสัญลักษณ์ | `h_block_back_a…d` (สูง 1–4 แถว) **มีครบ 7 สี** (เทา/ชมพู/แดง/ส้ม/น้ำเงิน/เขียว/ม่วง) | `block-a…d.webp` + **ทินต์สีต่อสัญลักษณ์** (`SLAB_TINT`) | 🟡 | กอง dump โหลดมาแค่ตระกูลเทา (`a/a4/a5/a6` = 3 สี) จึงทาสีด้วย CSS filter ตามเฉดของสัญลักษณ์ตัวเอง — ภาพตรวจแล้วใน `tmp/atlas/named-frames.png` ว่า `_4/_5/_6` คือไทล์สีเดียวกันคนละสี |
 | B9 | กรอบไวลด์ เงิน/ทอง | `s_silver_frame.png`, `s_gold_frame.png` | `frame-silver.webp`, `frame-gold.webp` | ✅ |
 | B10 | ไวลด์ 4 สถานะ | `s_wild_a…d_en.png` | `s-wild`, `-silver`, `-gold`, `-tall` | ✅ |
+| B11 | **น้ำหนัก/สเกลสัญลักษณ์บนกระดาน** | ทุกไทล์เต็มช่อง: "10" กว้างเกือบเต็ม, A/Q/K ใหญ่, J เล็กสุด, ไทล์ภาพ ~4/5 ของช่อง | ปรับสเกลใหม่ทั้งชุด — trim แล้วสเกลตามความสูงเป้าหมายรายตัว (`TARGET_H` ใน `scripts/build-aztec-assets.mjs`) | ✅ | ก่อนหน้า: trim+contain ทำให้ทุกตัวเท่ากัน (ไทล์ภาพใหญ่เกิน) หรือเก็บแคนวาส 210 ดั้งเดิม (ทุกตัวเล็ก) — ทั้งคู่ผิด · หลังแก้ ink height อยู่ที่ 65–92 % (10 74/A 80/Q 77/K 76/J 65/mask 80/flower 77/grass 79/wild 84/scatter 92/lady 90) · เทียบภาพข้างกันที่ `tmp/atlas/side-by-side2.png` กับภาพหน้าจริงจาก `https://en.playworld-online.com/slots/treasures-of-aztec-pg-soft/` |
 | B11 | สแคทเทอร์ | `s_scatter_a/b_en.png` | `s-scatter`, `s-scatter-win` | ✅ |
 | B12 | หน้าโหลด (splash) | `splash-screen_en.jpg` | `splash.webp` + ปุ่ม "แตะเพื่อเริ่ม" | ✅ |
 | B13 | แบนเนอร์หน้าซื้อฟีเจอร์ | `web_banner_500_500_en.jpg` | `banner.webp` | ✅ |
