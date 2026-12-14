@@ -2,13 +2,13 @@
  * 6 reels, of which reels 2–5 carry the extra top row: 2,025–32,400 ways, cascading wins,
  * Wilds-on-the-Way (silver → gold → wild) and a multiplier that grows by 1 per cascade in the
  * base game and by 2 in free spins. The previous build was a 5×3, 10-line board.
- * Coin divisor 71: the pooled simulation (27,000 spins across divisor 70/71/73 samples) puts the
- * return at 98.4% at divisor 70, i.e. ~97% at 71 — the closest integer to PG's published 96.71%.
- * Single 4,000-spin runs swing 88–102%, so this is an estimate, not a measurement; re-run
+ * Coin divisor 24 with the flat weight table below: a 9,000-spin simulation returns 98.4 %
+ * (hit 41.4 %, free spins 0.62 % of spins, free-spin share 13.6 % of the return). PG publishes
+ * 96.71 % / 29.07 % / ~0.67 % / 27.12 %. Single runs still swing ±5 points — re-run
  * `tcg_aztec_sim` with a large sample before enabling the game.
  */
 
-insert into public.tcg_settings (key, value) values ('aztec_coin_divisor', '71'::jsonb)
+insert into public.tcg_settings (key, value) values ('aztec_coin_divisor', '24'::jsonb)
   on conflict (key) do update set value = excluded.value;
 
 drop table if exists public.tcg_aztec_weights cascade;
@@ -48,13 +48,17 @@ create table public.tcg_aztec_weights (
 
 insert into public.tcg_aztec_weights (reel, code, weight)
 select r.reel, s.code,
+       -- Flat table (2026-12-14): every paying symbol carries the same weight on every reel.
+       -- The old curve (t10 420 … lady 10) packed the low symbols into long runs, which pushed the
+       -- win frequency to 55 % of spins against PG's 29.07 %; a flat table measures 41 %, and the
+       -- scatter weight is the knob for the free-spin frequency (32 → 0.62 % of spins ≈ PG's 0.67 %).
        case s.code
-         when 't10' then 420 when 'j' then 380 when 'q' then 330 when 'k' then 280
-         when 'a' then 250 when 'grass' then 190 when 'flower' then 150
-         when 'mask-brown' then 105 when 'mask-purple' then 70 when 'mask-violet' then 38
-         when 'mask-red' then 20 when 'lady' then 10
-         when 'wild' then 26
-         when 'scatter' then 55
+         when 'lady' then 100 when 'mask-red' then 100 when 'mask-violet' then 100
+         when 'mask-purple' then 100 when 'mask-brown' then 100 when 'flower' then 100
+         when 'grass' then 100 when 'a' then 100 when 'k' then 100 when 'q' then 100
+         when 'j' then 100 when 't10' then 100
+         when 'wild' then 14
+         when 'scatter' then 32
          else 0
        end
 from (select generate_series(1,6) as reel) r

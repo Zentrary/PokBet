@@ -3,7 +3,7 @@
  * tcg_aztec_draw      draws 6 reels; reels 2–5 are six rows tall and a symbol may occupy two of
  *                     them, so a reel holds 3–6 symbols (2,025 ways at the floor, 32,400 at the top).
  * tcg_aztec_eval      ways evaluation: left-to-right adjacent reels, wild substitutes, pay = pays[n]
- *                     × ways × coin where coin = bet / aztec_coin_divisor.
+ *                     × ways × coin where coin = bet / aztec_coin_divisor (24).
  * tcg_aztec_cascade   drops the winning symbols; a silver frame that wins turns into another symbol
  *                     in a gold frame, a gold frame that wins turns into a wild, and fresh symbols
  *                     fall in on top.
@@ -184,7 +184,7 @@ returns jsonb language sql stable security definer set search_path to 'public','
     'min_bet', 10,
     'max_bet', least(50000, greatest(10, public.tcg_setting_num('aztec_max_stake', 2500)))::int,
     'buy_cost_multiple', 80,
-    'coin_divisor', greatest(1, public.tcg_setting_num('aztec_coin_divisor', 71)),
+    'coin_divisor', greatest(1, public.tcg_setting_num('aztec_coin_divisor', 24)),
     'paytable', (select jsonb_agg(jsonb_build_object('code', p.code, 'name', p.name, 'pays', p.pays,
                                                      'wild', p.wild, 'scatter', p.scatter)
                                  order by p.pays[4] desc, p.code) from public.tcg_aztec_pay p)
