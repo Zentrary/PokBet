@@ -77,6 +77,61 @@ const TURBO_MS = 220;
 const NORMAL_MS = 600;
 const SPLASH_MS = 1400;
 
+/** The three screen-taking bands; the fourth (medium) stays a pill. Labels are the table's own. */
+type WinTier = 0 | 1 | 2 | 3;
+
+const BANDS: Record<1 | 2 | 3, { label: string; labelTh: string; ms: number; count: number }> = {
+  1: { label: "BIG WIN", labelTh: "ชนะใหญ่", ms: 3200, count: 1100 },
+  2: { label: "MEGA WIN", labelTh: "ชนะมหึมา", ms: 3800, count: 1400 },
+  3: { label: "SUPER WIN", labelTh: "ชนะสุดยอด", ms: 4400, count: 1700 },
+};
+
+function Celebration({
+  amount,
+  mult,
+  tier,
+  th,
+  onDone,
+}: {
+  amount: number;
+  mult: number;
+  tier: 1 | 2 | 3;
+  th: boolean;
+  onDone: () => void;
+}) {
+  const band = BANDS[tier];
+  const [shown, setShown] = useState(0);
+
+  // the total ticks up rather than appearing, the way the original's counter does
+  useEffect(() => {
+    const started = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - started) / band.count);
+      setShown(amount * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else setShown(amount);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [amount, band.count]);
+
+  useEffect(() => {
+    const id = window.setTimeout(onDone, band.ms);
+    return () => window.clearTimeout(id);
+  }, [band.ms, onDone]);
+
+  return (
+    <button type="button" className={cn("azt-cel", `azt-cel-${tier}`)} onClick={onDone}>
+      <span className="azt-cel-rays" aria-hidden />
+      <span className="azt-cel-kicker">{th ? band.labelTh : band.label}</span>
+      <strong className="azt-cel-amt">{fmt(shown)}</strong>
+      <span className="azt-cel-x">{mult >= 100 ? `×${Math.floor(mult)}` : `×${mult.toFixed(1)}`}</span>
+      <span className="azt-cel-tap">{th ? "แตะเพื่อไปต่อ" : "tap to continue"}</span>
+    </button>
+  );
+}
+
 export function AztecGame() {
   const { lang } = useI18n();
   const th = lang === "th";
@@ -100,6 +155,8 @@ export function AztecGame() {
   const [buyOpen, setBuyOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  /** the four-band win celebration from the original (medium/big/mega/super), three of which take the screen */
+  const [celebrate, setCelebrate] = useState<{ amount: number; mult: number; tier: 1 | 2 | 3 } | null>(null);
   const [splash, setSplash] = useState(true);
   const [rolling, setRolling] = useState(false);
   const timers = useRef<number[]>([]);
@@ -254,9 +311,19 @@ export function AztecGame() {
     setFreeLeft(nextFree);
     if (nextBalance !== null) setWallet(nextBalance);
     if (play.total > 0) {
-      // The live table plays its big-win score from 20× the bet, then the tail sting.
-      if (play.total >= bet * 20) playBigWin();
-      else playClick("coin");
+      // The original celebrates in four bands — `QiBaseBigWinController` reads
+      // mediumWinThreshold / bigWinThreshold / megaWinThreshold / superMegaWinThreshold from its
+      // config and holds the screen for bigWinDuration / megaWinDuration / superMegaWinDuration.
+      // The medium band is the win pill; the other three take over the cabinet with the big-win
+      // score, which is why the music and the overlay fire together.
+      const won = play.total / bet;
+      const tier: WinTier = won >= 100 ? 3 : won >= 50 ? 2 : won >= 20 ? 1 : 0;
+      if (tier !== 0) {
+        setCelebrate({ amount: play.total, mult: won, tier });
+        playBigWin(tier === 3 ? 9000 : tier === 2 ? 7600 : 6000);
+      } else {
+        playClick("coin");
+      }
     }
     if (play.free_spins_won > 0) {
       sfx.aztecHorn();
@@ -309,6 +376,7 @@ export function AztecGame() {
   const wins = useMemo(() => winSet(step), [step]);
   const ways = stepWays(step);
   const mult = step?.mult ?? (inFree ? 2 + fsMultUi : 1);
+  const dismissCelebrate = useCallback(() => setCelebrate(null), []);
   const biggest = step?.wins[0]?.sym;
   const canSpin =
     Boolean(info) && !busy && (inFree || (bet >= betMin && bet <= betMax)) && (published || Boolean(isAdmin));
@@ -581,6 +649,10 @@ export function AztecGame() {
           </>
         )}
       </div>
+
+      {celebrate && (
+        <Celebration amount={celebrate.amount} mult={celebrate.mult} tier={celebrate.tier} th={th} onDone={dismissCelebrate} />
+      )}
 
       {splash && (
         <button

@@ -779,3 +779,91 @@
   text-align: center;
   color: rgba(255, 231, 186, 0.75);
 }
+
+/* ── win celebration ───────────────────────────────────────────────────────────────────────────
+   The original's big-win controller takes the whole cabinet for the three upper bands and counts
+   the total up while the big-win score plays under it. Tap anywhere to go straight back. */
+.azt-cel {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 18px;
+  border: 0;
+  overflow: hidden;
+  color: #fff3d2;
+  cursor: pointer;
+  background: radial-gradient(62% 46% at 50% 50%, rgba(126, 68, 16, 0.94), rgba(10, 5, 3, 0.9) 76%);
+  animation: azt-fade-in 200ms ease-out both;
+}
+
+.azt-cel-rays {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 214, 120, 0.14) 0 9deg,
+    transparent 9deg 30deg
+  );
+  animation: azt-spin 22s linear infinite;
+}
+
+.azt-cel-kicker {
+  position: relative;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.86;
+}
+
+.azt-cel-amt {
+  position: relative;
+  font-size: clamp(36px, 13vw, 66px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(255, 206, 110, 0.5);
+  animation: azt-pop 260ms ease-out both;
+}
+
+.azt-cel-x {
+  position: relative;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2a1607;
+  background: linear-gradient(180deg, #ffe9b0, #e8b453);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.azt-cel-tap {
+  position: relative;
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.azt-cel-2 {
+  background: radial-gradient(62% 46% at 50% 50%, rgba(112, 46, 132, 0.94), rgba(10, 5, 3, 0.9) 76%);
+}
+
+.azt-cel-3 {
+  background: radial-gradient(62% 46% at 50% 50%, rgba(158, 42, 24, 0.94), rgba(10, 5, 3, 0.9) 76%);
+}
+
+.azt-cel-3 .azt-cel-amt {
+  color: #fff0c4;
+  text-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.75),
+    0 0 34px rgba(255, 160, 60, 0.7);
+}

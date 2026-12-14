@@ -62,6 +62,7 @@
 | E2 | ป้ายตัวคูณระหว่างฟรีสปิน | โชว์ค่าคูณที่สะสมอยู่ | ป้าย `×n` ใช้ค่าจากเซิร์ฟเวอร์ (`fs_mult`) ไม่ใช่ค่าเริ่มต้น x2 | ✅ | `reply.fs_mult` (paid) / `mult_end` (demo) → `fsMultUi` |
 | E3 | ปุ่มโหมดเร็ว / เสียง / เพิ่มเดิมพัน | มี | มี (turbo, sound toggle, bet step) | ✅ | ปุ่มใน `.azt-spin` row |
 | E4 | หน้าโหลด | splash + แตะเพื่อเริ่ม | มี | ✅ | `splash.webp` |
+| E6 | ฉลองชนะ | 4 ระดับ — medium / big / mega / superMega พร้อมระยะเวลาถือจอแยกกัน | เต็มจอ 3 ระดับ (BIG ≥20×, MEGA ≥50×, SUPER ≥100×) + pill สำหรับชัยเล็ก | 🟡 | `index.7084e.js` → `QiBaseBigWinController` รับ `mediumWinThreshold` / `bigWinThreshold` / `megaWinThreshold` / `superMegaWinThreshold` และ `bigWinDuration` / `megaWinDuration` / `superMegaWinDuration` (เลขเกณฑ์มาจากคอนฟิกตอนรัน ซึ่งไม่อยู่ในกอง dump) · เพลง `bgm_bigwin_main` + `bgm_bigwin_end` ถูกเรียกที่ 20× ขึ้นไปอยู่แล้ว จึงผูก overlay เข้ากับจุดเดียวกัน |
 | E5 | ภาพรวมกระดาน (เทียบด้วยตา) | ไทล์หินสี + สัญลักษณ์ครบ | เรนเดอร์จากไฟล์จริงด้วย `scripts/aztec-mock.mjs` (ทินต์ไทล์ด้วยสูตรเดียวกับ CSS) → `tmp/aztec-mock.png` | ✅ | ภาพตรวจแล้ว: 30 ช่องมีไทล์สีตามสัญลักษณ์, เจ้าหญิงครบเศียร |
 
 ## D. สถานะการเผยแพร่
