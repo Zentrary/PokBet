@@ -111,6 +111,7 @@ export function ArcadeLayout({
   stickyStage = false,
   playModeDisabled = false,
   compactLayout = false,
+  fitViewport = true,
 }: {
   title: string;
   /** Kept for call sites; the header renders the name only (see the comment in the body). */
@@ -128,6 +129,15 @@ export function ArcadeLayout({
   playModeDisabled?: boolean;
   /** Content-sized frame for the ten new originals; never stretch the board to match history. */
   compactLayout?: boolean;
+  /**
+   * Item 13: pin the whole page to one screen on `lg` and up (see `.arcade-fit` in globals.css).
+   *
+   * Before this the page grew to whichever column was tallest, so a laptop player had to scroll
+   * to reach the bet panel or the "recent rounds" strip. Now the frame is exactly one viewport
+   * tall under the 56px top bar and each column scrolls inside its own card. Phones keep the
+   * bottom sheet untouched — every rule is scoped to `min-width: 1024px`.
+   */
+  fitViewport?: boolean;
 }) {
   const { lang } = useI18n();
   const th = lang === "th";
@@ -156,8 +166,8 @@ export function ArcadeLayout({
   }, [panelOpen]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className={cn("mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-8", fitViewport && "arcade-fit")}>
+      <div className={cn("flex flex-wrap items-start justify-between gap-3", fitViewport && "arcade-fit-head")}>
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Link
             href="/games"
@@ -180,8 +190,8 @@ export function ArcadeLayout({
         </div>
       </div>
 
-      <div className={cn("mt-5 grid gap-4", compactLayout ? "originals-layout items-start lg:grid-cols-[minmax(0,1fr)_320px]" : "items-stretch lg:grid-cols-[minmax(0,1fr)_360px]")}>
-        <Card className={cn("relative min-w-0 p-0", pointGame && "points-game-frame", !compactLayout && "h-full", stickyStage ? "overflow-clip" : "overflow-hidden", compactLayout && "shadow-[0_16px_48px_-28px_#000]")}>
+      <div className={cn("mt-5 grid gap-4", compactLayout ? "originals-layout items-start lg:grid-cols-[minmax(0,1fr)_320px]" : "items-stretch lg:grid-cols-[minmax(0,1fr)_360px]", fitViewport && "arcade-fit-body")}>
+        <Card className={cn("relative min-w-0 p-0", pointGame && "points-game-frame", !compactLayout && "h-full", stickyStage ? "overflow-clip" : "overflow-hidden", compactLayout && "shadow-[0_16px_48px_-28px_#000]", fitViewport && "arcade-fit-stage")}>
           <div data-game-stage className={cn("flex w-full flex-col", !compactLayout && "h-full")}>
             <div className={cn("w-full", compactLayout ? "originals-stage" : fillStage ? "flex flex-1" : stickyStage ? "lg:sticky lg:top-20" : "m-auto")}>{stage}</div>
           </div>
@@ -190,7 +200,7 @@ export function ArcadeLayout({
             desktop, under the bet panel, instead of below the board. Below `lg` the wrapper is
             `display:contents`, so the panel and the history fall back to plain grid items and the
             history still appears right under the stage — no duplicated DOM, no double fetches. */}
-        <div className="contents lg:sticky lg:top-20 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:self-start">
+        <div className={cn("contents lg:sticky lg:top-20 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:self-start", fitViewport && "arcade-fit-panel")}>
         <div
           id="game-panel"
           data-game-controls

@@ -473,11 +473,11 @@ export function MinesGame() {
   } : null;
 
   return (
-    <div className="relative mx-auto w-full max-w-6xl px-3 py-4 sm:px-4">
+    <div className="arcade-fit relative mx-auto w-full max-w-6xl px-3 py-4 sm:px-4">
       <ConfigWarning show={warnedDefaults} th={th} />
       <div className="pointer-events-none absolute inset-0 table-grid opacity-40" aria-hidden />
 
-      <div className="relative flex flex-wrap items-center justify-between gap-3">
+      <div className="arcade-fit-head relative flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/games"
@@ -505,11 +505,13 @@ export function MinesGame() {
         </div>
       </div>
 
-      <PlayModeToggle th={th} />
+      <div className="arcade-fit-head">
+        <PlayModeToggle th={th} />
+      </div>
 
-      <div className="relative mt-5 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="arcade-fit-body relative mt-5 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ── the stage (first on mobile, left-hand side on desktop) ──── */}
-        <Card data-game-stage data-mines-state={phase} className="points-game-frame mines-stage relative overflow-hidden p-0">
+        <Card data-game-stage data-mines-state={phase} className="arcade-fit-stage points-game-frame mines-stage relative overflow-hidden p-0">
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -725,7 +727,7 @@ export function MinesGame() {
         </Card>
 
         {/* ── bet panel (right rail on desktop, below the stage on mobile) ── */}
-        <div className="flex flex-col gap-3">
+        <div className="arcade-fit-panel flex flex-col gap-3">
           <Card className="p-3">
             <BalanceLine balance={effectiveBalance} demo={demo} th={th} />
             <div className="mt-2.5">

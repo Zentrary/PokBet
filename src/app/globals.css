@@ -1468,6 +1468,51 @@ h1, h2, h3, h4, .font-display {
     0 26px 60px -48px rgba(0, 0, 0, 0.95),
     inset 0 1px 0 rgba(255, 255, 255, 0.055);
 }
+
+/* ------------------------------------------------------------------
+   Item 13 — one screen per game, on desktop.
+
+   Every arcade page used to be as tall as its tallest column, so a player on a laptop had to
+   scroll the page to reach either the board or the bet panel, and the "recent rounds" strip
+   could sit a full screen below the stage. With `.arcade-fit` the page is exactly one viewport
+   tall under the 56px top bar: the title row keeps its natural height, the two-column grid
+   takes what is left, and each column scrolls *inside its own card* if its content is taller.
+   Nothing is clipped — an oversized board gets its own scroll area instead of pushing the page.
+
+   Scoped to `lg` and a sane viewport height on purpose:
+     - below 1024px the phone layout (bottom sheet + thumb bar) is byte-for-byte unchanged;
+     - under 560px of height, pinning would squeeze a board smaller than it can render, so the
+       old scrolling page is kept.
+   ------------------------------------------------------------------ */
+@media (min-width: 1024px) and (min-height: 560px) {
+  .arcade-fit {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 56px);
+    max-height: calc(100dvh - 56px);
+    overflow: hidden;
+  }
+  .arcade-fit-head { flex: 0 0 auto; }
+  .arcade-fit-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    /* One row that fills the pinned height; the cards below decide their own inner scroll. */
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .arcade-fit-stage,
+  .arcade-fit-panel {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  /* The columns no longer move against a scrolling page, so a sticky history column would only
+     add a second scroll context. */
+  .arcade-fit-panel { position: static; }
+  .arcade-fit-stage > div,
+  .arcade-fit-stage [data-game-stage] { min-height: 0; }
+}
 .originals-layout [data-game-controls] > .glass {
   background: linear-gradient(180deg, #21252e 0%, #1a1d24 100%);
   box-shadow:

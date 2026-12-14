@@ -12,11 +12,12 @@
  *   - icon-only buttons with no accessible name
  *   - horizontal scroll containers without a mobile hint
  *   - game stages pinned taller than a laptop viewport (item 13: one screen, no page scroll)
+ *   - /games routes that never opt into the one-screen frame (item 13 coverage)
  *
  * Usage: node scripts/audit-ui.mjs [--strict]
  *   --strict exits non-zero when anything is found (for CI later).
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -42,6 +43,7 @@ const findings = {
   viewportUnits: [],
   iconButtonNoLabel: [],
   tallStage: [],
+  noFit: [],
   adminOnly: [],
 };
 
@@ -109,12 +111,52 @@ for (const file of files) {
   });
 }
 
+/* ------------------------------------------------------------------
+   5. Item 13 coverage.
+
+   "Every game fits one screen" used to be checked one component at a time, which is how seven
+   boards ended up with `lg:sticky` but no viewport maths at all. The check is now per route and
+   follows the import chain: a /games page is covered when the component it renders either
+   renders ArcadeLayout (whose frame carries `.arcade-fit`) or caps its own frame with a dvh
+   height / the `.arcade-fit` class. A route that renders neither is a page that can grow past
+   the viewport, so it is reported by name.
+   ------------------------------------------------------------------ */
+const GAMES_APP = join(SRC, "app", "games");
+/** Browse pages: a scrolling catalogue is the point, not a board that must fit one screen. */
+const CATALOGUE_ROUTES = new Set(["demo-slots"]);
+
+for (const entry of readdirSync(GAMES_APP).sort()) {
+  const pageFile = join(GAMES_APP, entry, "page.tsx");
+  if (!statSync(join(GAMES_APP, entry)).isDirectory()) continue;
+  if (!existsSync(pageFile)) continue;
+  if (CATALOGUE_ROUTES.has(entry)) continue;
+
+  const page = readFileSync(pageFile, "utf8");
+  if (/from "next\/navigation"/.test(page) && /redirect\(/.test(page)) continue; // alias route
+
+  /** @type {string[]} */
+  const offered = [...page.matchAll(/from "@\/(components\/[^"]+)"/g)].map((m) => m[1]);
+  const covered = offered.some((spec) => {
+    for (const ext of [".tsx", ".ts"]) {
+      const file = join(SRC, spec + ext);
+      if (!existsSync(file)) continue;
+      const source = readFileSync(file, "utf8");
+      if (/\bArcadeLayout\b/.test(source)) return true;
+      if (/arcade-fit/.test(source)) return true;
+      if (/100dvh/.test(source)) return true;
+    }
+    return false;
+  });
+  if (!covered) findings.noFit.push(`src/app/games/${entry}/page.tsx renders ${offered.join(", ") || "no local component"}`);
+}
+
 const groups = [
   ["Tiny text (<10px)", findings.tinyText],
   ["Fixed width > 360px", findings.wideFixed],
   ["100vh without dvh", findings.viewportUnits],
   ["Icon button without label", findings.iconButtonNoLabel],
   ["Game stage taller than the viewport", findings.tallStage],
+  ["Game route without a one-screen frame", findings.noFit],
 ];
 
 let total = 0;
