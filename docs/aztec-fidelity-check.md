@@ -34,7 +34,7 @@
 | B4 | สัญลักษณ์สูง 6 ตัว | `h_red_mask_a`, `h_redviolet_mask_a`, `h_purple_mask_a`, `h_brown_mask_a`, `h_flower_a`, `h_grass_a` | `s-mask-red/-violet/-purple/-brown`, `s-flower`, `s-grass` | ✅ |
 | B5 | สถานะ "ติดไฟ" ตอนชนะ | `*_b` (red, redviolet, brown, flower) + `s_scatter_b` | `s-*-win.webp` | ✅ |
 | B6 | สัญลักษณ์ต่ำ 5 ตัว | `l_a`, `l_k`, `l_q`, `l_j`, `l_10` | `s-a/-k/-q/-j/-10.webp` | ✅ |
-| B7 | หญิง (lady) | ไม่มีไทล์ในแพ็ค มีแต่ `lady1.png` เต็มตัว | ตัดเฉพาะ bust จาก `lady1.png` → `s-lady.webp` | 🟡 |
+| B7 | หญิง (lady) | **เป็น Spine ไม่ใช่ PNG** — `s_w_body`, `s_w_eye_L/R`, `s_w_arm_R` … | ตัด bust จาก `lady1.png` → `s-lady.webp` | 🟡 |
 | B8 | ไทล์หินหลังสัญลักษณ์ | `h_block_back_a…d` (สูง 1–4 แถว) | `block-a…d.webp` | ✅ |
 | B9 | กรอบไวลด์ เงิน/ทอง | `s_silver_frame.png`, `s_gold_frame.png` | `frame-silver.webp`, `frame-gold.webp` | ✅ |
 | B10 | ไวลด์ 4 สถานะ | `s_wild_a…d_en.png` | `s-wild`, `-silver`, `-gold`, `-tall` | ✅ |
@@ -49,8 +49,10 @@
 
 | # | หัวข้อ | สถานะ | หมายเหตุ |
 |---|---|---|---|
-| C1 | เสียงริง/เสียงชนะ/เสียงฟรีสปินจากไฟล์ต้นฉบับ | ❌ | ใน Drive ไฟล์เสียงถูกเก็บด้วยชื่อ hash (`uuid.mp3`, `f_0000xx`, `*.ogg`) ไม่มีชื่อเกมหรือโฟลเดอร์ระบุว่าเป็นของ Aztec — เอามาใช้ไม่ได้อย่างมั่นใจ |
-| C2 | เสียงที่ใช้จริงตอนนี้ | 🟡 | สังเคราะห์ใหม่ 4 ตัวใน `src/lib/sound.ts`: `templeSpin` (กลองวิหาร), `stoneDrop` (หินกระเทาะตอน cascade), `goldChime` (ชนะ), `aztecHorn` (ฟรีสปิน/ซื้อฟีเจอร์) |
+| C1 | เพลงพื้นหลัง / ฟรีสปิน / big win | ✅ | ไฟล์จริงจากกอง dump — `bgm_mg` 46.6 s, `bgm_fs` 26.3 s, `bgm_bigwin_main` 22.8 s, `bgm_bigwin_end` 7.5 s, `general_audio` 64.0 s (ชื่อจริงอ่านจาก sidecar JSON ของ Cocos ไม่ใช่การเดา) |
+| C2 | เสียงคลิก/UI | ✅ | `ui_audio` 5.04 s มี 7 เสียง วัด offset ได้แล้วเล่นตามท่า (แตะ/ยืนยัน/หมุน/หยุด/เหรียญ/เปิด/ปิด) |
+| C3 | เอฟเฟกต์รายท่า (spin whoosh, cascade, reel stop) | ❌ | ไม่มีในกอง dump — อยู่ใน bundle ที่ obfuscate; ตอนนี้ใช้เสียงสังเคราะห์ 2 ตัว (`stoneDrop`, `goldChime`) เฉพาะจังหวะ cascade |
+| C4 | รายละเอียดทั้งหมด | — | `docs/aztec-drive-audit.md` |
 
 ## D. สถานะการเผยแพร่
 

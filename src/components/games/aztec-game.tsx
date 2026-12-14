@@ -9,7 +9,7 @@ import { useAuth, useToast } from "@/components/providers";
 import { Card } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
-import { sfx, unlockAudio } from "@/lib/sound";
+import { sfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { cn, fmt } from "@/lib/utils";
 import {
@@ -27,6 +27,7 @@ import {
   type SpinReply,
   type Step,
 } from "./aztec/aztec-engine";
+import { enterGame, playBigWin, playClick, playMusic, stopMusic } from "./aztec/aztec-audio";
 import "./aztec/aztec-slot.css";
 
 /**
@@ -167,7 +168,7 @@ export function AztecGame() {
     setStep(null);
     setFlash(null);
     setRolling(true);
-    sfx.templeSpin();
+    playClick("spin");
 
     const key = idem.take();
     let play: Play | null = null;
@@ -208,7 +209,11 @@ export function AztecGame() {
     setSpinWin(play.total);
     setFreeLeft(nextFree);
     if (nextBalance !== null) setWallet(nextBalance);
-    if (play.total > 0) sfx.cashout();
+    if (play.total > 0) {
+      // The live table plays its big-win score from 20× the bet, then the tail sting.
+      if (play.total >= bet * 20) playBigWin();
+      else playClick("coin");
+    }
     if (play.free_spins_won > 0) {
       sfx.aztecHorn();
       push(th ? `ได้ฟรีสปิน ${play.free_spins_won} รอบ!` : `${play.free_spins_won} free spins!`, "success");
@@ -247,6 +252,15 @@ export function AztecGame() {
     sfx.aztecHorn();
     push(th ? `ซื้อฟีเจอร์แล้ว −${fmt(reply.cost)} แต้ม` : `Feature bought −${fmt(reply.cost)}`, "success");
   }, [bet, demo, idem, info, profile, push, setWallet, th]);
+
+  // The table swaps its bed for the free-spin music while the feature is running.
+  useEffect(() => {
+    if (splash) return;
+    if (freeLeft > 0) playMusic("free");
+    else playMusic("main");
+  }, [freeLeft, splash]);
+
+  useEffect(() => () => stopMusic(), []);
 
   const wins = useMemo(() => winSet(step), [step]);
   const ways = stepWays(step);
@@ -365,7 +379,10 @@ export function AztecGame() {
               <button
                 type="button"
                 className={cn("azt-round", auto > 0 && "azt-on")}
-                onClick={() => setAuto(auto > 0 ? 0 : 10)}
+                onClick={() => {
+                  playClick("tap");
+                  setAuto(auto > 0 ? 0 : 10);
+                }}
                 aria-label={th ? "เล่นอัตโนมัติ" : "Auto spin"}
               >
                 {auto > 0 ? <Square className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}
@@ -376,7 +393,10 @@ export function AztecGame() {
                 type="button"
                 className="azt-round"
                 disabled={inFree || busy}
-                onClick={() => setBet((prev) => BET_STEPS[Math.max(0, BET_STEPS.indexOf(prev) - 1)] ?? prev)}
+                onClick={() => {
+                  playClick("tap");
+                  setBet((prev) => BET_STEPS[Math.max(0, BET_STEPS.indexOf(prev) - 1)] ?? prev);
+                }}
                 aria-label={th ? "ลดเดิมพัน" : "Lower bet"}
               >
                 −
@@ -397,7 +417,10 @@ export function AztecGame() {
                 type="button"
                 className="azt-round"
                 disabled={inFree || busy}
-                onClick={() => setBet((prev) => BET_STEPS[Math.min(BET_STEPS.length - 1, BET_STEPS.indexOf(prev) + 1)] ?? prev)}
+                onClick={() => {
+                  playClick("tap");
+                  setBet((prev) => BET_STEPS[Math.min(BET_STEPS.length - 1, BET_STEPS.indexOf(prev) + 1)] ?? prev);
+                }}
                 aria-label={th ? "เพิ่มเดิมพัน" : "Raise bet"}
               >
                 +
@@ -414,7 +437,15 @@ export function AztecGame() {
             </div>
 
             <div className="azt-footer">
-              <button type="button" className="azt-buy" disabled={busy || demo} onClick={() => setBuyOpen(true)}>
+              <button
+                type="button"
+                className="azt-buy"
+                disabled={busy || demo}
+                onClick={() => {
+                  playClick("tap");
+                  setBuyOpen(true);
+                }}
+              >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 {th ? "ซื้อฟรีสปิน" : "Buy free spins"} · {fmt(bet * (info?.buy_cost_multiple ?? 80))}
               </button>
@@ -454,7 +485,8 @@ export function AztecGame() {
           type="button"
           className="azt-splash"
           onClick={() => {
-            unlockAudio();
+            enterGame();
+            playClick("confirm");
             setSplash(false);
           }}
           aria-label={th ? "แตะเพื่อเริ่ม" : "Tap to start"}
