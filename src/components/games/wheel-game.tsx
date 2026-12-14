@@ -218,7 +218,7 @@ export function WheelGame() {
       title={th ? "วงล้อแรร์" : "Wheel"}
       sub={th ? "วงล้อ 15 ช่อง แดง/ดำจ่าย ×2 เขียวจ่าย ×14" : "Fifteen segments: red and black pay ×2, the single green pays ×14."}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
+        <div className="relative flex min-h-[min(24rem,calc(100dvh-16rem))] flex-col items-center justify-center overflow-hidden px-4 py-10">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="relative">

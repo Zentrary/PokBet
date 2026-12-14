@@ -26,6 +26,8 @@ import {
   SHELL_CUPS,
   SHELL_SWAPS,
   buildShuffle,
+  clampCups,
+  shellPercentForCups,
   mulberry32,
   shellMultiplier,
   shellPayout,
@@ -61,8 +63,12 @@ type ShellPayload = {
 
 /** Fast, but still readable as a shuffle — the ball is hidden, so speed is not a giveaway. */
 const SWAP_MS = 190;
-/** Cup centres across the table, in % of the scene width. */
-const CUP_X = [20, 50, 80];
+/** Cup centres across the table, in % of the scene width — 3 cups gives the classic 20/50/80. */
+function cupPositions(n: number) {
+  const span = 60;
+  return Array.from({ length: n }, (_, i) => (n <= 1 ? 50 : 50 - span / 2 + (span / (n - 1)) * i));
+}
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 /** Deterministic bokeh so the room never flickers between renders. */
 const BOKEH = [
@@ -80,12 +86,13 @@ const BOKEH = [
  * impure globals (the React compiler's purity rule), and so both demo branches draw from
  * the same helpers the maths tests already use.
  */
-function demoShuffle() {
-  return buildShuffle(mulberry32((Date.now() ^ 0x9e3779b9) >>> 0), SHELL_SWAPS);
+function demoShuffle(cups: number) {
+  // more cups, more swaps — the trail stays as hard to follow on a five-cup table
+  return buildShuffle(mulberry32((Date.now() ^ 0x9e3779b9) >>> 0), Math.round((SHELL_SWAPS * cups) / SHELL_CUPS), cups);
 }
 
-function demoBallSlot() {
-  return 1 + Math.floor(Math.random() * SHELL_CUPS);
+function demoBallSlot(cups: number) {
+  return 1 + Math.floor(Math.random() * cups);
 }
 
 const reducedMotion = () =>
@@ -105,13 +112,17 @@ export function ShellGame() {
 
   const minBet = Number(config.shell_min_bet || 10);
   const maxBet = Number(config.shell_max_bet || 25_000);
-  const payoutPercent = Number(config.shell_payout_percent ?? 285);
-  const mult = shellMultiplier(payoutPercent);
+  const basePayoutPercent = Number(config.shell_payout_percent ?? 285);
 
   const [pointsText, setPointsText] = useState(String(minBet));
+  // CHANGED (item 2): the table is configurable — 2 cups pay less, 5 cups pay more
+  const [cups, setCups] = useState<number>(SHELL_CUPS);
+  const payoutPercent = shellPercentForCups(basePayoutPercent, cups);
+  const mult = shellMultiplier(payoutPercent);
+  const cupX = cupPositions(cups);
   const [phase, setPhase] = useState<Phase>("idle");
   /** cup index sitting in each slot: order[slot] = cup */
-  const [order, setOrder] = useState<number[]>([0, 1, 2]);
+  const [order, setOrder] = useState<number[]>(range(SHELL_CUPS));
   const [moving, setMoving] = useState<{ cups: number[]; front: number }>({ cups: [], front: -1 });
   /** cup indices currently lifted off the felt (all three on the reveal, then the picked one) */
   const [raised, setRaised] = useState<number[]>([]);
@@ -176,12 +187,12 @@ export function ShellGame() {
     setPick(null);
     setStake(null);
     setMoving({ cups: [], front: -1 });
-    setOrder([0, 1, 2]);
+    setOrder(range(cups));
     setPhase("idle");
   };
 
   const runShuffle = (reduced: boolean) => {
-    const swaps = demoShuffle();
+    const swaps = demoShuffle(cups);
     const step = reduced ? 70 : SWAP_MS;
     swaps.forEach((swap, i) => {
       later(i * step, () => {
@@ -211,10 +222,10 @@ export function ShellGame() {
     setPick(null);
     setStake(stakeValue);
     setMoving({ cups: [], front: -1 });
-    setOrder([0, 1, 2]);
+    setOrder(range(cups));
     setBallCup(1); // the red ball starts under the middle cup
     setBallVisible(true);
-    setRaised([0, 1, 2]); // the dealer opens all three cups
+    setRaised(range(cups)); // the dealer opens every cup on the felt
     setPhase("reveal");
     sfx.bet();
     tableSfx.cupReveal();
@@ -313,7 +324,7 @@ export function ShellGame() {
 
     if (demo) {
       demoWallet.spend(stakeValue);
-      const ballSlot = demoBallSlot();
+      const ballSlot = demoBallSlot(cups);
       const won = ballSlot === slot;
       const payout = won ? shellPayout(stakeValue, payoutPercent) : 0;
       later(320, () => settle(slot, ballSlot, won, payout, stakeValue, undefined, true));
@@ -325,6 +336,7 @@ export function ShellGame() {
     const { data, error } = await supabase.rpc("tcg_shell_play", {
       p_pick: slot,
       p_points: stakeValue,
+      p_cups: cups,
       p_idem: idem,
       p_legal: true,
     });
@@ -524,8 +536,12 @@ export function ShellGame() {
 
         {/* the three spots: two concentric rings each, one per cup */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[21%] z-10">
-          {CUP_X.map((x) => (
-            <div key={x} className="absolute w-[27%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%` }}>
+          {cupX.map((x) => (
+            <div
+              key={x}
+              className="absolute -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${x}%`, width: `${Math.min(27, 92 / cups)}%` }}
+            >
               <div
                 className={cn(
                   "shell-spot relative aspect-[4/1] w-full rounded-[50%] border border-[#f0c987]/40",
@@ -545,7 +561,7 @@ export function ShellGame() {
 
         {/* the cups */}
         <div className="absolute inset-x-0 bottom-[21%] z-20 h-[36%]">
-          {[0, 1, 2].map((cup) => {
+          {range(cups).map((cup) => {
             const slot = order.indexOf(cup);
             const isMoving = moving.cups.includes(cup);
             const isFront = moving.front === cup;
@@ -556,9 +572,10 @@ export function ShellGame() {
             return (
               <div
                 key={cup}
-                className="absolute bottom-0 w-[25%] max-w-[10.5rem] -translate-x-1/2 sm:w-[22%]"
+                className="absolute bottom-0 max-w-[10.5rem] -translate-x-1/2"
                 style={{
-                  left: `${CUP_X[slot] ?? 50}%`,
+                  left: `${cupX[slot] ?? 50}%`,
+                  width: `${Math.min(25, 90 / cups)}%`,
                   zIndex: isRaised || isPicked ? 26 : isFront ? 24 : isMoving ? 22 : 20,
                   transition: `left ${isMoving ? SWAP_MS - 15 : 420}ms cubic-bezier(0.45,0.05,0.55,0.95)`,
                 }}
@@ -719,6 +736,51 @@ export function ShellGame() {
         <>
           <Card className="flex flex-col gap-3 p-4">
             <BalanceLine balance={shownBalance} demo={demo} th={th} />
+            {/* CHANGED (item 2): cups are the one real setting on this table — two cups are an
+                easy, small win, five are a long shot that pays ×4.75. Locked while a round runs. */}
+            <div>
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
+                  {th ? "จำนวนถ้วย" : "Cups"}
+                </span>
+                <span className="font-mono text-sm font-black text-gold">×{mult.toFixed(2)}</span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {[2, 3, 4, 5].map((n) => {
+                  const active = cups === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={playing}
+                      aria-pressed={active}
+                      onClick={() => {
+                        const next = clampCups(n);
+                        setCups(next);
+                        setOrder(range(next));
+                        setRaised([]);
+                        setPick(null);
+                        setPhase("idle");
+                        setBanner(null);
+                        sfx.click();
+                      }}
+                      className={cn(
+                        "rounded-lg border py-2 font-mono text-[13px] font-bold tabular-nums transition",
+                        active
+                          ? "border-gold/70 bg-gold/15 text-gold"
+                          : "border-white/10 bg-black/25 text-white/60 hover:border-white/25 hover:text-white",
+                        playing && "opacity-40",
+                      )}
+                    >
+                      {n}
+                      <span className="ml-1 text-[10px] font-semibold text-white/35">
+                        ×{shellMultiplier(shellPercentForCups(basePayoutPercent, n)).toFixed(2)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <StakeAmountInput value={pointsText} onChange={setPointsText} th={th} max={maxBet} disabled={playing} min={minBet} />
 
             {picking ? (

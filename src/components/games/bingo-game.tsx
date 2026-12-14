@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SkipForward, Ticket } from "lucide-react";
+import { SkipForward } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -280,7 +280,7 @@ export function BingoGame() {
       sub={th ? `ซื้อได้ 1–${maxCards} ใบ จั่ว ${ballLimit} ลูก ใครครบเส้นก่อนได้พอยต์มากกว่า`
         : `Buy 1–${maxCards} cards and race to a line in a ${ballLimit}-ball draw.`}
       stage={
-        <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-4 overflow-hidden px-3 py-8 sm:px-8">
+        <div className="relative flex min-h-[min(32rem,calc(100dvh-16rem))] flex-col items-center justify-center gap-4 overflow-hidden px-3 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {phase !== "betting" && payload ? (
@@ -375,9 +375,41 @@ export function BingoGame() {
               )}
             </>
           ) : (
-            <div className="flex flex-col items-center gap-3 text-center">
-              <Ticket className="h-12 w-12 text-amber-300/70" />
-              <p className="max-w-md text-sm text-white/50">
+            /* CHANGED (item 10): the idle state was a ticket icon plus a paragraph — the game
+               "opened as text". It is now a real 75-ball board: blank card frame, B-I-N-G-O
+               header and a 5×5 grid, so the table is on screen before the first bet. */
+            <div className="flex w-full max-w-sm flex-col items-center gap-3">
+              <div className="w-full rounded-2xl border border-amber-200/20 bg-[#171106]/80 p-2.5 shadow-[0_14px_34px_-16px_#000]">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200/70">
+                    {th ? "การ์ดบิงโก" : "Bingo card"}
+                  </span>
+                  <span className="font-mono text-[11px] font-bold text-white/45">
+                    {th ? `75 ลูก / ${ballLimit} ลูกต่อรอบ` : `75 balls / ${ballLimit} per round`}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-1">
+                  {COLUMN_LETTERS.map((letter) => (
+                    <div key={letter} className="flex h-5 items-center justify-center rounded-md bg-amber-300/15 font-display text-[11px] font-black text-amber-200">
+                      {letter}
+                    </div>
+                  ))}
+                  {Array.from({ length: 25 }, (_, cell) => (
+                    <div
+                      key={cell}
+                      className={cn(
+                        "flex h-9 items-center justify-center rounded-md border font-mono text-[12px] font-bold sm:h-10 sm:text-xs",
+                        cell === 12
+                          ? "border-gold/40 bg-gold/15 text-gold"
+                          : "border-white/[0.06] bg-black/30 text-white/25",
+                      )}
+                    >
+                      {cell === 12 ? (th ? "ฟรี" : "FREE") : "·"}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <p className="max-w-md text-center text-sm text-white/50">
                 {th
                   ? `เลือกจำนวนการ์ดและเดิมพันต่อใบ แล้วเริ่มจั่ว ${ballLimit} ลูก · ครบแถว คอลัมน์ หรือทแยงรับรางวัล`
                   : `Choose cards and stake per card, then draw ${ballLimit} balls · complete a row, column or diagonal to win.`}

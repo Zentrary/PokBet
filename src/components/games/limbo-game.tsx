@@ -175,7 +175,7 @@ export function LimboGame() {
       title={th ? "ลิมโบ" : "Limbo"}
       sub={th ? "ตั้งเป้าตัวคูณแล้วกดครั้งเดียวรู้ผล" : "Set a target multiplier and let one draw decide."}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col items-center justify-center overflow-hidden px-4 py-10">
+        <div className="relative flex min-h-[min(24rem,calc(100dvh-16rem))] flex-col items-center justify-center overflow-hidden px-4 py-10">
           <div
             className="pointer-events-none absolute inset-0 transition-opacity duration-500"
             style={{

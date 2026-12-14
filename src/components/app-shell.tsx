@@ -671,7 +671,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <ul className="space-y-1.5 text-white/45">
                 <li><Link href="/help" className="hover:text-white">FAQ</Link></li>
                 <li><Link href="/legal" className="hover:text-white">{t("footer.terms")}</Link></li>
-                <li><Link href="/status" className="hover:text-white">{t("footer.status")}</Link></li>
               </ul>
             </div>
             <div className="text-sm">

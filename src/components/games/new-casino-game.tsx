@@ -149,20 +149,61 @@ export function NewCasinoGame({ game }: { game: Game }) {
     } finally { setBusy(false); lock.current = false; }
   }
   const canPlay = pending ? !demo && !!profile && pending.user === profile.id : validStake && stake >= min && stake <= max && balance !== null && stake <= balance && (demo || Boolean(profile && enabled));
-  const title = game === "fantan" ? (th ? "ฟานถัน" : "Fan Tan") : th ? "แข่งม้า" : "Horse racing";
+  const title = game === "fantan" ? (th ? "กำถั่ว" : "Fan Tan") : th ? "แข่งม้า" : "Horse racing";
   return <ArcadeLayout title={title} sub="" playModeDisabled={busy || revealing || !!pending} stage={
     <div className="relative min-h-[430px] overflow-hidden bg-[#091b16] px-4 py-6 sm:px-8 sm:py-9">
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#09231c]/60 via-[#0a2119]/70 to-[#07100d]" />
       <div className="relative mx-auto max-w-2xl">
         <p className="text-[11px] font-black uppercase tracking-[.24em] text-amber-200/85">{game === "fantan" ? "THE GOLDEN TABLE" : "THE FINAL STRAIGHT"}</p>
-        <h2 className="mt-2 font-display text-2xl font-black text-[#fff0cd] sm:text-4xl">{game === "fantan" ? th ? "ทายเศษที่เหลือ" : "Pick the remainder" : th ? "เลือกม้าเข้าเส้นชัย" : "Pick the winning horse"}</h2>
-        <p className="mt-2 text-sm text-white/70">{game === "fantan" ? th ? "แบ่งลูกปัดครั้งละ 4 เม็ด เลือกเศษ 1–4" : "Remove beads in groups of four; pick the remainder 1–4." : th ? "เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก" : "Pick the horse to finish first."}</p>
-        <div className={`mt-7 grid gap-2 ${game === "fantan" ? "grid-cols-4" : "grid-cols-2 sm:grid-cols-3"}`} role="group" aria-label={th ? "ตัวเลือกเดิมพัน" : "Bet selection"}>
-          {Array.from({ length: n }, (_, i) => i + 1).map(i => <button key={i} type="button" disabled={busy || revealing || !!pending} aria-pressed={choice === i} onClick={() => { sfx.select(); setChoice(i); }} className={`relative min-h-24 rounded-2xl border p-3 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200 disabled:opacity-60 ${choice === i ? "border-amber-300 bg-amber-300/20 ring-2 ring-amber-300/40" : "border-white/15 bg-black/30 hover:border-amber-200/50"}`}>
-            {game === "horse" ? <span className="relative mx-auto block h-14 w-24"><Image src="/games/horse-racer.webp" alt="" fill sizes="96px" className="object-contain" style={{ filter: `hue-rotate(${(i - 1) * 45}deg)` }} /><span className="absolute left-0 top-0 grid h-5 w-5 place-items-center rounded-full text-[10px] font-black text-black" style={{ background: horseColors[i-1] }}>{i}</span></span> : <span className="block text-3xl font-black text-[#f5d384]">{i}</span>}
-            <span className="mt-1 block text-xs font-bold text-white/75">{game === "horse" ? `${th ? "ม้า" : "Horse"} ${i}` : `${th ? "เศษ" : "Remainder"} ${i}`}</span>
-          </button>)}
-        </div>
+        <h2 className="mt-2 font-display text-2xl font-black text-[#fff0cd] sm:text-4xl">{game === "fantan" ? th ? "ทายเศษถั่ว" : "Pick the bean remainder" : th ? "เลือกม้าเข้าเส้นชัย" : "Pick the winning horse"}</h2>
+        <p className="mt-2 text-sm text-white/70">{game === "fantan" ? th ? "นับถั่วครั้งละ 4 เม็ด เลือกเศษ 1–4 — ตัวเลือกอยู่ในแผงด้านขวา" : "Count the beans in fours and pick the remainder 1–4 — the picker sits in the side panel." : th ? "เลือกม้าที่จะเข้าเส้นชัยเป็นอันดับแรก" : "Pick the horse to finish first."}</p>
+        {game === "fantan" ? (
+          /* CHANGED (item 3): a top-down casino table that just sits there until you bet.
+             The picker moved into the settings panel; these four plaques only *show* the
+             choice (and the winning zone once the round settles). */
+          <div className="fantan-felt relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-[2rem] border border-[#c9a352]/35 bg-[radial-gradient(ellipse_at_50%_45%,#1d4a3a_0%,#123528_55%,#0b201a_100%)] shadow-[inset_0_0_60px_#000a]">
+            <div aria-hidden className="absolute inset-4 rounded-[1.6rem] border border-[#f0c987]/15" />
+            {/* the dealer's bowl, dead centre */}
+            <div aria-hidden className="absolute left-1/2 top-1/2 grid h-16 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-b-[45%] rounded-t-lg border-2 border-[#cda758] bg-gradient-to-b from-[#f3d28b] via-[#b8883b] to-[#694519] shadow-[0_14px_24px_#0009]">
+              <span className="text-xl text-[#51350e]">✦</span>
+            </div>
+            {[1, 2, 3, 4].map((zone) => {
+              const done = !revealing && outcome?.result === zone;
+              const picked = choice === zone;
+              const pos = [
+                "left-[13%] top-[14%]",
+                "right-[13%] top-[14%]",
+                "left-[13%] bottom-[14%]",
+                "right-[13%] bottom-[14%]",
+              ][zone - 1];
+              return (
+                <div
+                  key={zone}
+                  className={`absolute ${pos} grid h-20 w-20 -translate-y-0 place-items-center rounded-full border text-center transition-colors sm:h-24 sm:w-24 ${
+                    done
+                      ? "border-emerald-300 bg-emerald-400/20 text-emerald-100"
+                      : picked
+                        ? "border-amber-300 bg-amber-300/15 text-amber-100"
+                        : "border-white/12 bg-black/25 text-white/45"
+                  }`}
+                  aria-label={`${th ? "เศษ" : "Remainder"} ${zone}`}
+                >
+                  <span className="font-display text-2xl font-black sm:text-3xl">{zone}</span>
+                </div>
+              );
+            })}
+            <p className="absolute inset-x-0 bottom-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/45">
+              {revealing ? (th ? "กำลังนับถั่ว" : "COUNTING BEANS") : th ? "โต๊ะกำถั่ว" : "FAN TAN TABLE"}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-7 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={th ? "ตัวเลือกเดิมพัน" : "Bet selection"}>
+            {Array.from({ length: n }, (_, i) => i + 1).map(i => <button key={i} type="button" disabled={busy || revealing || !!pending} aria-pressed={choice === i} onClick={() => { sfx.select(); setChoice(i); }} className={`relative min-h-24 rounded-2xl border p-3 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200 disabled:opacity-60 ${choice === i ? "border-amber-300 bg-amber-300/20 ring-2 ring-amber-300/40" : "border-white/15 bg-black/30 hover:border-amber-200/50"}`}>
+              <span className="relative mx-auto block h-14 w-24"><Image src="/games/horse-racer.webp" alt="" fill sizes="96px" className="object-contain" style={{ filter: `hue-rotate(${(i - 1) * 45}deg)` }} /><span className="absolute left-0 top-0 grid h-5 w-5 place-items-center rounded-full text-[10px] font-black text-black" style={{ background: horseColors[i-1] }}>{i}</span></span>
+              <span className="mt-1 block text-xs font-bold text-white/75">{`${th ? "ม้า" : "Horse"} ${i}`}</span>
+            </button>)}
+          </div>
+        )}
         {scene && game === "fantan" && typeof scene.beads === "number" && (() => {
           const remaining = revealing ? Math.max(scene.result, scene.beads! - Math.max(0, tick - 10) * 4) : scene.result;
           const hidden = revealing && tick < 10;
@@ -182,7 +223,28 @@ export function NewCasinoGame({ game }: { game: Game }) {
         </div>
       </div>
     </div>
-  } panel={<><Card className="p-5"><p className="text-xs font-bold uppercase tracking-widest text-gold/70">{demo ? "DEMO MODE" : "POINTS WALLET"}</p><div className="mt-2"><BalanceLine balance={revealing || busy ? null : balance} demo={demo} th={th} /></div><div className="mt-5"><StakeAmountInput value={stakeText} onChange={setStakeText} min={min} max={max} th={th} disabled={busy || revealing || !!pending} label={th ? "จำนวนเดิมพัน" : "Stake amount"} /></div>
+  } panel={<><Card className="p-5"><p className="text-xs font-bold uppercase tracking-widest text-gold/70">{demo ? "DEMO MODE" : "POINTS WALLET"}</p><div className="mt-2"><BalanceLine balance={revealing || busy ? null : balance} demo={demo} th={th} /></div>{game === "fantan" && (
+      <div className="mt-4">
+        <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
+          {th ? "เศษที่ทาย" : "Your remainder"}
+        </div>
+        <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={th ? "เลือกเศษ 1 ถึง 4" : "Pick a remainder from 1 to 4"}>
+          {[1, 2, 3, 4].map((zone) => (
+            <button
+              key={zone}
+              type="button"
+              disabled={busy || revealing || !!pending}
+              aria-pressed={choice === zone}
+              onClick={() => { sfx.select(); setChoice(zone); }}
+              className={`rounded-xl border py-2.5 font-mono text-lg font-black tabular-nums transition ${choice === zone ? "border-gold/70 bg-gold/15 text-gold" : "border-white/10 bg-black/25 text-white/55 hover:border-white/25 hover:text-white"} ${(busy || revealing || pending) ? "opacity-40" : ""}`}
+            >
+              {zone}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+    <div className="mt-5"><StakeAmountInput value={stakeText} onChange={setStakeText} min={min} max={max} th={th} disabled={busy || revealing || !!pending} label={th ? "จำนวนเดิมพัน" : "Stake amount"} /></div>
     <p className="mt-2 text-xs leading-relaxed text-white/50">{th ? `ขั้นต่ำ ${fmt(min)} · สูงสุด ${fmt(max)} พอยต์` : `Minimum ${fmt(min)} · maximum ${fmt(max)} points`}</p>
     {!demo && !enabled && !pending && <p className="mt-3 text-xs text-amber-200">{cfgError ? (th ? "โหลดการตั้งค่าไม่สำเร็จ เดิมพันจริงปิดอยู่" : "Configuration unavailable; real play is disabled.") : (th ? "เกมเงินจริงยังไม่เปิดให้บริการ" : "Real play is not yet available.")}</p>}
     {pending && <p role="alert" className="mt-3 text-xs text-amber-200">{th ? `มีรายการค้าง: ตัวเลือก ${pending.choice}, ${fmt(pending.stake)} พอยต์ โปรดใช้โหมดเล่นจริงเพื่อตรวจสอบรายการเดิม` : `Pending: choice ${pending.choice}, ${fmt(pending.stake)} points. Switch to real mode to retry the same request.`}</p>}

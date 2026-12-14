@@ -561,10 +561,10 @@ export function TradeUpGame() {
           </Card>
 
           {/* the forge */}
-          <Card className="relative min-h-[22rem] overflow-hidden p-0">
+          <Card className="relative min-h-[min(22rem,calc(100dvh-16rem))] overflow-hidden p-0">
 
             {phase === "idle" && !result && (
-              <div className="relative flex h-full min-h-[22rem] flex-col items-center justify-center px-6 text-center">
+              <div className="relative flex h-full min-h-[min(22rem,calc(100dvh-16rem))] flex-col items-center justify-center px-6 text-center">
                 <div className="relative flex h-28 w-28 items-center justify-center">
                   <div className="absolute inset-0 animate-pulse rounded-full bg-violet/20 blur-2xl" />
                   <div
@@ -635,7 +635,7 @@ export function TradeUpGame() {
             )}
 
             {(phase === "forging" || phase === "revealing" || phase === "done") && result && (
-              <div className="relative flex h-full min-h-[22rem] flex-col items-center justify-center px-6 py-6">
+              <div className="relative flex h-full min-h-[min(22rem,calc(100dvh-16rem))] flex-col items-center justify-center px-6 py-6">
                 {phase === "forging" && (
                   <>
                     <div className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-violet/25 blur-3xl" aria-hidden />

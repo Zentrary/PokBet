@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Dices } from "lucide-react";
 import { ArcadeHistory, ArcadeLayout, BalanceLine, MobileBarButton, MobilePlayBar, ResultBanner, arcadeError, useArcadeWallet } from "@/components/arcade-ui";
 import { useAuth, useToast } from "@/components/providers";
 import { StakeAmountInput } from "@/components/stake-amount-input";
@@ -191,7 +190,6 @@ export function DiceGame() {
           <div className="dice-console">
             <div className="dice-console__header">
               <div className="dice-console__brand">
-                <span className="dice-console__mark"><Dices className="h-4 w-4" /></span>
                 <span className="min-w-0">
                   <strong>{th ? "เส้นความน่าจะเป็น" : "PROBABILITY DIE"}</strong>
                   <small>{th ? "สุ่มผล 00.00–99.99" : "ROLL RANGE · 00.00–99.99"}</small>
@@ -208,8 +206,10 @@ export function DiceGame() {
 
             <div className="dice-console__readout">
               <div className="dice-console__eyebrow">{th ? "เลขที่ทอยได้" : "YOUR ROLL"}</div>
+              {/* CHANGED (item 5): an idle console reads the current target (50.00 at the
+                  default 50% chance) instead of an empty "-.-", which looked broken. */}
               <div className="dice-console__number" data-outcome={rollPhase}>
-                {roll === null ? "--.--" : shownRoll.toFixed(2)}
+                {(roll === null ? chance : shownRoll).toFixed(2)}
               </div>
               <div className="dice-console__serial" aria-hidden="true">
                 <span>00.00</span>

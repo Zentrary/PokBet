@@ -746,7 +746,7 @@ export function CrashGame() {
             </div>
           </div>
         )}
-        <Card data-crash-state={phase} className="points-game-frame crash-stage relative order-1 min-h-[24rem] flex-1 overflow-hidden p-0 lg:order-2">
+        <Card data-crash-state={phase} className="points-game-frame crash-stage relative order-1 min-h-[min(24rem,calc(100dvh-16rem))] flex-1 overflow-hidden p-0 lg:order-2">
           <div
             className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
               phase === "running" ? "opacity-100" : "opacity-40"
@@ -987,7 +987,7 @@ export function CrashGame() {
 
           {/* idle: the pitch sits in the middle of an empty stage */}
           {phase === "idle" && (
-            <div className="relative flex h-full min-h-[24rem] flex-col items-center justify-center px-6 text-center">
+            <div className="relative flex h-full min-h-[min(24rem,calc(100dvh-16rem))] flex-col items-center justify-center px-6 text-center">
                 <div className="relative">
                   <div className="absolute inset-0 rounded-full bg-cyan/20 blur-2xl" />
                   <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-cyan/25 bg-[#0d1118]">

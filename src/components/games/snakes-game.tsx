@@ -385,7 +385,7 @@ export function SnakesGame() {
   return (
     <ArcadeLayout
       compactLayout
-      title={th ? "งูบันไดกระดาน" : "Snakes & Ladders"}
+      title={th ? "กระดานงู" : "Snakes"}
       sub={th ? "ทอยสองลูกเต๋าเดินบนกระดาน 11 ช่อง หลบงูให้ครบห้าตา" : "Roll two dice around eleven tiles and dodge the snakes for five rolls."}
       fillStage
       stage={

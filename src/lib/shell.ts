@@ -1,7 +1,7 @@
 /**
  * ถ้วยสลับ (Shell Game).
  *
- * Three cups, one red ball. The round now runs in the fairground order: the player places the bet,
+ * Two to five cups, one red ball. The round now runs in the fairground order: the player places the bet,
  * the dealer shows the ball under the middle cup, the cups close and shuffle fast, and only then
  * does the player pick. The winning slot is drawn server-side when the pick arrives
  * (`tcg_shell_play`), so the shuffle the player watched carries no information about the result —
@@ -22,8 +22,24 @@ export function shellPayout(stake: number, payoutPercent: number): number {
   return Math.floor(Math.max(0, stake) * shellMultiplier(payoutPercent));
 }
 
-export function shellRtp(payoutPercent: number): number {
-  return shellMultiplier(payoutPercent) / SHELL_CUPS;
+export function shellRtp(payoutPercent: number, cups = SHELL_CUPS): number {
+  return shellMultiplier(payoutPercent) / cups;
+}
+
+/**
+ * CHANGED (item 2): the table can now run 2–5 cups. The admin setting
+ * (`shell_payout_percent`, 285 on three cups) is the *three-cup* reference, so a
+ * four-cup table pays 380% and a two-cup table 190% — the RTP stays put at 95%
+ * while fewer cups mean a smaller, more frequent win and more cups a bigger one.
+ */
+export function shellPercentForCups(basePercent: number, cups: number) {
+  const safeCups = Math.min(5, Math.max(2, Math.round(cups)));
+  return Math.min(600, Math.max(120, Math.round((basePercent * safeCups) / SHELL_CUPS)));
+}
+
+/** Cups on the felt for a round, clamped to what the table supports. */
+export function clampCups(cups: number) {
+  return Math.min(5, Math.max(2, Math.round(cups)));
 }
 
 type ShellSwap = { a: number; b: number };
@@ -40,14 +56,15 @@ export function mulberry32(seed: number) {
   };
 }
 
-export function buildShuffle(rand: () => number, steps = SHELL_SWAPS): ShellSwap[] {
+export function buildShuffle(rand: () => number, steps = SHELL_SWAPS, cups = SHELL_CUPS): ShellSwap[] {
+  const n = clampCups(cups);
   const swaps: ShellSwap[] = [];
   let previous = -1;
   for (let i = 0; i < steps; i += 1) {
-    let a = Math.floor(rand() * SHELL_CUPS) % SHELL_CUPS;
+    let a = Math.floor(rand() * n) % n;
     // never swap a cup with itself, and never repeat the exact same pair twice in a row
-    if (a === previous) a = (a + 1) % SHELL_CUPS;
-    const b = (a + 1 + Math.floor(rand() * (SHELL_CUPS - 1))) % SHELL_CUPS;
+    if (a === previous) a = (a + 1) % n;
+    const b = (a + 1 + Math.floor(rand() * (n - 1))) % n;
     swaps.push({ a, b });
     previous = a;
   }

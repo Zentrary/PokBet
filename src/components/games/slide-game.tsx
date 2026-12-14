@@ -39,6 +39,9 @@ const WEDGES = 360 / WEDGE;
 const SWEEP = 352; // degrees of live dial, leaving a small seam at the top
 const EDGE = 0.98;
 
+/** The five target presets the panel offers — every other value is reachable by slider. */
+const PRESETS = [1.5, 2, 3, 5, 10];
+
 /** Where on the rim the "≥ m" boundary sits, in degrees from the needle. */
 function multToAngle(mult: number) {
   const p = Math.min(0.9999, Math.max(0, EDGE / Math.max(1.01, mult)));
@@ -255,37 +258,9 @@ export function SlideGame() {
                   const [x1, y1] = polar(R_OUT, a);
                   return <line x1={x0} y1={y0} x2={x1} y2={y1} stroke="#fff8d6" strokeWidth="0.9" />;
                 })()}
-                {/* a few multiplier labels around the rim, thinned so they never collide */}
-                {(() => {
-                  const kept: number[] = [];
-                  let prev = -99;
-                  for (const v of [1.5, 3, 8, 20, 60, 200, 1000]) {
-                    if (v > maxTarget) continue;
-                    const a = multToAngle(v);
-                    if (a - prev < 9) continue;
-                    kept.push(v);
-                    prev = a;
-                  }
-                  return kept;
-                })().map((v) => {
-                  const a = multToAngle(v);
-                  const [x, y] = polar(R_OUT - 6, a);
-                  return (
-                    <text
-                      key={v}
-                      x={x}
-                      y={y}
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fontSize="3.4"
-                      fontWeight="800"
-                      fill={v >= target ? "#4a3208" : "rgba(255,255,255,0.35)"}
-                      transform={`rotate(${a} ${x} ${y})`}
-                    >
-                      ×{v}
-                    </text>
-                  );
-                })}
+                {/* CHANGED (item 11): the ×1.5 / ×3 / ×8 / ×20 rim labels are gone.
+                    They looked like bet options but were only a scale; the gold seam and the
+                    hub reading already say everything the dial needs to say. */}
               </g>
 
               {/* the hub */}
@@ -364,16 +339,56 @@ export function SlideGame() {
               disabled={busy}
               rtpPercent={rtpMap.slide}
             />
+            {/* CHANGED (item 11): one sentence, five presets and a slider. The old ÷2 / ×2
+                nudging plus the free-text target made it look like there were several different
+                bets on the wheel; there is only one — "stop at or above this multiplier". */}
             <div>
-              <div className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
-                <span>{th ? "เป้า" : "Target"}</span>
-                <span className="text-white/55">{winChance.toFixed(2)}%</span>
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">
+                  {th ? "หยุดที่ตัวคูณ" : "Stop at or above"}
+                </span>
+                <span className="font-mono text-sm font-black text-gold">×{fmtMult(target)}</span>
               </div>
-              <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-black/25 p-1">
-                <button type="button" disabled={busy} onClick={() => setTargetText((t) => String(Math.max(1.01, Math.floor(Number(t) / 2 * 100) / 100)))} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-40">÷2</button>
-                <input inputMode="decimal" value={targetText} onChange={(e) => setTargetText(e.target.value.replace(/[^0-9.]/g, ""))} disabled={busy} className="min-w-0 flex-1 bg-transparent text-center font-mono text-lg font-bold tabular-nums text-white outline-none" />
-                <button type="button" disabled={busy} onClick={() => setTargetText((t) => String(Math.min(maxTarget, Math.floor(Number(t) * 2 * 100) / 100)))} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-40">×2</button>
+              <div className="grid grid-cols-5 gap-1.5">
+                {PRESETS.map((v) => {
+                  const active = Math.abs(target - v) < 0.005;
+                  const tooHigh = v > maxTarget;
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      disabled={busy || tooHigh}
+                      onClick={() => setTargetText(String(v))}
+                      aria-pressed={active}
+                      className={cn(
+                        "rounded-lg border py-2 font-mono text-[13px] font-bold tabular-nums transition",
+                        active
+                          ? "border-gold/70 bg-gold/15 text-gold"
+                          : "border-white/10 bg-black/25 text-white/60 hover:border-white/25 hover:text-white",
+                        (busy || tooHigh) && "opacity-40",
+                      )}
+                    >
+                      ×{v < 10 ? v.toFixed(1) : Math.round(v)}
+                    </button>
+                  );
+                })}
               </div>
+              <input
+                type="range"
+                min={101}
+                max={Math.round(Math.min(maxTarget, 50) * 100)}
+                step={1}
+                value={Math.round(Math.min(Math.max(target, 1.01), Math.min(maxTarget, 50)) * 100)}
+                disabled={busy}
+                onChange={(e) => setTargetText((Number(e.target.value) / 100).toFixed(2))}
+                aria-label={th ? "ปรับตัวคูณเป้าหมาย" : "Adjust the target multiplier"}
+                className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-gold disabled:opacity-40"
+              />
+              <p className="mt-1.5 text-[11px] leading-relaxed text-white/35">
+                {th
+                  ? `ชนะเมื่อเข็มหยุดที่ ×${fmtMult(target)} ขึ้นไป — โอกาส ${winChance.toFixed(1)}%`
+                  : `You win if the needle stops at ×${fmtMult(target)} or higher — ${winChance.toFixed(1)}% chance`}
+              </p>
             </div>
             <div className="flex items-center justify-between rounded-xl border border-white/[0.05] bg-black/20 px-3 py-2 text-xs text-white/45">
               <span>{th ? "จ่ายถ้าชนะ" : "Pays on a win"}</span>

@@ -11,6 +11,7 @@
  *   - 100vh without a dvh fallback (mobile browser chrome clipping)
  *   - icon-only buttons with no accessible name
  *   - horizontal scroll containers without a mobile hint
+ *   - game stages pinned taller than a laptop viewport (item 13: one screen, no page scroll)
  *
  * Usage: node scripts/audit-ui.mjs [--strict]
  *   --strict exits non-zero when anything is found (for CI later).
@@ -40,6 +41,7 @@ const findings = {
   wideFixed: [],
   viewportUnits: [],
   iconButtonNoLabel: [],
+  tallStage: [],
   adminOnly: [],
 };
 
@@ -80,6 +82,15 @@ for (const file of files) {
     // 3. viewport units without a dvh fallback
     if (/100vh/.test(line) && !/100dvh/.test(line)) hit("viewportUnits", "100vh without dvh");
 
+    // 3b. a game stage must fit one screen. Any minimum height in rem that is not also
+    //     capped by a dvh calculation forces a page scroll on a 768px-tall laptop.
+    if (/^(src\/components\/games|src\/app\/games)\//.test(rel)) {
+      for (const m of line.matchAll(/min-h-\[(\d{2})rem\]/g)) {
+        const rem = Number(m[1]);
+        if (rem >= 22) hit("tallStage", `min-h-[${rem}rem] with no dvh cap`);
+      }
+    }
+
     // 4. icon-only buttons need an accessible name.
     //    Take the whole element, strip JSX tags, and see whether any words are left.
     if (/<button\b/.test(line)) {
@@ -103,6 +114,7 @@ const groups = [
   ["Fixed width > 360px", findings.wideFixed],
   ["100vh without dvh", findings.viewportUnits],
   ["Icon button without label", findings.iconButtonNoLabel],
+  ["Game stage taller than the viewport", findings.tallStage],
 ];
 
 let total = 0;

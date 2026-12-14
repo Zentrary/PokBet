@@ -171,16 +171,11 @@ export function StakeAmountInput({
       </div>
 
       {rtpPercent !== undefined && (
-        <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-snug text-white/45">
-          <ShieldCheck className="mt-px h-3 w-3 shrink-0 text-emerald-300/70" aria-hidden />
-          <span>
-            <b className="font-bold tabular-nums text-emerald-200/85">
-              RTP {Number.isInteger(rtpPercent) ? rtpPercent : rtpPercent.toFixed(1)}%
-            </b>{" "}
-            {th
-              ? "คืนเฉลี่ยตามทฤษฎีต่อการเดิมพัน 100 พอยต์ · ค่าจริงแกว่งได้ในระยะสั้น"
-              : "theoretical return per 100 points staked · short runs swing either way"}
-          </span>
+        <p className="mt-2 flex items-center gap-1.5 text-[11px] leading-snug text-white/45">
+          <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-300/70" aria-hidden />
+          <b className="font-bold tabular-nums text-emerald-200/85">
+            RTP {Number.isInteger(rtpPercent) ? rtpPercent : rtpPercent.toFixed(1)}%
+          </b>
         </p>
       )}
     </div>
