@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
-import { AlertTriangle, Check, Search, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, Check, Scale, Search, SlidersHorizontal } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
@@ -78,6 +78,27 @@ export default function AdminPrices() {
       return;
     }
     push(lang === "th" ? "ปลดออกจากการกักแล้ว" : "Released", "success");
+    void load();
+  };
+
+  // The referee already holds a defensible number for this card; adopt it instead of throwing the
+  // card away. 13 cards were rescued this way on 2026-12-13 (Wailord, Lugia, Charizard ...).
+  const adopt = async (row: Row) => {
+    setBusy(row.card_id);
+    const { error } = await supabase.rpc("tcg_pnm_adopt_price", { p_card_id: row.card_id });
+    setBusy(null);
+    if (error) {
+      push(
+        error.message.includes("NO_REFEREE_PRICE")
+          ? lang === "th"
+            ? "ยังไม่มีราคาจากผู้ทวนสำหรับใบนี้"
+            : "No referee price for this card"
+          : error.message.replace(/_/g, " "),
+        "error",
+      );
+      return;
+    }
+    push(lang === "th" ? "ใช้ราคาผู้ทวนแล้ว" : "Referee price adopted", "success");
     void load();
   };
 
@@ -208,6 +229,11 @@ export default function AdminPrices() {
                 >
                   <Check className="h-3.5 w-3.5" /> {lang === "th" ? "ปลด" : "Release"}
                 </Button>
+                {row.ratio != null && (
+                  <Button size="sm" variant="ghost" disabled={busy === row.card_id} onClick={() => void adopt(row)}>
+                    <Scale className="h-3.5 w-3.5" /> {lang === "th" ? "ใช้ราคาผู้ทวน" : "Use referee"}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="ghost"
