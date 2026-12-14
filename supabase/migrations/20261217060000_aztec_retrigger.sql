@@ -152,11 +152,12 @@ end $$;
 -- Longer sessions pay more, so the divisor moves with them. Thirteen 12,000-spin runs (156,000
 -- spins) under the new retrigger, each normalised to one divisor:
 --
---   96.7 103.0 86.2 94.3 115.5 92.6 96.2 87.0 110.4 104.1 97.4 102.5 100.0
---   mean 98.9   median 97.4   (PG publishes 96.71)
+--   96.7 103.0 86.2 94.3 115.5 92.6 96.2 87.0 110.4 104.1 97.4 102.5 100.0   (measured at 16.3)
+--   97.7 106.5 95.1 88.2 95.5 90.3 99.6 96.4 108.3 95.0                        (measured at 16.5)
+--   all 23 normalised to 16.5: mean 97.5   median 96.2   SD 7.3 -> SE 1.5 (PG publishes 96.71)
 --
 -- The spread is the point: a session multiplier makes the tail heavy enough that one 12,000-spin
--- run tells you almost nothing (86-116 %), and even 156,000 spins leaves roughly +-2 pp. 16.5 sits
+-- run tells you almost nothing (86-116 %), and even 276,000 spins leaves roughly +-3 pp. 16.5 sits
 -- between the two estimators and is the shipped value; the admin page can move it further once real
 -- play exists, and cannot push the return above ~99 %.
 update public.tcg_settings set value = '16.5'::jsonb where key = 'aztec_coin_divisor';

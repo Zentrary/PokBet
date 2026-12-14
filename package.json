@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:solara": "tsx --test tests/solara/*.test.ts",
-    "test:aztec": "vitest run tests/lib/aztec-cabinet.test.ts tests/lib/aztec-assets.test.ts",
+    "test:aztec": "vitest run tests/lib/aztec-cabinet.test.ts tests/lib/aztec-assets.test.ts tests/lib/aztec-tuning.test.ts",
     "test:ui:slot-admin": "node tests/ui/slot-admin-design.mjs",
     "test:ui:slot-performance": "node tests/ui/slot-performance.mjs",
     "test:ui:slot-start": "node tests/ui/slot-start-latency.mjs",

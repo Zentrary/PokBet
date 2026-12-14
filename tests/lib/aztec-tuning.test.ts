@@ -1,0 +1,57 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const read = (rel: string) => readFileSync(fileURLToPath(new URL(`../../${rel}`, import.meta.url)), "utf8");
+
+/**
+ * The shipped numbers live in four places that nothing connects: the database settings, the admin
+ * registry that offers them, the in-game guide that quotes them, and the fidelity doc that justifies
+ * them. They have drifted twice already (42x in three files, 16.3 in two). These tests pin the four
+ * to each other so the next change either updates all of them or fails here.
+ */
+describe("aztec shipped tuning agrees with itself", () => {
+  it("the admin defaults are the values the machine was measured at", () => {
+    const registry = read("src/components/admin/games-registry.ts");
+    expect(registry).toMatch(/key: "aztec_coin_divisor"[^\n]*default: 16\.5/);
+    expect(registry).toMatch(/key: "aztec_buy_multiple"[^\n]*default: 44\b/);
+  });
+
+  it("the guide quotes the buy price the registry defaults to", () => {
+    const guide = read("src/lib/game-guide.ts");
+    const aztec = guide.slice(guide.indexOf('id: "aztec"'));
+    expect(aztec.slice(0, 4000)).toContain("44 เท่า");
+    expect(aztec.slice(0, 4000)).toContain("44x the stake");
+  });
+
+  it("the doc's buy row and its RTP row quote the same pair", () => {
+    const doc = read("docs/aztec-fidelity-check.md");
+    const row = (id: string) => doc.split("\n").find((line) => line.startsWith(`| ${id} |`)) ?? "";
+    expect(row("A8")).toContain("44×");
+    expect(row("A8")).not.toContain("42×");
+    expect(row("A9")).toContain("276,000");
+    expect(row("A9")).toContain("16.5");
+  });
+
+  it("keeps the board at PG's 1.5:1 cell and one grid span per row", () => {
+    const css = read("src/components/games/aztec/aztec-slot.css");
+    const block = (selector: string) => {
+      const at = css.indexOf(`${selector} {`);
+      expect(at).toBeGreaterThan(-1);
+      return css.slice(at, css.indexOf("}", at));
+    };
+    expect(block(".azt-board")).toContain("aspect-ratio: 1.5 / 1;");
+    expect(css).toContain("var(--s, 1)");
+    expect(block(".azt-reel")).toContain("justify-content: flex-end;");
+  });
+
+  it("renders the board, ribbon and HUD as one block so they cannot drift apart", () => {
+    const game = read("src/components/games/aztec-game.tsx");
+    const play = game.slice(game.indexOf('<div className="azt-play">'));
+    expect(play).toContain("azt-plate");
+    expect(play).toContain('className="azt-ribbon"');
+    expect(play).toContain('className="azt-hud"');
+    // the wrapper closes before the controls, or the controls would move with it
+    expect(play.indexOf('className="azt-controls"')).toBeGreaterThan(play.indexOf('className="azt-hud"'));
+  });
+});
