@@ -333,6 +333,27 @@
   }
 }
 
+/* The scatter glints on a slow cycle: the atlas carries fifteen shine frames for it, which is an
+   idle loop rather than a reaction. */
+.azt-fx-loop {
+  animation: azt-fx-loop 3200ms cubic-bezier(0.25, 0, 0.637, 1) infinite;
+}
+
+@keyframes azt-fx-loop {
+  0% {
+    opacity: 0;
+    transform: translateX(-85%);
+  }
+  10% {
+    opacity: 0.8;
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: translateX(85%);
+  }
+}
+
 @keyframes azt-fx-burst {
   0%,
   25.9% {
@@ -367,7 +388,8 @@
 @media (prefers-reduced-motion: reduce) {
   .azt-fx-shine,
   .azt-fx-burst,
-  .azt-fx-zoom {
+  .azt-fx-zoom,
+  .azt-fx-loop {
     animation: none;
     opacity: 0;
   }

@@ -80,7 +80,7 @@
 |---|---|---|---|
 | C1 | เพลงพื้นหลัง / ฟรีสปิน / big win | ✅ | ไฟล์จริงจากกอง dump — `bgm_mg` 46.6 s, `bgm_fs` 26.3 s, `bgm_bigwin_main` 22.8 s, `bgm_bigwin_end` 7.5 s, `general_audio` 64.0 s (ชื่อจริงอ่านจาก sidecar JSON ของ Cocos ไม่ใช่การเดา) |
 | C2 | เสียงคลิก/UI | ✅ | `ui_audio` 5.04 s มี 7 เสียง วัด offset ได้แล้วเล่นตามท่า (แตะ/ยืนยัน/หมุน/หยุด/เหรียญ/เปิด/ปิด) |
-| C3 | เอฟเฟกต์รายท่า (spin whoosh, cascade, reel stop, win) | 🟡 | **ค้นเพิ่มแล้วเจอข้อมูลจริงถึงระดับคลิป**: `ab81a31b-….b475f.json` ในกอง dump เป็น Spine `s_wild_b_atlas_symbols` — atlas มี **56 region** (`s_w_*` = ชิ้นส่วนตัวไวลด์, `s_s_*` = ชิ้นส่วนสแคทเทอร์, `fx_scatter_shine_00…14` = 15 เฟรมเงาวิ่ง, `fx_starburst`) และ skeleton มี **3 คลิป: `idle` / `spawn` / `win`** · **ใช้ของจริงแล้วบางส่วน**: ตอนไวลด์/สแคทเทอร์ชนะ เกมเล่น FX ตามเวลาของคลิป `win` เป๊ะ — shine 3 จังหวะที่ 0 / 67 / 167 ms, starburst 233–867 ms ที่ alpha 37 %, zoom พีค 200 ms, ยาวรวม 900 ms (`azt-fx-*` ใน `aztec-slot.css`) · **ที่ยังไม่มี:** เท็กซ์เชอร์ `symbols.png` (753×396) ไม่อยู่ในกอง dump จึงวาดแสงด้วย gradient ที่วิ่งตามเวลาเดิม และคลิป `spawn` (แฟลช 0.1–0.67 s) ยังไม่ได้ใช้ · เสียง whoosh/reel-stop/cascade ไม่มีไฟล์ในกอง (mp3 มี 6 ไฟล์เท่านั้น) จึงยังเป็นเสียงสังเคราะห์ |
+| C3 | เอฟเฟกต์รายท่า (spin whoosh, cascade, reel stop, win) | 🟡 | **ค้นเพิ่มแล้วเจอข้อมูลจริงถึงระดับคลิป**: `ab81a31b-….b475f.json` ในกอง dump เป็น Spine `s_wild_b_atlas_symbols` — atlas มี **56 region** (`s_w_*` = ชิ้นส่วนตัวไวลด์, `s_s_*` = ชิ้นส่วนสแคทเทอร์, `fx_scatter_shine_00…14` = 15 เฟรมเงาวิ่ง, `fx_starburst`) และ skeleton มี **3 คลิป: `idle` / `spawn` / `win`** · **ใช้ของจริงแล้วบางส่วน**: ตอนไวลด์/สแคทเทอร์ชนะ เกมเล่น FX ตามเวลาของคลิป `win` เป๊ะ — shine 3 จังหวะที่ 0 / 67 / 167 ms, starburst 233–867 ms ที่ alpha 37 %, zoom พีค 200 ms, ยาวรวม 900 ms (`azt-fx-*` ใน `aztec-slot.css`) · **ที่ยังไม่มี:** เท็กซ์เชอร์ `symbols.png` (753×396) ไม่อยู่ในกอง dump จึงวาดแสงด้วย gradient ที่วิ่งตามเวลาเดิม และคลิป `spawn` (แฟลช 0.1–0.67 s) ยังไม่ได้ใช้ · สแคทเทอร์ได้ glint วนเบา ๆ แทน (15 เฟรมใน atlas = idle ไม่ใช่ reaction) · เสียง whoosh/reel-stop/cascade ไม่มีไฟล์ในกอง (mp3 มี 6 ไฟล์เท่านั้น) จึงยังเป็นเสียงสังเคราะห์ |
 | C4 | รายละเอียดทั้งหมด | — | `docs/aztec-drive-audit.md` |
 
 ## E. หน้าจอในเกม
@@ -161,8 +161,8 @@
 | G1 | การ์ดในล็อบบี้ + ฉาก + สีประจำเกม | ✅ | `POINT_GAME_SCENES.aztec` → accent `#e0b666`, sceneArt `bg-portrait.webp`, preload `s-wild/s-scatter/s-lady` |
 | G2 | หัวข้อหน้า (a11y) | ✅ | `<h1 className="sr-only">` ใน `src/app/games/aztec/page.tsx` |
 | G3 | คู่มือเกม 4 ขั้น (ไทย/อังกฤษ) | ✅ | `game-guide-visuals.ts` → 4 ขั้นตรงกับภาพจริง 4 ภาพที่มีอยู่แล้ว (`public/guides/aztec/step-1..4.webp`); ข้อความใน `game-guide.ts` เขียนใหม่ทั้งบล็อก (เดิมเป็นข้อมูลสล็อต 5×3 สิบไลน์) |
-| G4 | ชุดทดสอบของ repo | ✅ | `npx vitest run` → **22 ไฟล์ / 150 เทสต์ ผ่านหมด** |
-| G5 | เทสต์เฉพาะเกม 25 ตัว | ✅ | `tests/lib/aztec-cabinet.test.ts` (อาร์ต/ways/บล็อก/เดิมพัน/ความสูงไวลด์) + `aztec-assets.test.ts` (ทุก path ที่เกมอ้างถึงต้องมีไฟล์จริง รวมเพลง 6 แทร็ก) + **`aztec-tuning.test.ts` (ใหม่)**: บังคับให้ตัวเลขที่ส่งจริงตรงกันทั้ง 4 ที่ — registry 16.5/44, คู่มือ 44 เท่า, เอกสาร A8/A9, และ CSS กระดาน 1.5:1 + จังหวะ FX ของคลิป `win` |
+| G4 | ชุดทดสอบของ repo | ✅ | `npx vitest run` → **22 ไฟล์ / 152 เทสต์ ผ่านหมด** |
+| G5 | เทสต์เฉพาะเกม 27 ตัว | ✅ | `tests/lib/aztec-cabinet.test.ts` (อาร์ต/ways/บล็อก/เดิมพัน/ความสูงไวลด์) + `aztec-assets.test.ts` (ทุก path ที่เกมอ้างถึงต้องมีไฟล์จริง รวมเพลง 6 แทร็ก) + **`aztec-tuning.test.ts` (ใหม่)**: บังคับให้ตัวเลขที่ส่งจริงตรงกันทั้ง 4 ที่ — registry 16.5/44, คู่มือ 44 เท่า, เอกสาร A8/A9, และ CSS กระดาน 1.5:1 + จังหวะ FX ของคลิป `win` |
 
 ---
 

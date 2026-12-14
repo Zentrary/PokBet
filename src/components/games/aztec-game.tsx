@@ -481,17 +481,23 @@ export function AztecGame() {
                                 <img className="azt-frame" src={FRAME[cell.f]} alt="" aria-hidden />
                               </>
                             )}
-                            {isWin && (wild || cell.c === "scatter") && (
-                              /* The wild and the scatter are the two symbols PG animates on a win: a
-                                 Spine `win` clip of three staggered shines, a starburst and a zoom
-                                 flash (see docs/aztec-fidelity-check.md, C3). The clip's own timing is
-                                 reproduced here; the shine art it uses is not in the capture. */
+                            {wild && isWin && (
+                              /* The wild's Spine `win` clip: three staggered shines, a starburst and a
+                                 zoom flash. The timings are the skeleton's own (docs/…, C3); the shine
+                                 texture is missing from the capture, so the light is a gradient. */
                               <span className="azt-fx" aria-hidden>
                                 <span className="azt-fx-shine" style={{ animationDelay: "0ms" }} />
                                 <span className="azt-fx-shine" style={{ animationDelay: "67ms" }} />
                                 <span className="azt-fx-shine" style={{ animationDelay: "167ms" }} />
                                 <span className="azt-fx-burst" />
                                 <span className="azt-fx-zoom" />
+                              </span>
+                            )}
+                            {cell.c === "scatter" && (
+                              /* The scatter's own shine — 15 `fx_scatter_shine` frames in the atlas —
+                                 reads as a slow idle glint, not a one-off, so it loops. */
+                              <span className="azt-fx" aria-hidden>
+                                <span className="azt-fx-shine azt-fx-loop" />
                               </span>
                             )}
                           </div>

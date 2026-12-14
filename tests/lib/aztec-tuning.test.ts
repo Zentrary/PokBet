@@ -83,3 +83,16 @@ describe("aztec win FX follow the Spine clip's timing", () => {
     expect(reduced).toContain(".azt-fx-shine");
   });
 });
+
+describe("aztec FX fire on the right symbol", () => {
+  const game = read("src/components/games/aztec-game.tsx");
+
+  it("plays the wild's win clip only when the wild is in a paid win", () => {
+    expect(game).toContain("{wild && isWin && (");
+  });
+
+  it("loops the scatter's glint instead of reacting to a win it never pays", () => {
+    expect(game).toContain('{cell.c === "scatter" && (');
+    expect(game).toContain("azt-fx-loop");
+  });
+});
