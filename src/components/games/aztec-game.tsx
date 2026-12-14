@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, Bolt, RotateCcw, ShoppingBag, Sparkles, Square, Volume2 } from "lucide-react";
+import { ArrowLeft, Bolt, Info as InfoIcon, RotateCcw, ShoppingBag, Sparkles, Square, Volume2 } from "lucide-react";
 import { useArcadeWallet } from "@/components/arcade-ui";
 import { originalsError, useIdem } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
@@ -98,6 +98,7 @@ export function AztecGame() {
   const [auto, setAuto] = useState(0);
   const [freeLeft, setFreeLeft] = useState(0);
   const [buyOpen, setBuyOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [splash, setSplash] = useState(true);
   const [rolling, setRolling] = useState(false);
@@ -486,6 +487,18 @@ export function AztecGame() {
               >
                 <Bolt className="h-4 w-4" />
               </button>
+
+              <button
+                type="button"
+                className={cn("azt-round", payOpen && "azt-on")}
+                onClick={() => {
+                  playClick("open");
+                  setPayOpen((prev) => !prev);
+                }}
+                aria-label={th ? "ตารางจ่าย" : "Paytable"}
+              >
+                <InfoIcon className="h-4 w-4" />
+              </button>
             </div>
 
             <div className="azt-footer">
@@ -526,6 +539,43 @@ export function AztecGame() {
                     {th ? "ยืนยัน" : "Confirm"}
                   </button>
                 </div>
+              </div>
+            )}
+
+            {payOpen && info && (
+              <div className="azt-pay-sheet" role="dialog" aria-label={th ? "ตารางจ่าย" : "Paytable"}>
+                <div className="azt-pay-head">
+                  <span className="azt-pay-title">{th ? "ตารางจ่าย · เหรียญ" : "Paytable · coins"}</span>
+                  <button
+                    type="button"
+                    className="azt-pay-close"
+                    onClick={() => setPayOpen(false)}
+                    aria-label={th ? "ปิด" : "Close"}
+                  >
+                    ×
+                  </button>
+                </div>
+                <ul className="azt-pay-list">
+                  {[...info.paytable]
+                    .filter((row) => !row.scatter)
+                    .sort((x, y) => (y.pays[3] ?? 0) - (x.pays[3] ?? 0))
+                    .map((row) => {
+                      const meta = SYM[row.code] ?? SYM.a;
+                      return (
+                        <li key={row.code} className="azt-pay-row">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={meta.img} alt={th ? meta.th : meta.en} />
+                          <span className="azt-pay-name">{th ? meta.th : meta.en}</span>
+                          <span className="azt-pay-nums">{row.pays.map((v) => fmt(v)).join(" · ")}</span>
+                        </li>
+                      );
+                    })}
+                </ul>
+                <p className="azt-pay-foot">
+                  {th
+                    ? "3 · 4 · 5 · 6 เรียงซ้ายไปขวา · wild แทนได้ทุกสัญลักษณ์"
+                    : "3 · 4 · 5 · 6 left to right · wild substitutes for every symbol"}
+                </p>
               </div>
             )}
           </>

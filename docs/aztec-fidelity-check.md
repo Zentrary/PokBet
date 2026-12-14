@@ -54,6 +54,15 @@
 | C3 | เอฟเฟกต์รายท่า (spin whoosh, cascade, reel stop) | 🟡 | **ไม่มีไฟล์ต้นฉบับในกอง dump** (ค้น `index.7084e.js`, `996b5422dd.js`, `138d6fc1af.js` แล้วไม่มี `data:audio` หรือชื่อ whoosh/reelstop เลย) แต่**ทุกท่ามีเสียงแล้ว** เป็นเสียงสังเคราะห์จาก `@/lib/sound`: `templeSpin` (whoosh ตอนกดหมุน), `reelStop` ×6 (รีลหยุดทีละคอลัมน์ ห่าง 70 ms ตรงกับ `animationDelay: r*70`, เสียงไล่ลง), `stoneDrop` (cascade), `goldChime` (จังหวะได้เงิน), `aztecHorn` (ฟรีสปิน/ซื้อฟีเจอร์) |
 | C4 | รายละเอียดทั้งหมด | — | `docs/aztec-drive-audit.md` |
 
+## E. หน้าจอในเกม
+
+| # | หัวข้อ | ต้นฉบับ (PG Soft) | ที่เราทำ | สถานะ | หลักฐาน |
+|---|---|---|---|---|---|
+| E1 | ตารางจ่ายในเกม | มีปุ่ม info เปิดตารางจ่ายครบ 13 ตัว | ปุ่ม `Info` เปิดชีตเลื่อนได้ แสดงอาร์ต + ชื่อ + เหรียญ 3·4·5·6 ของทุกสัญลักษณ์ | ✅ | ดึงจาก `info_v2().paytable` ตรง ๆ ไม่มีเลข hardcode — `src/components/games/aztec-game.tsx`, `.azt-pay-sheet` |
+| E2 | ป้ายตัวคูณระหว่างฟรีสปิน | โชว์ค่าคูณที่สะสมอยู่ | ป้าย `×n` ใช้ค่าจากเซิร์ฟเวอร์ (`fs_mult`) ไม่ใช่ค่าเริ่มต้น x2 | ✅ | `reply.fs_mult` (paid) / `mult_end` (demo) → `fsMultUi` |
+| E3 | ปุ่มโหมดเร็ว / เสียง / เพิ่มเดิมพัน | มี | มี (turbo, sound toggle, bet step) | ✅ | ปุ่มใน `.azt-spin` row |
+| E4 | หน้าโหลด | splash + แตะเพื่อเริ่ม | มี | ✅ | `splash.webp` |
+
 ## D. สถานะการเผยแพร่
 
 | # | หัวข้อ | ค่า | หลักฐาน |
