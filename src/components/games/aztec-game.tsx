@@ -396,7 +396,9 @@ export function AztecGame() {
   return (
     <div className="azt-stage">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="azt-bg" src="/games/aztec/bg-portrait.webp" alt="" aria-hidden />
+      <img className="azt-bg azt-bg-portrait" src="/games/aztec/bg-portrait.webp" alt="" aria-hidden />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="azt-bg azt-bg-land" src="/games/aztec/bg-landscape.webp" alt="" aria-hidden />
       <div className="azt-veil" aria-hidden />
 
       <div className="azt-cabinet">

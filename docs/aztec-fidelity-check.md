@@ -29,7 +29,7 @@
 | # | หัวข้อ | ไฟล์ต้นฉบับใน Drive | ไฟล์ที่เกมใช้ | สถานะ |
 |---|---|---|---|---|
 | B1 | พื้นหลังวิหาร (แนวตั้ง) | `background-portrait-1.jpg` 1080×2340 | `bg-portrait.webp` | ✅ |
-| B2 | พื้นหลัง (แนวนอน) | `background-landscape-1.jpg` 960×640 | `bg-landscape.webp` | ✅ |
+| B2 | พื้นหลัง (แนวนอน) | `background-landscape-1.jpg` 960×640 | `bg-landscape.webp` — **ใช้แล้ว**: จอแนวนอนเตี้ย (`orientation: landscape` + `max-height: 620px`) สลับจากภาพแนวตั้งมาเป็นภาพนี้ | ✅ | `azt-bg-land` ใน `aztec-slot.css` + `<img className="azt-bg azt-bg-land">` ใน `aztec-game.tsx`; ตรวจขนาดไฟล์ที่ `public/games/aztec/bg-landscape.webp` (960 กว้าง) |
 | B3 | โลโก้ ไทย / อังกฤษ | `logo_th.png`, `logo_en.png` | `logo-th.webp`, `logo-en.webp` | ✅ |
 | B4 | สัญลักษณ์สูง 6 ตัว | `h_red_mask_a`, `h_redviolet_mask_a`, `h_purple_mask_a`, `h_brown_mask_a`, `h_flower_a`, `h_grass_a` | `s-mask-red/-violet/-purple/-brown`, `s-flower`, `s-grass` | ✅ |
 | B5 | สถานะ "ติดไฟ" ตอนชนะ | `*_b` (red, redviolet, brown, flower) + `s_scatter_b` | `s-*-win.webp` | ✅ |
