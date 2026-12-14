@@ -378,10 +378,10 @@ export function CaseBreakGame() {
         </Card>
         </div>
 
-        <Card className="relative min-h-[26rem] overflow-hidden p-0 lg:order-1">
+        <Card className="relative min-h-[min(26rem,calc(100dvh-16rem))] overflow-hidden p-0 lg:order-1">
 
           {phase === "idle" && (
-            <div className="relative flex h-full min-h-[26rem] flex-col items-center justify-center px-6 text-center">
+            <div className="relative flex h-full min-h-[min(26rem,calc(100dvh-16rem))] flex-col items-center justify-center px-6 text-center">
               <div className="relative">
                 <div className="absolute inset-0 rounded-3xl bg-cyan/20 blur-2xl" />
                 <span className="absolute inset-0 animate-ping rounded-3xl border border-cyan/25" style={{ animationDuration: "2.6s" }} aria-hidden />
@@ -415,7 +415,7 @@ export function CaseBreakGame() {
           )}
 
           {phase !== "idle" && result && (
-            <div className="relative flex h-full min-h-[26rem] flex-col items-center justify-center px-6 py-6">
+            <div className="relative flex h-full min-h-[min(26rem,calc(100dvh-16rem))] flex-col items-center justify-center px-6 py-6">
               {(phase === "shaking" || phase === "bursting") && (
                 <div
                   className={`relative flex h-28 w-28 items-center justify-center rounded-2xl border border-gold/30 bg-[#0d1118] ${

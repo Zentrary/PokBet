@@ -214,7 +214,7 @@ export const GAMES: GameEntry[] = [
     { id: "drill", key: "drill", label: ["แท่นเจาะ", "Drill Rig"] as [string, string], route: "/games/drill", icon: CircleDot },
     { id: "moles", key: "moles", label: ["ทุบตุ่น", "Whack-a-Mole"] as [string, string], route: "/games/moles", icon: CircleDot },
     { id: "dragontower", key: "dragontower", label: ["รังมังกร", "Dragon's Nest"] as [string, string], route: "/games/dragontower", icon: TrendingUp },
-    { id: "snakes", key: "snakes", label: ["งูบันไดกระดาน", "Snakes & Ladders"] as [string, string], route: "/games/snakes", icon: TrendingUp },
+    { id: "snakes", key: "snakes", label: ["กระดานงู", "Snakes & Ladders"] as [string, string], route: "/games/snakes", icon: TrendingUp },
     { id: "slide", key: "slide", label: ["รางเลื่อน", "Carousel"] as [string, string], route: "/games/slide", icon: CircleDot },
     { id: "darts", key: "darts", label: ["ปาลูกดอก", "Darts"] as [string, string], route: "/games/darts", icon: CircleDot },
     { id: "bars", key: "bars", label: ["แท่งไม้วัด", "Bar Gauge"] as [string, string], route: "/games/bars", icon: CircleDot },

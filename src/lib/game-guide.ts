@@ -796,7 +796,7 @@ export const gameGuide: GuideEntry[] = [
     href: "/games/snakes",
     chapter: "points",
     cover: COVERS.snakes,
-    summary: ["ทอยลูกเต๋าเดินรอบกระดานสิบเอ็ดช่อง หลบงู", "Roll two dice round an eleven-tile board and dodge the snakes."],
+    summary: ["ทอยลูกเต๋าเดินบนกระดานสิบเอ็ดช่องที่มีเลขกำกับ หลบงู", "Roll two dice along a numbered eleven-square board and dodge the snakes."],
     steps: [
       ["เลือกระดับความยาก (งู 1–9 ตัว)", "Pick a difficulty (one to nine snakes)"],
       ["วางเดิมพันแล้วเริ่มรอบ", "Stake and start"],

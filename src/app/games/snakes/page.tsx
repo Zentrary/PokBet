@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { SnakesGame } from "@/components/games/snakes-game";
 
 export const metadata: Metadata = {
-  title: "Snakes & Ladders",
-  description: "กระดานงูบันไดวงแหวน 11 ช่อง ทอยสองลูกเต๋าเดินหลบงู สะสมตัวคูณห้าตา ห้าระดับความยาก จบรอบอัตโนมัติเมื่อทอยครบ",
+  title: "กระดานงู · Snakes & Ladders",
+  description: "กระดานงู 11 ช่องมีเลขกำกับ ทอยลูกเต๋า 3 มิติเดินตามช่อง ตัวคูณเพิ่มตามระยะทาง งูคือระดับความยาก จบรอบอัตโนมัติเมื่อทอยครบห้าตา",
 };
 
 export default function Page() {

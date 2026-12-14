@@ -280,7 +280,7 @@ export function BingoGame() {
       sub={th ? `ซื้อได้ 1–${maxCards} ใบ จั่ว ${ballLimit} ลูก ใครครบเส้นก่อนได้พอยต์มากกว่า`
         : `Buy 1–${maxCards} cards and race to a line in a ${ballLimit}-ball draw.`}
       stage={
-        <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-4 overflow-hidden px-3 py-8 sm:px-8">
+        <div className="relative flex min-h-[min(32rem,calc(100dvh-16rem))] flex-col items-center justify-center gap-4 overflow-hidden px-3 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           {phase !== "betting" && payload ? (

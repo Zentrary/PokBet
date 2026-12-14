@@ -52,7 +52,7 @@ const KINDS: { id: string; th: string; en: string }[] = [
   { id: "drill", th: "แท่นเจาะ", en: "Drill Rig" },
   { id: "moles", th: "ทุบตุ่น", en: "Whack-a-Mole" },
   { id: "dragontower", th: "รังมังกร", en: "Dragon's Nest" },
-  { id: "snakes", th: "งูบันไดกระดาน", en: "Snakes & Ladders" },
+  { id: "snakes", th: "กระดานงู", en: "Snakes & Ladders" },
   { id: "slide", th: "รางเลื่อน", en: "Carousel" },
   { id: "darts", th: "ปาลูกดอก", en: "Darts" },
   { id: "bars", th: "แท่งไม้วัด", en: "Bar Gauge" },

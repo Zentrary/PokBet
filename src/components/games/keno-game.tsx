@@ -197,7 +197,7 @@ export function KenoGame() {
       title={th ? "คีโน" : "Keno"}
       sub={th ? "เลือกหนึ่งถึงสิบตัวจาก 40 ตัว แล้วสุ่มออก 10 ตัว" : "Pick one to ten numbers from forty. Ten are drawn."}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
+        <div className="relative flex min-h-[min(24rem,calc(100dvh-16rem))] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="flex items-center justify-between gap-2">

@@ -397,7 +397,7 @@ export function SicBoGame() {
       title={th ? "สิกโบ" : "Sic Bo"}
       sub={th ? "ลูกเต๋าสามลูก วางเดิมพันได้หลายช่องพร้อมกัน" : "Three dice on one board, with as many bets as you like."}
       stage={
-        <div className="relative flex min-h-[32rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
+        <div className="relative flex min-h-[min(32rem,calc(100dvh-16rem))] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="flex items-center gap-3 sm:gap-4">

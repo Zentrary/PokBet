@@ -159,7 +159,7 @@ export function CoinflipGame() {
       title={th ? "ทายหัวก้อย" : "Coin flip"}
       sub={th ? `เลือกด้านให้ถูก รับ ×${mult.toFixed(2)}` : `Call the side, win ×${mult.toFixed(2)}`}
       stage={
-        <div className="coinflip-stage relative flex min-h-[28rem] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:py-10" data-flip-state={flipping ? "flipping" : banner ? banner.won ? "win" : "loss" : "ready"}>
+        <div className="coinflip-stage relative flex min-h-[min(28rem,calc(100dvh-16rem))] flex-col items-center justify-center overflow-hidden px-4 py-8 sm:py-10" data-flip-state={flipping ? "flipping" : banner ? banner.won ? "win" : "loss" : "ready"}>
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
           <div className="coinflip-status" aria-live="polite">
             <span className="coinflip-status__lamp" aria-hidden="true" />

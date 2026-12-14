@@ -584,7 +584,7 @@ export function BlackjackGame() {
       title={th ? "แบล็คแจ็ค" : "Blackjack"}
       sub={th ? "21 แต้ม สู้เจ้ามือ" : "21 against the dealer"}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
+        <div className="relative flex min-h-[min(24rem,calc(100dvh-16rem))] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <div
             className="pointer-events-none absolute inset-0"
             style={{

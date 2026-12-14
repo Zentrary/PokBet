@@ -31,7 +31,7 @@ const TITLES: Record<string, [th: string, en: string]> = {
   drill: ["แท่นเจาะ", "Drill Rig"],
   moles: ["ทุบตุ่น", "Whack-a-Mole"],
   dragontower: ["รังมังกร", "Dragon's Nest"],
-  snakes: ["งูบันได", "Snakes & Ladders"],
+  snakes: ["กระดานงู", "Snakes & Ladders"],
   slide: ["รางเลื่อน", "Carousel"],
   darts: ["ปาลูกดอก", "Darts"],
   bars: ["แท่งไม้วัด", "Bar Gauge"],

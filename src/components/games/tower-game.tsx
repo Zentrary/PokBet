@@ -278,7 +278,7 @@ export function TowerGame() {
       title={th ? "หอคอยยิม" : "Gym Tower"}
       sub={th ? "ปีนเก้าชั้น หลบระเบิดชั้นละลูก ถอนได้ทุกชั้น" : "Climb nine floors, dodging one mine each, and cash out whenever you like."}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-6 sm:px-6">
+        <div className="relative flex min-h-[min(24rem,calc(100dvh-16rem))] flex-col overflow-hidden px-4 py-6 sm:px-6">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="mb-3 flex items-center justify-between">

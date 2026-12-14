@@ -76,7 +76,7 @@ const RULES: Rule[] = [
   { pattern: /^\/games\/drill$/, th: "แท่นเจาะ", en: "Drill Rig" },
   { pattern: /^\/games\/moles$/, th: "ทุบตุ่น", en: "Whack-a-Mole" },
   { pattern: /^\/games\/dragontower$/, th: "รังมังกร", en: "Dragon's Nest" },
-  { pattern: /^\/games\/snakes$/, th: "งูบันไดกระดาน", en: "Snakes & Ladders" },
+  { pattern: /^\/games\/snakes$/, th: "กระดานงู", en: "Snakes & Ladders" },
   { pattern: /^\/games\/slide$/, th: "รางเลื่อน", en: "Carousel" },
   { pattern: /^\/games\/darts$/, th: "ปาลูกดอก", en: "Darts" },
   { pattern: /^\/games\/bars$/, th: "แท่งไม้วัด", en: "Bar Gauge" },

@@ -353,7 +353,7 @@ export function BaccaratGame() {
       title={th ? "บาคาร่า" : "Baccarat"}
       sub={th ? "ผู้เล่น ×2 · เจ้ามือ ×1.95 · เสมอ ×9" : "Player ×2 · Banker ×1.95 (5% commission) · Tie ×9"}
       stage={
-        <div className="relative flex min-h-[24rem] flex-col overflow-hidden px-4 py-8 sm:px-6">
+        <div className="relative flex min-h-[min(24rem,calc(100dvh-16rem))] flex-col overflow-hidden px-4 py-8 sm:px-6">
           <div
             className="pointer-events-none absolute inset-0"
             style={{

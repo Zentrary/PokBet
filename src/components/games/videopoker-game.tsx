@@ -280,7 +280,7 @@ export function VideoPokerGame() {
       title={th ? "วิดีโอโป๊กเกอร์" : "Video Poker"}
       sub={th ? "ไพ่โป๊กเกอร์จ่ายคู่แจ็คขึ้นไป เลือกเก็บใบไหนก็ได้แล้วจั่วหนึ่งครั้ง" : "Jacks or Better: hold any cards and draw once."}
       stage={
-        <div className="relative flex min-h-[32rem] flex-col items-center justify-center gap-6 overflow-hidden px-3 py-8 sm:px-8">
+        <div className="relative flex min-h-[min(32rem,calc(100dvh-16rem))] flex-col items-center justify-center gap-6 overflow-hidden px-3 py-8 sm:px-8">
           <ResultBanner mobileLast won={banner ? banner.won : null} text={banner?.text ?? ""} sub={banner?.sub} />
 
           <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/60">
