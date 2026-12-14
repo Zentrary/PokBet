@@ -38,6 +38,32 @@ const file = (code) =>
     }[code],
   );
 
+/**
+ * The slab under each symbol is tinted the way `SLAB_TINT` in aztec-game.tsx tints it in the browser
+ * (sepia first, then rotate the hue — grey has no hue to rotate). sharp does not expose CSS filters,
+ * so the sepia matrix is applied with recomb() and the rotation with modulate(); the numbers are the
+ * same degrees the CSS uses.
+ */
+const TINT = {
+  "10": { hue: 0, sat: 1, sepia: false },
+  a: { hue: 340, sat: 1.5, sepia: true },
+  j: { hue: 165, sat: 1.5, sepia: true },
+  q: { hue: 235, sat: 1.5, sepia: true },
+  k: { hue: 275, sat: 1.5, sepia: true },
+  "mask-red": { hue: 320, sat: 1.6, sepia: true },
+  "mask-violet": { hue: 260, sat: 1.6, sepia: true },
+  "mask-purple": { hue: 220, sat: 1.6, sepia: true },
+  "mask-brown": { hue: 350, sat: 1.4, sepia: true },
+  flower: { hue: 160, sat: 1.4, sepia: true },
+  grass: { hue: 80, sat: 1.5, sepia: true },
+};
+
+const SEPIA = [
+  [0.393, 0.769, 0.189],
+  [0.349, 0.686, 0.168],
+  [0.272, 0.534, 0.131],
+];
+
 const pad = 26;
 const gap = 4;
 const cell = Math.floor((W - pad * 2 - gap * 5) / 6);
@@ -56,13 +82,24 @@ const plaqueH = cellH * rows + gap * (rows - 1) + 16;
 const plaque = `<svg width="${W}" height="${H}"><rect x="${pad - 8}" y="${plaqueTop}" rx="16" ry="16" width="${W - (pad - 8) * 2}" height="${plaqueH}" fill="#1b0e06" fill-opacity="0.9" stroke="#f4c96b" stroke-opacity="0.45"/></svg>`;
 layers.push({ input: Buffer.from(plaque), top: 0, left: 0 });
 
+const slabCache = new Map();
+async function slabFor(code) {
+  if (slabCache.has(code)) return slabCache.get(code);
+  const t = TINT[code] ?? TINT["10"];
+  let img = sharp(A("block-a")).resize(cell, cellH, { fit: "fill" });
+  if (t.sepia) img = sharp(await img.recomb(SEPIA).png().toBuffer());
+  const buf = await img.modulate({ hue: t.hue, saturation: t.sat, brightness: 0.95 }).png().toBuffer();
+  slabCache.set(code, buf);
+  return buf;
+}
+
 const blocks = [];
 const syms = [];
 for (let r = 0; r < 6; r++) {
   for (let i = 0; i < rows; i++) {
     const left = pad + r * (cell + gap);
     const top = boardTop + i * (cellH + gap);
-    blocks.push({ input: A("block-a"), left, top, width: cell, height: cellH });
+    blocks.push({ input: await slabFor(boardCodes[r][i]), left, top });
   }
 }
 
