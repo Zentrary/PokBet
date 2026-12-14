@@ -20,7 +20,7 @@ import { supabase } from "@/lib/supabase";
  * per-game object rather than a bag of numbers.
  */
 
-export type OriginalsConfig = {
+type OriginalsConfig = {
   min_points: number;
   daily_rounds: number;
   drill: { enabled: boolean; edge: number; max_stake: number; max_multiplier: number };
@@ -35,7 +35,7 @@ export type OriginalsConfig = {
   tome: { enabled: boolean; max_stake: number; bonus_buy: boolean };
 };
 
-export const FALLBACK_CONFIG: OriginalsConfig = {
+const FALLBACK_CONFIG: OriginalsConfig = {
   min_points: 10,
   daily_rounds: 300,
   drill: { enabled: true, edge: 2, max_stake: 10000, max_multiplier: 2000000 },
@@ -101,13 +101,6 @@ export function useIdem() {
   };
 }
 
-/** True when the player may tap Play right now (auth, demo wallet and stake window). */
-export function usePlayGate(points: number) {
-  const { profile } = useAuth();
-  const { demo } = usePlayMode();
-  return { signedIn: Boolean(profile), demo, canAfford: demo || Boolean(profile) };
-}
-
 /** Human sentence for the shared RPC error codes (the originals add a few of their own). */
 export function originalsError(message: string | undefined, th: boolean): string {
   const m = message ?? "";
@@ -159,13 +152,3 @@ export function fmtMult(n: number): string {
   return n.toFixed(2);
 }
 
-/** A tap guard that flips synchronously, so a fast double-tap cannot stack two rounds. */
-export function useTapLock() {
-  const [busy, setBusyState] = useState(false);
-  const ref = useRef(false);
-  const setBusy = useCallback((v: boolean) => {
-    ref.current = v;
-    setBusyState(v);
-  }, []);
-  return { busy, setBusy, locked: () => ref.current };
-}

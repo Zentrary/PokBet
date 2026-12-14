@@ -36,7 +36,7 @@ export type Pt = { x: number; y: number };
  * `unit` is the board's coordinate size (a board drawn in a 0..100 viewBox
  * passes 100).
  */
-export function snakePath(
+function snakePath(
   from: Pt,
   to: Pt,
   unit: number,
@@ -68,7 +68,7 @@ export function snakePath(
 }
 
 /** Smooth cubic path through points (Catmull-Rom → Bézier). */
-export function catmullRom(points: Pt[], tension = 1): string {
+function catmullRom(points: Pt[], tension = 1): string {
   if (points.length === 0) return "";
   if (points.length === 1) return `M${points[0].x} ${points[0].y}`;
   let d = `M${points[0].x} ${points[0].y}`;
@@ -198,84 +198,6 @@ export function Snake({
 /* LADDERS                                                             */
 /* ================================================================== */
 
-/** A wooden ladder: two rails and a rung every `rungEvery` units. */
-export function Ladder({ from, to, unit }: { from: Pt; to: Pt; unit: number }) {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const px = -dy / len;
-  const py = dx / len;
-  const railGap = unit * 0.028;
-  const rungEvery = len / Math.max(2, Math.round(len / (unit * 0.055)));
-  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-
-  const rails: Array<[Pt, Pt]> = [
-    [
-      { x: from.x + px * railGap, y: from.y + py * railGap },
-      { x: to.x + px * railGap, y: to.y + py * railGap },
-    ],
-    [
-      { x: from.x - px * railGap, y: from.y - py * railGap },
-      { x: to.x - px * railGap, y: to.y - py * railGap },
-    ],
-  ];
-
-  const rungCount = Math.max(2, Math.floor(len / rungEvery));
-  const rungs = Array.from({ length: rungCount + 1 }, (_, i) => {
-    const t = i / rungCount;
-    const cx = from.x + dx * t;
-    const cy = from.y + dy * t;
-    return {
-      a: { x: cx + px * railGap, y: cy + py * railGap },
-      b: { x: cx - px * railGap, y: cy - py * railGap },
-    };
-  });
-
-  return (
-    <g pointerEvents="none">
-      {/* shadow */}
-      <g transform={`translate(${unit * 0.012} ${unit * 0.014})`} opacity="0.4">
-        {rails.map(([a, b], i) => (
-          <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#000" strokeWidth={unit * 0.012} strokeLinecap="round" />
-        ))}
-      </g>
-      {/* dark outline layer */}
-      {rails.map(([a, b], i) => (
-        <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#3f2a14" strokeWidth={unit * 0.018} strokeLinecap="round" />
-      ))}
-      {/* rungs */}
-      {rungs.map((r, i) => (
-        <line key={i} x1={r.a.x} y1={r.a.y} x2={r.b.x} y2={r.b.y} stroke="#5b3d1e" strokeWidth={unit * 0.013} strokeLinecap="round" />
-      ))}
-      {/* timber rails */}
-      {rails.map(([a, b], i) => (
-        <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#a9762f" strokeWidth={unit * 0.012} strokeLinecap="round" />
-      ))}
-      {/* lit edge */}
-      {rails.map(([a, b], i) => (
-        <line
-          key={i}
-          x1={a.x + px * railGap * 0.3}
-          y1={a.y + py * railGap * 0.3}
-          x2={b.x + px * railGap * 0.3}
-          y2={b.y + py * railGap * 0.3}
-          stroke="#e0b061"
-          strokeWidth={unit * 0.004}
-          strokeLinecap="round"
-          opacity={0.8}
-        />
-      ))}
-      {/* bolts */}
-      {rungs.map((r, i) => (
-        <g key={i}>
-          <circle cx={r.a.x} cy={r.a.y} r={unit * 0.006} fill="#f5d89b" opacity={0.9} />
-          <circle cx={r.b.x} cy={r.b.y} r={unit * 0.006} fill="#f5d89b" opacity={0.9} />
-        </g>
-      ))}
-      <title>{`ladder ${Math.round(angle)}°`}</title>
-    </g>
-  );
-}
 
 /* ================================================================== */
 /* DICE                                                                */
@@ -315,32 +237,6 @@ const PIPS_BY_FACE: Record<number, Array<[number, number]>> = {
   ],
 };
 
-/** One die face, top-down. `size` is the square edge in px. */
-export function DieFace({ face, size = 44, rolling = false }: { face: number; size?: number; rolling?: boolean }) {
-  const pips = PIPS_BY_FACE[Math.min(6, Math.max(1, face))] ?? PIPS_BY_FACE[1];
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden className="overflow-visible">
-      <defs>
-        <linearGradient id={`dieface-${face}`} x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0%" stopColor="#fdfdfb" />
-          <stop offset="62%" stopColor="#eeeae0" />
-          <stop offset="100%" stopColor="#d8d2c4" />
-        </linearGradient>
-      </defs>
-      <rect x="6" y="6" width="88" height="88" rx="18" fill={`url(#dieface-${face})`} stroke="#b9b2a1" strokeWidth="2" />
-      <rect x="6" y="6" width="88" height="44" rx="18" fill="#ffffff" opacity="0.45" />
-      {pips.map(([px, py], i) => (
-        <g key={i}>
-          <circle cx={px * 100} cy={py * 100} r="8.6" fill="#26221c" />
-          <circle cx={px * 100 - 2.2} cy={py * 100 - 2.6} r="3" fill="#5c554a" opacity="0.7" />
-        </g>
-      ))}
-      {rolling ? (
-        <rect x="6" y="6" width="88" height="88" rx="18" fill="#ffffff" opacity="0.18" />
-      ) : null}
-    </svg>
-  );
-}
 
 /* ================================================================== */
 /* MOLES                                                               */
@@ -501,110 +397,13 @@ const SUITS = {
   spades: { glyph: "♠", ink: "#1f2937" },
 } as const;
 
-export type SuitName = keyof typeof SUITS;
+type SuitName = keyof typeof SUITS;
 
-/**
- * A playing card with a corner index and a pip/suit face, drawn rather than
- * set in text so it keeps its shape at any size and never reflows.
- */
-export function PlayingCard({
-  rank,
-  suit,
-  faceDown = false,
-  width = 62,
-}: {
-  rank: string;
-  suit: SuitName;
-  faceDown?: boolean;
-  width?: number;
-}) {
-  const height = width * 1.45;
-  const s = SUITS[suit];
-  return (
-    <svg width={width} height={height} viewBox="0 0 100 145" aria-hidden className="overflow-visible">
-      <defs>
-        <linearGradient id="card-face" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#ece7dc" />
-        </linearGradient>
-        <linearGradient id="card-back" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#5b21b6" />
-          <stop offset="100%" stopColor="#1e1b4b" />
-        </linearGradient>
-        <pattern id="card-back-pattern" width="12" height="12" patternUnits="userSpaceOnUse">
-          <path d="M6 0 L12 6 L6 12 L0 6 Z" fill="none" stroke="#a78bfa" strokeWidth="0.9" opacity="0.65" />
-        </pattern>
-      </defs>
-      <rect x="2" y="2" width="96" height="141" rx="10" fill={faceDown ? "url(#card-back)" : "url(#card-face)"} stroke="#c9c2b4" strokeWidth="1.5" />
-      {faceDown ? (
-        <>
-          <rect x="8" y="8" width="84" height="129" rx="6" fill="url(#card-back-pattern)" />
-          <rect x="8" y="8" width="84" height="129" rx="6" fill="none" stroke="#c4b5fd" strokeWidth="1" opacity="0.7" />
-        </>
-      ) : (
-        <>
-          <text x="12" y="26" fontFamily="ui-monospace, monospace" fontSize="19" fontWeight="800" fill={s.ink}>
-            {rank}
-          </text>
-          <text x="12" y="42" fontFamily="ui-serif, Georgia, serif" fontSize="15" fill={s.ink}>
-            {s.glyph}
-          </text>
-          <text
-            x="50"
-            y="100"
-            textAnchor="middle"
-            fontFamily="ui-serif, Georgia, serif"
-            fontSize="52"
-            fill={s.ink}
-            opacity="0.92"
-          >
-            {s.glyph}
-          </text>
-          <text
-            x="88"
-            y="132"
-            textAnchor="end"
-            fontFamily="ui-monospace, monospace"
-            fontSize="19"
-            fontWeight="800"
-            fill={s.ink}
-            transform="rotate(180 88 126)"
-          >
-            {rank}
-          </text>
-        </>
-      )}
-    </svg>
-  );
-}
 
 /* ================================================================== */
 /* BOARD CHROME                                                        */
 /* ================================================================== */
 
-/** Wooden frame around a board — the difference between a grid and a game. */
-export function BoardFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div
-      className={`relative rounded-[1.4rem] p-[10px] shadow-[0_30px_70px_-30px_rgba(0,0,0,0.9)] ${className}`}
-      style={{
-        background:
-          "linear-gradient(145deg, #6b4423 0%, #8a5a2e 18%, #5c3a1c 46%, #7b4d26 72%, #4a2f16 100%)",
-        boxShadow:
-          "inset 0 1px 0 rgba(255,220,160,0.35), inset 0 -2px 6px rgba(0,0,0,0.6), 0 30px 70px -30px rgba(0,0,0,0.9)",
-      }}
-    >
-      <div
-        className="pointer-events-none absolute inset-0 rounded-[1.4rem] opacity-30"
-        style={{
-          background:
-            "repeating-linear-gradient(96deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 7px)",
-        }}
-      />
-      <div className="relative overflow-hidden rounded-[0.9rem]">{children}</div>
-    </div>
-  );
-}
 
 /* ================================================================== */
 /* 3D DIE                                                              */

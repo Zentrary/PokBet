@@ -66,8 +66,3 @@ export function usePageTitle(name: string | null | undefined) {
   }, [setOverride, value]);
 }
 
-/** Use inside a server-rendered page that already resolved its entity name. */
-export function PageTitle({ name }: { name: string }) {
-  usePageTitle(name);
-  return null;
-}

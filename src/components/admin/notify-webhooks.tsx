@@ -13,7 +13,7 @@ import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Input, Modal, Select } from "@/components/ui";
 import { Bell, Link2, Pencil, Send, Trash2, Webhook } from "lucide-react";
 
-export const NOTIFY_EVENTS: { key: string; label: [string, string] }[] = [
+const NOTIFY_EVENTS: { key: string; label: [string, string] }[] = [
   { key: "topup_new", label: ["คำขอเติมเงินใหม่", "New top-up request"] },
   { key: "topup_approved", label: ["เติมเงินอนุมัติ", "Top-up approved"] },
   { key: "topup_rejected", label: ["เติมเงินถูกปฏิเสธ", "Top-up rejected"] },

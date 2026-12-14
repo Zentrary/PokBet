@@ -19,7 +19,7 @@ export type SiteTheme = "default" | "christmas" | "newyear" | "halloween" | "son
 export const SITE_THEME_KEY = "site_theme";
 export const SITE_FX_KEY = "site_fx_enabled";
 
-export type ThemeOption = {
+type ThemeOption = {
   id: SiteTheme;
   emoji: string;
   label: [string, string];
@@ -85,7 +85,7 @@ function parseFlag(value: unknown): boolean {
   return text === "1" || text === "true" || text === "on";
 }
 
-export type SiteThemeState = { theme: SiteTheme; effects: boolean };
+type SiteThemeState = { theme: SiteTheme; effects: boolean };
 
 let cached: SiteThemeState | null = null;
 let inflight: Promise<SiteThemeState> | null = null;

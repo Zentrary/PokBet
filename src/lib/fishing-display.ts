@@ -3,8 +3,8 @@ export const AQUARIUM_WIDTH = 960;
 export const AQUARIUM_HEIGHT = 540;
 export const AQUARIUM_CANNON_Y = AQUARIUM_HEIGHT * 0.93;
 
-export type AquariumPoint = { x: number; y: number };
-export type AquariumSize = { width: number; height: number };
+type AquariumPoint = { x: number; y: number };
+type AquariumSize = { width: number; height: number };
 
 type AquariumBounds = AquariumSize & { left: number; top: number };
 type VisibleFish = AquariumPoint & { caught?: boolean };

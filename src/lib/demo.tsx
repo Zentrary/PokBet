@@ -16,7 +16,7 @@ import { supabase } from "@/lib/supabase";
  * display only. Pack opening has a separate free preview without a demo wallet.
  */
 
-export type PlayMode = "real" | "demo";
+type PlayMode = "real" | "demo";
 
 const MODE_KEY = "pokbet_play_mode";
 const BALANCE_KEY = "pokbet_demo_points";
@@ -115,7 +115,7 @@ export function useDemoWallet() {
   return { balance, spend, gain, refill };
 }
 
-export type DemoCard = {
+type DemoCard = {
   id: string;
   name: string;
   image_small: string | null;

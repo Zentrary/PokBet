@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 
-export type RpsHand = "rock" | "paper" | "scissors";
+type RpsHand = "rock" | "paper" | "scissors";
 
 /**
  * The three hands, drawn properly.

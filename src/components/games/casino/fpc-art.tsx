@@ -228,4 +228,3 @@ export function SymbolTile({
   );
 }
 
-export const FPC_PALETTE = PALETTE;

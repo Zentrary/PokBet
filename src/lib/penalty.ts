@@ -27,19 +27,15 @@ export type PenaltyZone = "tl" | "tc" | "tr" | "bl" | "bc" | "br";
 /** Top row first, left to right, then the bottom row — the order the six buttons use. */
 export const PENALTY_ZONES: PenaltyZone[] = ["tl", "tc", "tr", "bl", "bc", "br"];
 
-/** Kept as an alias so older imports (`DIRECTIONS`) keep type-checking. */
-export type Direction = PenaltyZone;
-export const DIRECTIONS = PENALTY_ZONES;
-
 export const PENALTY_SHOTS = 5;
 
 /** The keeper has one zone; hitting any other zone is a goal. */
-export const ZONE_COUNT = PENALTY_ZONES.length;
+const ZONE_COUNT = PENALTY_ZONES.length;
 
 /** Chance a shot beats a keeper who picks one spot at random: 5/6. */
 export const PENALTY_GOAL_CHANCE = (ZONE_COUNT - 1) / ZONE_COUNT; // 0.83333…
 
-export const PENALTY_TARGET_RTP = 0.96;
+const PENALTY_TARGET_RTP = 0.96;
 
 /** Total-return multiplier after `goals` consecutive goals (index 0 = one goal). */
 export function penaltyLadder(scalePercent = 100): number[] {
@@ -50,7 +46,7 @@ export function penaltyLadder(scalePercent = 100): number[] {
   });
 }
 
-export function penaltyMultiplier(goals: number, scalePercent = 100): number {
+function penaltyMultiplier(goals: number, scalePercent = 100): number {
   if (goals <= 0) return 0;
   const ladder = penaltyLadder(scalePercent);
   return ladder[Math.min(ladder.length, goals) - 1];
@@ -102,5 +98,3 @@ export const ZONE_SHORT: Record<PenaltyZone, [string, string]> = {
   br: ["ข.ล่าง", "BR"],
 };
 
-/** @deprecated kept for older imports — use ZONE_LABEL. */
-export const DIRECTION_LABEL = ZONE_LABEL;

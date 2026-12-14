@@ -24,42 +24,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 /* easing                                                              */
 /* ------------------------------------------------------------------ */
 
-export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-export const easeInCubic = (t: number) => t * t * t;
-export const easeInOutCubic = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-export const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
-/** Overshoots past 1 then settles — the "landing on a table" bounce. */
-export const easeOutBack = (t: number) => {
-  const c = 1.70158;
-  return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
-};
-/** A real bounce: a few decaying hops, ending exactly at 1. */
-export const easeOutBounce = (t: number) => {
-  const n = 7.5625;
-  const d = 2.75;
-  if (t < 1 / d) return n * t * t;
-  if (t < 2 / d) {
-    const x = t - 1.5 / d;
-    return n * x * x + 0.75;
-  }
-  if (t < 2.5 / d) {
-    const x = t - 2.25 / d;
-    return n * x * x + 0.9375;
-  }
-  const x = t - 2.625 / d;
-  return n * x * x + 0.984375;
-};
+const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
 
-export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
 /* ------------------------------------------------------------------ */
 /* reduced motion                                                      */
 /* ------------------------------------------------------------------ */
 
 /** True when the OS asks for less motion. Durations are scaled, not removed. */
-export function useReducedMotion(): boolean {
+function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -139,27 +113,6 @@ export function useAnimation(ms: number) {
   return { run, cancel };
 }
 
-/** Await a list of steps in order, cancelling cleanly if the component unmounts. */
-export function useSequence() {
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  return useCallback(
-    async (steps: Array<() => void | Promise<void>>) => {
-      for (const step of steps) {
-        if (!mounted.current) return false;
-        await step();
-      }
-      return mounted.current;
-    },
-    [],
-  );
-}
-
 /** Promise-based sleep that never fires after unmount. */
 export function useSleep() {
   const mounted = useRef(true);
@@ -189,7 +142,7 @@ export function useSleep() {
  * Pips on a 3×3 grid, 1-based face → which cells are filled.
  * A real die's pip layout, so the drawn face reads instantly.
  */
-export const PIPS: Record<number, number[]> = {
+const PIPS: Record<number, number[]> = {
   1: [4],
   2: [0, 8],
   3: [0, 4, 8],
@@ -197,33 +150,6 @@ export const PIPS: Record<number, number[]> = {
   5: [0, 2, 4, 6, 8],
   6: [0, 2, 3, 5, 6, 8],
 };
-
-/**
- * Which way to spin a die so the face that came up ends flat toward the
- * viewer. Angles are CSS rotate3d in degrees: [x, y, z, angle].
- */
-export const DIE_FACE_ANGLE: Record<number, [number, number, number]> = {
-  1: [0, 0, 0],
-  2: [0, -90, 0],
-  3: [0, 0, -90],
-  4: [0, 0, 90],
-  5: [0, 90, 0],
-  6: [0, 180, 0],
-};
-
-/**
- * A tumble that lands on `face`: several full turns plus the residual angle
- * that puts the rolled face toward the viewer. Deterministic given a seed, so
- * the same round always tumbles the same way on a re-render.
- */
-export function dieTumble(face: number, seed: number) {
-  const spin = 720 + ((seed * 137) % 360); // 2–3 full turns, varied per die
-  const [x, y, z] = DIE_FACE_ANGLE[face] ?? [0, 0, 0];
-  return {
-    from: `${x + spin}deg ${y + spin * 1.7}deg ${z + spin * 0.6}deg`,
-    to: `${x}deg ${y}deg ${z}deg`,
-  };
-}
 
 /** Faces to cycle through while a die is still in the air. */
 export function tumblingFace(elapsed: number, seed: number): number {
@@ -234,21 +160,6 @@ export function tumblingFace(elapsed: number, seed: number): number {
 /* a token walking a board                                             */
 /* ------------------------------------------------------------------ */
 
-/**
- * Interpolate a token along a path of board coordinates.
- *
- * `path` is tile positions in order (1-based). The token hops tile by tile
- * rather than sliding straight to the end, because a straight line across
- * eleven tiles reads as a teleport. Each hop gets its own tiny arc.
- */
-export function hopAlong(path: number[], t: number): { tile: number; hop: number } {
-  if (path.length === 0) return { tile: 0, hop: 0 };
-  if (path.length === 1) return { tile: path[0], hop: 0 };
-  const hops = path.length - 1;
-  const scaled = clamp01(t) * hops;
-  const idx = Math.min(hops - 1, Math.floor(scaled));
-  return { tile: path[idx], hop: scaled - idx, next: path[idx + 1] } as { tile: number; hop: number };
-}
 
 /* ------------------------------------------------------------------ */
 /* table surfaces                                                      */
@@ -276,9 +187,6 @@ export function makeSpeckles(count: number, seed = 7) {
   }));
 }
 
-export function useSpeckles(count: number, seed = 7) {
-  return useMemo(() => makeSpeckles(count, seed), [count, seed]);
-}
 
 /* ------------------------------------------------------------------ */
 /* screenshake / impact                                                */
@@ -307,16 +215,4 @@ export function useShake() {
 /* floating score numbers                                              */
 /* ------------------------------------------------------------------ */
 
-export type FloatText = { id: number; text: string; tone: "win" | "lose" };
 
-/** "+340" drifting up off the table when a round pays. */
-export function useFloatText() {
-  const [items, setItems] = useState<FloatText[]>([]);
-  const nextId = useRef(1);
-  const push = useCallback((text: string, tone: "win" | "lose" = "win") => {
-    const id = nextId.current++;
-    setItems((cur) => [...cur, { id, text, tone }]);
-    window.setTimeout(() => setItems((cur) => cur.filter((i) => i.id !== id)), 1100);
-  }, []);
-  return { items, push };
-}

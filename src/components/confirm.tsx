@@ -4,9 +4,9 @@ import { AlertTriangle, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button, useBodyScrollLock } from "@/components/ui";
 
-export type ConfirmDetail = { label: string; from?: string; to?: string } | string;
+type ConfirmDetail = { label: string; from?: string; to?: string } | string;
 
-export type ConfirmOptions = {
+type ConfirmOptions = {
   title: string;
   body?: string;
   details?: ConfirmDetail[];

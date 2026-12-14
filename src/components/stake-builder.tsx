@@ -756,22 +756,7 @@ export function StakeBuilder({
   );
 }
 
-/** Small shared "stake is ready to play" guard used by all three boards. */
-export function useStakeReady(value: StakeValue) {
-  return value.ready && value.stakeValue > 0;
-}
-
-/** Shared card-shaped empty slot for the games' "what you will receive" panels. */
-export function StakeHint({ children }: { children: React.ReactNode }) {
-  return (
-    <Card className="border-dashed bg-transparent p-3 text-[12px] leading-4 text-white/55">{children}</Card>
-  );
-}
-
 export { EMPTY_STAKE };
-export const stakeButtonLabel = (th: boolean) => (th ? "เริ่มรอบ" : "Play round");
-export const stakeSignInLabel = (th: boolean) => (th ? "เข้าสู่ระบบ" : "Sign in");
-export const StakeButton = Button;
 
 /** Shown when the public config read failed: the board runs on baked-in defaults. */
 export function ConfigWarning({ show, th }: { show: boolean; th: boolean }) {

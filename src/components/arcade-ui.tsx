@@ -472,11 +472,4 @@ export function ArcadeHistory({
   );
 }
 
-export { ResultBanner, ResultSummary } from "@/components/result-banner";
-
-// CHANGED: Export newIdem helper for arcade RPC idempotency keys.
-export function newIdem(): string {
-  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
+export { ResultBanner } from "@/components/result-banner";

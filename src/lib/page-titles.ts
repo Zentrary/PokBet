@@ -9,7 +9,7 @@
  * Kept dependency-free on purpose: it is unit-tested in Node and read on every navigation.
  */
 
-export type TitleLang = "th" | "en";
+type TitleLang = "th" | "en";
 
 export const BRAND = "TCGBet";
 
@@ -123,7 +123,7 @@ const RULES: Rule[] = [
 ];
 
 /** Normalise a pathname: drop the query/hash, the trailing slash and any duplicate slashes. */
-export function normalizePath(pathname: string): string {
+function normalizePath(pathname: string): string {
   const path = (pathname || "/").split(/[?#]/)[0].replace(/\/{2,}/g, "/");
   if (path.length > 1) return path.replace(/\/+$/, "");
   return path || "/";
@@ -136,7 +136,3 @@ export function pageTitleFor(pathname: string, lang: TitleLang): string {
   return hit ? hit[lang] : lang === "th" ? "แพลตฟอร์มเปิดซองการ์ดออนไลน์" : "Online card-pack platform";
 }
 
-/** Convenience: the full tab title ("TCGBet | …") for a route and language. */
-export function tabTitleFor(pathname: string, lang: TitleLang): string {
-  return formatPageTitle(pageTitleFor(pathname, lang));
-}

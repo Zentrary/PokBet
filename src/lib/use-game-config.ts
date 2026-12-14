@@ -5,7 +5,7 @@ import { DEFAULT_STAKE_CONFIG, type StakeConfig } from "@/components/stake-build
 import { supabase } from "@/lib/supabase";
 import { withTimeout } from "@/lib/with-timeout";
 
-export type TierRow = { name_th: string; name_en: string; color: string | null };
+type TierRow = { name_th: string; name_en: string; color: string | null };
 
 /**
  * The public game config plus the tier dictionary.

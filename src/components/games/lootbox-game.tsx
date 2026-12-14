@@ -32,10 +32,6 @@ import { cn, fmt, uid } from "@/lib/utils";
  * same weights.
  */
 
-// Types moved to @/lib/lootbox-types (shared with the admin editor) and re-exported here so
-// every existing `import { type LootBox } from "@/components/games/lootbox-game"` keeps working.
-export type { LootBox, LootItem } from "@/lib/lootbox-types";
-
 const TILE_W = 104;
 const TILE_GAP = 8;
 const TILE_STEP = TILE_W + TILE_GAP;

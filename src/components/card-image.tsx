@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * variants first, then the other locales (en preferred), then the caller's
  * explicit fallbackSrc. URLs from other CDNs pass through untouched.
  */
-export function imageCandidates(src?: string | null, fallbackSrc?: string | null): string[] {
+function imageCandidates(src?: string | null, fallbackSrc?: string | null): string[] {
   const out: string[] = [];
   const push = (u?: string | null) => {
     if (u && !out.includes(u)) out.push(u);

@@ -91,9 +91,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-export type IdempotencyAttempt = { storageKey: string; attemptId: string };
+type IdempotencyAttempt = { storageKey: string; attemptId: string };
 
-export type IdempotencyParams = {
+type IdempotencyParams = {
   key: string;
   scope: string;
   requestBody: unknown;

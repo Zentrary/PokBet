@@ -1,4 +1,4 @@
-export type GuideVisualStep = {
+type GuideVisualStep = {
   anchor: string;
   title: [string, string];
   body: [string, string];

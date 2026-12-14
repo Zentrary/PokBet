@@ -13,7 +13,7 @@ import { withTimeout } from "@/lib/with-timeout";
 /** Long enough for a cold read, short enough that a wedged database shows an error, not a skeleton. */
 const BOX_LOAD_DEADLINE_MS = 12_000;
 
-export type PublicBox = {
+type PublicBox = {
   id: string;
   slug: string;
   name: string;

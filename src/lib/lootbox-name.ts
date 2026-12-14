@@ -4,7 +4,7 @@
  * changed, because there was nothing to switch to. `name` is kept as the English fallback for old
  * rows and for anything that still reads a single string (share text, admin list).
  */
-export type BoxNameFields = {
+type BoxNameFields = {
   name?: string | null;
   name_th?: string | null;
   name_en?: string | null;
@@ -18,7 +18,7 @@ export function boxName(box: BoxNameFields | null | undefined, th: boolean): str
   return (th ? thName || fallback : enName || fallback) || "";
 }
 
-export type ItemNameFields = BoxNameFields;
+type ItemNameFields = BoxNameFields;
 
 /** Same rule as boxes: the stored Thai / English names win, `name` is the fallback. */
 export function itemName(item: ItemNameFields | null | undefined, th: boolean): string {

@@ -28,7 +28,7 @@ const SPIN_MS = 4200;
 
 export type DialOutcome = { success: boolean; chance: number; multiplier?: number; id: number } | null;
 
-export function upgradeResultMessage(success: boolean, multiplier: number | null | undefined, th: boolean): ResultMessage {
+function upgradeResultMessage(success: boolean, multiplier: number | null | undefined, th: boolean): ResultMessage {
   return {
     won: success,
     text: success ? (th ? "อัปเกรดสำเร็จ" : "Upgrade successful") : (th ? "อัปเกรดไม่สำเร็จ" : "Upgrade unsuccessful"),
@@ -37,7 +37,7 @@ export function upgradeResultMessage(success: boolean, multiplier: number | null
 }
 
 /** Zone geometry for a percentage: 64% → 230.4° starting at 12 o'clock, clockwise. */
-export function zoneGeometry(chance: number) {
+function zoneGeometry(chance: number) {
   const pct = Math.max(0, Math.min(100, Number.isFinite(chance) ? chance : 0));
   return { sweep: (pct / 100) * 360, pct };
 }

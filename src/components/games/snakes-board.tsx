@@ -41,9 +41,9 @@ const MEDAL_R = 17;
 /** Tile 1 sits low-left; the circuit runs clockwise. */
 const START_ANGLE = -125;
 
-export type TileSpot = Pt & { tile: number; angle: number };
+type TileSpot = Pt & { tile: number; angle: number };
 
-export function tileSpot(index1: number): TileSpot {
+function tileSpot(index1: number): TileSpot {
   const i = (((index1 - 1) % TILES) + TILES) % TILES;
   const angle = START_ANGLE + (i * 360) / TILES;
   const rad = (angle * Math.PI) / 180;

@@ -15,12 +15,6 @@ export type SettledSicBoBet = SicBoBet & {
   payout: number;
 };
 
-/** Total return (stake included) for a specific three-dice sum. */
-export const TOTAL_RETURN: Record<number, number> = {
-  4: 61, 5: 31, 6: 18, 7: 13, 8: 9, 9: 7, 10: 7,
-  11: 7, 12: 7, 13: 9, 14: 13, 15: 18, 16: 31, 17: 61,
-};
-
 export type SicBoPayouts = {
   smallBig: number;
   total4_17: number;
@@ -38,7 +32,7 @@ export type SicBoPayouts = {
   single3: number;
 };
 
-export const DEFAULT_SICBO_PAYOUTS: SicBoPayouts = {
+const DEFAULT_SICBO_PAYOUTS: SicBoPayouts = {
   smallBig: 2,
   total4_17: 61,
   total5_16: 31,
@@ -65,9 +59,6 @@ function totalPayout(sum: number, p: SicBoPayouts): number {
   return 0;
 }
 
-export function betKey(bet: Pick<SicBoBet, "type" | "value">): string {
-  return bet.value ? `${bet.type}:${bet.value}` : bet.type;
-}
 
 export function parseBetKey(key: string): Pick<SicBoBet, "type" | "value"> {
   const index = key.indexOf(":");
@@ -80,7 +71,7 @@ export function diceSum(dice: number[]): number {
 }
 
 /** Settle one bet. Used only by the local demo wallet — real rounds settle in PostgreSQL. */
-export function settleSicBoBet(
+function settleSicBoBet(
   bet: SicBoBet,
   dice: number[],
   payouts: SicBoPayouts = DEFAULT_SICBO_PAYOUTS,

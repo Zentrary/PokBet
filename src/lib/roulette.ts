@@ -5,7 +5,7 @@ export const WHEEL_ORDER = [
   10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26,
 ] as const;
 
-export const RED_NUMBERS = new Set([
+const RED_NUMBERS = new Set([
   1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36,
 ]);
 
@@ -30,16 +30,13 @@ export function numberColor(n: number): "green" | "red" | "black" {
   return RED_NUMBERS.has(n) ? "red" : "black";
 }
 
-export function betKey(bet: Pick<RouletteBet, "type" | "value">): string {
-  return bet.type === "straight" ? `straight:${bet.value}` : bet.type;
-}
 
 export function parseBetKey(key: string): Pick<RouletteBet, "type" | "value"> {
   if (key.startsWith("straight:")) return { type: "straight", value: key.slice(9) };
   return { type: key as RouletteBetType };
 }
 
-export type RoulettePayouts = {
+type RoulettePayouts = {
   /** Total return (stake included) for a straight-up number. */
   straight: number;
   /** Total return for dozens and columns. */
@@ -48,16 +45,16 @@ export type RoulettePayouts = {
   even: number;
 };
 
-export const DEFAULT_ROULETTE_PAYOUTS: RoulettePayouts = { straight: 36, dozen: 3, even: 2 };
+const DEFAULT_ROULETTE_PAYOUTS: RoulettePayouts = { straight: 36, dozen: 3, even: 2 };
 
-export function multiplierFor(type: RouletteBetType, payouts: RoulettePayouts = DEFAULT_ROULETTE_PAYOUTS): number {
+function multiplierFor(type: RouletteBetType, payouts: RoulettePayouts = DEFAULT_ROULETTE_PAYOUTS): number {
   if (type === "straight") return payouts.straight;
   if (type.startsWith("dozen") || type.startsWith("column")) return payouts.dozen;
   return payouts.even;
 }
 
 /** Settle one bet. Used only by the local demo wallet — real rounds settle in PostgreSQL. */
-export function settleRouletteBet(
+function settleRouletteBet(
   bet: RouletteBet,
   result: number,
   payouts: RoulettePayouts = DEFAULT_ROULETTE_PAYOUTS,

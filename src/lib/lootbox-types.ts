@@ -35,7 +35,7 @@ export type LootItem = {
 };
 
 /** Live economics of a box, derived from its items' weights. */
-export type LootStats = {
+type LootStats = {
   count: number;
   totalWeight: number;
   ev: number;

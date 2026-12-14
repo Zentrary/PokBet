@@ -48,7 +48,7 @@ function toHex(bytes: Uint8Array): string {
 }
 
 /** FIPS 180-4 SHA-256. Returns the 32-byte digest. */
-export function sha256Bytes(data: Uint8Array): Uint8Array {
+function sha256Bytes(data: Uint8Array): Uint8Array {
   const h = new Uint32Array([
     0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
   ]);
@@ -98,7 +98,7 @@ export function sha256Hex(input: string): string {
 }
 
 /** HMAC-SHA256 of a UTF-8 message under a UTF-8 key, as lowercase hex (RFC 2104). */
-export function hmacSha256Hex(key: string, message: string): string {
+function hmacSha256Hex(key: string, message: string): string {
   let keyBytes = utf8Bytes(key);
   if (keyBytes.length > 64) keyBytes = sha256Bytes(keyBytes);
   const block = new Uint8Array(64);
@@ -124,24 +124,6 @@ function randomBytes(bytes: number): Uint8Array {
   }
   for (let i = 0; i < bytes; i++) out[i] = Math.floor(Math.random() * 256);
   return out;
-}
-
-export interface ProvablyFairConfig {
-  /** Game identifier for seed separation */
-  gameId: string;
-  /** Number of bytes for server seed */
-  serverSeedBytes?: number;
-  /** Number of bytes for client seed */
-  clientSeedBytes?: number;
-  /** Nonce length */
-  nonceBytes?: number;
-}
-
-export interface RoundSeeds {
-  serverSeed: string;
-  clientSeed: string;
-  nonce: number;
-  combinedHash: string;
 }
 
 export interface VerificationResult {
@@ -171,7 +153,7 @@ export function generateClientSeed(bytes = 16): string {
 /**
  * Create HMAC-SHA256 hash from seeds and nonce
  */
-export function createRoundHash(
+function createRoundHash(
   serverSeed: string,
   clientSeed: string,
   nonce: number,
@@ -179,32 +161,6 @@ export function createRoundHash(
 ): string {
   const message = `${gameId}:${serverSeed}:${clientSeed}:${nonce}`;
   return hmacSha256Hex(serverSeed, message);
-}
-
-/**
- * Derive a random float [0, 1) from the hash
- */
-export function hashToFloat(hash: string): number {
-  // Use first 8 bytes (16 hex chars) for 53-bit precision
-  const hex = hash.slice(0, 16);
-  const int = parseInt(hex, 16);
-  return int / 0x10000000000000000; // 2^52
-}
-
-/**
- * Derive multiple random values from a single hash
- */
-export function hashToFloats(hash: string, count: number): number[] {
-  const results: number[] = [];
-  let currentHash = hash;
-
-  for (let i = 0; i < count; i++) {
-    results.push(hashToFloat(currentHash));
-    // Re-hash for next value
-    currentHash = sha256Hex(currentHash);
-  }
-
-  return results;
 }
 
 /**
@@ -291,37 +247,6 @@ export class ClientSeedManager {
 }
 
 /**
- * Server seed commitment (sent before round starts)
- */
-export interface ServerSeedCommitment {
-  commitmentHash: string; // SHA256(serverSeed)
-  gameId: string;
-  timestamp: number;
-}
-
-/**
- * Create server seed commitment
- */
-export function createServerSeedCommitment(serverSeed: string, gameId: string): ServerSeedCommitment {
-  return {
-    commitmentHash: sha256Hex(serverSeed),
-    gameId,
-    timestamp: Date.now(),
-  };
-}
-
-/**
- * Verify server seed matches commitment
- */
-export function verifyServerSeedCommitment(
-  serverSeed: string,
-  commitment: ServerSeedCommitment
-): boolean {
-  const expectedHash = sha256Hex(serverSeed);
-  return expectedHash === commitment.commitmentHash && commitment.gameId === serverSeed;
-}
-
-/**
  * Game-specific result generators using provably fair randomness
  */
 
@@ -330,78 +255,14 @@ export interface CrashResult {
   hash: string;
 }
 
-export function generateCrashResult(
-  serverSeed: string,
-  clientSeed: string,
-  nonce: number,
-  gameId: string,
-  houseEdgePercent: number
-): CrashResult {
-  const hash = createRoundHash(serverSeed, clientSeed, nonce, gameId);
-  const float = hashToFloat(hash);
-
-  // House edge: probability of instant bust (1.00x)
-  const edge = houseEdgePercent / 100;
-  if (float < edge) {
-    return { bustMultiplier: 1.0, hash };
-  }
-
-  // Exponential distribution for crash multiplier
-  // P(survive to M) = (1 - edge) / M
-  const survivalProb = (1 - edge) / (1 - float * (1 - edge));
-  const multiplier = Math.max(1.0, survivalProb);
-
-  // Cap at reasonable maximum
-  return { bustMultiplier: Math.min(multiplier, 10000), hash };
-}
-
 export interface MinesResult {
   minePositions: number[]; // 0-24 for 5x5 grid
   hash: string;
 }
 
-export function generateMinesResult(
-  serverSeed: string,
-  clientSeed: string,
-  nonce: number,
-  gameId: string,
-  mineCount: number,
-  gridSize = 25
-): MinesResult {
-  const hash = createRoundHash(serverSeed, clientSeed, nonce, gameId);
-  const floats = hashToFloats(hash, mineCount);
-
-  const positions = new Set<number>();
-  for (const f of floats) {
-    const pos = Math.floor(f * gridSize);
-    positions.add(Math.min(pos, gridSize - 1));
-  }
-
-  // Ensure exact mine count (handle collisions)
-  while (positions.size < mineCount) {
-    const extraHash = sha256Hex(hash + positions.size);
-    const pos = Math.floor(hashToFloat(extraHash) * gridSize);
-    positions.add(Math.min(pos, gridSize - 1));
-  }
-
-  return { minePositions: Array.from(positions).sort((a, b) => a - b), hash };
-}
-
 export interface DiceResult {
   roll: number; // 0.00 - 99.99
   hash: string;
-}
-
-export function generateDiceResult(
-  serverSeed: string,
-  clientSeed: string,
-  nonce: number,
-  gameId: string
-): DiceResult {
-  const hash = createRoundHash(serverSeed, clientSeed, nonce, gameId);
-  const float = hashToFloat(hash);
-  const roll = Math.floor(float * 10000) / 100; // 0.00 - 99.99
-  return { roll, hash };
 }
 
 export interface PlinkoResult {
@@ -410,38 +271,9 @@ export interface PlinkoResult {
   hash: string;
 }
 
-export function generatePlinkoResult(
-  serverSeed: string,
-  clientSeed: string,
-  nonce: number,
-  gameId: string,
-  rows: number
-): PlinkoResult {
-  const hash = createRoundHash(serverSeed, clientSeed, nonce, gameId);
-  const floats = hashToFloats(hash, rows);
-
-  const path = floats.map((f) => (f < 0.5 ? 0 : 1));
-  const bin = path.reduce((sum: number, dir: 1 | 0): number => sum + dir, 0);
-
-  return { path, bin, hash };
-}
-
 export interface WheelResult {
   segment: number; // 1-15
   hash: string;
-}
-
-export function generateWheelResult(
-  serverSeed: string,
-  clientSeed: string,
-  nonce: number,
-  gameId: string,
-  segments = 15
-): WheelResult {
-  const hash = createRoundHash(serverSeed, clientSeed, nonce, gameId);
-  const float = hashToFloat(hash);
-  const segment = Math.floor(float * segments) + 1;
-  return { segment: Math.min(segment, segments), hash };
 }
 
 export interface SlotResult {
@@ -449,43 +281,4 @@ export interface SlotResult {
   hash: string;
 }
 
-export function generateSlotResult(
-  serverSeed: string,
-  clientSeed: string,
-  nonce: number,
-  gameId: string,
-  reelCount: number,
-  rowCount: number,
-  symbolCount: number
-): SlotResult {
-  const hash = createRoundHash(serverSeed, clientSeed, nonce, gameId);
-  const floats = hashToFloats(hash, reelCount * rowCount);
 
-  const reels: number[][] = [];
-  let idx = 0;
-  for (let r = 0; r < reelCount; r++) {
-    const reel: number[] = [];
-    for (let row = 0; row < rowCount; row++) {
-      reel.push(Math.floor(floats[idx++] * symbolCount));
-    }
-    reels.push(reel);
-  }
-
-  return { reels, hash };
-}
-
-/**
- * Utility: format hash for display (first/last 8 chars)
- */
-export function formatHash(hash: string): string {
-  if (hash.length <= 16) return hash;
-  return `${hash.slice(0, 8)}...${hash.slice(-8)}`;
-}
-
-/**
- * Utility: format seed for display
- */
-export function formatSeed(seed: string): string {
-  if (seed.length <= 16) return seed;
-  return `${seed.slice(0, 8)}...${seed.slice(-8)}`;
-}

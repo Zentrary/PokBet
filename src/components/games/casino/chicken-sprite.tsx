@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * no asset, and every pose is driven by the keyframes in globals.css.
  */
 
-export type ChickenPose = "idle" | "walk" | "dead";
+type ChickenPose = "idle" | "walk" | "dead";
 
 export function ChickenSprite({
   pose = "idle",
@@ -146,42 +146,6 @@ export function ChickenSprite({
           <path className="chk-impact" d="M52 34 l3.4 -6 l1.2 6.4 l6 -2.4 l-3.6 5.6 l6 2.2 l-6.2 1.6" fill="none" stroke="#ffd166" strokeWidth="1.6" strokeLinecap="round" />
         </>
       )}
-    </svg>
-  );
-}
-
-/** The end of the road: golden-brown, upside down, steaming. Still a chicken, still drawn. */
-export function RoastChicken({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={cn("block overflow-visible", className)} aria-hidden>
-      <defs>
-        <radialGradient id="chkRoast" cx="38%" cy="30%" r="72%">
-          <stop offset="0%" stopColor="#f0b56a" />
-          <stop offset="55%" stopColor="#d08a3c" />
-          <stop offset="100%" stopColor="#9a5418" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="32" cy="52" rx="16" ry="3" fill="#000" opacity="0.4" />
-      {/* steam */}
-      <g stroke="#ffffff" strokeOpacity="0.4" strokeWidth="1.6" strokeLinecap="round" fill="none">
-        <path className="chk-steam chk-steam-1" d="M26 20 q3 -4 0 -8 q-3 -4 0 -7" />
-        <path className="chk-steam chk-steam-2" d="M34 18 q3 -4 0 -8 q-3 -4 0 -7" />
-        <path className="chk-steam chk-steam-3" d="M42 21 q3 -4 0 -7" />
-      </g>
-      {/* trussed body */}
-      <ellipse cx="31" cy="40" rx="17" ry="11.5" fill="url(#chkRoast)" stroke="#7d3f10" strokeWidth="1" />
-      <ellipse cx="36" cy="43" rx="8" ry="6" fill="#f3c98c" opacity="0.35" />
-      {/* drumsticks up */}
-      <path d="M20 32 q-3 -9 3 -11 q4 2 2 11 Z" fill="url(#chkRoast)" stroke="#7d3f10" strokeWidth="0.9" />
-      <path d="M42 32 q3 -9 -3 -11 q-4 2 -2 11 Z" fill="url(#chkRoast)" stroke="#7d3f10" strokeWidth="0.9" />
-      {/* string */}
-      <path d="M16 40 H46 M31 29 V51" stroke="#e8e2d2" strokeWidth="1.1" opacity="0.75" />
-      {/* X eyes on the little head */}
-      <circle cx="44" cy="34" r="6" fill="url(#chkRoast)" stroke="#7d3f10" strokeWidth="0.8" />
-      <g stroke="#2a1508" strokeWidth="1.4" strokeLinecap="round">
-        <path d="M42 32.5 L45.6 36" />
-        <path d="M45.6 32.5 L42 36" />
-      </g>
     </svg>
   );
 }

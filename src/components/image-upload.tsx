@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui";
 
 const MAX_MB = 8;
-export const SITE_ASSETS_BUCKET = "site-assets";
+const SITE_ASSETS_BUCKET = "site-assets";
 
 const EXT: Record<string, string> = {
   "image/jpeg": "jpg",

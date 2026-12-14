@@ -7,7 +7,7 @@
  * wrong advice to give during an outage: people retype a correct password until they get locked out.
  */
 
-export type AuthFailureShape = {
+type AuthFailureShape = {
   message?: string;
   code?: string;
   status?: number;
@@ -16,7 +16,7 @@ export type AuthFailureShape = {
 
 const NETWORK = /failed to fetch|fetch failed|networkerror|network error|load failed|econnrefused|enotfound|etimedout|econnreset|aborted|timeout|timed out/i;
 
-export type AuthFailureKind =
+type AuthFailureKind =
   | "timeout"
   | "network"
   | "bad-credentials"

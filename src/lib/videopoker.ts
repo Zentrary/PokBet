@@ -27,7 +27,7 @@ export type VideoPokerHandKey = (typeof VIDEO_POKER_PAYTABLE)[number]["key"];
 
 export type VideoPokerPaytable = Record<VideoPokerHandKey, number>;
 
-export const DEFAULT_VIDEO_POKER_PAYTABLE: VideoPokerPaytable = {
+const DEFAULT_VIDEO_POKER_PAYTABLE: VideoPokerPaytable = {
   royal: 250,
   straightFlush: 50,
   quads: 25,
@@ -40,23 +40,23 @@ export const DEFAULT_VIDEO_POKER_PAYTABLE: VideoPokerPaytable = {
   none: 0,
 };
 
-export type VideoPokerHand = {
+type VideoPokerHand = {
   key: VideoPokerHandKey;
   multiplier: number;
 };
 
-export type VideoPokerSettled = {
+type VideoPokerSettled = {
   hand: VideoPokerHand;
   stake: number;
   payout: number;
   net: number;
 };
 
-export function vpRank(code: number) {
+function vpRank(code: number) {
   return (code % 13) + 2;
 }
 
-export function vpSuit(code: number) {
+function vpSuit(code: number) {
   return Math.floor(code / 13) % 4;
 }
 

@@ -12,7 +12,7 @@ import { fingerprintVoucher, redeemAngpao } from "./truemoney-server";
  * HTTP-shaped result of one top-up request. The route serializes `body` with
  * `status` verbatim; `retryable` never reaches the wire.
  */
-export type TopupOutcome = {
+type TopupOutcome = {
   status: number;
   body: Record<string, unknown>;
   /**
@@ -25,7 +25,7 @@ export type TopupOutcome = {
 };
 
 /** Handler-only signal: the coordinator marks the attempt failed so the same key may retry. */
-export class TopupTransientError extends Error {
+class TopupTransientError extends Error {
   readonly outcome: TopupOutcome;
   constructor(outcome: TopupOutcome) {
     super(String(outcome.body.code ?? "TOPUP_TRANSIENT"));
@@ -55,7 +55,7 @@ type CreditClaim = {
   topup_id?: string;
 };
 
-export type TrueMoneyTopupParams = {
+type TrueMoneyTopupParams = {
   admin: SupabaseClient;
   userId: string;
   voucher: string;
@@ -318,7 +318,7 @@ async function runTrueMoneyClaim(params: TrueMoneyTopupParams): Promise<TopupOut
   }
 }
 
-export type SettleTrueMoneyTopupParams = TrueMoneyTopupParams & {
+type SettleTrueMoneyTopupParams = TrueMoneyTopupParams & {
   /** Raw `Idempotency-Key` header, or null. Required only by the v2 protocol. */
   idempotencyKey: string | null;
 };
