@@ -51,29 +51,11 @@ import "./aztec/aztec-slot.css";
  */
 
 /**
- * Each symbol sits on its own coloured stone slab in the real game — the operator's atlas ships the
- * same slab carved in grey, pink, red, orange, blue, green and purple (`h_block_back_a/a4/a5/a6`,
- * `…_b…`, `…_c…`, `…_d…`). We only captured the grey family, so the slab is tinted here with the hue
- * of the symbol that stands on it: the filter turns the grey stone into that colour the same way the
- * painted variants do (sepia first, then rotate, or the grey has no hue to rotate).
- * `none` is 10 — its own letter art is silver, and so is its slab.
+ * Each symbol stands on a stone slab painted in its own colour. The pack ships that stone in grey
+ * only, so `block-<symbol>-<rows>.webp` is PG's stone repainted in the hue sampled from the symbol's
+ * own art (generated — see the note on `blockArt`), and the slab for a win of 4, 5 or 6 is the
+ * painted one from the pack, not a filter.
  */
-const SLAB_TINT: Record<string, string> = {
-  t10: "saturate(0.3) brightness(1.04)",
-  a: "sepia(0.7) saturate(1.9) hue-rotate(340deg)",
-  j: "sepia(0.7) saturate(1.9) hue-rotate(165deg)",
-  q: "sepia(0.7) saturate(1.9) hue-rotate(235deg)",
-  k: "sepia(0.7) saturate(1.9) hue-rotate(275deg)",
-  "mask-red": "sepia(0.7) saturate(2) hue-rotate(320deg)",
-  "mask-violet": "sepia(0.7) saturate(2) hue-rotate(260deg)",
-  "mask-purple": "sepia(0.7) saturate(2) hue-rotate(220deg)",
-  "mask-brown": "sepia(0.7) saturate(1.8) hue-rotate(350deg)",
-  flower: "sepia(0.7) saturate(1.8) hue-rotate(160deg)",
-  grass: "sepia(0.7) saturate(1.9) hue-rotate(80deg)",
-  wild: "sepia(0.7) saturate(2.1) hue-rotate(5deg)",
-  scatter: "sepia(0.7) saturate(2) hue-rotate(350deg)",
-};
-
 const TURBO_MS = 220;
 const NORMAL_MS = 600;
 const SPLASH_MS = 1400;
@@ -461,9 +443,7 @@ export function AztecGame() {
                               aria-hidden
                               style={
                                 {
-                                  backgroundImage: `url(${blockArt(cell.s, n)})`,
-                                  // the painted win slabs carry their own colour; tint only the stone
-                                  "--tint": n >= 4 ? "none" : SLAB_TINT[cell.c] ?? "none",
+                                  backgroundImage: `url(${blockArt(cell.s, n, cell.c)})`,
                                 } as CSSProperties
                               }
                             />

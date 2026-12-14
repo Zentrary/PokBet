@@ -170,6 +170,27 @@ python3 -m venv /tmp/av && /tmp/av/bin/pip install -q miniaudio numpy
 (ก้อน 890×1266 หนึ่งก้อน และ 348×654 อีกก้อน) — ถ้าจะแยกต้องรู้จุดตัดจาก rect table ซึ่งไม่มีในไดรฟ์
 แต่ไม่จำเป็น เพราะไฟล์แยกชื่อมีอยู่แล้ว
 
+### 5.7 แพ็คการตลาด (โฟลเดอร์ `1IqQ9mUN8hKM4NwRq_Tqr-NGJKLEJ_j_N`) — 88 ไฟล์ ของจริงครบชุด
+
+รอบ 71 ต่อ Drive เข้าเครื่องได้แล้ว จึงเห็นโฟลเดอร์นี้ทั้งก้อน (ก่อนหน้านี้เห็นแต่ของที่ dump เก็บไว้)
+
+| กลุ่ม | ไฟล์ | เอาไปทำอะไร |
+|---|---|---|
+| ไทล์ไวลด์ 1–4 แถว | `s_wild_a/b/c/d_en.png` (210×210 / 280 / 350 / 455) | `s-wild.webp`, `s-wild-2/3/4.webp` |
+| สแคทเทอร์ | `s_scatter_a/b_en.png` (210×210 / 210×280) | `s-scatter.webp`, `s-scatter-2.webp` |
+| ไพ่ | `l_10`, `l_a`, `l_j`, `l_k`, `l_q` (210×210) | `s-10/a/j/k/q.webp` |
+| กรอบเงิน/ทอง | `s_silver_frame`, `s_gold_frame` (125×105) | `frame-silver/gold.webp` |
+| ไทล์หิน 1–4 แถว + ไทล์ชนะ | `h_block_back_a…d`, `_a4/_a5/_a6` | `block-a…d`, `block-win4/5/6` + สลับสี 56 ใบ |
+| มาสก์สัญลักษณ์สูง | `h_red_mask_a/b`, `h_redviolet_*`, `h_purple_*`, `h_brown_*`, `h_flower_*`, `h_grass_a` | แหล่งสีของไทล์ (ไม่ได้ใช้เป็นไทล์ตรง ๆ) |
+| หน้าจอโปรโมต | 15 ไฟล์ 1080×1920 | `public/games/aztec/promo/` (720×1280, 1.7 MB) |
+| โลโก้ 20 ภาษา | `logo_th`, `logo_en`, … | มี `logo-th.webp` ใช้อยู่ · ภาษาอื่นสำรอง |
+| ไอคอน/พื้นหลัง | `icon_1024_rounded/square`, `background-landscape-1/2`, `background-portrait-1/2/3` | `icon.webp`, `bg-landscape.webp`, `bg-portrait.webp` |
+
+**ยังไม่มีในโฟลเดอร์นี้:** เท็กซ์เชอร์ `symbols.png` (753×396) ของ Spine `s_wild_b_atlas_symbols` — ค้นทั้ง Drive ด้วยคำว่า `symbols` / `atlas` แล้วไม่พบ
+จึงยังวาดเอฟเฟกต์แสงด้วย gradient (`azt-fx-*`) ตามจังหวะของคลิป `win` ที่ถอดได้
+
+**สิ่งที่ยังต้องสร้างเอง:** สีประจำสัญลักษณ์ของไทล์หิน — แพ็คมีหินเทาอย่างเดียว จึงสร้างจากหินจริง + hue ที่สุ่มจากอาร์ตของสัญลักษณ์ (52 ไฟล์)
+
 ## 6. สิ่งที่ยังขาดถ้าจะให้ครบ 100%
 
 1. `settings.492be.json` + `index.e9b4d.js` + `SlotGame5.html` — มีใน log แต่ไม่มีในไดรฟ์

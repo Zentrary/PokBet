@@ -154,7 +154,23 @@ describe("aztec win slabs", () => {
   it("takes the match length from the hit, not guessed from the board", () => {
     expect(engine).toContain("export function winCounts");
     expect(engine).toContain("counts.set(pos, Math.max(counts.get(pos) ?? 0, hit.n))");
-    expect(read("src/components/games/aztec-game.tsx")).toContain("blockArt(cell.s, n)");
+    expect(read("src/components/games/aztec-game.tsx")).toContain("blockArt(cell.s, n, cell.c)");
+  });
+
+  it("paints a slab per symbol instead of filtering the stone at runtime", () => {
+    const game = read("src/components/games/aztec-game.tsx");
+    expect(game).not.toContain("SLAB_TINT");
+    expect(read("src/components/games/aztec/aztec-slot.css")).not.toContain("--tint");
+    expect(engine).toContain("block-${sym}-${n}");
+  });
+
+  it("ships a slab for all fourteen symbols at all four heights", () => {
+    const syms = ["t10", "a", "j", "k", "q", "flower", "grass", "mask-brown", "mask-violet", "mask-purple", "mask-red", "lady", "wild", "scatter"];
+    for (const sym of syms) {
+      for (const rows of [1, 2, 3, 4]) {
+        expect(existsSync(`public/games/aztec/block-${sym}-${rows}.webp`), `${sym}/${rows}`).toBe(true);
+      }
+    }
   });
 
   it("ships all seven slabs", () => {

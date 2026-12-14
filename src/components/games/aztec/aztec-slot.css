@@ -232,11 +232,11 @@
   background-position: center;
   border-radius: inherit;
   pointer-events: none;
-  filter: var(--tint, none);
 }
 
+/* the slab is already painted in the symbol's colour; a win just lifts it */
 .azt-cell-win > .azt-cell-bg {
-  filter: var(--tint, none) brightness(1.18) saturate(1.1);
+  filter: brightness(1.18) saturate(1.1);
 }
 
 .azt-cell > img:first-of-type {

@@ -95,14 +95,28 @@ export const FRAME: Record<"silver" | "gold", string> = {
  * The pack also paints the *win* states: `…_a4`, `…_a5`, `…_a6` are the same slab in rose, red and
  * orange — one colour per match length. Those three are the colours the board was measured as
  * `#963e67`, `#b23d3d` and `#d8740d` before the pack turned up, which is what they are.
+ *
+ * The pack ships the stone in grey only, but the game paints a cell in the colour of the symbol
+ * standing on it. Those paints are the one thing no file in the capture carries, so each one is
+ * rebuilt from two measured things: PG's own stone (luma, bevel and all) repainted in the hue
+ * sampled from that symbol's own art. `block-<symbol>-<rows>.webp`, generated, never hand-drawn.
  */
-export function blockArt(span: number, matched = 0): string {
+export function blockArt(span: number, matched = 0, sym = ""): string {
   if (matched >= 6) return A("block-win6");
   if (matched === 5) return A("block-win5");
   if (matched === 4) return A("block-win4");
-  const n = Math.min(4, Math.max(1, Math.round(span)));
+  const n = Math.min(4, Math.max(1, Math.round(span || 1)));
+  if (SLAB_PAINT.has(sym)) return A(`block-${sym}-${n}`);
   return A(`block-${["a", "b", "c", "d"][n - 1]}`);
 }
+
+/** The fourteen symbols that stand on a painted slab (all of them — scatter included). */
+const SLAB_PAINT = new Set([
+  "t10", "a", "j", "k", "q",
+  "flower", "grass",
+  "mask-brown", "mask-violet", "mask-purple", "mask-red",
+  "lady", "wild", "scatter",
+]);
 
 /** How many symbols each winning cell's line matched (4–6 selects a painted slab; 3 stays stone). */
 export function winCounts(step: Step | null): Map<string, number> {
