@@ -375,7 +375,7 @@ export function AztecGame() {
               </span>
               <span className="azt-hud-cell">
                 <span className="azt-hud-label">{th ? "ซื้อฟีเจอร์" : "Buy"}</span>
-                <span className="azt-hud-num">{fmt(bet * (info?.buy_cost_multiple ?? 80))}</span>
+                <span className="azt-hud-num">{fmt(bet * (info?.buy_cost_multiple ?? 20))}</span>
               </span>
             </div>
 
@@ -451,7 +451,7 @@ export function AztecGame() {
                 }}
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
-                {th ? "ซื้อฟรีสปิน" : "Buy free spins"} · {fmt(bet * (info?.buy_cost_multiple ?? 80))}
+                {th ? "ซื้อฟรีสปิน" : "Buy free spins"} · {fmt(bet * (info?.buy_cost_multiple ?? 20))}
               </button>
               <span className="azt-hint">
                 {inFree
@@ -467,8 +467,8 @@ export function AztecGame() {
                 <p className="azt-buy-title">{th ? "ซื้อฟรีสปิน 10 รอบ" : "Buy 10 free spins"}</p>
                 <p className="azt-buy-copy">
                   {th
-                    ? `ราคา ${fmt(bet * (info?.buy_cost_multiple ?? 80))} แต้ม · ตัวคูณเริ่มที่ x2 · RTP 96.71%`
-                    : `${fmt(bet * (info?.buy_cost_multiple ?? 80))} points · starts at x2 · RTP 96.71%`}
+                    ? `ราคา ${fmt(bet * (info?.buy_cost_multiple ?? 20))} แต้ม · ตัวคูณเริ่มที่ x2 · RTP 96.71%`
+                    : `${fmt(bet * (info?.buy_cost_multiple ?? 20))} points · starts at x2 · RTP 96.71%`}
                 </p>
                 <div className="azt-buy-row">
                   <button type="button" className="azt-buy-cancel" onClick={() => setBuyOpen(false)}>
