@@ -3,7 +3,7 @@
  * tcg_aztec_draw      draws 6 reels; reels 2–5 are six rows tall and a symbol may occupy two of
  *                     them, so a reel holds 3–6 symbols (2,025 ways at the floor, 32,400 at the top).
  * tcg_aztec_eval      ways evaluation: left-to-right adjacent reels, wild substitutes, pay = pays[n]
- *                     × ways × coin where coin = bet / aztec_coin_divisor.
+ *                     × ways × coin where coin = bet / aztec_coin_divisor (24).
  * tcg_aztec_cascade   drops the winning symbols; a silver frame that wins turns into another symbol
  *                     in a gold frame, a gold frame that wins turns into a wild, and fresh symbols
  *                     fall in on top.
@@ -21,8 +21,8 @@ declare
 begin
   for r in 1..6 loop
     h := case when r between 2 and 5 then 6 else 5 end;
-    select array_agg(w.code), array_agg(w.weight) into arr_code, arr_w
-      from public.tcg_aztec_weights w where w.reel = r and w.weight > 0 order by w.code;
+    select array_agg(w.code order by w.code), array_agg(w.weight order by w.code) into arr_code, arr_w
+      from public.tcg_aztec_weights w where w.reel = r and w.weight > 0;
     tot := coalesce((select sum(x) from unnest(arr_w) x), 0);
     used := 0; cells := '[]'::jsonb;
     while used < h loop
@@ -122,8 +122,8 @@ begin
       used := used + (cell->>'s')::int;
     end loop;
 
-    select array_agg(w.code), array_agg(w.weight) into arr_code, arr_w
-      from public.tcg_aztec_weights w where w.reel = r and w.weight > 0 order by w.code;
+    select array_agg(w.code order by w.code), array_agg(w.weight order by w.code) into arr_code, arr_w
+      from public.tcg_aztec_weights w where w.reel = r and w.weight > 0;
     tot := coalesce((select sum(x) from unnest(arr_w) x), 0);
     fresh := '[]'::jsonb;
     while used < h loop
@@ -184,7 +184,7 @@ returns jsonb language sql stable security definer set search_path to 'public','
     'min_bet', 10,
     'max_bet', least(50000, greatest(10, public.tcg_setting_num('aztec_max_stake', 2500)))::int,
     'buy_cost_multiple', 80,
-    'coin_divisor', greatest(1, public.tcg_setting_num('aztec_coin_divisor', 70)),
+    'coin_divisor', greatest(1, public.tcg_setting_num('aztec_coin_divisor', 24)),
     'paytable', (select jsonb_agg(jsonb_build_object('code', p.code, 'name', p.name, 'pays', p.pays,
                                                      'wild', p.wild, 'scatter', p.scatter)
                                  order by p.pays[4] desc, p.code) from public.tcg_aztec_pay p)

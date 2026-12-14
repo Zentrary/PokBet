@@ -16,8 +16,10 @@
 # Local agent scratch files
 /.arena/
 /.tmpprobe/
-# raw source art pulled from the operator's Drive folder — see scripts/build-aztec-assets.py
+# raw source art pulled from the operator's Drive folder — see scripts/build-aztec-assets.mjs
 /google_drive/
+# throwaway layout probes (scripts/aztec-mock.mjs)
+/tmp/
 
 # next.js
 /.next/
@@ -46,3 +48,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tooling (audio analysis venv, screenshot harnesses)
+/.venv*/

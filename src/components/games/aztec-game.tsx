@@ -1,48 +1,119 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bolt, RotateCcw, ShoppingBag, Sparkles, Square } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ArrowLeft, Bolt, Info as InfoIcon, RotateCcw, ShoppingBag, Sparkles, Square, Volume2 } from "lucide-react";
 import { useArcadeWallet } from "@/components/arcade-ui";
 import { originalsError, useIdem } from "@/components/games/originals-kit";
 import { useAuth, useToast } from "@/components/providers";
 import { Card } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { useDemoWallet, usePlayMode } from "@/lib/demo";
-import { sfx } from "@/lib/sound";
 import { supabase } from "@/lib/supabase";
 import { cn, fmt } from "@/lib/utils";
 import {
   BET_STEPS,
+  FRAME,
   SYM,
+  WILD_STAGE,
+  blockArt,
   idleBoard,
   stepWays,
+  wildArt,
+  winCounts,
+  winSet,
   type Board,
   type Info,
   type Play,
   type SpinReply,
   type Step,
 } from "./aztec/aztec-engine";
+import { enterGame, playBigWin, playClick, playMusic, playSfx, stopMusic } from "./aztec/aztec-audio";
 import "./aztec/aztec-slot.css";
 
 /**
- * Treasures of Aztec — the 1:1 rebuild (2026-12-14).
+ * Treasures of Aztec — PG Soft's 6-reel ways machine, rebuilt on our own server maths.
  *
- * PG Soft's machine is a 6-reel ways slot with cascading wins and Wilds-on-the-Way, not the 5×3
- * ten-line board this page used to draw. Every number below comes from the server:
+ * The layout follows the real cabinet: the temple background fills the screen, the 6 reels sit on
+ * carved stone blocks in the middle, the logo and the ways counter ride on top, and one gold HUD
+ * holds balance / bet / spin. Every tile (symbols, lit variants, block backs, wild frames, logo,
+ * background, splash) comes from the operator's own PG Soft asset pack.
  *
- *   tcg_aztec_play(bet, free)  draws the board, evaluates the ways, cascades and returns the whole
- *                              round as a list of steps — the client is a projector, not a referee;
- *   tcg_aztec_spin_v2(...)     the same, plus the wallet, the free-spin counter and the ledger row;
- *   tcg_aztec_info_v2()        the paytable and the published state, so the page can never promise
- *                              odds settlement will not pay.
+ * Numbers never come from this file:
  *
- * Reels 1 and 6 are five symbols tall; reels 2–5 carry the extra top row, which is where the
- * 2,025–32,400 ways come from. A symbol may be two rows tall, so a reel holds 3–6 symbols.
+ *   tcg_aztec_play(bet)        draws the board, evaluates the ways, cascades, returns every step;
+ *   tcg_aztec_spin_v2(...)     the same plus wallet, free-spin counter and the ledger row;
+ *   tcg_aztec_buy_v2(...)      buys the 10 free spins for 80×;
+ *   tcg_aztec_info_v2()        paytable + published state, so the page cannot promise dead odds.
+ *
+ * Reels 1 and 6 are five symbols tall, reels 2–5 carry the extra top row (2,025–32,400 ways), and a
+ * symbol may span two rows, which is why a reel holds 3–6 symbols.
  */
 
-const TURBO_MS = 240;
-const NORMAL_MS = 620;
+/**
+ * Each symbol stands on a stone slab painted in its own colour. The pack ships that stone in grey
+ * only, so `block-<symbol>-<rows>.webp` is PG's stone repainted in the hue sampled from the symbol's
+ * own art (generated — see the note on `blockArt`), and the slab for a win of 4, 5 or 6 is the
+ * painted one from the pack, not a filter.
+ */
+const TURBO_MS = 220;
+const NORMAL_MS = 600;
+const SPLASH_MS = 1400;
+
+/** The three screen-taking bands; the fourth (medium) stays a pill. Labels are the table's own. */
+type WinTier = 0 | 1 | 2 | 3;
+
+const BANDS: Record<1 | 2 | 3, { label: string; labelTh: string; ms: number; count: number }> = {
+  1: { label: "BIG WIN", labelTh: "ชนะใหญ่", ms: 3200, count: 1100 },
+  2: { label: "MEGA WIN", labelTh: "ชนะมหึมา", ms: 3800, count: 1400 },
+  3: { label: "SUPER WIN", labelTh: "ชนะสุดยอด", ms: 4400, count: 1700 },
+};
+
+function Celebration({
+  amount,
+  mult,
+  tier,
+  th,
+  onDone,
+}: {
+  amount: number;
+  mult: number;
+  tier: 1 | 2 | 3;
+  th: boolean;
+  onDone: () => void;
+}) {
+  const band = BANDS[tier];
+  const [shown, setShown] = useState(0);
+
+  // the total ticks up rather than appearing, the way the original's counter does
+  useEffect(() => {
+    const started = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - started) / band.count);
+      setShown(amount * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else setShown(amount);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [amount, band.count]);
+
+  useEffect(() => {
+    const id = window.setTimeout(onDone, band.ms);
+    return () => window.clearTimeout(id);
+  }, [band.ms, onDone]);
+
+  return (
+    <button type="button" className={cn("azt-cel", `azt-cel-${tier}`)} onClick={onDone}>
+      <span className="azt-cel-rays" aria-hidden />
+      <span className="azt-cel-kicker">{th ? band.labelTh : band.label}</span>
+      <strong className="azt-cel-amt">{fmt(shown)}</strong>
+      <span className="azt-cel-x">{mult >= 100 ? `×${Math.floor(mult)}` : `×${mult.toFixed(1)}`}</span>
+      <span className="azt-cel-tap">{th ? "แตะเพื่อไปต่อ" : "tap to continue"}</span>
+    </button>
+  );
+}
 
 export function AztecGame() {
   const { lang } = useI18n();
@@ -65,16 +136,31 @@ export function AztecGame() {
   const [auto, setAuto] = useState(0);
   const [freeLeft, setFreeLeft] = useState(0);
   const [buyOpen, setBuyOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  /** the four-band win celebration from the original (medium/big/mega/super), three of which take the screen */
+  const [celebrate, setCelebrate] = useState<{ amount: number; mult: number; tier: 1 | 2 | 3 } | null>(null);
+  /** the free-spin announcement: shown when the feature lands, when it retriggers, and after a buy */
+  const [fsIntro, setFsIntro] = useState<{ spins: number; total: number } | null>(null);
+  const [splash, setSplash] = useState(true);
+  const [rolling, setRolling] = useState(false);
   const timers = useRef<number[]>([]);
   const stopped = useRef(false);
+  /** multiplier the next free spin starts from — grows with every cascade and does not reset */
+  const fsMult = useRef(0);
+  /** the same value mirrored into state so the × badge can show it before the first step lands */
+  const [fsMultUi, setFsMultUi] = useState(0);
 
   const betMax = Number(info?.max_bet ?? 2500);
   const betMin = Number(info?.min_bet ?? 10);
   const balance = demo ? demoWallet.balance : wallet;
   const published = info ? info.enabled : true;
   const inFree = freeLeft > 0;
-  const totalBet = inFree ? bet : bet;
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setSplash(false), SPLASH_MS);
+    return () => window.clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -126,15 +212,18 @@ export function AztecGame() {
         if (stopped.current) return;
         setBoard(current.board);
         setStep(current);
+        // the reels land left to right (each column is delayed 70 ms) — match that with the thuds
+        for (let i = 0; i < 6; i++) playSfx("stop", (turbo ? 25 : 70) * i);
         if (current.win > 0) {
           flashWin(current.win);
-          sfx.wheelStop();
+          playSfx("coin");
         }
-        await wait(current.wins.length > 0 ? NORMAL_MS : 320);
+        await wait(current.wins.length > 0 ? NORMAL_MS : 300);
         if (current.win > 0) setSpinWin((prev) => prev + current.win);
+        if (play.steps.length > 1) playSfx("drop");
       }
     },
-    [wait, flashWin],
+    [wait, flashWin, turbo],
   );
 
   const spin = useCallback(async () => {
@@ -151,7 +240,10 @@ export function AztecGame() {
     setBusy(true);
     setStep(null);
     setFlash(null);
-    sfx.spinStart();
+    setRolling(true);
+    playClick("spin");
+    // spin whoosh: the temple drum + stone slide that the reels ride on
+    playSfx("spin");
 
     const key = idem.take();
     let play: Play | null = null;
@@ -159,10 +251,16 @@ export function AztecGame() {
     let nextBalance: number | null = null;
 
     if (demo) {
-      const { data, error } = await supabase.rpc("tcg_aztec_play", { p_bet: bet });
+      // free spins carry their multiplier across the session, so the demo round hands in the value
+      // the last spin ended on and takes the new one back (the paid round does this in the database)
+      const { data, error } = await supabase.rpc("tcg_aztec_play", {
+        p_bet: bet,
+        p_mult_start: inFree ? fsMult.current : 0,
+      });
       if (error || !data) {
         push(originalsError(error?.message ?? "network", th), "error");
         setBusy(false);
+        setRolling(false);
         return;
       }
       play = data as Play;
@@ -170,31 +268,62 @@ export function AztecGame() {
       demoWallet.spend(staked);
       demoWallet.gain(play.total);
       nextFree = Math.max(0, freeLeft - (inFree ? 1 : 0)) + play.free_spins_won;
+      fsMult.current = nextFree > 0 ? (play.mult_end ?? 0) : 0;
+      setFsMultUi(fsMult.current);
     } else {
       const { data, error } = await supabase.rpc("tcg_aztec_spin_v2", { p_bet: bet, p_idem: key });
       if (error || !data) {
         push(originalsError(error?.message ?? "network", th), "error");
         setBusy(false);
+        setRolling(false);
         return;
       }
       const reply = data as SpinReply;
       play = reply;
       nextFree = Number(reply.free_spins_left ?? nextFree);
+      if (typeof reply.fs_mult === "number") {
+        fsMult.current = reply.fs_mult;
+        setFsMultUi(reply.fs_mult);
+      }
       if (typeof reply.balance === "number") nextBalance = reply.balance;
       idem.clear();
     }
 
     await paint(play);
+    setRolling(false);
     setStep(play.steps[play.steps.length - 1] ?? null);
     setSpinWin(play.total);
     setFreeLeft(nextFree);
     if (nextBalance !== null) setWallet(nextBalance);
-    if (play.total > 0) sfx.catch();
+    if (play.total > 0) {
+      // The original celebrates in four bands — `QiBaseBigWinController` reads
+      // mediumWinThreshold / bigWinThreshold / megaWinThreshold / superMegaWinThreshold from its
+      // config and holds the screen for bigWinDuration / megaWinDuration / superMegaWinDuration.
+      // The medium band is the win pill; the other three take over the cabinet with the big-win
+      // score, which is why the music and the overlay fire together.
+      const won = play.total / bet;
+      const tier: WinTier = won >= 100 ? 3 : won >= 50 ? 2 : won >= 20 ? 1 : 0;
+      if (tier !== 0) {
+        setCelebrate({ amount: play.total, mult: won, tier });
+        playBigWin(tier === 3 ? 9000 : tier === 2 ? 7600 : 6000);
+      } else {
+        playClick("coin");
+      }
+    }
     if (play.free_spins_won > 0) {
+      playSfx("feature");
+      setFsIntro({ spins: play.free_spins_won, total: nextFree });
       push(th ? `ได้ฟรีสปิน ${play.free_spins_won} รอบ!` : `${play.free_spins_won} free spins!`, "success");
     }
     setBusy(false);
   }, [balance, bet, busy, demo, demoWallet, freeLeft, idem, inFree, info, paint, profile, push, setWallet, th]);
+
+  // The announcement closes itself so it never strands an auto-spin run.
+  useEffect(() => {
+    if (!fsIntro) return;
+    const id = window.setTimeout(() => setFsIntro(null), 2600);
+    return () => window.clearTimeout(id);
+  }, [fsIntro]);
 
   // Auto spin: one spin per tick, stops on its own when the count runs out or the player stops it.
   useEffect(() => {
@@ -224,29 +353,52 @@ export function AztecGame() {
     setFreeLeft(reply.free_spins_left);
     setWallet(reply.balance);
     setBuyOpen(false);
+    playSfx("feature");
+    setFsIntro({ spins: reply.free_spins_left, total: reply.free_spins_left });
     push(th ? `ซื้อฟีเจอร์แล้ว −${fmt(reply.cost)} แต้ม` : `Feature bought −${fmt(reply.cost)}`, "success");
   }, [bet, demo, idem, info, profile, push, setWallet, th]);
 
+  // The table swaps its bed for the free-spin music while the feature is running.
+  useEffect(() => {
+    if (splash) return;
+    if (freeLeft > 0) playMusic("free");
+    else playMusic("main");
+  }, [freeLeft, splash]);
+
+  useEffect(() => () => stopMusic(), []);
+
+  const wins = useMemo(() => winSet(step), [step]);
+  const matched = useMemo(() => winCounts(step), [step]);
   const ways = stepWays(step);
-  const winning = new Set(step?.wins.flatMap((hit) => hit.pos) ?? []);
-  const mult = step?.mult ?? (inFree ? 2 : 1);
+  const mult = step?.mult ?? (inFree ? 2 + fsMultUi : 1);
+  const dismissCelebrate = useCallback(() => setCelebrate(null), []);
+  const dismissFsIntro = useCallback(() => setFsIntro(null), []);
+  const biggest = step?.wins[0]?.sym;
   const canSpin =
     Boolean(info) && !busy && (inFree || (bet >= betMin && bet <= betMax)) && (published || Boolean(isAdmin));
 
   return (
     <div className="azt-stage">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="azt-bg" src="/games/aztec/bg-portrait.webp" alt="" aria-hidden />
+      <img className="azt-bg azt-bg-portrait" src="/games/aztec/bg-portrait.webp" alt="" aria-hidden />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="azt-bg azt-bg-land" src="/games/aztec/bg-landscape.webp" alt="" aria-hidden />
       <div className="azt-veil" aria-hidden />
 
       <div className="azt-cabinet">
         <div className="azt-topbar">
           <Link href="/games" className="azt-back">
-            <ArrowLeft className="h-3.5 w-3.5" /> {th ? "กลับ" : "Back"}
+            <ArrowLeft className="h-4 w-4" />
           </Link>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="azt-logo" src={th ? "/games/aztec/logo-th.webp" : "/games/aztec/logo-en.webp"} alt="Treasures of Aztec" />
-          <span className={cn("azt-rtp", !published && "azt-rtp-off")}>{published ? `RTP ${info?.rtp ?? 96.71}%` : th ? "ปิดปรับปรุง" : "Offline"}</span>
+          <img
+            className="azt-logo"
+            src={th ? "/games/aztec/logo-th.webp" : "/games/aztec/logo-en.webp"}
+            alt="Treasures of Aztec"
+          />
+          <span className={cn("azt-rtp", !published && "azt-rtp-off")}>
+            {published ? `RTP ${info?.rtp ?? 96.71}%` : th ? "ปิดปรับปรุง" : "Offline"}
+          </span>
         </div>
 
         {loadFailed ? (
@@ -260,83 +412,142 @@ export function AztecGame() {
           <>
             <div className="azt-ways">
               <span className="azt-ways-num">{ways > 0 ? fmt(ways) : fmt(info?.ways_max ?? 32400)}</span>
-              <span className="azt-ways-label">{th ? "วิธี" : "ways"}</span>
+              <span className="azt-ways-label">{ways > 0 ? (th ? "วิธีที่ชนะ" : "winning ways") : th ? "วิธี" : "ways"}</span>
             </div>
 
-            <div className="azt-board" role="img" aria-label={th ? "กระดานสล็อต 6 รีล" : "six-reel slot board"}>
-              {board.reels.map((reel, r) => (
-                <div key={r} className={cn("azt-reel", (r === 0 || r === 5) && "azt-reel-edge")}>
-                  {reel.cells.map((cell, i) => {
-                    const meta = SYM[cell.c] ?? SYM.a;
-                    const isWin = winning.has(`${r + 1}.${i}`);
-                    return (
-                      <div
-                        key={`${r}-${i}`}
-                        className={cn(
-                          "azt-cell",
-                          cell.s === 2 && "azt-cell-tall",
-                          isWin && "azt-cell-win",
-                          cell.f === "silver" && "azt-frame-silver",
-                          cell.f === "gold" && "azt-frame-gold",
-                        )}
-                        style={{ flexGrow: cell.s }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={meta.img} alt={th ? meta.th : meta.en} draggable={false} />
-                      </div>
-                    );
-                  })}
+            <div className="azt-play">
+              <div className={cn("azt-plate", rolling && "azt-plate-rolling")}>
+                <div className="azt-board" role="img" aria-label={th ? "กระดานสล็อต 6 รีล" : "six-reel slot board"}>
+                  {board.reels.map((reel, r) => (
+                    <div key={r} className="azt-reel">
+                      {reel.cells.map((cell, i) => {
+                        const meta = SYM[cell.c] ?? SYM.a;
+                        const isWin = wins.has(`${r + 1}.${i}`);
+                        const n = matched.get(`${r + 1}.${i}`) ?? 0;
+                        const stage = cell.f ? WILD_STAGE[cell.f] : null;
+                        const wild = cell.c === "wild";
+                        const src = stage ?? (wild ? wildArt(cell.s) : isWin ? meta.lit : meta.img);
+                        return (
+                          <div
+                            key={`${r}-${i}`}
+                            className={cn("azt-cell", isWin && "azt-cell-win", rolling && "azt-cell-roll")}
+                            style={
+                              {
+                                "--s": cell.s,
+                                animationDelay: `${r * 70}ms`,
+                              } as CSSProperties
+                            }
+                          >
+                            <span
+                              className="azt-cell-bg"
+                              aria-hidden
+                              style={
+                                {
+                                  backgroundImage: `url(${blockArt(cell.s, n, cell.c)})`,
+                                } as CSSProperties
+                              }
+                            />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={src}
+                              alt={th ? meta.th : meta.en}
+                              draggable={false}
+                              className={cn(
+                                wild && "azt-sym-wild",
+                                wild && cell.s > 1 && "azt-sym-wild-tall",
+                                cell.c === "scatter" && "azt-sym-scatter",
+                              )}
+                            />
+                            {cell.f && (
+                              <>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img className="azt-frame" src={FRAME[cell.f]} alt="" aria-hidden />
+                              </>
+                            )}
+                            {wild && isWin && (
+                              /* The wild's Spine `win` clip: three staggered shines, a starburst and a
+                                 zoom flash. The timings are the skeleton's own (docs/…, C3); the shine
+                                 texture is missing from the capture, so the light is a gradient. */
+                              <span className="azt-fx" aria-hidden>
+                                <span className="azt-fx-shine" style={{ animationDelay: "0ms" }} />
+                                <span className="azt-fx-shine" style={{ animationDelay: "67ms" }} />
+                                <span className="azt-fx-shine" style={{ animationDelay: "167ms" }} />
+                                <span className="azt-fx-burst" />
+                                <span className="azt-fx-zoom" />
+                              </span>
+                            )}
+                            {cell.c === "scatter" && (
+                              /* The scatter's own shine — 15 `fx_scatter_shine` frames in the atlas —
+                                 reads as a slow idle glint, not a one-off, so it loops. */
+                              <span className="azt-fx" aria-hidden>
+                                <span className="azt-fx-shine azt-fx-loop" />
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                  {flash && <span className="azt-flash">{flash}</span>}
                 </div>
-              ))}
-              {flash && <span className="azt-flash">{flash}</span>}
-            </div>
+              </div>
 
-            <div className={cn("azt-cascade-bar", (spinWin > 0 || ways > 0) && "azt-cascade-bar-on")}>
-              {spinWin > 0
-                ? th
-                  ? `ชนะ ${fmt(spinWin)} แต้ม`
-                  : `Win ${fmt(spinWin)}`
-                : th
-                  ? `ชนะรางวัลสูงสุด ${fmt(info?.ways_max ?? 32400)} วิธี!`
-                  : `Win up to ${fmt(info?.ways_max ?? 32400)} ways!`}
-            </div>
-
-            <div className="azt-mult-wrap">
-              <span className={cn("azt-mult", mult > 1 && "azt-mult-hot")}>X{mult}</span>
-              {inFree && (
-                <span className="azt-fs">
-                  <Sparkles className="h-3.5 w-3.5" /> {th ? `ฟรีสปินเหลือ ${freeLeft}` : `${freeLeft} free spins`}
+              <div className="azt-ribbon">
+                <span className={cn("azt-mult", mult > 1 && "azt-mult-hot")}>×{mult}</span>
+                <span className={cn("azt-win", spinWin > 0 && "azt-win-on")}>
+                  {spinWin > 0
+                    ? `${th ? "ชนะ" : "WIN"} ${fmt(spinWin)}`
+                    : th
+                      ? `รับสูงสุด ${fmt(info?.ways_max ?? 32400)} วิธี`
+                      : `WIN UP TO ${fmt(info?.ways_max ?? 32400)} WAYS!`}
                 </span>
-              )}
-            </div>
+                {inFree ? (
+                  <span className="azt-fs">
+                    <Sparkles className="h-3.5 w-3.5" /> {freeLeft}
+                  </span>
+                ) : (
+                  <span className="azt-fs azt-fs-off">{biggest ? (th ? SYM[biggest]?.th : SYM[biggest]?.en) ?? "" : ""}</span>
+                )}
+              </div>
 
-            <div className="azt-betbar">
-              <span className="azt-balance">
-                <span className="azt-balance-label">{th ? "แต้มคงเหลือ" : "Balance"}</span>
-                <span className="azt-balance-num">{balance === null ? "—" : fmt(balance)}</span>
-              </span>
-              <span className="azt-bet">
-                <span className="azt-balance-label">{th ? "เดิมพัน" : "Bet"}</span>
-                <span className="azt-balance-num">{fmt(totalBet)}</span>
-              </span>
+              <div className="azt-hud">
+                <span className="azt-hud-cell">
+                  <span className="azt-hud-label">{th ? "แต้มคงเหลือ" : "Balance"}</span>
+                  <span className="azt-hud-num">{balance === null ? "—" : fmt(balance)}</span>
+                </span>
+                <span className="azt-hud-cell">
+                  <span className="azt-hud-label">{th ? "เดิมพัน" : "Bet"}</span>
+                  <span className="azt-hud-num">{fmt(bet)}</span>
+                </span>
+                <span className="azt-hud-cell">
+                  <span className="azt-hud-label">{th ? "ซื้อฟีเจอร์" : "Buy"}</span>
+                  <span className="azt-hud-num">{fmt(bet * (info?.buy_cost_multiple ?? 20))}</span>
+                </span>
+              </div>
             </div>
 
             <div className="azt-controls">
               <button
                 type="button"
-                className={cn("azt-round azt-small", auto > 0 && "azt-on")}
-                onClick={() => setAuto(auto > 0 ? 0 : 10)}
+                className={cn("azt-round", auto > 0 && "azt-on")}
+                onClick={() => {
+                  playClick("tap");
+                  setAuto(auto > 0 ? 0 : 10);
+                }}
                 aria-label={th ? "เล่นอัตโนมัติ" : "Auto spin"}
               >
-                {auto > 0 ? <Square className="h-3.5 w-3.5" /> : <RotateCcw className="h-3.5 w-3.5" />}
+                {auto > 0 ? <Square className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}
                 {auto > 0 && <span className="azt-auto-count">{auto}</span>}
               </button>
 
               <button
                 type="button"
-                className="azt-round azt-small"
+                className="azt-round"
                 disabled={inFree || busy}
-                onClick={() => setBet((prev) => BET_STEPS[Math.max(0, BET_STEPS.indexOf(prev) - 1)] ?? prev)}
+                onClick={() => {
+                  playClick("tap");
+                  setBet((prev) => BET_STEPS[Math.max(0, BET_STEPS.indexOf(prev) - 1)] ?? prev);
+                }}
                 aria-label={th ? "ลดเดิมพัน" : "Lower bet"}
               >
                 −
@@ -355,9 +566,12 @@ export function AztecGame() {
 
               <button
                 type="button"
-                className="azt-round azt-small"
+                className="azt-round"
                 disabled={inFree || busy}
-                onClick={() => setBet((prev) => BET_STEPS[Math.min(BET_STEPS.length - 1, BET_STEPS.indexOf(prev) + 1)] ?? prev)}
+                onClick={() => {
+                  playClick("tap");
+                  setBet((prev) => BET_STEPS[Math.min(BET_STEPS.length - 1, BET_STEPS.indexOf(prev) + 1)] ?? prev);
+                }}
                 aria-label={th ? "เพิ่มเดิมพัน" : "Raise bet"}
               >
                 +
@@ -365,18 +579,38 @@ export function AztecGame() {
 
               <button
                 type="button"
-                className={cn("azt-round azt-small", turbo && "azt-on")}
+                className={cn("azt-round", turbo && "azt-on")}
                 onClick={() => setTurbo((prev) => !prev)}
                 aria-label={th ? "โหมดเร็ว" : "Turbo"}
               >
-                <Bolt className="h-3.5 w-3.5" />
+                <Bolt className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                className={cn("azt-round", payOpen && "azt-on")}
+                onClick={() => {
+                  playClick("open");
+                  setPayOpen((prev) => !prev);
+                }}
+                aria-label={th ? "ตารางจ่าย" : "Paytable"}
+              >
+                <InfoIcon className="h-4 w-4" />
               </button>
             </div>
 
             <div className="azt-footer">
-              <button type="button" className="azt-buy" disabled={busy || demo} onClick={() => setBuyOpen(true)}>
+              <button
+                type="button"
+                className="azt-buy"
+                disabled={busy || demo}
+                onClick={() => {
+                  playClick("tap");
+                  setBuyOpen(true);
+                }}
+              >
                 <ShoppingBag className="h-3.5 w-3.5" />
-                {th ? "ซื้อฟีเจอร์" : "Feature buy"} · {fmt(bet * (info?.buy_cost_multiple ?? 80))}
+                {th ? "ซื้อฟรีสปิน" : "Buy free spins"} · {fmt(bet * (info?.buy_cost_multiple ?? 20))}
               </button>
               <span className="azt-hint">
                 {inFree
@@ -387,11 +621,13 @@ export function AztecGame() {
 
             {buyOpen && (
               <div className="azt-buy-sheet">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="azt-buy-art" src="/games/aztec/banner.webp" alt="" aria-hidden />
                 <p className="azt-buy-title">{th ? "ซื้อฟรีสปิน 10 รอบ" : "Buy 10 free spins"}</p>
                 <p className="azt-buy-copy">
                   {th
-                    ? `ราคา ${fmt(bet * (info?.buy_cost_multiple ?? 80))} แต้ม · ตัวคูณเริ่มที่ x2`
-                    : `${fmt(bet * (info?.buy_cost_multiple ?? 80))} points · starts at x2`}
+                    ? `ราคา ${fmt(bet * (info?.buy_cost_multiple ?? 20))} แต้ม · ตัวคูณเริ่มที่ x2 · RTP 96.71%`
+                    : `${fmt(bet * (info?.buy_cost_multiple ?? 20))} points · starts at x2 · RTP 96.71%`}
                 </p>
                 <div className="azt-buy-row">
                   <button type="button" className="azt-buy-cancel" onClick={() => setBuyOpen(false)}>
@@ -403,9 +639,89 @@ export function AztecGame() {
                 </div>
               </div>
             )}
+
+            {payOpen && info && (
+              <div className="azt-pay-sheet" role="dialog" aria-label={th ? "ตารางจ่าย" : "Paytable"}>
+                <div className="azt-pay-head">
+                  <span className="azt-pay-title">{th ? "ตารางจ่าย · เหรียญ" : "Paytable · coins"}</span>
+                  <button
+                    type="button"
+                    className="azt-pay-close"
+                    onClick={() => setPayOpen(false)}
+                    aria-label={th ? "ปิด" : "Close"}
+                  >
+                    ×
+                  </button>
+                </div>
+                <ul className="azt-pay-list">
+                  {[...info.paytable]
+                    .filter((row) => !row.scatter)
+                    .sort((x, y) => (y.pays[3] ?? 0) - (x.pays[3] ?? 0))
+                    .map((row) => {
+                      const meta = SYM[row.code] ?? SYM.a;
+                      return (
+                        <li key={row.code} className="azt-pay-row">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={meta.img} alt={th ? meta.th : meta.en} />
+                          <span className="azt-pay-name">{th ? meta.th : meta.en}</span>
+                          <span className="azt-pay-nums">{row.pays.map((v) => fmt(v)).join(" · ")}</span>
+                        </li>
+                      );
+                    })}
+                </ul>
+                <p className="azt-pay-foot">
+                  {th
+                    ? "3 · 4 · 5 · 6 เรียงซ้ายไปขวา · wild แทนได้ทุกสัญลักษณ์"
+                    : "3 · 4 · 5 · 6 left to right · wild substitutes for every symbol"}
+                </p>
+              </div>
+            )}
           </>
         )}
       </div>
+
+      {celebrate && (
+        <Celebration amount={celebrate.amount} mult={celebrate.mult} tier={celebrate.tier} th={th} onDone={dismissCelebrate} />
+      )}
+
+      {fsIntro && !splash && (
+        <button type="button" className="azt-fsintro" onClick={dismissFsIntro}>
+          <span className="azt-fsintro-glow" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="azt-fsintro-sym" src="/games/aztec/s-scatter.webp" alt="" aria-hidden />
+          <span className="azt-fsintro-kicker">{th ? "ฟรีสปิน" : "FREE SPINS"}</span>
+          <strong className="azt-fsintro-num">{fsIntro.spins}</strong>
+          <span className="azt-fsintro-note">
+            {th ? "ตัวคูณ +2 ทุกครั้งที่ชนะ และไม่รีเซ็ตจนจบรอบ" : "+2 multiplier per win, kept for the whole feature"}
+          </span>
+          <span className="azt-fsintro-tap">
+            {fsIntro.total > fsIntro.spins
+              ? th ? `เหลือทั้งหมด ${fsIntro.total} รอบ · แตะเพื่อเริ่ม` : `${fsIntro.total} spins in total · tap to start`
+              : th ? "แตะเพื่อเริ่ม" : "tap to start"}
+          </span>
+        </button>
+      )}
+
+      {splash && (
+        <button
+          type="button"
+          className="azt-splash"
+          onClick={() => {
+            enterGame();
+            playClick("confirm");
+            setSplash(false);
+          }}
+          aria-label={th ? "แตะเพื่อเริ่ม" : "Tap to start"}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="azt-splash-art" src="/games/aztec/splash.webp" alt="" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="azt-splash-logo" src={th ? "/games/aztec/logo-th.webp" : "/games/aztec/logo-en.webp"} alt="Treasures of Aztec" />
+          <span className="azt-splash-cta">
+            <Volume2 className="h-4 w-4" /> {th ? "แตะเพื่อเริ่ม" : "Tap to start"}
+          </span>
+        </button>
+      )}
     </div>
   );
 }
