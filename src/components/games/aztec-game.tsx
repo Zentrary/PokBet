@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, Bolt, RotateCcw, ShoppingBag, Sparkles, Square, Volume2 } from "lucide-react";
 import { useArcadeWallet } from "@/components/arcade-ui";
 import { originalsError, useIdem } from "@/components/games/originals-kit";
@@ -48,6 +48,30 @@ import "./aztec/aztec-slot.css";
  * Reels 1 and 6 are five symbols tall, reels 2–5 carry the extra top row (2,025–32,400 ways), and a
  * symbol may span two rows, which is why a reel holds 3–6 symbols.
  */
+
+/**
+ * Each symbol sits on its own coloured stone slab in the real game — the operator's atlas ships the
+ * same slab carved in grey, pink, red, orange, blue, green and purple (`h_block_back_a/a4/a5/a6`,
+ * `…_b…`, `…_c…`, `…_d…`). We only captured the grey family, so the slab is tinted here with the hue
+ * of the symbol that stands on it: the filter turns the grey stone into that colour the same way the
+ * painted variants do (sepia first, then rotate, or the grey has no hue to rotate).
+ * `none` is 10 — its own letter art is silver, and so is its slab.
+ */
+const SLAB_TINT: Record<string, string> = {
+  t10: "saturate(0.3) brightness(1.04)",
+  a: "sepia(0.7) saturate(1.9) hue-rotate(340deg)",
+  j: "sepia(0.7) saturate(1.9) hue-rotate(165deg)",
+  q: "sepia(0.7) saturate(1.9) hue-rotate(235deg)",
+  k: "sepia(0.7) saturate(1.9) hue-rotate(275deg)",
+  "mask-red": "sepia(0.7) saturate(2) hue-rotate(320deg)",
+  "mask-violet": "sepia(0.7) saturate(2) hue-rotate(260deg)",
+  "mask-purple": "sepia(0.7) saturate(2) hue-rotate(220deg)",
+  "mask-brown": "sepia(0.7) saturate(1.8) hue-rotate(350deg)",
+  flower: "sepia(0.7) saturate(1.8) hue-rotate(160deg)",
+  grass: "sepia(0.7) saturate(1.9) hue-rotate(80deg)",
+  wild: "sepia(0.7) saturate(2.1) hue-rotate(5deg)",
+  scatter: "sepia(0.7) saturate(2) hue-rotate(350deg)",
+};
 
 const TURBO_MS = 220;
 const NORMAL_MS = 600;
@@ -324,10 +348,19 @@ export function AztecGame() {
                           className={cn("azt-cell", isWin && "azt-cell-win", rolling && "azt-cell-roll")}
                           style={{
                             flexGrow: cell.s,
-                            backgroundImage: `url(${blockArt(cell.s)})`,
                             animationDelay: `${r * 70}ms`,
                           }}
                         >
+                          <span
+                            className="azt-cell-bg"
+                            aria-hidden
+                            style={
+                              {
+                                backgroundImage: `url(${blockArt(cell.s)})`,
+                                "--tint": SLAB_TINT[cell.c] ?? "none",
+                              } as CSSProperties
+                            }
+                          />
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={src}

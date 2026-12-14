@@ -35,7 +35,7 @@
 | B5 | สถานะ "ติดไฟ" ตอนชนะ | `*_b` (red, redviolet, brown, flower) + `s_scatter_b` | `s-*-win.webp` | ✅ |
 | B6 | สัญลักษณ์ต่ำ 5 ตัว | `l_a`, `l_k`, `l_q`, `l_j`, `l_10` | `s-a/-k/-q/-j/-10.webp` | ✅ |
 | B7 | หญิง (lady) | **เป็น Spine ไม่ใช่ PNG** — `s_w_body`, `s_w_eye_L/R`, `s_w_arm_R` … | ตัด bust จาก `lady1.png` → `s-lady.webp` | 🟡 |
-| B8 | ไทล์หินหลังสัญลักษณ์ | `h_block_back_a…d` (สูง 1–4 แถว) | `block-a…d.webp` | ✅ |
+| B8 | ไทล์หินหลังสัญลักษณ์ | `h_block_back_a…d` (สูง 1–4 แถว) **มีครบ 7 สี** (เทา/ชมพู/แดง/ส้ม/น้ำเงิน/เขียว/ม่วง) | `block-a…d.webp` + **ทินต์สีต่อสัญลักษณ์** (`SLAB_TINT`) | 🟡 | กอง dump โหลดมาแค่ตระกูลเทา (`a/a4/a5/a6` = 3 สี) จึงทาสีด้วย CSS filter ตามเฉดของสัญลักษณ์ตัวเอง — ภาพตรวจแล้วใน `tmp/atlas/named-frames.png` ว่า `_4/_5/_6` คือไทล์สีเดียวกันคนละสี |
 | B9 | กรอบไวลด์ เงิน/ทอง | `s_silver_frame.png`, `s_gold_frame.png` | `frame-silver.webp`, `frame-gold.webp` | ✅ |
 | B10 | ไวลด์ 4 สถานะ | `s_wild_a…d_en.png` | `s-wild`, `-silver`, `-gold`, `-tall` | ✅ |
 | B11 | สแคทเทอร์ | `s_scatter_a/b_en.png` | `s-scatter`, `s-scatter-win` | ✅ |
