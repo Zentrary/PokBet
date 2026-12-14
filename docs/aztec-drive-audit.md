@@ -90,12 +90,12 @@ Cocos เขียนไฟล์ import ข้าง ๆ ทุกคลิป 
 
 | hash | ชื่อจริง | ยาว | เอาไปใช้เป็น |
 |---|---|---|---|
-| `499b7913-…6708d.mp3` | `general_audio` | 64.03 s | เพลงหน้า splash |
+| `499b7913-…6708d.mp3` | `general_audio` | 64.03 s | **ธนาคารเอฟเฟกต์ 52 ก้อน** (ไม่ใช่เพลง — ดู §5.6) |
 | `7d1aa02e-…56f7b.mp3` | `bgm_mg` | 46.63 s | เพลงเกมหลัก |
 | `1aab6017-…c7dea.mp3` | `bgm_fs` | 26.33 s | เพลงฟรีสปิน |
 | `5b8bf74e-…f16d8.mp3` | `bgm_bigwin_main` | 22.82 s | เพลง big win (loop) |
 | `31bf1f5d-…4ef1f.mp3` | `bgm_bigwin_end` | 7.49 s | ท้าย big win |
-| `aef67769-…7dba1.mp3` | `ui_audio` | 5.04 s | 7 เสียงคลิก (วัด offset ได้: 4.05/4.11/4.17/4.23/4.36/4.42/4.48 s) |
+| `aef67769-…7dba1.mp3` | `ui_audio` | 5.04 s | 7 เสียงคลิก (วัดใหม่: 4.04/4.10/4.16/**4.30**/4.36/4.42/4.48 s) |
 | `aa3271fac5.6b345.ogg` | (ไม่มี sidecar) | 5.4 kB | ยังไม่ใช้ |
 
 ทั้งหมดถูกคัดลอกเข้า `public/games/aztec/sound/` และต่อเข้ากับเกมผ่าน
@@ -106,17 +106,51 @@ Cocos เขียนไฟล์ import ข้าง ๆ ทุกคลิป 
 `c74f8713ed.10f1e.json` = ไฟล์ภาษาของเกม มีคำอย่าง `CashWallet/FreeGameWallet/PointWallet` แปลไทยแล้ว
 (「กระเป๋าเงินสด」「เกมฟรี」「กระเป๋าเงินคะแนน」) — ใช้เป็นคลังคำในหน้าจอได้
 
-### 5.3 ยืนยันว่าสัญลักษณ์หญิงเป็น Spine ไม่ใช่ PNG
+### 5.3 `s_w_*` คือ Spine ของ **ไวลด์** ไม่ใช่ของหญิง (แก้รอบ 70)
 
 `ab81a31b-…b475f.json` = `sp.SkeletonData` ชื่อ **`s_wild_b_atlas_symbols`** มี 56 ชิ้น:
-`s_s_scatter`, `s_s_frame`, `s_s_frame_b`, `s_s_diamond_glow`, `s_w_body`, `s_w_eye_L/R`, `s_w_arm_R`, `s_w_earing_L/R` …
+`s_w_body`, `s_w_head`, `s_w_headgear`, `s_w_eye_L/R`, `s_w_pupil_L/R`, `s_w_arm_R`, `s_w_forearm_L`, `s_w_leg_L/R`,
+`s_w_cloth`, `s_w_earing_L/R`, `s_w_goldcoin`, `s_w_frame_T/L/R/B`, `s_w_fx_shine_01…03`, `s_w_fx_zoom`, `s_w_wild`,
+และฝั่งสแคทเทอร์ `s_s_scatter`, `s_s_frame`, `s_s_frame_b`, `s_s_diamond_glow`, `s_s_fx_scatter_01…03`,
+`s_s_fx_shine_01…04`, `s_s_fx_zoom`, บวก `fx_scatter_shine_00…14` และ `fx_starburst`
 
-แปลว่า **สัญลักษณ์เจ้าหญิง (`s_w_*`) เป็นตัวละคร Spine ที่แยกชิ้นส่วน** จึงไม่มีไฟล์ PNG เป็นไทล์ในแพ็คอาร์ต
-— ตรงกับที่ผมรายงานไว้ว่าต้องตัดจาก `lady1.png`
+**ที่เคยสรุปผิด:** เอกสารนี้เคยเขียนว่า `s_w_*` เป็นชิ้นส่วนของ *เจ้าหญิง* — ที่จริงทั้งชุดคือ **ไวลด์**
+(หญิงที่อยู่ในไวลด์ถูกตัดแยกชิ้นเพื่อทำท่ากะพริบ/ขยับตา) สัญลักษณ์หญิงจึงเป็นภาพนิ่ง `lady1.png` / `lady2.png`
+และ skeleton มี 3 คลิป: `idle`, `spawn`, `win` — ใช้เวลาจริงของคลิป `win` แล้วในเกม (ดู C3 ในตารางความเหมือน)
+
+**ที่ยังขาด:** เท็กซ์เชอร์ `symbols.png` (753×396 ตามที่ atlas อ้างถึง) ไม่อยู่ในกอง dump — มีแต่โครง ไม่มีภาพ
+
+### 5.6 `general_audio` = ธนาคารเอฟเฟกต์ (วัดแล้ว ไม่ใช่เพลง)
+
+ถอดรหัส mp3 แล้ววัด RMS ทุก 20 ms (เกณฑ์ 2 % ของพีค):
+
+| ไฟล์ | ยาว | ก้อนที่พบ | ลักษณะ |
+|---|---|---|---|
+| `bgm_mg` | 46.60 s | **1 ก้อน** | เสียงต่อเนื่อง = เพลงจริง |
+| `general_audio` | 64.00 s | **52 ก้อน** มีเงียบคั่น | ธนาคารเอฟเฟกต์ |
+| `ui_audio` | 5.00 s | 11 ก้อน (4 อันแรกเบามาก + 7 คลิกที่ 4.04–4.48 s) | คลิก UI |
+
+ท่อนที่เกมใช้ (วัด envelope / spectral centroid / flatness / peak-to-median ประกอบ):
+
+| ท่า | offset | ยาว | หลักฐาน |
+|---|---|---|---|
+| spin whoosh | 28.13 s | 1.22 s | envelope บวมกลางคลิป, flatness 0.67 = เสียง broadband ไม่มีคีย์ |
+| reel stop | 8.00 s | 0.16 s | centroid 385–686 Hz, flatness 0.17, peak/median 632 = ทุ้มลึก |
+| cascade | 8.00 s | 0.55 s | ก้อนเดิม ปล่อยให้กังวาน |
+| เหรียญ | 52.00 s | 0.60 s | envelope พีคช้า, centroid 2.2–4.1 kHz |
+| แฟนแฟร์ฟรีสปิน | 9.00 s | 2.20 s | โจมตีสว่าง 4.6 kHz, ก้อนโทนเสียงยาวที่สุด |
+
+วิธีวัดซ้ำ (ไม่ต้อง commit venv):
+
+```bash
+python3 -m venv /tmp/av && /tmp/av/bin/pip install -q miniaudio numpy
+/tmp/av/bin/python -c "import miniaudio,numpy as np; d=miniaudio.decode_file('public/games/aztec/sound/general_audio.mp3',output_format=miniaudio.SampleFormat.FLOAT32,nchannels=1); a=np.frombuffer(d.samples,dtype=np.float32); print(len(a)/d.sample_rate)"
+```
 
 ### 5.4 เครื่องมือที่เก็บไว้ให้ dev
 
 - `scripts/dump-probe/audio-probe.mjs` — วัดความยาว/energetics ของ mp3 (ใช้ตัวนี้แยกเพลงกับเอฟเฟกต์)
+- หมายเหตุ: ตัวสคริปต์เก่าแยกไม่ขาด — รอบ 70 จึงถอดรหัสด้วย `miniaudio` แล้วนับก้อนต่อไฟล์ (ดู §5.6)
 - `scripts/dump-probe/audio-slice.mjs` — หา onset ในคลิปเดียวแล้วตัดเป็น WAV
 - `scripts/dump-probe/pb-probe.mjs` — ไล่ protobuf แบบไม่มี schema
 
