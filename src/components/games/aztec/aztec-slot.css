@@ -174,6 +174,8 @@
 
 .azt-plate {
   position: relative;
+  /* the top row of four reels hangs above the frame; the plaque sits over it, as in the capture */
+  z-index: 3;
   flex: 0 1 auto;
   padding: 6px;
   border-radius: 14px;
@@ -195,10 +197,12 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
-  /* PG's own cell art is 210 × 140 — six of them across and six down is a 1.5:1 board. Measured
-     off the live table (800 × 1422 capture, grid 788 × 517 = 1.52) before changing this from the
-     old 1:1.04, which made every cell a near-square instead of a wide stone. */
-  aspect-ratio: 1.5 / 1;
+  /* Measured off PG's own table (800 × 1422 capture): six columns at 132 px and five rows at
+     120 px — a cell of 1.10 and a board of 792 × 600 = 1.32. The row above the frame (the top
+     row that four reels carry) sits outside it and is partly hidden by the plaque, exactly as the
+     capture shows, so the board must not clip. */
+  aspect-ratio: 1.32 / 1;
+  overflow: visible;
 }
 
 /* One row of the grid is one *span*, not one symbol: a two-row wild covers two. Six spans always
@@ -214,7 +218,8 @@
 
 .azt-cell {
   position: relative;
-  flex: 0 0 calc((100% - 20px) * var(--s, 1) / 6);
+  /* five rows fill the board; a sixth cell on the reels that carry a top row hangs above it */
+  flex: 0 0 calc((100% - 16px) * var(--s, 1) / 5);
   min-height: 0;
   border-radius: 6px;
   overflow: hidden;

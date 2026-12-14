@@ -34,15 +34,17 @@ describe("aztec shipped tuning agrees with itself", () => {
     expect(row("A9")).toContain("16.5");
   });
 
-  it("keeps the board at PG's 1.5:1 cell and one grid span per row", () => {
+  it("measures the board the way PG's table does: 1.32 across five rows", () => {
     const css = read("src/components/games/aztec/aztec-slot.css");
     const block = (selector: string) => {
       const at = css.indexOf(`${selector} {`);
       expect(at).toBeGreaterThan(-1);
       return css.slice(at, css.indexOf("}", at));
     };
-    expect(block(".azt-board")).toContain("aspect-ratio: 1.5 / 1;");
-    expect(css).toContain("var(--s, 1)");
+    // 6 columns of 132 px and 5 rows of 120 px on PG's own 800x1422 capture
+    expect(block(".azt-board")).toContain("aspect-ratio: 1.32 / 1;");
+    expect(block(".azt-board")).toContain("overflow: visible;");
+    expect(css).toContain("var(--s, 1) / 5)");
     expect(block(".azt-reel")).toContain("justify-content: flex-end;");
   });
 
