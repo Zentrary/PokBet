@@ -141,6 +141,8 @@ export function AztecGame() {
         if (stopped.current) return;
         setBoard(current.board);
         setStep(current);
+        // the reels land left to right (each column is delayed 70 ms) — match that with the thuds
+        for (let i = 0; i < 6; i++) sfx.reelStop(i, ((turbo ? 25 : 70) * i) / 1000);
         if (current.win > 0) {
           flashWin(current.win);
           sfx.goldChime();
@@ -150,7 +152,7 @@ export function AztecGame() {
         if (play.steps.length > 1) sfx.stoneDrop();
       }
     },
-    [wait, flashWin],
+    [wait, flashWin, turbo],
   );
 
   const spin = useCallback(async () => {
@@ -169,6 +171,8 @@ export function AztecGame() {
     setFlash(null);
     setRolling(true);
     playClick("spin");
+    // spin whoosh: the temple drum + stone slide that the reels ride on
+    sfx.templeSpin();
 
     const key = idem.take();
     let play: Play | null = null;

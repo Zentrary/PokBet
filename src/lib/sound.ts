@@ -516,6 +516,18 @@ export const sfx = {
     tone(98, 0.34, "sine", 0.05, 0.02, 74);
   },
 
+  /**
+   * One reel locking, `i` = which column (0 = leftmost) and `delay` = when it lands.
+   * The pitch walks down as the row lands left to right, so six stops read as one
+   * machine coming to rest instead of six identical thuds.
+   */
+  reelStop(i = 0, delay = 0) {
+    const pitch = 1 - i * 0.035;
+    knock(0.07, delay, pitch);
+    tone(150 * pitch, 0.1, "triangle", 0.045, delay, 96 * pitch);
+    noise(0.026, 0.028, delay, { type: "lowpass", f0: 1500 });
+  },
+
   /** A cascade: the paid stones crack out of the wall and new ones drop in. */
   stoneDrop() {
     noise(0.16, 0.09, 0, { type: "bandpass", f0: 1300, f1: 420, q: 1.1 });

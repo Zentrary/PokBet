@@ -21,8 +21,8 @@ declare
 begin
   for r in 1..6 loop
     h := case when r between 2 and 5 then 6 else 5 end;
-    select array_agg(w.code), array_agg(w.weight) into arr_code, arr_w
-      from public.tcg_aztec_weights w where w.reel = r and w.weight > 0 order by w.code;
+    select array_agg(w.code order by w.code), array_agg(w.weight order by w.code) into arr_code, arr_w
+      from public.tcg_aztec_weights w where w.reel = r and w.weight > 0;
     tot := coalesce((select sum(x) from unnest(arr_w) x), 0);
     used := 0; cells := '[]'::jsonb;
     while used < h loop
@@ -122,8 +122,8 @@ begin
       used := used + (cell->>'s')::int;
     end loop;
 
-    select array_agg(w.code), array_agg(w.weight) into arr_code, arr_w
-      from public.tcg_aztec_weights w where w.reel = r and w.weight > 0 order by w.code;
+    select array_agg(w.code order by w.code), array_agg(w.weight order by w.code) into arr_code, arr_w
+      from public.tcg_aztec_weights w where w.reel = r and w.weight > 0;
     tot := coalesce((select sum(x) from unnest(arr_w) x), 0);
     fresh := '[]'::jsonb;
     while used < h loop
