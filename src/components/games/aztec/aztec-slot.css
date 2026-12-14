@@ -160,12 +160,21 @@
 
 /* ---------------------------------------------------------------- reels */
 
+/* Board, ribbon and HUD move as one block: the board is 1.5:1 now (PG's own cell art), so it is
+   shorter than it used to be and the slack in the cabinet sits around this group rather than
+   prying the ribbon away from the reels it belongs to. */
+.azt-play {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0;
+}
+
 .azt-plate {
   position: relative;
   flex: 0 1 auto;
-  /* The board is shorter than it used to be, so the slack in the cabinet is taken above and below
-     the plate instead of pooling under the controls. */
-  margin-block: auto;
   padding: 6px;
   border-radius: 14px;
   background:

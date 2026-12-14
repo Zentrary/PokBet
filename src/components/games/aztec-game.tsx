@@ -432,94 +432,96 @@ export function AztecGame() {
               <span className="azt-ways-label">{ways > 0 ? (th ? "วิธีที่ชนะ" : "winning ways") : th ? "วิธี" : "ways"}</span>
             </div>
 
-            <div className={cn("azt-plate", rolling && "azt-plate-rolling")}>
-              <div className="azt-board" role="img" aria-label={th ? "กระดานสล็อต 6 รีล" : "six-reel slot board"}>
-                {board.reels.map((reel, r) => (
-                  <div key={r} className="azt-reel">
-                    {reel.cells.map((cell, i) => {
-                      const meta = SYM[cell.c] ?? SYM.a;
-                      const isWin = wins.has(`${r + 1}.${i}`);
-                      const stage = cell.f ? WILD_STAGE[cell.f] : null;
-                      const wild = cell.c === "wild";
-                      const src = stage ?? (wild ? wildArt(cell.s) : isWin ? meta.lit : meta.img);
-                      return (
-                        <div
-                          key={`${r}-${i}`}
-                          className={cn("azt-cell", isWin && "azt-cell-win", rolling && "azt-cell-roll")}
-                          style={
-                            {
-                              "--s": cell.s,
-                              animationDelay: `${r * 70}ms`,
-                            } as CSSProperties
-                          }
-                        >
-                          <span
-                            className="azt-cell-bg"
-                            aria-hidden
+            <div className="azt-play">
+              <div className={cn("azt-plate", rolling && "azt-plate-rolling")}>
+                <div className="azt-board" role="img" aria-label={th ? "กระดานสล็อต 6 รีล" : "six-reel slot board"}>
+                  {board.reels.map((reel, r) => (
+                    <div key={r} className="azt-reel">
+                      {reel.cells.map((cell, i) => {
+                        const meta = SYM[cell.c] ?? SYM.a;
+                        const isWin = wins.has(`${r + 1}.${i}`);
+                        const stage = cell.f ? WILD_STAGE[cell.f] : null;
+                        const wild = cell.c === "wild";
+                        const src = stage ?? (wild ? wildArt(cell.s) : isWin ? meta.lit : meta.img);
+                        return (
+                          <div
+                            key={`${r}-${i}`}
+                            className={cn("azt-cell", isWin && "azt-cell-win", rolling && "azt-cell-roll")}
                             style={
                               {
-                                backgroundImage: `url(${blockArt(cell.s)})`,
-                                "--tint": SLAB_TINT[cell.c] ?? "none",
+                                "--s": cell.s,
+                                animationDelay: `${r * 70}ms`,
                               } as CSSProperties
                             }
-                          />
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={src}
-                            alt={th ? meta.th : meta.en}
-                            draggable={false}
-                            className={cn(
-                              wild && "azt-sym-wild",
-                              wild && cell.s > 1 && "azt-sym-wild-tall",
-                              cell.c === "scatter" && "azt-sym-scatter",
+                          >
+                            <span
+                              className="azt-cell-bg"
+                              aria-hidden
+                              style={
+                                {
+                                  backgroundImage: `url(${blockArt(cell.s)})`,
+                                  "--tint": SLAB_TINT[cell.c] ?? "none",
+                                } as CSSProperties
+                              }
+                            />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={src}
+                              alt={th ? meta.th : meta.en}
+                              draggable={false}
+                              className={cn(
+                                wild && "azt-sym-wild",
+                                wild && cell.s > 1 && "azt-sym-wild-tall",
+                                cell.c === "scatter" && "azt-sym-scatter",
+                              )}
+                            />
+                            {cell.f && (
+                              <>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img className="azt-frame" src={FRAME[cell.f]} alt="" aria-hidden />
+                              </>
                             )}
-                          />
-                          {cell.f && (
-                            <>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img className="azt-frame" src={FRAME[cell.f]} alt="" aria-hidden />
-                            </>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-                {flash && <span className="azt-flash">{flash}</span>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                  {flash && <span className="azt-flash">{flash}</span>}
+                </div>
               </div>
-            </div>
 
-            <div className="azt-ribbon">
-              <span className={cn("azt-mult", mult > 1 && "azt-mult-hot")}>×{mult}</span>
-              <span className={cn("azt-win", spinWin > 0 && "azt-win-on")}>
-                {spinWin > 0
-                  ? `${th ? "ชนะ" : "WIN"} ${fmt(spinWin)}`
-                  : th
-                    ? `รับสูงสุด ${fmt(info?.ways_max ?? 32400)} วิธี`
-                    : `WIN UP TO ${fmt(info?.ways_max ?? 32400)} WAYS!`}
-              </span>
-              {inFree ? (
-                <span className="azt-fs">
-                  <Sparkles className="h-3.5 w-3.5" /> {freeLeft}
+              <div className="azt-ribbon">
+                <span className={cn("azt-mult", mult > 1 && "azt-mult-hot")}>×{mult}</span>
+                <span className={cn("azt-win", spinWin > 0 && "azt-win-on")}>
+                  {spinWin > 0
+                    ? `${th ? "ชนะ" : "WIN"} ${fmt(spinWin)}`
+                    : th
+                      ? `รับสูงสุด ${fmt(info?.ways_max ?? 32400)} วิธี`
+                      : `WIN UP TO ${fmt(info?.ways_max ?? 32400)} WAYS!`}
                 </span>
-              ) : (
-                <span className="azt-fs azt-fs-off">{biggest ? (th ? SYM[biggest]?.th : SYM[biggest]?.en) ?? "" : ""}</span>
-              )}
-            </div>
+                {inFree ? (
+                  <span className="azt-fs">
+                    <Sparkles className="h-3.5 w-3.5" /> {freeLeft}
+                  </span>
+                ) : (
+                  <span className="azt-fs azt-fs-off">{biggest ? (th ? SYM[biggest]?.th : SYM[biggest]?.en) ?? "" : ""}</span>
+                )}
+              </div>
 
-            <div className="azt-hud">
-              <span className="azt-hud-cell">
-                <span className="azt-hud-label">{th ? "แต้มคงเหลือ" : "Balance"}</span>
-                <span className="azt-hud-num">{balance === null ? "—" : fmt(balance)}</span>
-              </span>
-              <span className="azt-hud-cell">
-                <span className="azt-hud-label">{th ? "เดิมพัน" : "Bet"}</span>
-                <span className="azt-hud-num">{fmt(bet)}</span>
-              </span>
-              <span className="azt-hud-cell">
-                <span className="azt-hud-label">{th ? "ซื้อฟีเจอร์" : "Buy"}</span>
-                <span className="azt-hud-num">{fmt(bet * (info?.buy_cost_multiple ?? 20))}</span>
-              </span>
+              <div className="azt-hud">
+                <span className="azt-hud-cell">
+                  <span className="azt-hud-label">{th ? "แต้มคงเหลือ" : "Balance"}</span>
+                  <span className="azt-hud-num">{balance === null ? "—" : fmt(balance)}</span>
+                </span>
+                <span className="azt-hud-cell">
+                  <span className="azt-hud-label">{th ? "เดิมพัน" : "Bet"}</span>
+                  <span className="azt-hud-num">{fmt(bet)}</span>
+                </span>
+                <span className="azt-hud-cell">
+                  <span className="azt-hud-label">{th ? "ซื้อฟีเจอร์" : "Buy"}</span>
+                  <span className="azt-hud-num">{fmt(bet * (info?.buy_cost_multiple ?? 20))}</span>
+                </span>
+              </div>
             </div>
 
             <div className="azt-controls">
