@@ -45,7 +45,7 @@ export default function AdminPacks() {
   const [store, setStore] = useState("open");
   const [page, setPage] = useState(1);
   // Live payout of every pack, straight from the DB EV table (weighted pool value / price).
-  const [payout, setPayout] = useState<Record<string, { ev: number; rtp: number }>>({});
+  const [payout, setPayout] = useState<Record<string, { ev: number; rtp: number; cash: number }>>({});
 
   const load = useCallback(async () => {
     const run = async (cols: string) => {
@@ -81,10 +81,12 @@ export default function AdminPacks() {
   useDeferredEffect(() => load(), [load]);
 
   useDeferredEffect(() => {
-    void supabase.rpc("tcg_pack_ev_table").then(({ data }) => {
-      const map: Record<string, { ev: number; rtp: number }> = {};
-      for (const r of ((data as { pack_id: string; pack_ev: number; payout_pct: number }[] | null) ?? [])) {
-        map[r.pack_id] = { ev: Number(r.pack_ev), rtp: Number(r.payout_pct) };
+    // Market EV, not buyback EV: this is the number the shelf price is built from since round 55,
+    // so it is also the number that has to stay inside the 78-90% band.
+    void supabase.rpc("tcg_pack_market_ev_table").then(({ data }) => {
+      const map: Record<string, { ev: number; rtp: number; cash: number }> = {};
+      for (const r of ((data as { pack_id: string; market_ev: number; market_pct: number; buyback_pct: number }[] | null) ?? [])) {
+        map[r.pack_id] = { ev: Number(r.market_ev), rtp: Number(r.market_pct), cash: Number(r.buyback_pct) };
       }
       setPayout(map);
     });
@@ -286,7 +288,7 @@ export default function AdminPacks() {
                               ? "font-mono text-[12px] font-semibold text-amber-300"
                               : "font-mono text-[12px] text-[#33ff88]"
                           }
-                          title={`EV ${fmt(Math.round(payout[p.id].ev))} pts`}
+                          title={`market EV ฿${fmt(Math.round(payout[p.id].ev))} · cash RTP ${payout[p.id].cash.toFixed(1)}%`}
                         >
                           {payout[p.id].rtp.toFixed(1)}%
                         </span>
